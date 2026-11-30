@@ -48,6 +48,8 @@
 #include "filament_runout.h"
 #include "print_state.h"
 #include "endstop_print.h"
+#include "hal_sd.h"
+#include "hal_fs.h"
 #include "alert.h"
 #include "quick_stop.h"
 #include "eeprom_at24.h"
@@ -473,6 +475,7 @@ extern "C" void mc_core_init_c(void) {
     mc::mc_touchin_init();   // بند ۸.۱۵: سرویس ورودی لمس
     mc::mc_tcal_store_init();   // بند ۸.۱۵: ذخیره‌سازی کالیبراسیون لمس
     mc::mc_dispset_init();   // بند ۸.۲۱: تنظیمات نمایشگر
+    mc::mc_sd_hw_init();     // بند ۱۲.۱: راه‌اندازی کارت SD روی SPI3
     mc::mc_ui_init();   // بند ۸.۲
     mc::g_main.add(mc::task_100ms, 100U);
     mc::g_main.add(mc::task_1s, 1000U);
@@ -517,6 +520,8 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::mc_fload_poll, 100U);    // بند ۹.۲: بارگذاری و تخلیه فیلامنت
     mc::g_main.add(mc::mc_filrun_poll, 100U);   // بند ۹.۴: واکنش به اتمام فیلامنت
     mc::g_main.add(mc::mc_print_poll, 100U);    // بند ۹.۴: وضعیت چاپ
+    mc::g_main.add(mc::mc_sd_hw_poll, MC_SD_POLL_MS); // بند ۱۲.۱: درایور SD روی SPI3
+    mc::g_main.add(mc::mc_fs_poll, 50U);        // بند ۱۲.۲: لایه FatFs و سیستم فایل
     mc::g_main.add(mc::mc_endstop_print_poll, mc::kEndstopPrintPollMs); // بند ۱۰.۸: بررسی اندستاپ حین چاپ
     mc::g_main.add(mc::mc_alert_poll, 100U);    // بند ۱۰.۱۳: پایش متغیر دیباگ alert
     mc::g_main.add(mc::mc_probe_poll, 100U);   // بند ۶.۶: G30 و متغیرهای debug
