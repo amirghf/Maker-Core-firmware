@@ -29,25 +29,25 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   ALLOC
  12 .ARM.attributes 00000030  00000000  00000000  0004a394  2**0
                   CONTENTS, READONLY
- 13 .debug_info   0008373b  00000000  00000000  0004a3c4  2**0
+ 13 .debug_info   00083723  00000000  00000000  0004a3c4  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 14 .debug_abbrev 0001bdd7  00000000  00000000  000cdaff  2**0
+ 14 .debug_abbrev 0001bdd7  00000000  00000000  000cdae7  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 15 .debug_aranges 00004d48  00000000  00000000  000e98d8  2**3
+ 15 .debug_aranges 00004d48  00000000  00000000  000e98c0  2**3
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 16 .debug_rnglists 00003b30  00000000  00000000  000ee620  2**0
+ 16 .debug_rnglists 00003b30  00000000  00000000  000ee608  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 17 .debug_macro  0003d8d5  00000000  00000000  000f2150  2**0
+ 17 .debug_macro  0003d8d5  00000000  00000000  000f2138  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_line   00097597  00000000  00000000  0012fa25  2**0
+ 18 .debug_line   00097593  00000000  00000000  0012fa0d  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    001028f4  00000000  00000000  001c6fbc  2**0
+ 19 .debug_str    001028f4  00000000  00000000  001c6fa0  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000043  00000000  00000000  002c98b0  2**0
+ 20 .comment      00000043  00000000  00000000  002c9894  2**0
                   CONTENTS, READONLY
- 21 .debug_frame  000116cc  00000000  00000000  002c98f4  2**2
+ 21 .debug_frame  000116cc  00000000  00000000  002c98d8  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 22 .debug_line_str 0000009b  00000000  00000000  002dafc0  2**0
+ 22 .debug_line_str 0000009b  00000000  00000000  002dafa4  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -9943,7 +9943,7 @@ extern "C" void mc_core_init_c(void) {
  800492c:	0800922d 	.word	0x0800922d
  8004930:	08010dc9 	.word	0x08010dc9
  8004934:	0802e8e1 	.word	0x0802e8e1
- 8004938:	0802dc05 	.word	0x0802dc05
+ 8004938:	0802dc19 	.word	0x0802dc19
  800493c:	08006729 	.word	0x08006729
  8004940:	08002725 	.word	0x08002725
  8004944:	080113f5 	.word	0x080113f5
@@ -108231,7 +108231,7 @@ void mc_fs_unmount(FsVolume v) {
  802d6ba:	781b      	ldrb	r3, [r3, #0]
  802d6bc:	2b00      	cmp	r3, #0
  802d6be:	d001      	beq.n	802d6c4 <_ZN2mc13mc_fs_unmountENS_8FsVolumeE+0x1c>
- 802d6c0:	f000 f932 	bl	802d928 <_ZN2mc15mc_fs_dir_closeEv>
+ 802d6c0:	f000 f93c 	bl	802d93c <_ZN2mc15mc_fs_dir_closeEv>
         (void)f_mount(nullptr, USERPath, 0U);
  802d6c4:	2200      	movs	r2, #0
  802d6c6:	4911      	ldr	r1, [pc, #68]	@ (802d70c <_ZN2mc13mc_fs_unmountENS_8FsVolumeE+0x64>)
@@ -108261,7 +108261,7 @@ void mc_fs_unmount(FsVolume v) {
  802d6e6:	781b      	ldrb	r3, [r3, #0]
  802d6e8:	2b00      	cmp	r3, #0
  802d6ea:	d001      	beq.n	802d6f0 <_ZN2mc13mc_fs_unmountENS_8FsVolumeE+0x48>
- 802d6ec:	f000 f91c 	bl	802d928 <_ZN2mc15mc_fs_dir_closeEv>
+ 802d6ec:	f000 f926 	bl	802d93c <_ZN2mc15mc_fs_dir_closeEv>
         (void)f_mount(nullptr, USBHPath, 0U);
  802d6f0:	2200      	movs	r2, #0
  802d6f2:	490a      	ldr	r1, [pc, #40]	@ (802d71c <_ZN2mc13mc_fs_unmountENS_8FsVolumeE+0x74>)
@@ -108323,11 +108323,11 @@ bool mc_fs_dir_open(FsVolume v) {
  802d75a:	4603      	mov	r3, r0
  802d75c:	71fb      	strb	r3, [r7, #7]
     if (g_dir_open) { mc_fs_dir_close(); }
- 802d75e:	4b15      	ldr	r3, [pc, #84]	@ (802d7b4 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x60>)
+ 802d75e:	4b16      	ldr	r3, [pc, #88]	@ (802d7b8 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x64>)
  802d760:	781b      	ldrb	r3, [r3, #0]
  802d762:	2b00      	cmp	r3, #0
  802d764:	d001      	beq.n	802d76a <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x16>
- 802d766:	f000 f8df 	bl	802d928 <_ZN2mc15mc_fs_dir_closeEv>
+ 802d766:	f000 f8e9 	bl	802d93c <_ZN2mc15mc_fs_dir_closeEv>
     const char* path = get_volume_path(v);
  802d76a:	79fb      	ldrb	r3, [r7, #7]
  802d76c:	4618      	mov	r0, r3
@@ -108342,765 +108342,764 @@ bool mc_fs_dir_open(FsVolume v) {
  802d77e:	2b00      	cmp	r3, #0
  802d780:	d101      	bne.n	802d786 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x32>
  802d782:	2300      	movs	r3, #0
- 802d784:	e011      	b.n	802d7aa <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x56>
+ 802d784:	e014      	b.n	802d7b0 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x5c>
     FRESULT res = f_opendir(&g_dir_obj, path);
  802d786:	68f9      	ldr	r1, [r7, #12]
- 802d788:	480b      	ldr	r0, [pc, #44]	@ (802d7b8 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x64>)
+ 802d788:	480c      	ldr	r0, [pc, #48]	@ (802d7bc <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x68>)
  802d78a:	f7fd fc18 	bl	802afbe <f_opendir>
  802d78e:	4603      	mov	r3, r0
  802d790:	72fb      	strb	r3, [r7, #11]
     if (res == FR_OK) {
  802d792:	7afb      	ldrb	r3, [r7, #11]
  802d794:	2b00      	cmp	r3, #0
- 802d796:	d104      	bne.n	802d7a2 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x4e>
+ 802d796:	d107      	bne.n	802d7a8 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x54>
         g_dir_open = true;
- 802d798:	4b06      	ldr	r3, [pc, #24]	@ (802d7b4 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x60>)
+ 802d798:	4b07      	ldr	r3, [pc, #28]	@ (802d7b8 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x64>)
  802d79a:	2201      	movs	r2, #1
  802d79c:	701a      	strb	r2, [r3, #0]
+        mc_dbg_517_fs_file_cnt = 0U;  // شروع فهرست‌گیری: صفر کردن شمارنده
+ 802d79e:	4b08      	ldr	r3, [pc, #32]	@ (802d7c0 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x6c>)
+ 802d7a0:	2200      	movs	r2, #0
+ 802d7a2:	601a      	str	r2, [r3, #0]
         return true;
- 802d79e:	2301      	movs	r3, #1
- 802d7a0:	e003      	b.n	802d7aa <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x56>
+ 802d7a4:	2301      	movs	r3, #1
+ 802d7a6:	e003      	b.n	802d7b0 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x5c>
     }
     g_dir_open = false;
- 802d7a2:	4b04      	ldr	r3, [pc, #16]	@ (802d7b4 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x60>)
- 802d7a4:	2200      	movs	r2, #0
- 802d7a6:	701a      	strb	r2, [r3, #0]
+ 802d7a8:	4b03      	ldr	r3, [pc, #12]	@ (802d7b8 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE+0x64>)
+ 802d7aa:	2200      	movs	r2, #0
+ 802d7ac:	701a      	strb	r2, [r3, #0]
     return false;
- 802d7a8:	2300      	movs	r3, #0
+ 802d7ae:	2300      	movs	r3, #0
 }
- 802d7aa:	4618      	mov	r0, r3
- 802d7ac:	3710      	adds	r7, #16
- 802d7ae:	46bd      	mov	sp, r7
- 802d7b0:	bd80      	pop	{r7, pc}
- 802d7b2:	bf00      	nop
- 802d7b4:	200095de 	.word	0x200095de
- 802d7b8:	20009378 	.word	0x20009378
+ 802d7b0:	4618      	mov	r0, r3
+ 802d7b2:	3710      	adds	r7, #16
+ 802d7b4:	46bd      	mov	sp, r7
+ 802d7b6:	bd80      	pop	{r7, pc}
+ 802d7b8:	200095de 	.word	0x200095de
+ 802d7bc:	20009378 	.word	0x20009378
+ 802d7c0:	20008f00 	.word	0x20008f00
 
-0802d7bc <_ZN2mc14mc_fs_dir_nextEPctPmPb>:
+0802d7c4 <_ZN2mc14mc_fs_dir_nextEPctPmPb>:
 
 bool mc_fs_dir_next(char* name, uint16_t cap, uint32_t* size, bool* is_dir) {
- 802d7bc:	b590      	push	{r4, r7, lr}
- 802d7be:	b0cd      	sub	sp, #308	@ 0x134
- 802d7c0:	af00      	add	r7, sp, #0
- 802d7c2:	f507 7498 	add.w	r4, r7, #304	@ 0x130
- 802d7c6:	f5a4 7492 	sub.w	r4, r4, #292	@ 0x124
- 802d7ca:	6020      	str	r0, [r4, #0]
- 802d7cc:	4608      	mov	r0, r1
- 802d7ce:	f507 7198 	add.w	r1, r7, #304	@ 0x130
- 802d7d2:	f5a1 7196 	sub.w	r1, r1, #300	@ 0x12c
- 802d7d6:	600a      	str	r2, [r1, #0]
- 802d7d8:	f507 7298 	add.w	r2, r7, #304	@ 0x130
- 802d7dc:	f5a2 7298 	sub.w	r2, r2, #304	@ 0x130
- 802d7e0:	6013      	str	r3, [r2, #0]
- 802d7e2:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d7e6:	f5a3 7393 	sub.w	r3, r3, #294	@ 0x126
- 802d7ea:	4602      	mov	r2, r0
- 802d7ec:	801a      	strh	r2, [r3, #0]
+ 802d7c4:	b590      	push	{r4, r7, lr}
+ 802d7c6:	b0cd      	sub	sp, #308	@ 0x134
+ 802d7c8:	af00      	add	r7, sp, #0
+ 802d7ca:	f507 7498 	add.w	r4, r7, #304	@ 0x130
+ 802d7ce:	f5a4 7492 	sub.w	r4, r4, #292	@ 0x124
+ 802d7d2:	6020      	str	r0, [r4, #0]
+ 802d7d4:	4608      	mov	r0, r1
+ 802d7d6:	f507 7198 	add.w	r1, r7, #304	@ 0x130
+ 802d7da:	f5a1 7196 	sub.w	r1, r1, #300	@ 0x12c
+ 802d7de:	600a      	str	r2, [r1, #0]
+ 802d7e0:	f507 7298 	add.w	r2, r7, #304	@ 0x130
+ 802d7e4:	f5a2 7298 	sub.w	r2, r2, #304	@ 0x130
+ 802d7e8:	6013      	str	r3, [r2, #0]
+ 802d7ea:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d7ee:	f5a3 7393 	sub.w	r3, r3, #294	@ 0x126
+ 802d7f2:	4602      	mov	r2, r0
+ 802d7f4:	801a      	strh	r2, [r3, #0]
     if ((!g_dir_open) || (name == nullptr) || (cap == 0U)) {
- 802d7ee:	4b4c      	ldr	r3, [pc, #304]	@ (802d920 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x164>)
- 802d7f0:	781b      	ldrb	r3, [r3, #0]
- 802d7f2:	f083 0301 	eor.w	r3, r3, #1
- 802d7f6:	b2db      	uxtb	r3, r3
- 802d7f8:	2b00      	cmp	r3, #0
- 802d7fa:	d10d      	bne.n	802d818 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x5c>
- 802d7fc:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d800:	f5a3 7392 	sub.w	r3, r3, #292	@ 0x124
- 802d804:	681b      	ldr	r3, [r3, #0]
- 802d806:	2b00      	cmp	r3, #0
- 802d808:	d006      	beq.n	802d818 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x5c>
- 802d80a:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d80e:	f5a3 7393 	sub.w	r3, r3, #294	@ 0x126
- 802d812:	881b      	ldrh	r3, [r3, #0]
- 802d814:	2b00      	cmp	r3, #0
- 802d816:	d101      	bne.n	802d81c <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x60>
+ 802d7f6:	4b4e      	ldr	r3, [pc, #312]	@ (802d930 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x16c>)
+ 802d7f8:	781b      	ldrb	r3, [r3, #0]
+ 802d7fa:	f083 0301 	eor.w	r3, r3, #1
+ 802d7fe:	b2db      	uxtb	r3, r3
+ 802d800:	2b00      	cmp	r3, #0
+ 802d802:	d10d      	bne.n	802d820 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x5c>
+ 802d804:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d808:	f5a3 7392 	sub.w	r3, r3, #292	@ 0x124
+ 802d80c:	681b      	ldr	r3, [r3, #0]
+ 802d80e:	2b00      	cmp	r3, #0
+ 802d810:	d006      	beq.n	802d820 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x5c>
+ 802d812:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d816:	f5a3 7393 	sub.w	r3, r3, #294	@ 0x126
+ 802d81a:	881b      	ldrh	r3, [r3, #0]
+ 802d81c:	2b00      	cmp	r3, #0
+ 802d81e:	d101      	bne.n	802d824 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x60>
         return false;
- 802d818:	2300      	movs	r3, #0
- 802d81a:	e07b      	b.n	802d914 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x158>
+ 802d820:	2300      	movs	r3, #0
+ 802d822:	e080      	b.n	802d926 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x162>
     }
     FILINFO fno;
     FRESULT res = f_readdir(&g_dir_obj, &fno);
- 802d81c:	f107 0314 	add.w	r3, r7, #20
- 802d820:	4619      	mov	r1, r3
- 802d822:	4840      	ldr	r0, [pc, #256]	@ (802d924 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x168>)
- 802d824:	f7fd fc64 	bl	802b0f0 <f_readdir>
- 802d828:	4603      	mov	r3, r0
- 802d82a:	f887 312d 	strb.w	r3, [r7, #301]	@ 0x12d
+ 802d824:	f107 0314 	add.w	r3, r7, #20
+ 802d828:	4619      	mov	r1, r3
+ 802d82a:	4842      	ldr	r0, [pc, #264]	@ (802d934 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x170>)
+ 802d82c:	f7fd fc60 	bl	802b0f0 <f_readdir>
+ 802d830:	4603      	mov	r3, r0
+ 802d832:	f887 312d 	strb.w	r3, [r7, #301]	@ 0x12d
     if ((res != FR_OK) || (fno.fname[0] == '\0')) {
- 802d82e:	f897 312d 	ldrb.w	r3, [r7, #301]	@ 0x12d
- 802d832:	2b00      	cmp	r3, #0
- 802d834:	d106      	bne.n	802d844 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x88>
- 802d836:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d83a:	f5a3 738e 	sub.w	r3, r3, #284	@ 0x11c
- 802d83e:	7d9b      	ldrb	r3, [r3, #22]
- 802d840:	2b00      	cmp	r3, #0
- 802d842:	d103      	bne.n	802d84c <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x90>
+ 802d836:	f897 312d 	ldrb.w	r3, [r7, #301]	@ 0x12d
+ 802d83a:	2b00      	cmp	r3, #0
+ 802d83c:	d106      	bne.n	802d84c <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x88>
+ 802d83e:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d842:	f5a3 738e 	sub.w	r3, r3, #284	@ 0x11c
+ 802d846:	7d9b      	ldrb	r3, [r3, #22]
+ 802d848:	2b00      	cmp	r3, #0
+ 802d84a:	d103      	bne.n	802d854 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x90>
         mc_fs_dir_close();
- 802d844:	f000 f870 	bl	802d928 <_ZN2mc15mc_fs_dir_closeEv>
+ 802d84c:	f000 f876 	bl	802d93c <_ZN2mc15mc_fs_dir_closeEv>
         return false;
- 802d848:	2300      	movs	r3, #0
- 802d84a:	e063      	b.n	802d914 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x158>
+ 802d850:	2300      	movs	r3, #0
+ 802d852:	e068      	b.n	802d926 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x162>
     }
     uint16_t i = 0U;
- 802d84c:	2300      	movs	r3, #0
- 802d84e:	f8a7 312e 	strh.w	r3, [r7, #302]	@ 0x12e
+ 802d854:	2300      	movs	r3, #0
+ 802d856:	f8a7 312e 	strh.w	r3, [r7, #302]	@ 0x12e
     while ((fno.fname[i] != '\0') && (i < (cap - 1U))) {
- 802d852:	e015      	b.n	802d880 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0xc4>
+ 802d85a:	e015      	b.n	802d888 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0xc4>
         name[i] = fno.fname[i];
- 802d854:	f8b7 212e 	ldrh.w	r2, [r7, #302]	@ 0x12e
- 802d858:	f8b7 312e 	ldrh.w	r3, [r7, #302]	@ 0x12e
- 802d85c:	f507 7198 	add.w	r1, r7, #304	@ 0x130
- 802d860:	f5a1 7192 	sub.w	r1, r1, #292	@ 0x124
- 802d864:	6809      	ldr	r1, [r1, #0]
- 802d866:	440b      	add	r3, r1
- 802d868:	f507 7198 	add.w	r1, r7, #304	@ 0x130
- 802d86c:	f5a1 718e 	sub.w	r1, r1, #284	@ 0x11c
- 802d870:	440a      	add	r2, r1
- 802d872:	7d92      	ldrb	r2, [r2, #22]
- 802d874:	701a      	strb	r2, [r3, #0]
+ 802d85c:	f8b7 212e 	ldrh.w	r2, [r7, #302]	@ 0x12e
+ 802d860:	f8b7 312e 	ldrh.w	r3, [r7, #302]	@ 0x12e
+ 802d864:	f507 7198 	add.w	r1, r7, #304	@ 0x130
+ 802d868:	f5a1 7192 	sub.w	r1, r1, #292	@ 0x124
+ 802d86c:	6809      	ldr	r1, [r1, #0]
+ 802d86e:	440b      	add	r3, r1
+ 802d870:	f507 7198 	add.w	r1, r7, #304	@ 0x130
+ 802d874:	f5a1 718e 	sub.w	r1, r1, #284	@ 0x11c
+ 802d878:	440a      	add	r2, r1
+ 802d87a:	7d92      	ldrb	r2, [r2, #22]
+ 802d87c:	701a      	strb	r2, [r3, #0]
         i++;
- 802d876:	f8b7 312e 	ldrh.w	r3, [r7, #302]	@ 0x12e
- 802d87a:	3301      	adds	r3, #1
- 802d87c:	f8a7 312e 	strh.w	r3, [r7, #302]	@ 0x12e
+ 802d87e:	f8b7 312e 	ldrh.w	r3, [r7, #302]	@ 0x12e
+ 802d882:	3301      	adds	r3, #1
+ 802d884:	f8a7 312e 	strh.w	r3, [r7, #302]	@ 0x12e
     while ((fno.fname[i] != '\0') && (i < (cap - 1U))) {
- 802d880:	f8b7 312e 	ldrh.w	r3, [r7, #302]	@ 0x12e
- 802d884:	f507 7298 	add.w	r2, r7, #304	@ 0x130
- 802d888:	f5a2 728e 	sub.w	r2, r2, #284	@ 0x11c
- 802d88c:	4413      	add	r3, r2
- 802d88e:	7d9b      	ldrb	r3, [r3, #22]
- 802d890:	2b00      	cmp	r3, #0
- 802d892:	d009      	beq.n	802d8a8 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0xec>
- 802d894:	f8b7 212e 	ldrh.w	r2, [r7, #302]	@ 0x12e
- 802d898:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d89c:	f5a3 7393 	sub.w	r3, r3, #294	@ 0x126
- 802d8a0:	881b      	ldrh	r3, [r3, #0]
- 802d8a2:	3b01      	subs	r3, #1
- 802d8a4:	429a      	cmp	r2, r3
- 802d8a6:	d3d5      	bcc.n	802d854 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x98>
+ 802d888:	f8b7 312e 	ldrh.w	r3, [r7, #302]	@ 0x12e
+ 802d88c:	f507 7298 	add.w	r2, r7, #304	@ 0x130
+ 802d890:	f5a2 728e 	sub.w	r2, r2, #284	@ 0x11c
+ 802d894:	4413      	add	r3, r2
+ 802d896:	7d9b      	ldrb	r3, [r3, #22]
+ 802d898:	2b00      	cmp	r3, #0
+ 802d89a:	d009      	beq.n	802d8b0 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0xec>
+ 802d89c:	f8b7 212e 	ldrh.w	r2, [r7, #302]	@ 0x12e
+ 802d8a0:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d8a4:	f5a3 7393 	sub.w	r3, r3, #294	@ 0x126
+ 802d8a8:	881b      	ldrh	r3, [r3, #0]
+ 802d8aa:	3b01      	subs	r3, #1
+ 802d8ac:	429a      	cmp	r2, r3
+ 802d8ae:	d3d5      	bcc.n	802d85c <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x98>
     }
     name[i] = '\0';
- 802d8a8:	f8b7 312e 	ldrh.w	r3, [r7, #302]	@ 0x12e
- 802d8ac:	f507 7298 	add.w	r2, r7, #304	@ 0x130
- 802d8b0:	f5a2 7292 	sub.w	r2, r2, #292	@ 0x124
- 802d8b4:	6812      	ldr	r2, [r2, #0]
- 802d8b6:	4413      	add	r3, r2
- 802d8b8:	2200      	movs	r2, #0
- 802d8ba:	701a      	strb	r2, [r3, #0]
+ 802d8b0:	f8b7 312e 	ldrh.w	r3, [r7, #302]	@ 0x12e
+ 802d8b4:	f507 7298 	add.w	r2, r7, #304	@ 0x130
+ 802d8b8:	f5a2 7292 	sub.w	r2, r2, #292	@ 0x124
+ 802d8bc:	6812      	ldr	r2, [r2, #0]
+ 802d8be:	4413      	add	r3, r2
+ 802d8c0:	2200      	movs	r2, #0
+ 802d8c2:	701a      	strb	r2, [r3, #0]
 
     if (size != nullptr) {
- 802d8bc:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d8c0:	f5a3 7396 	sub.w	r3, r3, #300	@ 0x12c
- 802d8c4:	681b      	ldr	r3, [r3, #0]
- 802d8c6:	2b00      	cmp	r3, #0
- 802d8c8:	d00a      	beq.n	802d8e0 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x124>
+ 802d8c4:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d8c8:	f5a3 7396 	sub.w	r3, r3, #300	@ 0x12c
+ 802d8cc:	681b      	ldr	r3, [r3, #0]
+ 802d8ce:	2b00      	cmp	r3, #0
+ 802d8d0:	d00a      	beq.n	802d8e8 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x124>
         *size = static_cast<uint32_t>(fno.fsize);
- 802d8ca:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d8ce:	f5a3 738e 	sub.w	r3, r3, #284	@ 0x11c
- 802d8d2:	681a      	ldr	r2, [r3, #0]
- 802d8d4:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d8d8:	f5a3 7396 	sub.w	r3, r3, #300	@ 0x12c
- 802d8dc:	681b      	ldr	r3, [r3, #0]
- 802d8de:	601a      	str	r2, [r3, #0]
+ 802d8d2:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d8d6:	f5a3 738e 	sub.w	r3, r3, #284	@ 0x11c
+ 802d8da:	681a      	ldr	r2, [r3, #0]
+ 802d8dc:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d8e0:	f5a3 7396 	sub.w	r3, r3, #300	@ 0x12c
+ 802d8e4:	681b      	ldr	r3, [r3, #0]
+ 802d8e6:	601a      	str	r2, [r3, #0]
     }
     if (is_dir != nullptr) {
- 802d8e0:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d8e4:	f5a3 7398 	sub.w	r3, r3, #304	@ 0x130
- 802d8e8:	681b      	ldr	r3, [r3, #0]
- 802d8ea:	2b00      	cmp	r3, #0
- 802d8ec:	d011      	beq.n	802d912 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x156>
+ 802d8e8:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d8ec:	f5a3 7398 	sub.w	r3, r3, #304	@ 0x130
+ 802d8f0:	681b      	ldr	r3, [r3, #0]
+ 802d8f2:	2b00      	cmp	r3, #0
+ 802d8f4:	d011      	beq.n	802d91a <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x156>
         *is_dir = ((fno.fattrib & AM_DIR) != 0U);
- 802d8ee:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d8f2:	f5a3 738e 	sub.w	r3, r3, #284	@ 0x11c
- 802d8f6:	7a1b      	ldrb	r3, [r3, #8]
- 802d8f8:	f003 0310 	and.w	r3, r3, #16
- 802d8fc:	2b00      	cmp	r3, #0
- 802d8fe:	bf14      	ite	ne
- 802d900:	2301      	movne	r3, #1
- 802d902:	2300      	moveq	r3, #0
- 802d904:	b2da      	uxtb	r2, r3
- 802d906:	f507 7398 	add.w	r3, r7, #304	@ 0x130
- 802d90a:	f5a3 7398 	sub.w	r3, r3, #304	@ 0x130
- 802d90e:	681b      	ldr	r3, [r3, #0]
- 802d910:	701a      	strb	r2, [r3, #0]
+ 802d8f6:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d8fa:	f5a3 738e 	sub.w	r3, r3, #284	@ 0x11c
+ 802d8fe:	7a1b      	ldrb	r3, [r3, #8]
+ 802d900:	f003 0310 	and.w	r3, r3, #16
+ 802d904:	2b00      	cmp	r3, #0
+ 802d906:	bf14      	ite	ne
+ 802d908:	2301      	movne	r3, #1
+ 802d90a:	2300      	moveq	r3, #0
+ 802d90c:	b2da      	uxtb	r2, r3
+ 802d90e:	f507 7398 	add.w	r3, r7, #304	@ 0x130
+ 802d912:	f5a3 7398 	sub.w	r3, r3, #304	@ 0x130
+ 802d916:	681b      	ldr	r3, [r3, #0]
+ 802d918:	701a      	strb	r2, [r3, #0]
     }
-    return true;
- 802d912:	2301      	movs	r3, #1
-}
- 802d914:	4618      	mov	r0, r3
- 802d916:	f507 779a 	add.w	r7, r7, #308	@ 0x134
- 802d91a:	46bd      	mov	sp, r7
- 802d91c:	bd90      	pop	{r4, r7, pc}
- 802d91e:	bf00      	nop
- 802d920:	200095de 	.word	0x200095de
- 802d924:	20009378 	.word	0x20009378
 
-0802d928 <_ZN2mc15mc_fs_dir_closeEv>:
+    mc_dbg_517_fs_file_cnt = mc_dbg_517_fs_file_cnt + 1U;  // افزایش شمارنده ورودی‌ها
+ 802d91a:	4b07      	ldr	r3, [pc, #28]	@ (802d938 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x174>)
+ 802d91c:	681b      	ldr	r3, [r3, #0]
+ 802d91e:	3301      	adds	r3, #1
+ 802d920:	4a05      	ldr	r2, [pc, #20]	@ (802d938 <_ZN2mc14mc_fs_dir_nextEPctPmPb+0x174>)
+ 802d922:	6013      	str	r3, [r2, #0]
+    return true;
+ 802d924:	2301      	movs	r3, #1
+}
+ 802d926:	4618      	mov	r0, r3
+ 802d928:	f507 779a 	add.w	r7, r7, #308	@ 0x134
+ 802d92c:	46bd      	mov	sp, r7
+ 802d92e:	bd90      	pop	{r4, r7, pc}
+ 802d930:	200095de 	.word	0x200095de
+ 802d934:	20009378 	.word	0x20009378
+ 802d938:	20008f00 	.word	0x20008f00
+
+0802d93c <_ZN2mc15mc_fs_dir_closeEv>:
 
 void mc_fs_dir_close() {
- 802d928:	b580      	push	{r7, lr}
- 802d92a:	af00      	add	r7, sp, #0
+ 802d93c:	b580      	push	{r7, lr}
+ 802d93e:	af00      	add	r7, sp, #0
     if (g_dir_open) {
- 802d92c:	4b05      	ldr	r3, [pc, #20]	@ (802d944 <_ZN2mc15mc_fs_dir_closeEv+0x1c>)
- 802d92e:	781b      	ldrb	r3, [r3, #0]
- 802d930:	2b00      	cmp	r3, #0
- 802d932:	d005      	beq.n	802d940 <_ZN2mc15mc_fs_dir_closeEv+0x18>
+ 802d940:	4b05      	ldr	r3, [pc, #20]	@ (802d958 <_ZN2mc15mc_fs_dir_closeEv+0x1c>)
+ 802d942:	781b      	ldrb	r3, [r3, #0]
+ 802d944:	2b00      	cmp	r3, #0
+ 802d946:	d005      	beq.n	802d954 <_ZN2mc15mc_fs_dir_closeEv+0x18>
         (void)f_closedir(&g_dir_obj);
- 802d934:	4804      	ldr	r0, [pc, #16]	@ (802d948 <_ZN2mc15mc_fs_dir_closeEv+0x20>)
- 802d936:	f7fd fbb5 	bl	802b0a4 <f_closedir>
+ 802d948:	4804      	ldr	r0, [pc, #16]	@ (802d95c <_ZN2mc15mc_fs_dir_closeEv+0x20>)
+ 802d94a:	f7fd fbab 	bl	802b0a4 <f_closedir>
         g_dir_open = false;
- 802d93a:	4b02      	ldr	r3, [pc, #8]	@ (802d944 <_ZN2mc15mc_fs_dir_closeEv+0x1c>)
- 802d93c:	2200      	movs	r2, #0
- 802d93e:	701a      	strb	r2, [r3, #0]
+ 802d94e:	4b02      	ldr	r3, [pc, #8]	@ (802d958 <_ZN2mc15mc_fs_dir_closeEv+0x1c>)
+ 802d950:	2200      	movs	r2, #0
+ 802d952:	701a      	strb	r2, [r3, #0]
     }
 }
- 802d940:	bf00      	nop
- 802d942:	bd80      	pop	{r7, pc}
- 802d944:	200095de 	.word	0x200095de
- 802d948:	20009378 	.word	0x20009378
+ 802d954:	bf00      	nop
+ 802d956:	bd80      	pop	{r7, pc}
+ 802d958:	200095de 	.word	0x200095de
+ 802d95c:	20009378 	.word	0x20009378
 
-0802d94c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE>:
+0802d960 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE>:
 
 bool mc_fs_test_write(FsVolume v) {
- 802d94c:	b590      	push	{r4, r7, lr}
- 802d94e:	b09b      	sub	sp, #108	@ 0x6c
- 802d950:	af00      	add	r7, sp, #0
- 802d952:	4603      	mov	r3, r0
- 802d954:	71fb      	strb	r3, [r7, #7]
+ 802d960:	b590      	push	{r4, r7, lr}
+ 802d962:	b09b      	sub	sp, #108	@ 0x6c
+ 802d964:	af00      	add	r7, sp, #0
+ 802d966:	4603      	mov	r3, r0
+ 802d968:	71fb      	strb	r3, [r7, #7]
     const char* vpath = get_volume_path(v);
- 802d956:	79fb      	ldrb	r3, [r7, #7]
- 802d958:	4618      	mov	r0, r3
- 802d95a:	f7ff fe27 	bl	802d5ac <_ZN2mc12_GLOBAL__N_115get_volume_pathENS_8FsVolumeE>
- 802d95e:	65b8      	str	r0, [r7, #88]	@ 0x58
+ 802d96a:	79fb      	ldrb	r3, [r7, #7]
+ 802d96c:	4618      	mov	r0, r3
+ 802d96e:	f7ff fe1d 	bl	802d5ac <_ZN2mc12_GLOBAL__N_115get_volume_pathENS_8FsVolumeE>
+ 802d972:	65b8      	str	r0, [r7, #88]	@ 0x58
     if ((vpath == nullptr) || !mc_fs_is_mounted(v)) {
- 802d960:	6dbb      	ldr	r3, [r7, #88]	@ 0x58
- 802d962:	2b00      	cmp	r3, #0
- 802d964:	d009      	beq.n	802d97a <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x2e>
- 802d966:	79fb      	ldrb	r3, [r7, #7]
- 802d968:	4618      	mov	r0, r3
- 802d96a:	f7ff fedb 	bl	802d724 <_ZN2mc16mc_fs_is_mountedENS_8FsVolumeE>
- 802d96e:	4603      	mov	r3, r0
- 802d970:	f083 0301 	eor.w	r3, r3, #1
- 802d974:	b2db      	uxtb	r3, r3
+ 802d974:	6dbb      	ldr	r3, [r7, #88]	@ 0x58
  802d976:	2b00      	cmp	r3, #0
- 802d978:	d001      	beq.n	802d97e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x32>
- 802d97a:	2301      	movs	r3, #1
- 802d97c:	e000      	b.n	802d980 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x34>
- 802d97e:	2300      	movs	r3, #0
- 802d980:	2b00      	cmp	r3, #0
- 802d982:	d004      	beq.n	802d98e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x42>
+ 802d978:	d009      	beq.n	802d98e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x2e>
+ 802d97a:	79fb      	ldrb	r3, [r7, #7]
+ 802d97c:	4618      	mov	r0, r3
+ 802d97e:	f7ff fed1 	bl	802d724 <_ZN2mc16mc_fs_is_mountedENS_8FsVolumeE>
+ 802d982:	4603      	mov	r3, r0
+ 802d984:	f083 0301 	eor.w	r3, r3, #1
+ 802d988:	b2db      	uxtb	r3, r3
+ 802d98a:	2b00      	cmp	r3, #0
+ 802d98c:	d001      	beq.n	802d992 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x32>
+ 802d98e:	2301      	movs	r3, #1
+ 802d990:	e000      	b.n	802d994 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x34>
+ 802d992:	2300      	movs	r3, #0
+ 802d994:	2b00      	cmp	r3, #0
+ 802d996:	d004      	beq.n	802d9a2 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x42>
         mc_dbg_519_fs_write_res = 2U;  // open failed
- 802d984:	4b68      	ldr	r3, [pc, #416]	@ (802db28 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
- 802d986:	2202      	movs	r2, #2
- 802d988:	601a      	str	r2, [r3, #0]
+ 802d998:	4b68      	ldr	r3, [pc, #416]	@ (802db3c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
+ 802d99a:	2202      	movs	r2, #2
+ 802d99c:	601a      	str	r2, [r3, #0]
         return false;
- 802d98a:	2300      	movs	r3, #0
- 802d98c:	e0c7      	b.n	802db1e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
+ 802d99e:	2300      	movs	r3, #0
+ 802d9a0:	e0c7      	b.n	802db32 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
     }
     char filepath[32];
     uint32_t len = 0U;
- 802d98e:	2300      	movs	r3, #0
- 802d990:	667b      	str	r3, [r7, #100]	@ 0x64
+ 802d9a2:	2300      	movs	r3, #0
+ 802d9a4:	667b      	str	r3, [r7, #100]	@ 0x64
     while ((vpath[len] != '\0') && (len < 10U)) {
- 802d992:	e00c      	b.n	802d9ae <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x62>
+ 802d9a6:	e00c      	b.n	802d9c2 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x62>
         filepath[len] = vpath[len];
- 802d994:	6dba      	ldr	r2, [r7, #88]	@ 0x58
- 802d996:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802d998:	4413      	add	r3, r2
- 802d99a:	7819      	ldrb	r1, [r3, #0]
- 802d99c:	f107 0230 	add.w	r2, r7, #48	@ 0x30
- 802d9a0:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802d9a2:	4413      	add	r3, r2
- 802d9a4:	460a      	mov	r2, r1
- 802d9a6:	701a      	strb	r2, [r3, #0]
+ 802d9a8:	6dba      	ldr	r2, [r7, #88]	@ 0x58
+ 802d9aa:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802d9ac:	4413      	add	r3, r2
+ 802d9ae:	7819      	ldrb	r1, [r3, #0]
+ 802d9b0:	f107 0230 	add.w	r2, r7, #48	@ 0x30
+ 802d9b4:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802d9b6:	4413      	add	r3, r2
+ 802d9b8:	460a      	mov	r2, r1
+ 802d9ba:	701a      	strb	r2, [r3, #0]
         len++;
- 802d9a8:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802d9aa:	3301      	adds	r3, #1
- 802d9ac:	667b      	str	r3, [r7, #100]	@ 0x64
+ 802d9bc:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802d9be:	3301      	adds	r3, #1
+ 802d9c0:	667b      	str	r3, [r7, #100]	@ 0x64
     while ((vpath[len] != '\0') && (len < 10U)) {
- 802d9ae:	6dba      	ldr	r2, [r7, #88]	@ 0x58
- 802d9b0:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802d9b2:	4413      	add	r3, r2
- 802d9b4:	781b      	ldrb	r3, [r3, #0]
- 802d9b6:	2b00      	cmp	r3, #0
- 802d9b8:	d002      	beq.n	802d9c0 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x74>
- 802d9ba:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802d9bc:	2b09      	cmp	r3, #9
- 802d9be:	d9e9      	bls.n	802d994 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x48>
+ 802d9c2:	6dba      	ldr	r2, [r7, #88]	@ 0x58
+ 802d9c4:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802d9c6:	4413      	add	r3, r2
+ 802d9c8:	781b      	ldrb	r3, [r3, #0]
+ 802d9ca:	2b00      	cmp	r3, #0
+ 802d9cc:	d002      	beq.n	802d9d4 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x74>
+ 802d9ce:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802d9d0:	2b09      	cmp	r3, #9
+ 802d9d2:	d9e9      	bls.n	802d9a8 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x48>
     }
     if ((len > 0U) && (filepath[len - 1U] != '/')) {
- 802d9c0:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802d9c2:	2b00      	cmp	r3, #0
- 802d9c4:	d00f      	beq.n	802d9e6 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x9a>
- 802d9c6:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802d9c8:	3b01      	subs	r3, #1
- 802d9ca:	3368      	adds	r3, #104	@ 0x68
- 802d9cc:	443b      	add	r3, r7
- 802d9ce:	f813 3c38 	ldrb.w	r3, [r3, #-56]
- 802d9d2:	2b2f      	cmp	r3, #47	@ 0x2f
- 802d9d4:	d007      	beq.n	802d9e6 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x9a>
+ 802d9d4:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802d9d6:	2b00      	cmp	r3, #0
+ 802d9d8:	d00f      	beq.n	802d9fa <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x9a>
+ 802d9da:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802d9dc:	3b01      	subs	r3, #1
+ 802d9de:	3368      	adds	r3, #104	@ 0x68
+ 802d9e0:	443b      	add	r3, r7
+ 802d9e2:	f813 3c38 	ldrb.w	r3, [r3, #-56]
+ 802d9e6:	2b2f      	cmp	r3, #47	@ 0x2f
+ 802d9e8:	d007      	beq.n	802d9fa <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x9a>
         filepath[len++] = '/';
- 802d9d6:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802d9d8:	1c5a      	adds	r2, r3, #1
- 802d9da:	667a      	str	r2, [r7, #100]	@ 0x64
- 802d9dc:	3368      	adds	r3, #104	@ 0x68
- 802d9de:	443b      	add	r3, r7
- 802d9e0:	222f      	movs	r2, #47	@ 0x2f
- 802d9e2:	f803 2c38 	strb.w	r2, [r3, #-56]
+ 802d9ea:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802d9ec:	1c5a      	adds	r2, r3, #1
+ 802d9ee:	667a      	str	r2, [r7, #100]	@ 0x64
+ 802d9f0:	3368      	adds	r3, #104	@ 0x68
+ 802d9f2:	443b      	add	r3, r7
+ 802d9f4:	222f      	movs	r2, #47	@ 0x2f
+ 802d9f6:	f803 2c38 	strb.w	r2, [r3, #-56]
     }
     const char* filename = "MCTEST.TXT";
- 802d9e6:	4b51      	ldr	r3, [pc, #324]	@ (802db2c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e0>)
- 802d9e8:	657b      	str	r3, [r7, #84]	@ 0x54
+ 802d9fa:	4b51      	ldr	r3, [pc, #324]	@ (802db40 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e0>)
+ 802d9fc:	657b      	str	r3, [r7, #84]	@ 0x54
     uint32_t fi = 0U;
- 802d9ea:	2300      	movs	r3, #0
- 802d9ec:	663b      	str	r3, [r7, #96]	@ 0x60
+ 802d9fe:	2300      	movs	r3, #0
+ 802da00:	663b      	str	r3, [r7, #96]	@ 0x60
     while ((filename[fi] != '\0') && (len < (sizeof(filepath) - 1U))) {
- 802d9ee:	e00d      	b.n	802da0c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0xc0>
+ 802da02:	e00d      	b.n	802da20 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0xc0>
         filepath[len++] = filename[fi++];
- 802d9f0:	6d7a      	ldr	r2, [r7, #84]	@ 0x54
- 802d9f2:	6e3b      	ldr	r3, [r7, #96]	@ 0x60
- 802d9f4:	1c59      	adds	r1, r3, #1
- 802d9f6:	6639      	str	r1, [r7, #96]	@ 0x60
- 802d9f8:	4413      	add	r3, r2
- 802d9fa:	7819      	ldrb	r1, [r3, #0]
- 802d9fc:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802d9fe:	1c5a      	adds	r2, r3, #1
- 802da00:	667a      	str	r2, [r7, #100]	@ 0x64
- 802da02:	3368      	adds	r3, #104	@ 0x68
- 802da04:	443b      	add	r3, r7
- 802da06:	460a      	mov	r2, r1
- 802da08:	f803 2c38 	strb.w	r2, [r3, #-56]
+ 802da04:	6d7a      	ldr	r2, [r7, #84]	@ 0x54
+ 802da06:	6e3b      	ldr	r3, [r7, #96]	@ 0x60
+ 802da08:	1c59      	adds	r1, r3, #1
+ 802da0a:	6639      	str	r1, [r7, #96]	@ 0x60
+ 802da0c:	4413      	add	r3, r2
+ 802da0e:	7819      	ldrb	r1, [r3, #0]
+ 802da10:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802da12:	1c5a      	adds	r2, r3, #1
+ 802da14:	667a      	str	r2, [r7, #100]	@ 0x64
+ 802da16:	3368      	adds	r3, #104	@ 0x68
+ 802da18:	443b      	add	r3, r7
+ 802da1a:	460a      	mov	r2, r1
+ 802da1c:	f803 2c38 	strb.w	r2, [r3, #-56]
     while ((filename[fi] != '\0') && (len < (sizeof(filepath) - 1U))) {
- 802da0c:	6d7a      	ldr	r2, [r7, #84]	@ 0x54
- 802da0e:	6e3b      	ldr	r3, [r7, #96]	@ 0x60
- 802da10:	4413      	add	r3, r2
- 802da12:	781b      	ldrb	r3, [r3, #0]
- 802da14:	2b00      	cmp	r3, #0
- 802da16:	d002      	beq.n	802da1e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0xd2>
- 802da18:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802da1a:	2b1e      	cmp	r3, #30
- 802da1c:	d9e8      	bls.n	802d9f0 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0xa4>
+ 802da20:	6d7a      	ldr	r2, [r7, #84]	@ 0x54
+ 802da22:	6e3b      	ldr	r3, [r7, #96]	@ 0x60
+ 802da24:	4413      	add	r3, r2
+ 802da26:	781b      	ldrb	r3, [r3, #0]
+ 802da28:	2b00      	cmp	r3, #0
+ 802da2a:	d002      	beq.n	802da32 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0xd2>
+ 802da2c:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802da2e:	2b1e      	cmp	r3, #30
+ 802da30:	d9e8      	bls.n	802da04 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0xa4>
     }
     filepath[len] = '\0';
- 802da1e:	f107 0230 	add.w	r2, r7, #48	@ 0x30
- 802da22:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
- 802da24:	4413      	add	r3, r2
- 802da26:	2200      	movs	r2, #0
- 802da28:	701a      	strb	r2, [r3, #0]
+ 802da32:	f107 0230 	add.w	r2, r7, #48	@ 0x30
+ 802da36:	6e7b      	ldr	r3, [r7, #100]	@ 0x64
+ 802da38:	4413      	add	r3, r2
+ 802da3a:	2200      	movs	r2, #0
+ 802da3c:	701a      	strb	r2, [r3, #0]
 
     FRESULT res = f_open(&g_file_obj, filepath, FA_CREATE_ALWAYS | FA_WRITE | FA_READ);
- 802da2a:	f107 0330 	add.w	r3, r7, #48	@ 0x30
- 802da2e:	220b      	movs	r2, #11
- 802da30:	4619      	mov	r1, r3
- 802da32:	483f      	ldr	r0, [pc, #252]	@ (802db30 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
- 802da34:	f7fc fba4 	bl	802a180 <f_open>
- 802da38:	4603      	mov	r3, r0
- 802da3a:	f887 3053 	strb.w	r3, [r7, #83]	@ 0x53
+ 802da3e:	f107 0330 	add.w	r3, r7, #48	@ 0x30
+ 802da42:	220b      	movs	r2, #11
+ 802da44:	4619      	mov	r1, r3
+ 802da46:	483f      	ldr	r0, [pc, #252]	@ (802db44 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
+ 802da48:	f7fc fb9a 	bl	802a180 <f_open>
+ 802da4c:	4603      	mov	r3, r0
+ 802da4e:	f887 3053 	strb.w	r3, [r7, #83]	@ 0x53
     if (res != FR_OK) {
- 802da3e:	f897 3053 	ldrb.w	r3, [r7, #83]	@ 0x53
- 802da42:	2b00      	cmp	r3, #0
- 802da44:	d004      	beq.n	802da50 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x104>
+ 802da52:	f897 3053 	ldrb.w	r3, [r7, #83]	@ 0x53
+ 802da56:	2b00      	cmp	r3, #0
+ 802da58:	d004      	beq.n	802da64 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x104>
         mc_dbg_519_fs_write_res = 2U;  // open failed
- 802da46:	4b38      	ldr	r3, [pc, #224]	@ (802db28 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
- 802da48:	2202      	movs	r2, #2
- 802da4a:	601a      	str	r2, [r3, #0]
+ 802da5a:	4b38      	ldr	r3, [pc, #224]	@ (802db3c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
+ 802da5c:	2202      	movs	r2, #2
+ 802da5e:	601a      	str	r2, [r3, #0]
         return false;
- 802da4c:	2300      	movs	r3, #0
- 802da4e:	e066      	b.n	802db1e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
+ 802da60:	2300      	movs	r3, #0
+ 802da62:	e066      	b.n	802db32 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
     }
     const char test_data[16] = "MakerCore SD OK";
- 802da50:	4b38      	ldr	r3, [pc, #224]	@ (802db34 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e8>)
- 802da52:	f107 0420 	add.w	r4, r7, #32
- 802da56:	cb0f      	ldmia	r3, {r0, r1, r2, r3}
- 802da58:	e884 000f 	stmia.w	r4, {r0, r1, r2, r3}
+ 802da64:	4b38      	ldr	r3, [pc, #224]	@ (802db48 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e8>)
+ 802da66:	f107 0420 	add.w	r4, r7, #32
+ 802da6a:	cb0f      	ldmia	r3, {r0, r1, r2, r3}
+ 802da6c:	e884 000f 	stmia.w	r4, {r0, r1, r2, r3}
     UINT bw = 0U;
- 802da5c:	2300      	movs	r3, #0
- 802da5e:	61fb      	str	r3, [r7, #28]
+ 802da70:	2300      	movs	r3, #0
+ 802da72:	61fb      	str	r3, [r7, #28]
     res = f_write(&g_file_obj, test_data, 16U, &bw);
- 802da60:	f107 031c 	add.w	r3, r7, #28
- 802da64:	f107 0120 	add.w	r1, r7, #32
- 802da68:	2210      	movs	r2, #16
- 802da6a:	4831      	ldr	r0, [pc, #196]	@ (802db30 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
- 802da6c:	f7fc fe81 	bl	802a772 <f_write>
- 802da70:	4603      	mov	r3, r0
- 802da72:	f887 3053 	strb.w	r3, [r7, #83]	@ 0x53
+ 802da74:	f107 031c 	add.w	r3, r7, #28
+ 802da78:	f107 0120 	add.w	r1, r7, #32
+ 802da7c:	2210      	movs	r2, #16
+ 802da7e:	4831      	ldr	r0, [pc, #196]	@ (802db44 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
+ 802da80:	f7fc fe77 	bl	802a772 <f_write>
+ 802da84:	4603      	mov	r3, r0
+ 802da86:	f887 3053 	strb.w	r3, [r7, #83]	@ 0x53
     if ((res != FR_OK) || (bw != 16U)) {
- 802da76:	f897 3053 	ldrb.w	r3, [r7, #83]	@ 0x53
- 802da7a:	2b00      	cmp	r3, #0
- 802da7c:	d102      	bne.n	802da84 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x138>
- 802da7e:	69fb      	ldr	r3, [r7, #28]
- 802da80:	2b10      	cmp	r3, #16
- 802da82:	d007      	beq.n	802da94 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x148>
+ 802da8a:	f897 3053 	ldrb.w	r3, [r7, #83]	@ 0x53
+ 802da8e:	2b00      	cmp	r3, #0
+ 802da90:	d102      	bne.n	802da98 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x138>
+ 802da92:	69fb      	ldr	r3, [r7, #28]
+ 802da94:	2b10      	cmp	r3, #16
+ 802da96:	d007      	beq.n	802daa8 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x148>
         (void)f_close(&g_file_obj);
- 802da84:	482a      	ldr	r0, [pc, #168]	@ (802db30 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
- 802da86:	f7fd f867 	bl	802ab58 <f_close>
+ 802da98:	482a      	ldr	r0, [pc, #168]	@ (802db44 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
+ 802da9a:	f7fd f85d 	bl	802ab58 <f_close>
         mc_dbg_519_fs_write_res = 3U;  // write failed
- 802da8a:	4b27      	ldr	r3, [pc, #156]	@ (802db28 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
- 802da8c:	2203      	movs	r2, #3
- 802da8e:	601a      	str	r2, [r3, #0]
+ 802da9e:	4b27      	ldr	r3, [pc, #156]	@ (802db3c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
+ 802daa0:	2203      	movs	r2, #3
+ 802daa2:	601a      	str	r2, [r3, #0]
         return false;
- 802da90:	2300      	movs	r3, #0
- 802da92:	e044      	b.n	802db1e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
+ 802daa4:	2300      	movs	r3, #0
+ 802daa6:	e044      	b.n	802db32 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
     }
     (void)f_lseek(&g_file_obj, 0U);
- 802da94:	2100      	movs	r1, #0
- 802da96:	4826      	ldr	r0, [pc, #152]	@ (802db30 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
- 802da98:	f7fd f888 	bl	802abac <f_lseek>
+ 802daa8:	2100      	movs	r1, #0
+ 802daaa:	4826      	ldr	r0, [pc, #152]	@ (802db44 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
+ 802daac:	f7fd f87e 	bl	802abac <f_lseek>
     char read_buf[16] = {0};
- 802da9c:	f107 030c 	add.w	r3, r7, #12
- 802daa0:	2200      	movs	r2, #0
- 802daa2:	601a      	str	r2, [r3, #0]
- 802daa4:	605a      	str	r2, [r3, #4]
- 802daa6:	609a      	str	r2, [r3, #8]
- 802daa8:	60da      	str	r2, [r3, #12]
+ 802dab0:	f107 030c 	add.w	r3, r7, #12
+ 802dab4:	2200      	movs	r2, #0
+ 802dab6:	601a      	str	r2, [r3, #0]
+ 802dab8:	605a      	str	r2, [r3, #4]
+ 802daba:	609a      	str	r2, [r3, #8]
+ 802dabc:	60da      	str	r2, [r3, #12]
     UINT br = 0U;
- 802daaa:	2300      	movs	r3, #0
- 802daac:	60bb      	str	r3, [r7, #8]
+ 802dabe:	2300      	movs	r3, #0
+ 802dac0:	60bb      	str	r3, [r7, #8]
     res = f_read(&g_file_obj, read_buf, 16U, &br);
- 802daae:	f107 0308 	add.w	r3, r7, #8
- 802dab2:	f107 010c 	add.w	r1, r7, #12
- 802dab6:	2210      	movs	r2, #16
- 802dab8:	481d      	ldr	r0, [pc, #116]	@ (802db30 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
- 802daba:	f7fc fd1b 	bl	802a4f4 <f_read>
- 802dabe:	4603      	mov	r3, r0
- 802dac0:	f887 3053 	strb.w	r3, [r7, #83]	@ 0x53
+ 802dac2:	f107 0308 	add.w	r3, r7, #8
+ 802dac6:	f107 010c 	add.w	r1, r7, #12
+ 802daca:	2210      	movs	r2, #16
+ 802dacc:	481d      	ldr	r0, [pc, #116]	@ (802db44 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
+ 802dace:	f7fc fd11 	bl	802a4f4 <f_read>
+ 802dad2:	4603      	mov	r3, r0
+ 802dad4:	f887 3053 	strb.w	r3, [r7, #83]	@ 0x53
     (void)f_close(&g_file_obj);
- 802dac4:	481a      	ldr	r0, [pc, #104]	@ (802db30 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
- 802dac6:	f7fd f847 	bl	802ab58 <f_close>
+ 802dad8:	481a      	ldr	r0, [pc, #104]	@ (802db44 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1e4>)
+ 802dada:	f7fd f83d 	bl	802ab58 <f_close>
     if ((res != FR_OK) || (br != 16U)) {
- 802daca:	f897 3053 	ldrb.w	r3, [r7, #83]	@ 0x53
- 802dace:	2b00      	cmp	r3, #0
- 802dad0:	d102      	bne.n	802dad8 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x18c>
- 802dad2:	68bb      	ldr	r3, [r7, #8]
- 802dad4:	2b10      	cmp	r3, #16
- 802dad6:	d004      	beq.n	802dae2 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x196>
+ 802dade:	f897 3053 	ldrb.w	r3, [r7, #83]	@ 0x53
+ 802dae2:	2b00      	cmp	r3, #0
+ 802dae4:	d102      	bne.n	802daec <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x18c>
+ 802dae6:	68bb      	ldr	r3, [r7, #8]
+ 802dae8:	2b10      	cmp	r3, #16
+ 802daea:	d004      	beq.n	802daf6 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x196>
         mc_dbg_519_fs_write_res = 3U;  // read failed
- 802dad8:	4b13      	ldr	r3, [pc, #76]	@ (802db28 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
- 802dada:	2203      	movs	r2, #3
- 802dadc:	601a      	str	r2, [r3, #0]
+ 802daec:	4b13      	ldr	r3, [pc, #76]	@ (802db3c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
+ 802daee:	2203      	movs	r2, #3
+ 802daf0:	601a      	str	r2, [r3, #0]
         return false;
- 802dade:	2300      	movs	r3, #0
- 802dae0:	e01d      	b.n	802db1e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
+ 802daf2:	2300      	movs	r3, #0
+ 802daf4:	e01d      	b.n	802db32 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
     }
     for (int i = 0; i < 16; ++i) {
- 802dae2:	2300      	movs	r3, #0
- 802dae4:	65fb      	str	r3, [r7, #92]	@ 0x5c
- 802dae6:	e013      	b.n	802db10 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1c4>
+ 802daf6:	2300      	movs	r3, #0
+ 802daf8:	65fb      	str	r3, [r7, #92]	@ 0x5c
+ 802dafa:	e013      	b.n	802db24 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1c4>
         if (read_buf[i] != test_data[i]) {
- 802dae8:	f107 020c 	add.w	r2, r7, #12
- 802daec:	6dfb      	ldr	r3, [r7, #92]	@ 0x5c
- 802daee:	4413      	add	r3, r2
- 802daf0:	781a      	ldrb	r2, [r3, #0]
- 802daf2:	f107 0120 	add.w	r1, r7, #32
- 802daf6:	6dfb      	ldr	r3, [r7, #92]	@ 0x5c
- 802daf8:	440b      	add	r3, r1
- 802dafa:	781b      	ldrb	r3, [r3, #0]
- 802dafc:	429a      	cmp	r2, r3
- 802dafe:	d004      	beq.n	802db0a <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1be>
-            mc_dbg_519_fs_write_res = 4U;  // compare failed
- 802db00:	4b09      	ldr	r3, [pc, #36]	@ (802db28 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
- 802db02:	2204      	movs	r2, #4
- 802db04:	601a      	str	r2, [r3, #0]
-            return false;
- 802db06:	2300      	movs	r3, #0
- 802db08:	e009      	b.n	802db1e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
-    for (int i = 0; i < 16; ++i) {
+ 802dafc:	f107 020c 	add.w	r2, r7, #12
+ 802db00:	6dfb      	ldr	r3, [r7, #92]	@ 0x5c
+ 802db02:	4413      	add	r3, r2
+ 802db04:	781a      	ldrb	r2, [r3, #0]
+ 802db06:	f107 0120 	add.w	r1, r7, #32
  802db0a:	6dfb      	ldr	r3, [r7, #92]	@ 0x5c
- 802db0c:	3301      	adds	r3, #1
- 802db0e:	65fb      	str	r3, [r7, #92]	@ 0x5c
- 802db10:	6dfb      	ldr	r3, [r7, #92]	@ 0x5c
- 802db12:	2b0f      	cmp	r3, #15
- 802db14:	dde8      	ble.n	802dae8 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x19c>
+ 802db0c:	440b      	add	r3, r1
+ 802db0e:	781b      	ldrb	r3, [r3, #0]
+ 802db10:	429a      	cmp	r2, r3
+ 802db12:	d004      	beq.n	802db1e <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1be>
+            mc_dbg_519_fs_write_res = 4U;  // compare failed
+ 802db14:	4b09      	ldr	r3, [pc, #36]	@ (802db3c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
+ 802db16:	2204      	movs	r2, #4
+ 802db18:	601a      	str	r2, [r3, #0]
+            return false;
+ 802db1a:	2300      	movs	r3, #0
+ 802db1c:	e009      	b.n	802db32 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1d2>
+    for (int i = 0; i < 16; ++i) {
+ 802db1e:	6dfb      	ldr	r3, [r7, #92]	@ 0x5c
+ 802db20:	3301      	adds	r3, #1
+ 802db22:	65fb      	str	r3, [r7, #92]	@ 0x5c
+ 802db24:	6dfb      	ldr	r3, [r7, #92]	@ 0x5c
+ 802db26:	2b0f      	cmp	r3, #15
+ 802db28:	dde8      	ble.n	802dafc <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x19c>
         }
     }
     mc_dbg_519_fs_write_res = 1U;  // success
- 802db16:	4b04      	ldr	r3, [pc, #16]	@ (802db28 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
- 802db18:	2201      	movs	r2, #1
- 802db1a:	601a      	str	r2, [r3, #0]
+ 802db2a:	4b04      	ldr	r3, [pc, #16]	@ (802db3c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE+0x1dc>)
+ 802db2c:	2201      	movs	r2, #1
+ 802db2e:	601a      	str	r2, [r3, #0]
     return true;
- 802db1c:	2301      	movs	r3, #1
+ 802db30:	2301      	movs	r3, #1
 }
- 802db1e:	4618      	mov	r0, r3
- 802db20:	376c      	adds	r7, #108	@ 0x6c
- 802db22:	46bd      	mov	sp, r7
- 802db24:	bd90      	pop	{r4, r7, pc}
- 802db26:	bf00      	nop
- 802db28:	20008f08 	.word	0x20008f08
- 802db2c:	08045a70 	.word	0x08045a70
- 802db30:	200093ac 	.word	0x200093ac
- 802db34:	08045a7c 	.word	0x08045a7c
+ 802db32:	4618      	mov	r0, r3
+ 802db34:	376c      	adds	r7, #108	@ 0x6c
+ 802db36:	46bd      	mov	sp, r7
+ 802db38:	bd90      	pop	{r4, r7, pc}
+ 802db3a:	bf00      	nop
+ 802db3c:	20008f08 	.word	0x20008f08
+ 802db40:	08045a70 	.word	0x08045a70
+ 802db44:	200093ac 	.word	0x200093ac
+ 802db48:	08045a7c 	.word	0x08045a7c
 
-0802db38 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE>:
+0802db4c <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE>:
 
 uint32_t mc_fs_free_mb(FsVolume v) {
- 802db38:	e92d 4fb0 	stmdb	sp!, {r4, r5, r7, r8, r9, sl, fp, lr}
- 802db3c:	b08a      	sub	sp, #40	@ 0x28
- 802db3e:	af00      	add	r7, sp, #0
- 802db40:	4603      	mov	r3, r0
- 802db42:	71fb      	strb	r3, [r7, #7]
+ 802db4c:	e92d 4fb0 	stmdb	sp!, {r4, r5, r7, r8, r9, sl, fp, lr}
+ 802db50:	b08a      	sub	sp, #40	@ 0x28
+ 802db52:	af00      	add	r7, sp, #0
+ 802db54:	4603      	mov	r3, r0
+ 802db56:	71fb      	strb	r3, [r7, #7]
     if (!mc_fs_is_mounted(v)) { return 0U; }
- 802db44:	79fb      	ldrb	r3, [r7, #7]
- 802db46:	4618      	mov	r0, r3
- 802db48:	f7ff fdec 	bl	802d724 <_ZN2mc16mc_fs_is_mountedENS_8FsVolumeE>
- 802db4c:	4603      	mov	r3, r0
- 802db4e:	f083 0301 	eor.w	r3, r3, #1
- 802db52:	b2db      	uxtb	r3, r3
- 802db54:	2b00      	cmp	r3, #0
- 802db56:	d001      	beq.n	802db5c <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0x24>
- 802db58:	2300      	movs	r3, #0
- 802db5a:	e04b      	b.n	802dbf4 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xbc>
+ 802db58:	79fb      	ldrb	r3, [r7, #7]
+ 802db5a:	4618      	mov	r0, r3
+ 802db5c:	f7ff fde2 	bl	802d724 <_ZN2mc16mc_fs_is_mountedENS_8FsVolumeE>
+ 802db60:	4603      	mov	r3, r0
+ 802db62:	f083 0301 	eor.w	r3, r3, #1
+ 802db66:	b2db      	uxtb	r3, r3
+ 802db68:	2b00      	cmp	r3, #0
+ 802db6a:	d001      	beq.n	802db70 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0x24>
+ 802db6c:	2300      	movs	r3, #0
+ 802db6e:	e04b      	b.n	802dc08 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xbc>
     FATFS* fs_ptr = nullptr;
- 802db5c:	2300      	movs	r3, #0
- 802db5e:	613b      	str	r3, [r7, #16]
+ 802db70:	2300      	movs	r3, #0
+ 802db72:	613b      	str	r3, [r7, #16]
     DWORD fre_clust = 0;
- 802db60:	2300      	movs	r3, #0
- 802db62:	60fb      	str	r3, [r7, #12]
+ 802db74:	2300      	movs	r3, #0
+ 802db76:	60fb      	str	r3, [r7, #12]
     const char* path = get_volume_path(v);
- 802db64:	79fb      	ldrb	r3, [r7, #7]
- 802db66:	4618      	mov	r0, r3
- 802db68:	f7ff fd20 	bl	802d5ac <_ZN2mc12_GLOBAL__N_115get_volume_pathENS_8FsVolumeE>
- 802db6c:	6278      	str	r0, [r7, #36]	@ 0x24
+ 802db78:	79fb      	ldrb	r3, [r7, #7]
+ 802db7a:	4618      	mov	r0, r3
+ 802db7c:	f7ff fd16 	bl	802d5ac <_ZN2mc12_GLOBAL__N_115get_volume_pathENS_8FsVolumeE>
+ 802db80:	6278      	str	r0, [r7, #36]	@ 0x24
     FRESULT res = f_getfree(path, &fre_clust, &fs_ptr);
- 802db6e:	f107 0210 	add.w	r2, r7, #16
- 802db72:	f107 030c 	add.w	r3, r7, #12
- 802db76:	4619      	mov	r1, r3
- 802db78:	6a78      	ldr	r0, [r7, #36]	@ 0x24
- 802db7a:	f7fd faf6 	bl	802b16a <f_getfree>
- 802db7e:	4603      	mov	r3, r0
- 802db80:	f887 3023 	strb.w	r3, [r7, #35]	@ 0x23
+ 802db82:	f107 0210 	add.w	r2, r7, #16
+ 802db86:	f107 030c 	add.w	r3, r7, #12
+ 802db8a:	4619      	mov	r1, r3
+ 802db8c:	6a78      	ldr	r0, [r7, #36]	@ 0x24
+ 802db8e:	f7fd faec 	bl	802b16a <f_getfree>
+ 802db92:	4603      	mov	r3, r0
+ 802db94:	f887 3023 	strb.w	r3, [r7, #35]	@ 0x23
     if ((res == FR_OK) && (fs_ptr != nullptr)) {
- 802db84:	f897 3023 	ldrb.w	r3, [r7, #35]	@ 0x23
- 802db88:	2b00      	cmp	r3, #0
- 802db8a:	d132      	bne.n	802dbf2 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xba>
- 802db8c:	693b      	ldr	r3, [r7, #16]
- 802db8e:	2b00      	cmp	r3, #0
- 802db90:	d02f      	beq.n	802dbf2 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xba>
+ 802db98:	f897 3023 	ldrb.w	r3, [r7, #35]	@ 0x23
+ 802db9c:	2b00      	cmp	r3, #0
+ 802db9e:	d132      	bne.n	802dc06 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xba>
+ 802dba0:	693b      	ldr	r3, [r7, #16]
+ 802dba2:	2b00      	cmp	r3, #0
+ 802dba4:	d02f      	beq.n	802dc06 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xba>
         const uint64_t fre_sec = static_cast<uint64_t>(fre_clust) * static_cast<uint64_t>(fs_ptr->csize);
- 802db92:	68fb      	ldr	r3, [r7, #12]
- 802db94:	2200      	movs	r2, #0
- 802db96:	469a      	mov	sl, r3
- 802db98:	4693      	mov	fp, r2
- 802db9a:	693b      	ldr	r3, [r7, #16]
- 802db9c:	895b      	ldrh	r3, [r3, #10]
- 802db9e:	b29b      	uxth	r3, r3
- 802dba0:	2200      	movs	r2, #0
- 802dba2:	4698      	mov	r8, r3
- 802dba4:	4691      	mov	r9, r2
- 802dba6:	fb08 f20b 	mul.w	r2, r8, fp
- 802dbaa:	fb0a f309 	mul.w	r3, sl, r9
- 802dbae:	4413      	add	r3, r2
- 802dbb0:	fbaa 4508 	umull	r4, r5, sl, r8
- 802dbb4:	442b      	add	r3, r5
- 802dbb6:	461d      	mov	r5, r3
- 802dbb8:	e9c7 4506 	strd	r4, r5, [r7, #24]
- 802dbbc:	e9c7 4506 	strd	r4, r5, [r7, #24]
+ 802dba6:	68fb      	ldr	r3, [r7, #12]
+ 802dba8:	2200      	movs	r2, #0
+ 802dbaa:	469a      	mov	sl, r3
+ 802dbac:	4693      	mov	fp, r2
+ 802dbae:	693b      	ldr	r3, [r7, #16]
+ 802dbb0:	895b      	ldrh	r3, [r3, #10]
+ 802dbb2:	b29b      	uxth	r3, r3
+ 802dbb4:	2200      	movs	r2, #0
+ 802dbb6:	4698      	mov	r8, r3
+ 802dbb8:	4691      	mov	r9, r2
+ 802dbba:	fb08 f20b 	mul.w	r2, r8, fp
+ 802dbbe:	fb0a f309 	mul.w	r3, sl, r9
+ 802dbc2:	4413      	add	r3, r2
+ 802dbc4:	fbaa 4508 	umull	r4, r5, sl, r8
+ 802dbc8:	442b      	add	r3, r5
+ 802dbca:	461d      	mov	r5, r3
+ 802dbcc:	e9c7 4506 	strd	r4, r5, [r7, #24]
+ 802dbd0:	e9c7 4506 	strd	r4, r5, [r7, #24]
         const uint32_t free_mb = static_cast<uint32_t>((fre_sec * 512ULL) / (1024ULL * 1024ULL));
- 802dbc0:	e9d7 0106 	ldrd	r0, r1, [r7, #24]
- 802dbc4:	f04f 0200 	mov.w	r2, #0
- 802dbc8:	f04f 0300 	mov.w	r3, #0
- 802dbcc:	024b      	lsls	r3, r1, #9
- 802dbce:	ea43 53d0 	orr.w	r3, r3, r0, lsr #23
- 802dbd2:	0242      	lsls	r2, r0, #9
- 802dbd4:	f04f 0000 	mov.w	r0, #0
- 802dbd8:	f04f 0100 	mov.w	r1, #0
- 802dbdc:	0d10      	lsrs	r0, r2, #20
- 802dbde:	ea40 3003 	orr.w	r0, r0, r3, lsl #12
- 802dbe2:	0d19      	lsrs	r1, r3, #20
- 802dbe4:	4603      	mov	r3, r0
- 802dbe6:	617b      	str	r3, [r7, #20]
+ 802dbd4:	e9d7 0106 	ldrd	r0, r1, [r7, #24]
+ 802dbd8:	f04f 0200 	mov.w	r2, #0
+ 802dbdc:	f04f 0300 	mov.w	r3, #0
+ 802dbe0:	024b      	lsls	r3, r1, #9
+ 802dbe2:	ea43 53d0 	orr.w	r3, r3, r0, lsr #23
+ 802dbe6:	0242      	lsls	r2, r0, #9
+ 802dbe8:	f04f 0000 	mov.w	r0, #0
+ 802dbec:	f04f 0100 	mov.w	r1, #0
+ 802dbf0:	0d10      	lsrs	r0, r2, #20
+ 802dbf2:	ea40 3003 	orr.w	r0, r0, r3, lsl #12
+ 802dbf6:	0d19      	lsrs	r1, r3, #20
+ 802dbf8:	4603      	mov	r3, r0
+ 802dbfa:	617b      	str	r3, [r7, #20]
         mc_dbg_520_fs_free_mb = free_mb;
- 802dbe8:	4a05      	ldr	r2, [pc, #20]	@ (802dc00 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xc8>)
- 802dbea:	697b      	ldr	r3, [r7, #20]
- 802dbec:	6013      	str	r3, [r2, #0]
+ 802dbfc:	4a05      	ldr	r2, [pc, #20]	@ (802dc14 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xc8>)
+ 802dbfe:	697b      	ldr	r3, [r7, #20]
+ 802dc00:	6013      	str	r3, [r2, #0]
         return free_mb;
- 802dbee:	697b      	ldr	r3, [r7, #20]
- 802dbf0:	e000      	b.n	802dbf4 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xbc>
+ 802dc02:	697b      	ldr	r3, [r7, #20]
+ 802dc04:	e000      	b.n	802dc08 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE+0xbc>
     }
     return 0U;
- 802dbf2:	2300      	movs	r3, #0
+ 802dc06:	2300      	movs	r3, #0
 }
- 802dbf4:	4618      	mov	r0, r3
- 802dbf6:	3728      	adds	r7, #40	@ 0x28
- 802dbf8:	46bd      	mov	sp, r7
- 802dbfa:	e8bd 8fb0 	ldmia.w	sp!, {r4, r5, r7, r8, r9, sl, fp, pc}
- 802dbfe:	bf00      	nop
- 802dc00:	20008f0c 	.word	0x20008f0c
+ 802dc08:	4618      	mov	r0, r3
+ 802dc0a:	3728      	adds	r7, #40	@ 0x28
+ 802dc0c:	46bd      	mov	sp, r7
+ 802dc0e:	e8bd 8fb0 	ldmia.w	sp!, {r4, r5, r7, r8, r9, sl, fp, pc}
+ 802dc12:	bf00      	nop
+ 802dc14:	20008f0c 	.word	0x20008f0c
 
-0802dc04 <_ZN2mc10mc_fs_pollEv>:
+0802dc18 <_ZN2mc10mc_fs_pollEv>:
 
 void mc_fs_poll() {
- 802dc04:	b580      	push	{r7, lr}
- 802dc06:	b094      	sub	sp, #80	@ 0x50
- 802dc08:	af00      	add	r7, sp, #0
+ 802dc18:	b580      	push	{r7, lr}
+ 802dc1a:	b092      	sub	sp, #72	@ 0x48
+ 802dc1c:	af00      	add	r7, sp, #0
     // مانت و ان‌مانت خودکار بر اساس وضعیت کارت SD
     if (mc_sd_hw_ready()) {
- 802dc0a:	f000 fd0b 	bl	802e624 <_ZN2mc14mc_sd_hw_readyEv>
- 802dc0e:	4603      	mov	r3, r0
- 802dc10:	2b00      	cmp	r3, #0
- 802dc12:	d00a      	beq.n	802dc2a <_ZN2mc10mc_fs_pollEv+0x26>
+ 802dc1e:	f000 fd01 	bl	802e624 <_ZN2mc14mc_sd_hw_readyEv>
+ 802dc22:	4603      	mov	r3, r0
+ 802dc24:	2b00      	cmp	r3, #0
+ 802dc26:	d00a      	beq.n	802dc3e <_ZN2mc10mc_fs_pollEv+0x26>
         if (!g_sd_mounted) {
- 802dc14:	4b42      	ldr	r3, [pc, #264]	@ (802dd20 <_ZN2mc10mc_fs_pollEv+0x11c>)
- 802dc16:	781b      	ldrb	r3, [r3, #0]
- 802dc18:	f083 0301 	eor.w	r3, r3, #1
- 802dc1c:	b2db      	uxtb	r3, r3
- 802dc1e:	2b00      	cmp	r3, #0
- 802dc20:	d00a      	beq.n	802dc38 <_ZN2mc10mc_fs_pollEv+0x34>
+ 802dc28:	4b3e      	ldr	r3, [pc, #248]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x10c>)
+ 802dc2a:	781b      	ldrb	r3, [r3, #0]
+ 802dc2c:	f083 0301 	eor.w	r3, r3, #1
+ 802dc30:	b2db      	uxtb	r3, r3
+ 802dc32:	2b00      	cmp	r3, #0
+ 802dc34:	d00a      	beq.n	802dc4c <_ZN2mc10mc_fs_pollEv+0x34>
             (void)mc_fs_mount(FsVolume::Sd);
- 802dc22:	2000      	movs	r0, #0
- 802dc24:	f7ff fcd8 	bl	802d5d8 <_ZN2mc11mc_fs_mountENS_8FsVolumeE>
- 802dc28:	e006      	b.n	802dc38 <_ZN2mc10mc_fs_pollEv+0x34>
+ 802dc36:	2000      	movs	r0, #0
+ 802dc38:	f7ff fcce 	bl	802d5d8 <_ZN2mc11mc_fs_mountENS_8FsVolumeE>
+ 802dc3c:	e006      	b.n	802dc4c <_ZN2mc10mc_fs_pollEv+0x34>
         }
     } else {
         if (g_sd_mounted) {
- 802dc2a:	4b3d      	ldr	r3, [pc, #244]	@ (802dd20 <_ZN2mc10mc_fs_pollEv+0x11c>)
- 802dc2c:	781b      	ldrb	r3, [r3, #0]
- 802dc2e:	2b00      	cmp	r3, #0
- 802dc30:	d002      	beq.n	802dc38 <_ZN2mc10mc_fs_pollEv+0x34>
+ 802dc3e:	4b39      	ldr	r3, [pc, #228]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x10c>)
+ 802dc40:	781b      	ldrb	r3, [r3, #0]
+ 802dc42:	2b00      	cmp	r3, #0
+ 802dc44:	d002      	beq.n	802dc4c <_ZN2mc10mc_fs_pollEv+0x34>
             mc_fs_unmount(FsVolume::Sd);
- 802dc32:	2000      	movs	r0, #0
- 802dc34:	f7ff fd38 	bl	802d6a8 <_ZN2mc13mc_fs_unmountENS_8FsVolumeE>
+ 802dc46:	2000      	movs	r0, #0
+ 802dc48:	f7ff fd2e 	bl	802d6a8 <_ZN2mc13mc_fs_unmountENS_8FsVolumeE>
         }
     }
 
     // درخواست‌های دیباگ
     if (mc_dbg_518_fs_req == 1U) {
- 802dc38:	4b3a      	ldr	r3, [pc, #232]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dc3a:	681b      	ldr	r3, [r3, #0]
- 802dc3c:	2b01      	cmp	r3, #1
- 802dc3e:	bf0c      	ite	eq
- 802dc40:	2301      	moveq	r3, #1
- 802dc42:	2300      	movne	r3, #0
- 802dc44:	b2db      	uxtb	r3, r3
- 802dc46:	2b00      	cmp	r3, #0
- 802dc48:	d006      	beq.n	802dc58 <_ZN2mc10mc_fs_pollEv+0x54>
+ 802dc4c:	4b36      	ldr	r3, [pc, #216]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dc4e:	681b      	ldr	r3, [r3, #0]
+ 802dc50:	2b01      	cmp	r3, #1
+ 802dc52:	bf0c      	ite	eq
+ 802dc54:	2301      	moveq	r3, #1
+ 802dc56:	2300      	movne	r3, #0
+ 802dc58:	b2db      	uxtb	r3, r3
+ 802dc5a:	2b00      	cmp	r3, #0
+ 802dc5c:	d006      	beq.n	802dc6c <_ZN2mc10mc_fs_pollEv+0x54>
         mc_dbg_518_fs_req = 0U;
- 802dc4a:	4b36      	ldr	r3, [pc, #216]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dc4c:	2200      	movs	r2, #0
- 802dc4e:	601a      	str	r2, [r3, #0]
+ 802dc5e:	4b32      	ldr	r3, [pc, #200]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dc60:	2200      	movs	r2, #0
+ 802dc62:	601a      	str	r2, [r3, #0]
         (void)mc_fs_mount(FsVolume::Sd);
- 802dc50:	2000      	movs	r0, #0
- 802dc52:	f7ff fcc1 	bl	802d5d8 <_ZN2mc11mc_fs_mountENS_8FsVolumeE>
- 802dc56:	e057      	b.n	802dd08 <_ZN2mc10mc_fs_pollEv+0x104>
+ 802dc64:	2000      	movs	r0, #0
+ 802dc66:	f7ff fcb7 	bl	802d5d8 <_ZN2mc11mc_fs_mountENS_8FsVolumeE>
+ 802dc6a:	e04f      	b.n	802dd0c <_ZN2mc10mc_fs_pollEv+0xf4>
     } else if (mc_dbg_518_fs_req == 2U) {
- 802dc58:	4b32      	ldr	r3, [pc, #200]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dc5a:	681b      	ldr	r3, [r3, #0]
- 802dc5c:	2b02      	cmp	r3, #2
- 802dc5e:	bf0c      	ite	eq
- 802dc60:	2301      	moveq	r3, #1
- 802dc62:	2300      	movne	r3, #0
- 802dc64:	b2db      	uxtb	r3, r3
- 802dc66:	2b00      	cmp	r3, #0
- 802dc68:	d006      	beq.n	802dc78 <_ZN2mc10mc_fs_pollEv+0x74>
+ 802dc6c:	4b2e      	ldr	r3, [pc, #184]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dc6e:	681b      	ldr	r3, [r3, #0]
+ 802dc70:	2b02      	cmp	r3, #2
+ 802dc72:	bf0c      	ite	eq
+ 802dc74:	2301      	moveq	r3, #1
+ 802dc76:	2300      	movne	r3, #0
+ 802dc78:	b2db      	uxtb	r3, r3
+ 802dc7a:	2b00      	cmp	r3, #0
+ 802dc7c:	d006      	beq.n	802dc8c <_ZN2mc10mc_fs_pollEv+0x74>
         mc_dbg_518_fs_req = 0U;
- 802dc6a:	4b2e      	ldr	r3, [pc, #184]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dc6c:	2200      	movs	r2, #0
- 802dc6e:	601a      	str	r2, [r3, #0]
+ 802dc7e:	4b2a      	ldr	r3, [pc, #168]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dc80:	2200      	movs	r2, #0
+ 802dc82:	601a      	str	r2, [r3, #0]
         mc_fs_unmount(FsVolume::Sd);
- 802dc70:	2000      	movs	r0, #0
- 802dc72:	f7ff fd19 	bl	802d6a8 <_ZN2mc13mc_fs_unmountENS_8FsVolumeE>
- 802dc76:	e047      	b.n	802dd08 <_ZN2mc10mc_fs_pollEv+0x104>
+ 802dc84:	2000      	movs	r0, #0
+ 802dc86:	f7ff fd0f 	bl	802d6a8 <_ZN2mc13mc_fs_unmountENS_8FsVolumeE>
+ 802dc8a:	e03f      	b.n	802dd0c <_ZN2mc10mc_fs_pollEv+0xf4>
     } else if (mc_dbg_518_fs_req == 3U) {
- 802dc78:	4b2a      	ldr	r3, [pc, #168]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dc7a:	681b      	ldr	r3, [r3, #0]
- 802dc7c:	2b03      	cmp	r3, #3
- 802dc7e:	bf0c      	ite	eq
- 802dc80:	2301      	moveq	r3, #1
- 802dc82:	2300      	movne	r3, #0
- 802dc84:	b2db      	uxtb	r3, r3
- 802dc86:	2b00      	cmp	r3, #0
- 802dc88:	d022      	beq.n	802dcd0 <_ZN2mc10mc_fs_pollEv+0xcc>
+ 802dc8c:	4b26      	ldr	r3, [pc, #152]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dc8e:	681b      	ldr	r3, [r3, #0]
+ 802dc90:	2b03      	cmp	r3, #3
+ 802dc92:	bf0c      	ite	eq
+ 802dc94:	2301      	moveq	r3, #1
+ 802dc96:	2300      	movne	r3, #0
+ 802dc98:	b2db      	uxtb	r3, r3
+ 802dc9a:	2b00      	cmp	r3, #0
+ 802dc9c:	d01a      	beq.n	802dcd4 <_ZN2mc10mc_fs_pollEv+0xbc>
         mc_dbg_518_fs_req = 0U;
- 802dc8a:	4b26      	ldr	r3, [pc, #152]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dc8c:	2200      	movs	r2, #0
- 802dc8e:	601a      	str	r2, [r3, #0]
-        uint32_t cnt = 0U;
- 802dc90:	2300      	movs	r3, #0
- 802dc92:	64fb      	str	r3, [r7, #76]	@ 0x4c
+ 802dc9e:	4b22      	ldr	r3, [pc, #136]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dca0:	2200      	movs	r2, #0
+ 802dca2:	601a      	str	r2, [r3, #0]
         if (mc_fs_dir_open(FsVolume::Sd)) {
- 802dc94:	2000      	movs	r0, #0
- 802dc96:	f7ff fd5d 	bl	802d754 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE>
- 802dc9a:	4603      	mov	r3, r0
- 802dc9c:	2b00      	cmp	r3, #0
- 802dc9e:	d013      	beq.n	802dcc8 <_ZN2mc10mc_fs_pollEv+0xc4>
+ 802dca4:	2000      	movs	r0, #0
+ 802dca6:	f7ff fd55 	bl	802d754 <_ZN2mc14mc_fs_dir_openENS_8FsVolumeE>
+ 802dcaa:	4603      	mov	r3, r0
+ 802dcac:	2b00      	cmp	r3, #0
+ 802dcae:	d02d      	beq.n	802dd0c <_ZN2mc10mc_fs_pollEv+0xf4>
             char name[64];
             uint32_t size = 0U;
- 802dca0:	2300      	movs	r3, #0
- 802dca2:	64bb      	str	r3, [r7, #72]	@ 0x48
+ 802dcb0:	2300      	movs	r3, #0
+ 802dcb2:	647b      	str	r3, [r7, #68]	@ 0x44
             bool is_dir = false;
- 802dca4:	2300      	movs	r3, #0
- 802dca6:	f887 3047 	strb.w	r3, [r7, #71]	@ 0x47
+ 802dcb4:	2300      	movs	r3, #0
+ 802dcb6:	f887 3043 	strb.w	r3, [r7, #67]	@ 0x43
             while (mc_fs_dir_next(name, sizeof(name), &size, &is_dir)) {
- 802dcaa:	e002      	b.n	802dcb2 <_ZN2mc10mc_fs_pollEv+0xae>
-                cnt++;
- 802dcac:	6cfb      	ldr	r3, [r7, #76]	@ 0x4c
- 802dcae:	3301      	adds	r3, #1
- 802dcb0:	64fb      	str	r3, [r7, #76]	@ 0x4c
-            while (mc_fs_dir_next(name, sizeof(name), &size, &is_dir)) {
- 802dcb2:	f107 0347 	add.w	r3, r7, #71	@ 0x47
- 802dcb6:	f107 0248 	add.w	r2, r7, #72	@ 0x48
- 802dcba:	1d38      	adds	r0, r7, #4
- 802dcbc:	2140      	movs	r1, #64	@ 0x40
- 802dcbe:	f7ff fd7d 	bl	802d7bc <_ZN2mc14mc_fs_dir_nextEPctPmPb>
- 802dcc2:	4603      	mov	r3, r0
- 802dcc4:	2b00      	cmp	r3, #0
- 802dcc6:	d1f1      	bne.n	802dcac <_ZN2mc10mc_fs_pollEv+0xa8>
+ 802dcba:	bf00      	nop
+ 802dcbc:	f107 0343 	add.w	r3, r7, #67	@ 0x43
+ 802dcc0:	f107 0244 	add.w	r2, r7, #68	@ 0x44
+ 802dcc4:	4638      	mov	r0, r7
+ 802dcc6:	2140      	movs	r1, #64	@ 0x40
+ 802dcc8:	f7ff fd7c 	bl	802d7c4 <_ZN2mc14mc_fs_dir_nextEPctPmPb>
+ 802dccc:	4603      	mov	r3, r0
+ 802dcce:	2b00      	cmp	r3, #0
+ 802dcd0:	d1f4      	bne.n	802dcbc <_ZN2mc10mc_fs_pollEv+0xa4>
+ 802dcd2:	e01b      	b.n	802dd0c <_ZN2mc10mc_fs_pollEv+0xf4>
+                // mc_fs_dir_next به طور خودکار mc_dbg_517_fs_file_cnt را یکی زیاد می‌کند
             }
         }
-        mc_dbg_517_fs_file_cnt = cnt;
- 802dcc8:	4a17      	ldr	r2, [pc, #92]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x124>)
- 802dcca:	6cfb      	ldr	r3, [r7, #76]	@ 0x4c
- 802dccc:	6013      	str	r3, [r2, #0]
- 802dcce:	e01b      	b.n	802dd08 <_ZN2mc10mc_fs_pollEv+0x104>
     } else if (mc_dbg_518_fs_req == 4U) {
- 802dcd0:	4b14      	ldr	r3, [pc, #80]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dcd2:	681b      	ldr	r3, [r3, #0]
- 802dcd4:	2b04      	cmp	r3, #4
- 802dcd6:	bf0c      	ite	eq
- 802dcd8:	2301      	moveq	r3, #1
- 802dcda:	2300      	movne	r3, #0
- 802dcdc:	b2db      	uxtb	r3, r3
- 802dcde:	2b00      	cmp	r3, #0
- 802dce0:	d006      	beq.n	802dcf0 <_ZN2mc10mc_fs_pollEv+0xec>
+ 802dcd4:	4b14      	ldr	r3, [pc, #80]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dcd6:	681b      	ldr	r3, [r3, #0]
+ 802dcd8:	2b04      	cmp	r3, #4
+ 802dcda:	bf0c      	ite	eq
+ 802dcdc:	2301      	moveq	r3, #1
+ 802dcde:	2300      	movne	r3, #0
+ 802dce0:	b2db      	uxtb	r3, r3
+ 802dce2:	2b00      	cmp	r3, #0
+ 802dce4:	d006      	beq.n	802dcf4 <_ZN2mc10mc_fs_pollEv+0xdc>
         mc_dbg_518_fs_req = 0U;
- 802dce2:	4b10      	ldr	r3, [pc, #64]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dce4:	2200      	movs	r2, #0
- 802dce6:	601a      	str	r2, [r3, #0]
+ 802dce6:	4b10      	ldr	r3, [pc, #64]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dce8:	2200      	movs	r2, #0
+ 802dcea:	601a      	str	r2, [r3, #0]
         (void)mc_fs_test_write(FsVolume::Sd);
- 802dce8:	2000      	movs	r0, #0
- 802dcea:	f7ff fe2f 	bl	802d94c <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE>
- 802dcee:	e00b      	b.n	802dd08 <_ZN2mc10mc_fs_pollEv+0x104>
+ 802dcec:	2000      	movs	r0, #0
+ 802dcee:	f7ff fe37 	bl	802d960 <_ZN2mc16mc_fs_test_writeENS_8FsVolumeE>
+ 802dcf2:	e00b      	b.n	802dd0c <_ZN2mc10mc_fs_pollEv+0xf4>
     } else if (mc_dbg_518_fs_req != 0U) {
- 802dcf0:	4b0c      	ldr	r3, [pc, #48]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dcf2:	681b      	ldr	r3, [r3, #0]
- 802dcf4:	2b00      	cmp	r3, #0
- 802dcf6:	bf14      	ite	ne
- 802dcf8:	2301      	movne	r3, #1
- 802dcfa:	2300      	moveq	r3, #0
- 802dcfc:	b2db      	uxtb	r3, r3
- 802dcfe:	2b00      	cmp	r3, #0
- 802dd00:	d002      	beq.n	802dd08 <_ZN2mc10mc_fs_pollEv+0x104>
+ 802dcf4:	4b0c      	ldr	r3, [pc, #48]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dcf6:	681b      	ldr	r3, [r3, #0]
+ 802dcf8:	2b00      	cmp	r3, #0
+ 802dcfa:	bf14      	ite	ne
+ 802dcfc:	2301      	movne	r3, #1
+ 802dcfe:	2300      	moveq	r3, #0
+ 802dd00:	b2db      	uxtb	r3, r3
+ 802dd02:	2b00      	cmp	r3, #0
+ 802dd04:	d002      	beq.n	802dd0c <_ZN2mc10mc_fs_pollEv+0xf4>
         mc_dbg_518_fs_req = 0U;
- 802dd02:	4b08      	ldr	r3, [pc, #32]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x120>)
- 802dd04:	2200      	movs	r2, #0
- 802dd06:	601a      	str	r2, [r3, #0]
+ 802dd06:	4b08      	ldr	r3, [pc, #32]	@ (802dd28 <_ZN2mc10mc_fs_pollEv+0x110>)
+ 802dd08:	2200      	movs	r2, #0
+ 802dd0a:	601a      	str	r2, [r3, #0]
     }
 
     if (g_sd_mounted) {
- 802dd08:	4b05      	ldr	r3, [pc, #20]	@ (802dd20 <_ZN2mc10mc_fs_pollEv+0x11c>)
- 802dd0a:	781b      	ldrb	r3, [r3, #0]
- 802dd0c:	2b00      	cmp	r3, #0
- 802dd0e:	d002      	beq.n	802dd16 <_ZN2mc10mc_fs_pollEv+0x112>
+ 802dd0c:	4b05      	ldr	r3, [pc, #20]	@ (802dd24 <_ZN2mc10mc_fs_pollEv+0x10c>)
+ 802dd0e:	781b      	ldrb	r3, [r3, #0]
+ 802dd10:	2b00      	cmp	r3, #0
+ 802dd12:	d002      	beq.n	802dd1a <_ZN2mc10mc_fs_pollEv+0x102>
         (void)mc_fs_free_mb(FsVolume::Sd);
- 802dd10:	2000      	movs	r0, #0
- 802dd12:	f7ff ff11 	bl	802db38 <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE>
+ 802dd14:	2000      	movs	r0, #0
+ 802dd16:	f7ff ff19 	bl	802db4c <_ZN2mc13mc_fs_free_mbENS_8FsVolumeE>
     }
 }
- 802dd16:	bf00      	nop
- 802dd18:	3750      	adds	r7, #80	@ 0x50
- 802dd1a:	46bd      	mov	sp, r7
- 802dd1c:	bd80      	pop	{r7, pc}
- 802dd1e:	bf00      	nop
- 802dd20:	200095dc 	.word	0x200095dc
- 802dd24:	20008f04 	.word	0x20008f04
- 802dd28:	20008f00 	.word	0x20008f00
+ 802dd1a:	bf00      	nop
+ 802dd1c:	3748      	adds	r7, #72	@ 0x48
+ 802dd1e:	46bd      	mov	sp, r7
+ 802dd20:	bd80      	pop	{r7, pc}
+ 802dd22:	bf00      	nop
+ 802dd24:	200095dc 	.word	0x200095dc
+ 802dd28:	20008f04 	.word	0x20008f04
 
 0802dd2c <_ZN2mc12_GLOBAL__N_15validENS_5PinIdE>:
 
@@ -117108,7 +117107,7 @@ GcodeStatus mc_gcode_m20(const GcodeCommand& cmd, bool first_call) {
  8031398:	f107 026c 	add.w	r2, r7, #108	@ 0x6c
  803139c:	f107 0070 	add.w	r0, r7, #112	@ 0x70
  80313a0:	2140      	movs	r1, #64	@ 0x40
- 80313a2:	f7fc fa0b 	bl	802d7bc <_ZN2mc14mc_fs_dir_nextEPctPmPb>
+ 80313a2:	f7fc fa0f 	bl	802d7c4 <_ZN2mc14mc_fs_dir_nextEPctPmPb>
  80313a6:	4603      	mov	r3, r0
  80313a8:	2b00      	cmp	r3, #0
  80313aa:	d01e      	beq.n	80313ea <_ZN2mc12mc_gcode_m20ERKNS_12GcodeCommandEb+0xca>
@@ -117145,7 +117144,7 @@ GcodeStatus mc_gcode_m20(const GcodeCommand& cmd, bool first_call) {
     }
 
     mc_fs_dir_close();
- 80313ea:	f7fc fa9d 	bl	802d928 <_ZN2mc15mc_fs_dir_closeEv>
+ 80313ea:	f7fc faa7 	bl	802d93c <_ZN2mc15mc_fs_dir_closeEv>
     mc_reply_line("End file list");
  80313ee:	4809      	ldr	r0, [pc, #36]	@ (8031414 <_ZN2mc12mc_gcode_m20ERKNS_12GcodeCommandEb+0xf4>)
  80313f0:	f7da fe4c 	bl	800c08c <_ZN2mc13mc_reply_lineEPKc>

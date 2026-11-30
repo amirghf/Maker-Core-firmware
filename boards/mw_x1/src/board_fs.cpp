@@ -24,9 +24,10 @@ FATFS g_sd_fatfs;
 FATFS g_usb_fatfs;
 DIR   g_dir_obj;
 FIL   g_file_obj;
-bool  g_sd_mounted  = false;
-bool  g_usb_mounted = false;
-bool  g_dir_open    = false;
+bool  g_sd_mounted    = false;
+bool  g_usb_mounted   = false;
+bool  g_dir_open      = false;
+bool  g_user_released = false;  // پرچم آزادسازی دستی کارت با M22 (بند ۱۲.۲)
 
 const char* get_volume_path(FsVolume v) {
     return (v == FsVolume::Sd) ? USERPath : USBHPath;
@@ -36,6 +37,7 @@ const char* get_volume_path(FsVolume v) {
 
 bool mc_fs_mount(FsVolume v) {
     if (v == FsVolume::Sd) {
+        g_user_released = false;  // مانت صریح (M21 یا دیباگ) پرچم آزادسازی دستی را پاک می‌کند
         if (!mc_sd_hw_ready()) {
             mc_dbg_515_fs_mount_res = static_cast<uint32_t>(FR_NOT_READY);
             return false;
@@ -76,6 +78,13 @@ void mc_fs_unmount(FsVolume v) {
         (void)f_mount(nullptr, USBHPath, 0U);
         g_usb_mounted = false;
     }
+}
+
+void mc_fs_user_release(FsVolume v) {
+    if (v == FsVolume::Sd) {
+        g_user_released = true;  // علامت‌گذاری آزادسازی توسط کاربر (M22)
+    }
+    mc_fs_unmount(v);
 }
 
 bool mc_fs_is_mounted(FsVolume v) {
@@ -204,12 +213,13 @@ uint32_t mc_fs_free_mb(FsVolume v) {
 }
 
 void mc_fs_poll() {
-    // مانت و ان‌مانت خودکار بر اساس وضعیت کارت SD
+    // مانت و ان‌مانت خودکار بر اساس وضعیت کارت SD (اگر M22 زده شده باشد مانت خودکار انجام نمی‌شود)
     if (mc_sd_hw_ready()) {
-        if (!g_sd_mounted) {
+        if (!g_sd_mounted && !g_user_released) {
             (void)mc_fs_mount(FsVolume::Sd);
         }
     } else {
+        g_user_released = false;  // کارت جدا شد یا آماده نیست؛ پاک کردن پرچم آزادسازی دستی
         if (g_sd_mounted) {
             mc_fs_unmount(FsVolume::Sd);
         }
@@ -221,7 +231,7 @@ void mc_fs_poll() {
         (void)mc_fs_mount(FsVolume::Sd);
     } else if (mc_dbg_518_fs_req == 2U) {
         mc_dbg_518_fs_req = 0U;
-        mc_fs_unmount(FsVolume::Sd);
+        mc_fs_user_release(FsVolume::Sd);
     } else if (mc_dbg_518_fs_req == 3U) {
         mc_dbg_518_fs_req = 0U;
         if (mc_fs_dir_open(FsVolume::Sd)) {

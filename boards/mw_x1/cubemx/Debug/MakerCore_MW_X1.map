@@ -23386,23 +23386,23 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
                 0x0802d724       0x30 ./board_src/board_fs.o
                 0x0802d724                mc::mc_fs_is_mounted(mc::FsVolume)
  .text._ZN2mc14mc_fs_dir_openENS_8FsVolumeE
-                0x0802d754       0x68 ./board_src/board_fs.o
+                0x0802d754       0x70 ./board_src/board_fs.o
                 0x0802d754                mc::mc_fs_dir_open(mc::FsVolume)
  .text._ZN2mc14mc_fs_dir_nextEPctPmPb
-                0x0802d7bc      0x16c ./board_src/board_fs.o
-                0x0802d7bc                mc::mc_fs_dir_next(char*, unsigned short, unsigned long*, bool*)
+                0x0802d7c4      0x178 ./board_src/board_fs.o
+                0x0802d7c4                mc::mc_fs_dir_next(char*, unsigned short, unsigned long*, bool*)
  .text._ZN2mc15mc_fs_dir_closeEv
-                0x0802d928       0x24 ./board_src/board_fs.o
-                0x0802d928                mc::mc_fs_dir_close()
+                0x0802d93c       0x24 ./board_src/board_fs.o
+                0x0802d93c                mc::mc_fs_dir_close()
  .text._ZN2mc16mc_fs_test_writeENS_8FsVolumeE
-                0x0802d94c      0x1ec ./board_src/board_fs.o
-                0x0802d94c                mc::mc_fs_test_write(mc::FsVolume)
+                0x0802d960      0x1ec ./board_src/board_fs.o
+                0x0802d960                mc::mc_fs_test_write(mc::FsVolume)
  .text._ZN2mc13mc_fs_free_mbENS_8FsVolumeE
-                0x0802db38       0xcc ./board_src/board_fs.o
-                0x0802db38                mc::mc_fs_free_mb(mc::FsVolume)
+                0x0802db4c       0xcc ./board_src/board_fs.o
+                0x0802db4c                mc::mc_fs_free_mb(mc::FsVolume)
  .text._ZN2mc10mc_fs_pollEv
-                0x0802dc04      0x128 ./board_src/board_fs.o
-                0x0802dc04                mc::mc_fs_poll()
+                0x0802dc18      0x114 ./board_src/board_fs.o
+                0x0802dc18                mc::mc_fs_poll()
  .text._ZN2mc12_GLOBAL__N_15validENS_5PinIdE
                 0x0802dd2c       0x22 ./board_src/board_gpio.o
  *fill*         0x0802dd4e        0x2 
@@ -28289,7 +28289,7 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
 LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740/tools/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a
 LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740/tools/bin/../lib/gcc/arm-none-eabi/14.3.1/thumb/v7e-m+fp/hard\libgcc.a
 
-.debug_info     0x00000000    0x8373b
+.debug_info     0x00000000    0x83723
  .debug_info    0x00000000      0x995 ./Core/Src/adc.o
  .debug_info    0x00000995      0x441 ./Core/Src/gpio.o
  .debug_info    0x00000dd6      0x968 ./Core/Src/i2c.o
@@ -28400,100 +28400,100 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
  .debug_info    0x00050bb4      0x564 ./board_src/board_buzzer.o
  .debug_info    0x00051118      0xf68 ./board_src/board_display.o
  .debug_info    0x00052080      0xd97 ./board_src/board_flash.o
- .debug_info    0x00052e17     0x13b6 ./board_src/board_fs.o
- .debug_info    0x000541cd      0x883 ./board_src/board_gpio.o
- .debug_info    0x00054a50      0x94f ./board_src/board_i2c.o
- .debug_info    0x0005539f      0x176 ./board_src/board_irq.o
- .debug_info    0x00055515       0x68 ./board_src/board_name.o
- .debug_info    0x0005557d      0xa45 ./board_src/board_safe_state.o
- .debug_info    0x00055fc2     0x1270 ./board_src/board_sd.o
- .debug_info    0x00057232     0x1183 ./board_src/board_serial.o
- .debug_info    0x000583b5      0xa94 ./board_src/board_servo.o
- .debug_info    0x00058e49      0x9a0 ./board_src/board_spi.o
- .debug_info    0x000597e9      0x918 ./board_src/board_step_timer.o
- .debug_info    0x0005a101      0x776 ./board_src/board_stepper.o
- .debug_info    0x0005a877      0x1b2 ./board_src/board_thermistor.o
- .debug_info    0x0005aa29      0xa48 ./board_src/board_time.o
- .debug_info    0x0005b471      0xb15 ./board_src/board_touch.o
- .debug_info    0x0005bf86      0x4ef ./board_src/board_watchdog.o
- .debug_info    0x0005c475      0x257 ./gcode/g0.o
- .debug_info    0x0005c6cc      0x257 ./gcode/g1.o
- .debug_info    0x0005c923      0x257 ./gcode/g28.o
- .debug_info    0x0005cb7a      0x2c0 ./gcode/g30.o
- .debug_info    0x0005ce3a      0x3ec ./gcode/g4.o
- .debug_info    0x0005d226      0x30c ./gcode/g90.o
- .debug_info    0x0005d532      0x30c ./gcode/g91.o
- .debug_info    0x0005d83e      0x5ca ./gcode/g92.o
- .debug_info    0x0005de08      0x55b ./gcode/gcode_dispatch.o
- .debug_info    0x0005e363      0xa07 ./gcode/gcode_table.o
- .debug_info    0x0005ed6a      0x449 ./gcode/m104.o
- .debug_info    0x0005f1b3      0x29e ./gcode/m105.o
- .debug_info    0x0005f451      0x363 ./gcode/m106.o
- .debug_info    0x0005f7b4      0x324 ./gcode/m107.o
- .debug_info    0x0005fad8      0x24e ./gcode/m108.o
- .debug_info    0x0005fd26      0x4ce ./gcode/m109.o
- .debug_info    0x000601f4      0x2a7 ./gcode/m110.o
- .debug_info    0x0006049b      0x2ea ./gcode/m112.o
- .debug_info    0x00060785      0x363 ./gcode/m114.o
- .debug_info    0x00060ae8      0x31e ./gcode/m115.o
- .debug_info    0x00060e06      0x306 ./gcode/m117.o
- .debug_info    0x0006110c      0x2ed ./gcode/m119.o
- .debug_info    0x000613f9      0x437 ./gcode/m140.o
- .debug_info    0x00061830      0x29c ./gcode/m155.o
- .debug_info    0x00061acc      0x30e ./gcode/m17.o
- .debug_info    0x00061dda      0x320 ./gcode/m18.o
- .debug_info    0x000620fa      0x4bc ./gcode/m190.o
- .debug_info    0x000625b6      0x3b9 ./gcode/m20.o
- .debug_info    0x0006296f     0x1a75 ./gcode/m203.o
- .debug_info    0x000643e4     0x1a45 ./gcode/m204.o
- .debug_info    0x00065e29     0x1abf ./gcode/m205.o
- .debug_info    0x000678e8      0x2cf ./gcode/m21.o
- .debug_info    0x00067bb7     0x1985 ./gcode/m211.o
- .debug_info    0x0006953c      0x266 ./gcode/m22.o
- .debug_info    0x000697a2      0x4f7 ./gcode/m220.o
- .debug_info    0x00069c99      0x4f7 ./gcode/m221.o
- .debug_info    0x0006a190      0x283 ./gcode/m24.o
- .debug_info    0x0006a413      0x283 ./gcode/m25.o
- .debug_info    0x0006a696     0x1939 ./gcode/m280.o
- .debug_info    0x0006bfcf      0x2c8 ./gcode/m300.o
- .debug_info    0x0006c297      0x6ac ./gcode/m301.o
- .debug_info    0x0006c943      0x46f ./gcode/m302.o
- .debug_info    0x0006cdb2      0xac6 ./gcode/m303.o
- .debug_info    0x0006d878      0x30c ./gcode/m400.o
- .debug_info    0x0006db84      0x374 ./gcode/m401.o
- .debug_info    0x0006def8      0x374 ./gcode/m402.o
- .debug_info    0x0006e26c      0x281 ./gcode/m410.o
- .debug_info    0x0006e4ed      0x338 ./gcode/m412.o
- .debug_info    0x0006e825      0x5d4 ./gcode/m500.o
- .debug_info    0x0006edf9      0x59b ./gcode/m501.o
- .debug_info    0x0006f394      0x3a7 ./gcode/m502.o
- .debug_info    0x0006f73b      0x8d9 ./gcode/m503.o
- .debug_info    0x00070014      0x257 ./gcode/m600.o
- .debug_info    0x0007026b      0x25c ./gcode/m701.o
- .debug_info    0x000704c7      0x25c ./gcode/m702.o
- .debug_info    0x00070723      0x30c ./gcode/m82.o
- .debug_info    0x00070a2f      0x30c ./gcode/m83.o
- .debug_info    0x00070d3b      0x320 ./gcode/m84.o
- .debug_info    0x0007105b     0x1970 ./gcode/m851.o
- .debug_info    0x000729cb      0x50f ./gcode/m92.o
- .debug_info    0x00072eda      0x244 ./gcode/m999.o
- .debug_info    0x0007311e      0x44d ./gcode/m9999.o
- .debug_info    0x0007356b      0xa93 ./ui/ui_about.o
- .debug_info    0x00073ffe     0x104b ./ui/ui_bed.o
- .debug_info    0x00075049      0xca1 ./ui/ui_display.o
- .debug_info    0x00075cea     0x1938 ./ui/ui_extruder.o
- .debug_info    0x00077622      0xd59 ./ui/ui_filchg.o
- .debug_info    0x0007837b     0x2fa0 ./ui/ui_home.o
- .debug_info    0x0007b31b      0xf01 ./ui/ui_icons.o
- .debug_info    0x0007c21c      0x94d ./ui/ui_menu.o
- .debug_info    0x0007cb69     0x16a1 ./ui/ui_move.o
- .debug_info    0x0007e20a      0xfba ./ui/ui_msg.o
- .debug_info    0x0007f1c4      0xb80 ./ui/ui_otg.o
- .debug_info    0x0007fd44      0x568 ./ui/ui_screen.o
- .debug_info    0x000802ac      0xb80 ./ui/ui_sd.o
- .debug_info    0x00080e2c     0x130b ./ui/ui_sensors.o
- .debug_info    0x00082137     0x1132 ./ui/ui_tcal.o
- .debug_info    0x00083269      0x4d2 ./ui/ui_touch.o
+ .debug_info    0x00052e17     0x139e ./board_src/board_fs.o
+ .debug_info    0x000541b5      0x883 ./board_src/board_gpio.o
+ .debug_info    0x00054a38      0x94f ./board_src/board_i2c.o
+ .debug_info    0x00055387      0x176 ./board_src/board_irq.o
+ .debug_info    0x000554fd       0x68 ./board_src/board_name.o
+ .debug_info    0x00055565      0xa45 ./board_src/board_safe_state.o
+ .debug_info    0x00055faa     0x1270 ./board_src/board_sd.o
+ .debug_info    0x0005721a     0x1183 ./board_src/board_serial.o
+ .debug_info    0x0005839d      0xa94 ./board_src/board_servo.o
+ .debug_info    0x00058e31      0x9a0 ./board_src/board_spi.o
+ .debug_info    0x000597d1      0x918 ./board_src/board_step_timer.o
+ .debug_info    0x0005a0e9      0x776 ./board_src/board_stepper.o
+ .debug_info    0x0005a85f      0x1b2 ./board_src/board_thermistor.o
+ .debug_info    0x0005aa11      0xa48 ./board_src/board_time.o
+ .debug_info    0x0005b459      0xb15 ./board_src/board_touch.o
+ .debug_info    0x0005bf6e      0x4ef ./board_src/board_watchdog.o
+ .debug_info    0x0005c45d      0x257 ./gcode/g0.o
+ .debug_info    0x0005c6b4      0x257 ./gcode/g1.o
+ .debug_info    0x0005c90b      0x257 ./gcode/g28.o
+ .debug_info    0x0005cb62      0x2c0 ./gcode/g30.o
+ .debug_info    0x0005ce22      0x3ec ./gcode/g4.o
+ .debug_info    0x0005d20e      0x30c ./gcode/g90.o
+ .debug_info    0x0005d51a      0x30c ./gcode/g91.o
+ .debug_info    0x0005d826      0x5ca ./gcode/g92.o
+ .debug_info    0x0005ddf0      0x55b ./gcode/gcode_dispatch.o
+ .debug_info    0x0005e34b      0xa07 ./gcode/gcode_table.o
+ .debug_info    0x0005ed52      0x449 ./gcode/m104.o
+ .debug_info    0x0005f19b      0x29e ./gcode/m105.o
+ .debug_info    0x0005f439      0x363 ./gcode/m106.o
+ .debug_info    0x0005f79c      0x324 ./gcode/m107.o
+ .debug_info    0x0005fac0      0x24e ./gcode/m108.o
+ .debug_info    0x0005fd0e      0x4ce ./gcode/m109.o
+ .debug_info    0x000601dc      0x2a7 ./gcode/m110.o
+ .debug_info    0x00060483      0x2ea ./gcode/m112.o
+ .debug_info    0x0006076d      0x363 ./gcode/m114.o
+ .debug_info    0x00060ad0      0x31e ./gcode/m115.o
+ .debug_info    0x00060dee      0x306 ./gcode/m117.o
+ .debug_info    0x000610f4      0x2ed ./gcode/m119.o
+ .debug_info    0x000613e1      0x437 ./gcode/m140.o
+ .debug_info    0x00061818      0x29c ./gcode/m155.o
+ .debug_info    0x00061ab4      0x30e ./gcode/m17.o
+ .debug_info    0x00061dc2      0x320 ./gcode/m18.o
+ .debug_info    0x000620e2      0x4bc ./gcode/m190.o
+ .debug_info    0x0006259e      0x3b9 ./gcode/m20.o
+ .debug_info    0x00062957     0x1a75 ./gcode/m203.o
+ .debug_info    0x000643cc     0x1a45 ./gcode/m204.o
+ .debug_info    0x00065e11     0x1abf ./gcode/m205.o
+ .debug_info    0x000678d0      0x2cf ./gcode/m21.o
+ .debug_info    0x00067b9f     0x1985 ./gcode/m211.o
+ .debug_info    0x00069524      0x266 ./gcode/m22.o
+ .debug_info    0x0006978a      0x4f7 ./gcode/m220.o
+ .debug_info    0x00069c81      0x4f7 ./gcode/m221.o
+ .debug_info    0x0006a178      0x283 ./gcode/m24.o
+ .debug_info    0x0006a3fb      0x283 ./gcode/m25.o
+ .debug_info    0x0006a67e     0x1939 ./gcode/m280.o
+ .debug_info    0x0006bfb7      0x2c8 ./gcode/m300.o
+ .debug_info    0x0006c27f      0x6ac ./gcode/m301.o
+ .debug_info    0x0006c92b      0x46f ./gcode/m302.o
+ .debug_info    0x0006cd9a      0xac6 ./gcode/m303.o
+ .debug_info    0x0006d860      0x30c ./gcode/m400.o
+ .debug_info    0x0006db6c      0x374 ./gcode/m401.o
+ .debug_info    0x0006dee0      0x374 ./gcode/m402.o
+ .debug_info    0x0006e254      0x281 ./gcode/m410.o
+ .debug_info    0x0006e4d5      0x338 ./gcode/m412.o
+ .debug_info    0x0006e80d      0x5d4 ./gcode/m500.o
+ .debug_info    0x0006ede1      0x59b ./gcode/m501.o
+ .debug_info    0x0006f37c      0x3a7 ./gcode/m502.o
+ .debug_info    0x0006f723      0x8d9 ./gcode/m503.o
+ .debug_info    0x0006fffc      0x257 ./gcode/m600.o
+ .debug_info    0x00070253      0x25c ./gcode/m701.o
+ .debug_info    0x000704af      0x25c ./gcode/m702.o
+ .debug_info    0x0007070b      0x30c ./gcode/m82.o
+ .debug_info    0x00070a17      0x30c ./gcode/m83.o
+ .debug_info    0x00070d23      0x320 ./gcode/m84.o
+ .debug_info    0x00071043     0x1970 ./gcode/m851.o
+ .debug_info    0x000729b3      0x50f ./gcode/m92.o
+ .debug_info    0x00072ec2      0x244 ./gcode/m999.o
+ .debug_info    0x00073106      0x44d ./gcode/m9999.o
+ .debug_info    0x00073553      0xa93 ./ui/ui_about.o
+ .debug_info    0x00073fe6     0x104b ./ui/ui_bed.o
+ .debug_info    0x00075031      0xca1 ./ui/ui_display.o
+ .debug_info    0x00075cd2     0x1938 ./ui/ui_extruder.o
+ .debug_info    0x0007760a      0xd59 ./ui/ui_filchg.o
+ .debug_info    0x00078363     0x2fa0 ./ui/ui_home.o
+ .debug_info    0x0007b303      0xf01 ./ui/ui_icons.o
+ .debug_info    0x0007c204      0x94d ./ui/ui_menu.o
+ .debug_info    0x0007cb51     0x16a1 ./ui/ui_move.o
+ .debug_info    0x0007e1f2      0xfba ./ui/ui_msg.o
+ .debug_info    0x0007f1ac      0xb80 ./ui/ui_otg.o
+ .debug_info    0x0007fd2c      0x568 ./ui/ui_screen.o
+ .debug_info    0x00080294      0xb80 ./ui/ui_sd.o
+ .debug_info    0x00080e14     0x130b ./ui/ui_sensors.o
+ .debug_info    0x0008211f     0x1132 ./ui/ui_tcal.o
+ .debug_info    0x00083251      0x4d2 ./ui/ui_touch.o
 
 .debug_abbrev   0x00000000    0x1bdd7
  .debug_abbrev  0x00000000      0x1f3 ./Core/Src/adc.o
@@ -29896,7 +29896,7 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
  .debug_macro   0x0003d7b1       0xa2 ./ui/ui_tcal.o
  .debug_macro   0x0003d853       0x82 ./ui/ui_touch.o
 
-.debug_line     0x00000000    0x97597
+.debug_line     0x00000000    0x97593
  .debug_line    0x00000000      0x8a7 ./Core/Src/adc.o
  .debug_line    0x000008a7      0x8dc ./Core/Src/gpio.o
  .debug_line    0x00001183      0x88d ./Core/Src/i2c.o
@@ -30007,100 +30007,100 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
  .debug_line    0x0005bb50      0xb70 ./board_src/board_buzzer.o
  .debug_line    0x0005c6c0      0xcd1 ./board_src/board_display.o
  .debug_line    0x0005d391      0xe1b ./board_src/board_flash.o
- .debug_line    0x0005e1ac     0x14b0 ./board_src/board_fs.o
- .debug_line    0x0005f65c      0xcc3 ./board_src/board_gpio.o
- .debug_line    0x0006031f      0xa8d ./board_src/board_i2c.o
- .debug_line    0x00060dac      0x939 ./board_src/board_irq.o
- .debug_line    0x000616e5      0x1b7 ./board_src/board_name.o
- .debug_line    0x0006189c      0xaf6 ./board_src/board_safe_state.o
- .debug_line    0x00062392     0x129a ./board_src/board_sd.o
- .debug_line    0x0006362c     0x136b ./board_src/board_serial.o
- .debug_line    0x00064997      0xa8b ./board_src/board_servo.o
- .debug_line    0x00065422      0xa6b ./board_src/board_spi.o
- .debug_line    0x00065e8d      0xa0d ./board_src/board_step_timer.o
- .debug_line    0x0006689a      0xb74 ./board_src/board_stepper.o
- .debug_line    0x0006740e      0x534 ./board_src/board_thermistor.o
- .debug_line    0x00067942      0xb7f ./board_src/board_time.o
- .debug_line    0x000684c1      0xb96 ./board_src/board_touch.o
- .debug_line    0x00069057      0xa8d ./board_src/board_watchdog.o
- .debug_line    0x00069ae4      0x503 ./gcode/g0.o
- .debug_line    0x00069fe7      0x503 ./gcode/g1.o
- .debug_line    0x0006a4ea      0x500 ./gcode/g28.o
- .debug_line    0x0006a9ea      0x576 ./gcode/g30.o
- .debug_line    0x0006af60      0x64f ./gcode/g4.o
- .debug_line    0x0006b5af      0x57f ./gcode/g90.o
- .debug_line    0x0006bb2e      0x57f ./gcode/g91.o
- .debug_line    0x0006c0ad      0x72e ./gcode/g92.o
- .debug_line    0x0006c7db      0x77d ./gcode/gcode_dispatch.o
- .debug_line    0x0006cf58      0x53e ./gcode/gcode_table.o
- .debug_line    0x0006d496      0x66c ./gcode/m104.o
- .debug_line    0x0006db02      0x51c ./gcode/m105.o
- .debug_line    0x0006e01e      0x573 ./gcode/m106.o
- .debug_line    0x0006e591      0x543 ./gcode/m107.o
- .debug_line    0x0006ead4      0x574 ./gcode/m108.o
- .debug_line    0x0006f048      0x6a3 ./gcode/m109.o
- .debug_line    0x0006f6eb      0x519 ./gcode/m110.o
- .debug_line    0x0006fc04      0x508 ./gcode/m112.o
- .debug_line    0x0007010c      0x564 ./gcode/m114.o
- .debug_line    0x00070670      0x648 ./gcode/m115.o
- .debug_line    0x00070cb8      0x5bb ./gcode/m117.o
- .debug_line    0x00071273      0x66b ./gcode/m119.o
- .debug_line    0x000718de      0x63b ./gcode/m140.o
- .debug_line    0x00071f19      0x544 ./gcode/m155.o
- .debug_line    0x0007245d      0x62e ./gcode/m17.o
- .debug_line    0x00072a8b      0x61c ./gcode/m18.o
- .debug_line    0x000730a7      0x672 ./gcode/m190.o
- .debug_line    0x00073719      0x775 ./gcode/m20.o
- .debug_line    0x00073e8e     0x13b7 ./gcode/m203.o
- .debug_line    0x00075245     0x14cf ./gcode/m204.o
- .debug_line    0x00076714     0x13fd ./gcode/m205.o
- .debug_line    0x00077b11      0x5ec ./gcode/m21.o
- .debug_line    0x000780fd     0x1364 ./gcode/m211.o
- .debug_line    0x00079461      0x58d ./gcode/m22.o
- .debug_line    0x000799ee     0x1333 ./gcode/m220.o
- .debug_line    0x0007ad21     0x1333 ./gcode/m221.o
- .debug_line    0x0007c054      0x500 ./gcode/m24.o
- .debug_line    0x0007c554      0x500 ./gcode/m25.o
- .debug_line    0x0007ca54     0x1381 ./gcode/m280.o
- .debug_line    0x0007ddd5      0x619 ./gcode/m300.o
- .debug_line    0x0007e3ee     0x1442 ./gcode/m301.o
- .debug_line    0x0007f830      0x67f ./gcode/m302.o
- .debug_line    0x0007feaf      0x933 ./gcode/m303.o
- .debug_line    0x000807e2      0x5d1 ./gcode/m400.o
- .debug_line    0x00080db3      0x5e2 ./gcode/m401.o
- .debug_line    0x00081395      0x5e2 ./gcode/m402.o
- .debug_line    0x00081977      0x513 ./gcode/m410.o
- .debug_line    0x00081e8a      0x64d ./gcode/m412.o
- .debug_line    0x000824d7      0x743 ./gcode/m500.o
- .debug_line    0x00082c1a      0x769 ./gcode/m501.o
- .debug_line    0x00083383      0x5f4 ./gcode/m502.o
- .debug_line    0x00083977      0x7e6 ./gcode/m503.o
- .debug_line    0x0008415d      0x571 ./gcode/m600.o
- .debug_line    0x000846ce      0x56f ./gcode/m701.o
- .debug_line    0x00084c3d      0x56f ./gcode/m702.o
- .debug_line    0x000851ac      0x581 ./gcode/m82.o
- .debug_line    0x0008572d      0x581 ./gcode/m83.o
- .debug_line    0x00085cae      0x61c ./gcode/m84.o
- .debug_line    0x000862ca     0x1384 ./gcode/m851.o
- .debug_line    0x0008764e      0x6d1 ./gcode/m92.o
- .debug_line    0x00087d1f      0x57b ./gcode/m999.o
- .debug_line    0x0008829a      0x645 ./gcode/m9999.o
- .debug_line    0x000888df      0xa46 ./ui/ui_about.o
- .debug_line    0x00089325      0xd9b ./ui/ui_bed.o
- .debug_line    0x0008a0c0      0xbec ./ui/ui_display.o
- .debug_line    0x0008acac     0x13fa ./ui/ui_extruder.o
- .debug_line    0x0008c0a6      0xd69 ./ui/ui_filchg.o
- .debug_line    0x0008ce0f     0x278c ./ui/ui_home.o
- .debug_line    0x0008f59b      0xe6b ./ui/ui_icons.o
- .debug_line    0x00090406      0xa9f ./ui/ui_menu.o
- .debug_line    0x00090ea5     0x1233 ./ui/ui_move.o
- .debug_line    0x000920d8      0xecf ./ui/ui_msg.o
- .debug_line    0x00092fa7      0xaf1 ./ui/ui_otg.o
- .debug_line    0x00093a98      0x901 ./ui/ui_screen.o
- .debug_line    0x00094399      0xaf1 ./ui/ui_sd.o
- .debug_line    0x00094e8a      0xf53 ./ui/ui_sensors.o
- .debug_line    0x00095ddd     0x1044 ./ui/ui_tcal.o
- .debug_line    0x00096e21      0x776 ./ui/ui_touch.o
+ .debug_line    0x0005e1ac     0x14ac ./board_src/board_fs.o
+ .debug_line    0x0005f658      0xcc3 ./board_src/board_gpio.o
+ .debug_line    0x0006031b      0xa8d ./board_src/board_i2c.o
+ .debug_line    0x00060da8      0x939 ./board_src/board_irq.o
+ .debug_line    0x000616e1      0x1b7 ./board_src/board_name.o
+ .debug_line    0x00061898      0xaf6 ./board_src/board_safe_state.o
+ .debug_line    0x0006238e     0x129a ./board_src/board_sd.o
+ .debug_line    0x00063628     0x136b ./board_src/board_serial.o
+ .debug_line    0x00064993      0xa8b ./board_src/board_servo.o
+ .debug_line    0x0006541e      0xa6b ./board_src/board_spi.o
+ .debug_line    0x00065e89      0xa0d ./board_src/board_step_timer.o
+ .debug_line    0x00066896      0xb74 ./board_src/board_stepper.o
+ .debug_line    0x0006740a      0x534 ./board_src/board_thermistor.o
+ .debug_line    0x0006793e      0xb7f ./board_src/board_time.o
+ .debug_line    0x000684bd      0xb96 ./board_src/board_touch.o
+ .debug_line    0x00069053      0xa8d ./board_src/board_watchdog.o
+ .debug_line    0x00069ae0      0x503 ./gcode/g0.o
+ .debug_line    0x00069fe3      0x503 ./gcode/g1.o
+ .debug_line    0x0006a4e6      0x500 ./gcode/g28.o
+ .debug_line    0x0006a9e6      0x576 ./gcode/g30.o
+ .debug_line    0x0006af5c      0x64f ./gcode/g4.o
+ .debug_line    0x0006b5ab      0x57f ./gcode/g90.o
+ .debug_line    0x0006bb2a      0x57f ./gcode/g91.o
+ .debug_line    0x0006c0a9      0x72e ./gcode/g92.o
+ .debug_line    0x0006c7d7      0x77d ./gcode/gcode_dispatch.o
+ .debug_line    0x0006cf54      0x53e ./gcode/gcode_table.o
+ .debug_line    0x0006d492      0x66c ./gcode/m104.o
+ .debug_line    0x0006dafe      0x51c ./gcode/m105.o
+ .debug_line    0x0006e01a      0x573 ./gcode/m106.o
+ .debug_line    0x0006e58d      0x543 ./gcode/m107.o
+ .debug_line    0x0006ead0      0x574 ./gcode/m108.o
+ .debug_line    0x0006f044      0x6a3 ./gcode/m109.o
+ .debug_line    0x0006f6e7      0x519 ./gcode/m110.o
+ .debug_line    0x0006fc00      0x508 ./gcode/m112.o
+ .debug_line    0x00070108      0x564 ./gcode/m114.o
+ .debug_line    0x0007066c      0x648 ./gcode/m115.o
+ .debug_line    0x00070cb4      0x5bb ./gcode/m117.o
+ .debug_line    0x0007126f      0x66b ./gcode/m119.o
+ .debug_line    0x000718da      0x63b ./gcode/m140.o
+ .debug_line    0x00071f15      0x544 ./gcode/m155.o
+ .debug_line    0x00072459      0x62e ./gcode/m17.o
+ .debug_line    0x00072a87      0x61c ./gcode/m18.o
+ .debug_line    0x000730a3      0x672 ./gcode/m190.o
+ .debug_line    0x00073715      0x775 ./gcode/m20.o
+ .debug_line    0x00073e8a     0x13b7 ./gcode/m203.o
+ .debug_line    0x00075241     0x14cf ./gcode/m204.o
+ .debug_line    0x00076710     0x13fd ./gcode/m205.o
+ .debug_line    0x00077b0d      0x5ec ./gcode/m21.o
+ .debug_line    0x000780f9     0x1364 ./gcode/m211.o
+ .debug_line    0x0007945d      0x58d ./gcode/m22.o
+ .debug_line    0x000799ea     0x1333 ./gcode/m220.o
+ .debug_line    0x0007ad1d     0x1333 ./gcode/m221.o
+ .debug_line    0x0007c050      0x500 ./gcode/m24.o
+ .debug_line    0x0007c550      0x500 ./gcode/m25.o
+ .debug_line    0x0007ca50     0x1381 ./gcode/m280.o
+ .debug_line    0x0007ddd1      0x619 ./gcode/m300.o
+ .debug_line    0x0007e3ea     0x1442 ./gcode/m301.o
+ .debug_line    0x0007f82c      0x67f ./gcode/m302.o
+ .debug_line    0x0007feab      0x933 ./gcode/m303.o
+ .debug_line    0x000807de      0x5d1 ./gcode/m400.o
+ .debug_line    0x00080daf      0x5e2 ./gcode/m401.o
+ .debug_line    0x00081391      0x5e2 ./gcode/m402.o
+ .debug_line    0x00081973      0x513 ./gcode/m410.o
+ .debug_line    0x00081e86      0x64d ./gcode/m412.o
+ .debug_line    0x000824d3      0x743 ./gcode/m500.o
+ .debug_line    0x00082c16      0x769 ./gcode/m501.o
+ .debug_line    0x0008337f      0x5f4 ./gcode/m502.o
+ .debug_line    0x00083973      0x7e6 ./gcode/m503.o
+ .debug_line    0x00084159      0x571 ./gcode/m600.o
+ .debug_line    0x000846ca      0x56f ./gcode/m701.o
+ .debug_line    0x00084c39      0x56f ./gcode/m702.o
+ .debug_line    0x000851a8      0x581 ./gcode/m82.o
+ .debug_line    0x00085729      0x581 ./gcode/m83.o
+ .debug_line    0x00085caa      0x61c ./gcode/m84.o
+ .debug_line    0x000862c6     0x1384 ./gcode/m851.o
+ .debug_line    0x0008764a      0x6d1 ./gcode/m92.o
+ .debug_line    0x00087d1b      0x57b ./gcode/m999.o
+ .debug_line    0x00088296      0x645 ./gcode/m9999.o
+ .debug_line    0x000888db      0xa46 ./ui/ui_about.o
+ .debug_line    0x00089321      0xd9b ./ui/ui_bed.o
+ .debug_line    0x0008a0bc      0xbec ./ui/ui_display.o
+ .debug_line    0x0008aca8     0x13fa ./ui/ui_extruder.o
+ .debug_line    0x0008c0a2      0xd69 ./ui/ui_filchg.o
+ .debug_line    0x0008ce0b     0x278c ./ui/ui_home.o
+ .debug_line    0x0008f597      0xe6b ./ui/ui_icons.o
+ .debug_line    0x00090402      0xa9f ./ui/ui_menu.o
+ .debug_line    0x00090ea1     0x1233 ./ui/ui_move.o
+ .debug_line    0x000920d4      0xecf ./ui/ui_msg.o
+ .debug_line    0x00092fa3      0xaf1 ./ui/ui_otg.o
+ .debug_line    0x00093a94      0x901 ./ui/ui_screen.o
+ .debug_line    0x00094395      0xaf1 ./ui/ui_sd.o
+ .debug_line    0x00094e86      0xf53 ./ui/ui_sensors.o
+ .debug_line    0x00095dd9     0x1044 ./ui/ui_tcal.o
+ .debug_line    0x00096e1d      0x776 ./ui/ui_touch.o
 
 .debug_str      0x00000000   0x1028f4
  .debug_str     0x00000000   0x1028f4 ./Core/Src/adc.o

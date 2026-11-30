@@ -9,7 +9,7 @@ GcodeStatus mc_gcode_m22(const GcodeCommand& cmd, bool first_call) {
     (void)cmd;
     (void)first_call;
 
-    mc_fs_unmount(FsVolume::Sd);
+    mc_fs_user_release(FsVolume::Sd);
     return GcodeStatus::Done;
 }
 
