@@ -19,6 +19,9 @@ void mc_fs_unmount(FsVolume v);
 // آزادسازی دستی درایو توسط کاربر (M22) و جلوگیری از مانت خودکار تا M21 یا جا زدن کارت جدید.
 void mc_fs_user_release(FsVolume v);
 
+// بازنشانی شمارنده و وضعیت تلاش مجدد مانت.
+void mc_fs_mount_reset_retry();
+
 // آیا درایو مانت شده است؟
 bool mc_fs_is_mounted(FsVolume v);
 

@@ -20,6 +20,7 @@ GcodeStatus mc_gcode_m21(const GcodeCommand& cmd, bool first_call) {
     }
 
     if (!mc_fs_is_mounted(FsVolume::Sd)) {
+        mc_fs_mount_reset_retry();
         if (!mc_fs_mount(FsVolume::Sd)) {
             mc_reply_error("SD init fail");
             return GcodeStatus::DoneReplied;

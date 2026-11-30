@@ -103,6 +103,14 @@ void mc_sd_hw_init() {
     mc_dbg_509_sd_err     = 0U;
 }
 
+void mc_sd_hw_reinit() {
+    if (g_card_debounced) {
+        g_state = SdState::Init_Power;
+        mc_dbg_506_sd_state = 1U;
+        mc_dbg_509_sd_err   = 0U;
+    }
+}
+
 bool mc_sd_hw_ready() {
     return (g_state == SdState::Ready);
 }

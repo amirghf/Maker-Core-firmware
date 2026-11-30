@@ -3,6 +3,7 @@
 #include "hal_fs.h"
 #include "hal_sd.h"
 #include "hal_time.h"
+#include "../config/mc_config.h"
 #include "ff.h"
 #include "fatfs.h"
 #include "log.h"
@@ -15,6 +16,8 @@ volatile uint32_t mc_dbg_517_fs_file_cnt  = 0;  // خواندنی: تعداد و
 volatile uint32_t mc_dbg_518_fs_req       = 0;  // نوشتنی: 1 مانت SD، 2 آزادسازی SD، 3 فهرست‌گیری، 4 تست نوشتن؛ خودکار 0 می‌شود
 volatile uint32_t mc_dbg_519_fs_write_res = 0;  // خواندنی: نتیجه تست نوشتن (0 هنوز نشده، 1 موفق، 2 باز نشد، 3 نوشتن ناموفق، 4 مقایسه ناموفق)
 volatile uint32_t mc_dbg_520_fs_free_mb   = 0;  // خواندنی: فضای خالی SD به مگابایت
+volatile uint32_t mc_dbg_521_fs_fail_b510 = 0;  // خواندنی: بایت‌های 510 و 511 سکتور 0 در آخرین مانت ناموفق (0xAA55 یعنی سکتور شبیه کارت فرمت‌شده است؛ 0xFFFFFFFF یعنی خواندن سکتور 0 ناموفق بود) (بند ۱۲.۲)
+volatile uint32_t mc_dbg_522_fs_fail_cnt  = 0;  // خواندنی: تعداد مانت‌های ناموفق پشت‌سرهم (با مانت موفق یا جدا شدن کارت یا M21 صفر می‌شود) (بند ۱۲.۲)
 }
 
 namespace mc {
@@ -29,11 +32,24 @@ bool  g_usb_mounted   = false;
 bool  g_dir_open      = false;
 bool  g_user_released = false;  // پرچم آزادسازی دستی کارت با M22 (بند ۱۲.۲)
 
+uint8_t  g_mount_fail_cnt       = 0U;
+bool     g_mount_wait           = false;
+bool     g_mount_gave_up        = false;
+uint32_t g_mount_retry_start_ms = 0U;
+uint8_t  g_diag_sector[512];
+
 const char* get_volume_path(FsVolume v) {
     return (v == FsVolume::Sd) ? USERPath : USBHPath;
 }
 
 }  // namespace
+
+void mc_fs_mount_reset_retry() {
+    g_mount_fail_cnt = 0U;
+    g_mount_wait = false;
+    g_mount_gave_up = false;
+    mc_dbg_522_fs_fail_cnt = 0U;
+}
 
 bool mc_fs_mount(FsVolume v) {
     if (v == FsVolume::Sd) {
@@ -47,11 +63,27 @@ bool mc_fs_mount(FsVolume v) {
         if (res == FR_OK) {
             g_sd_mounted = true;
             mc_dbg_516_fs_mounted = 1U;
+            g_mount_fail_cnt = 0U;
+            g_mount_wait = false;
+            g_mount_gave_up = false;
+            mc_dbg_522_fs_fail_cnt = 0U;
             mc_log(LogLevel::Info, "SD mounted");
             return true;
         } else {
             g_sd_mounted = false;
             mc_dbg_516_fs_mounted = 0U;
+            if (g_mount_fail_cnt < 255U) {
+                g_mount_fail_cnt++;
+            }
+            mc_dbg_522_fs_fail_cnt = g_mount_fail_cnt;
+            if (mc_sd_hw_ready()) {
+                if (mc_sd_hw_read(0U, g_diag_sector, 1U)) {
+                    mc_dbg_521_fs_fail_b510 = static_cast<uint32_t>(g_diag_sector[510]) |
+                                              (static_cast<uint32_t>(g_diag_sector[511]) << 8U);
+                } else {
+                    mc_dbg_521_fs_fail_b510 = 0xFFFFFFFFU;
+                }
+            }
             mc_log_value(LogLevel::Error, "SD mount failed res", static_cast<uint32_t>(res));
             return false;
         }
@@ -215,11 +247,25 @@ uint32_t mc_fs_free_mb(FsVolume v) {
 void mc_fs_poll() {
     // مانت و ان‌مانت خودکار بر اساس وضعیت کارت SD (اگر M22 زده شده باشد مانت خودکار انجام نمی‌شود)
     if (mc_sd_hw_ready()) {
-        if (!g_sd_mounted && !g_user_released) {
-            (void)mc_fs_mount(FsVolume::Sd);
+        if (!g_sd_mounted && !g_user_released && !g_mount_gave_up) {
+            if (!g_mount_wait || mc_time_elapsed_ms(g_mount_retry_start_ms, MC_SD_MOUNT_RETRY_MS)) {
+                if (!mc_fs_mount(FsVolume::Sd)) {
+                    if (g_mount_fail_cnt >= MC_SD_MOUNT_MAX_RETRY) {
+                        g_mount_gave_up = true;
+                        mc_log(LogLevel::Info, "SD mount gave up");
+                    } else {
+                        g_mount_wait = true;
+                        g_mount_retry_start_ms = mc_millis();
+                        mc_sd_hw_reinit();
+                    }
+                }
+            }
         }
     } else {
-        g_user_released = false;  // کارت جدا شد یا آماده نیست؛ پاک کردن پرچم آزادسازی دستی
+        if (!mc_sd_hw_card_present()) {
+            g_user_released = false;
+            mc_fs_mount_reset_retry();
+        }
         if (g_sd_mounted) {
             mc_fs_unmount(FsVolume::Sd);
         }
@@ -228,6 +274,7 @@ void mc_fs_poll() {
     // درخواست‌های دیباگ
     if (mc_dbg_518_fs_req == 1U) {
         mc_dbg_518_fs_req = 0U;
+        mc_fs_mount_reset_retry();
         (void)mc_fs_mount(FsVolume::Sd);
     } else if (mc_dbg_518_fs_req == 2U) {
         mc_dbg_518_fs_req = 0U;
