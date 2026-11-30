@@ -25,6 +25,12 @@ void mc_fs_mount_reset_retry();
 // آیا درایو مانت شده است؟
 bool mc_fs_is_mounted(FsVolume v);
 
+// آیا رسانه (کارت SD یا فلش USB) جا زده شده است؟ (بند ۱۲.۸)
+bool mc_fs_media_present(FsVolume v);
+
+// آیا تلاش‌های مانت با شکست مواجه شده و رها شده است؟ (بند ۱۲.۸)
+bool mc_fs_mount_failed(FsVolume v);
+
 // باز کردن فهرست ریشه درایو برای پیمایش. true = موفق.
 bool mc_fs_dir_open(FsVolume v);
 

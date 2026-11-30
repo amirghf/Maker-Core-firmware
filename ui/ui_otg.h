@@ -20,8 +20,9 @@ extern volatile uint32_t mc_dbg_358_otg_fake;        // نوشتنی: حالت �
 namespace mc {
 
 enum class OtgResult : uint8_t {
-    Stay = 0,
-    Back = 1
+    Stay   = 0,
+    Back   = 1,
+    Picked = 2
 };
 
 // شروع نقاشی مرحله‌ای ورود و دور ریختن کلیک‌ها و اینترهای قدیمی.

@@ -20,8 +20,9 @@ extern volatile uint32_t mc_dbg_353_sd_fake;        // نوشتنی: حالت س
 namespace mc {
 
 enum class SdResult : uint8_t {
-    Stay = 0,
-    Back = 1
+    Stay   = 0,
+    Back   = 1,
+    Picked = 2
 };
 
 // شروع نقاشی مرحله‌ای ورود و دور ریختن کلیک‌ها و اینترهای قدیمی.

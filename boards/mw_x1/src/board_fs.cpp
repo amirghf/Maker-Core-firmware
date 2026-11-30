@@ -130,6 +130,20 @@ bool mc_fs_is_mounted(FsVolume v) {
     return g_usb_mounted;
 }
 
+bool mc_fs_media_present(FsVolume v) {
+    if (v == FsVolume::Sd) {
+        return mc_sd_hw_card_present();
+    }
+    return g_usb_mounted; // فعلاً برای USB
+}
+
+bool mc_fs_mount_failed(FsVolume v) {
+    if (v == FsVolume::Sd) {
+        return mc_sd_hw_card_present() && !g_sd_mounted && (g_mount_gave_up || (g_mount_fail_cnt >= MC_SD_MOUNT_MAX_RETRY));
+    }
+    return false;
+}
+
 bool mc_fs_dir_open(FsVolume v) {
     if (g_dir_open) { mc_fs_dir_close(); }
     const char* path = get_volume_path(v);
