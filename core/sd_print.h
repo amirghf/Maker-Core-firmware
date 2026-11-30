@@ -4,6 +4,32 @@
 #include <stdint.h>
 #include "hal_fs.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// متغیرهای دیباگ چاپ از فایل (تعریف‌شده در core/sd_print.cpp)
+extern volatile uint32_t mc_dbg_523_sdp_state;
+extern volatile uint32_t mc_dbg_524_sdp_pos;
+extern volatile uint32_t mc_dbg_525_sdp_size;
+extern volatile uint32_t mc_dbg_526_sdp_lines;
+extern volatile uint32_t mc_dbg_527_sdp_err_cnt;
+extern volatile uint32_t mc_dbg_528_sdp_skip_cnt;
+extern volatile uint32_t mc_dbg_529_sdp_req;
+extern volatile uint32_t mc_dbg_530_sdp_pause_cnt;
+extern volatile uint32_t mc_dbg_531_sdp_resume_cnt;
+extern volatile uint32_t mc_dbg_532_sdp_stop_cnt;
+extern volatile uint32_t mc_dbg_533_sdp_pct;
+extern volatile uint32_t mc_dbg_534_sdp_pct_src;
+extern volatile uint32_t mc_dbg_535_sdp_elapsed_s;
+extern volatile uint32_t mc_dbg_536_sdp_remain_min;
+extern volatile uint32_t mc_dbg_537_sdp_lost_cnt;
+extern volatile uint32_t mc_dbg_538_sdp_fake_lost;
+
+#ifdef __cplusplus
+}
+#endif
+
 namespace mc {
 
 enum class SdPrintState : uint8_t {

@@ -4,10 +4,6 @@
 #include "quick_stop.h"
 #include "host_reply.h"
 
-extern "C" {
-volatile uint32_t mc_dbg_532_sdp_stop_cnt;
-}
-
 namespace mc {
 
 GcodeStatus mc_gcode_m524(const GcodeCommand& cmd, bool first_call) {
