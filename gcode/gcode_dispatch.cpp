@@ -39,6 +39,7 @@ void mc_dispatch_abort() {
     g_active = false;
     g_entry  = nullptr;
     mc_dbg_disp_busy = 0U;
+    mc_reply_set_file_mode(false);
 }
 
 void mc_dispatch_poll() {
@@ -70,7 +71,10 @@ void mc_dispatch_poll() {
         mc_dbg_disp_busy = 1U;
     }
 
+    mc_reply_set_file_mode(g_cmd.source == 1U);
     const GcodeStatus s = g_entry->handler(g_cmd, g_first);
+    mc_reply_set_file_mode(false);
+
     g_first = false;
     if (s == GcodeStatus::Busy) {
         // دستور طولانی: هر ۲ ثانیه به کامپیوتر بگو هنوز مشغولیم (فقط برای دستورهای کامپیوتر)

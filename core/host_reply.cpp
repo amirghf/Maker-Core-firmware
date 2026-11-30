@@ -13,6 +13,7 @@ namespace mc {
 namespace {
 
 constexpr uint8_t kBufSize = 160;
+bool g_file_mode = false;  // پرچم حالت پاسخ دستورهای فایل (بند ۱۲.۳)
 
 uint8_t append_text(char* dst, uint8_t pos, const char* src) {
     if (src == nullptr) { return pos; }
@@ -42,15 +43,24 @@ uint8_t append_uint(char* dst, uint8_t pos, uint32_t value) {
 
 // «ok» با خط جدید به انتهای بافر اضافه می‌کند، صفر انتها می‌گذارد و می‌فرستد.
 void finish_with_ok_and_send(char* buf, uint8_t pos) {
-    buf[pos] = 'o';
-    buf[pos + 1U] = 'k';
-    buf[pos + 2U] = '\n';
-    buf[pos + 3U] = '\0';
-    (void)mc_serial_print(buf);
-    mc_dbg_reply_ok = mc_dbg_reply_ok + 1U;
+    if (g_file_mode) {
+        buf[pos] = '\0';
+        (void)mc_serial_print(buf);
+    } else {
+        buf[pos] = 'o';
+        buf[pos + 1U] = 'k';
+        buf[pos + 2U] = '\n';
+        buf[pos + 3U] = '\0';
+        (void)mc_serial_print(buf);
+        mc_dbg_reply_ok = mc_dbg_reply_ok + 1U;
+    }
 }
 
 }  // namespace
+
+void mc_reply_set_file_mode(bool on) {
+    g_file_mode = on;
+}
 
 void mc_reply_ok() {
     (void)mc_serial_print("ok\n");
@@ -60,12 +70,19 @@ void mc_reply_ok() {
 void mc_reply_ok_line(const char* text) {
     char buf[kBufSize];
     uint8_t n = 0U;
-    n = append_text(buf, n, "ok ");
-    n = append_text(buf, n, text);
-    buf[n] = '\n';
-    buf[n + 1U] = '\0';
-    (void)mc_serial_print(buf);
-    mc_dbg_reply_ok = mc_dbg_reply_ok + 1U;
+    if (g_file_mode) {
+        n = append_text(buf, n, text);
+        buf[n] = '\n';
+        buf[n + 1U] = '\0';
+        (void)mc_serial_print(buf);
+    } else {
+        n = append_text(buf, n, "ok ");
+        n = append_text(buf, n, text);
+        buf[n] = '\n';
+        buf[n + 1U] = '\0';
+        (void)mc_serial_print(buf);
+        mc_dbg_reply_ok = mc_dbg_reply_ok + 1U;
+    }
 }
 
 void mc_reply_error(const char* text) {
