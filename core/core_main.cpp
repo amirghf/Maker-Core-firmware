@@ -57,6 +57,8 @@
 #include "settings_store.h"
 #include "settings_boot.h"
 #include "encoder.h"
+#include "keys.h"
+#include "print_ctrl.h"
 #include "touch_input.h"
 #include "touch_cal_store.h"
 #include "disp_settings.h"
@@ -473,6 +475,7 @@ extern "C" void mc_core_init_c(void) {
     mc::mc_settings_init();   // بند ۷.۲
     mc::mc_cfg_boot_init();   // بند ۷.۴
     mc::mc_encoder_init();   // بند ۸.۸
+    mc::mc_keys_init();      // بند ۱۲.۱۰: کلیدهای فیزیکی START و STOP
     mc::g_enc_pressed_at_boot = mc::mc_encoder_is_pressed();   // بند ۸.۱۵: بررسی فشردن انکودر هنگام روشن شدن
     mc::mc_touchin_init();   // بند ۸.۱۵: سرویس ورودی لمس
     mc::mc_tcal_store_init();   // بند ۸.۱۵: ذخیره‌سازی کالیبراسیون لمس
@@ -495,6 +498,7 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::task_splash, 100U);
 
     mc::g_main.add(mc::mc_encoder_poll, MC_ENC_POLL_MS);   // بند ۸.۸: انکودر و بوق
+    mc::g_main.add(mc::mc_keys_poll, MC_KEY_POLL_MS);      // بند ۱۲.۱۰: کلیدهای فیزیکی START و STOP
     mc::g_main.add(mc::mc_adc_sampler_poll, mc::kAdcPeriodMs);   // بند ۴.۱: نمونه‌گیری ADC هر ۱۰ میلی‌ثانیه
     mc::g_main.add(mc::mc_temp_poll, mc::kTempPeriodMs);   // بند ۴.۲: تبدیل ADC به دما هر ۱۰۰ میلی‌ثانیه
     mc::g_main.add(mc::mc_temp_limits_poll, 100U);   // بند ۴.۶: حفاظت حداقل و حداکثر دما

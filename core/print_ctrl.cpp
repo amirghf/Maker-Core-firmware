@@ -1,0 +1,94 @@
+// کنترل چاپ: مدیریت متمرکز فرمان‌های START، PAUSE، STOP (بند ۱۲.۱۰).
+// هیچ هدر ST اینجا include نمی‌شود.
+#include "print_ctrl.h"
+#include "sd_print.h"
+#include "error.h"
+#include "filament_change.h"
+#include "filament_load.h"
+#include "quick_stop.h"
+#include "../hal/hal_buzzer.h"
+#include "../config/mc_config.h"
+
+extern "C" {
+volatile uint32_t mc_dbg_548_pctl_last_act  = 0U; // خواندنی: آخرین کار موفق: 0 هیچ، 1 start، 2 pause، 3 resume، 4 stop
+volatile uint32_t mc_dbg_549_pctl_last_from = 0U; // خواندنی: منشأ آخرین کار: 1 صفحه، 2 کلید فیزیکی
+volatile uint32_t mc_dbg_550_pctl_refuse    = 0U; // خواندنی: آخرین رد شدن: 0 هیچ، 1 Killed، 2 NoFile، 3 FilChange، 4 WrongState، 5 StartFailed
+}
+
+namespace mc {
+namespace {
+
+static uint32_t   g_refuse_seq  = 0U;
+static PctlResult g_last_refuse = PctlResult::Ok;
+
+static PctlResult record_refuse(PctlFrom from, PctlResult res) {
+    mc_dbg_550_pctl_refuse = static_cast<uint32_t>(res);
+    g_last_refuse = res;
+    g_refuse_seq++;
+    if (from == PctlFrom::Key) {
+        mc_buzzer_click(MC_UI_REFUSE_BEEP_MS);
+    }
+    return res;
+}
+
+}  // namespace
+
+uint32_t mc_pctl_refuse_seq() {
+    return g_refuse_seq;
+}
+
+PctlResult mc_pctl_last_refuse() {
+    return g_last_refuse;
+}
+
+PctlResult mc_pctl_start(PctlFrom from) {
+    if (mc_is_killed()) {
+        return record_refuse(from, PctlResult::Killed);
+    }
+    if (mc_filchg_active() || mc_fload_active()) {
+        return record_refuse(from, PctlResult::FilChange);
+    }
+
+    const SdPrintState state = mc_sdprint_state();
+    if ((state == SdPrintState::Selected) || (state == SdPrintState::Paused)) {
+        const bool was_selected = (state == SdPrintState::Selected);
+        if (mc_sdprint_start()) {
+            mc_dbg_548_pctl_last_act  = was_selected ? 1U : 3U; // 1 = start, 3 = resume
+            mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
+            mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
+            return PctlResult::Ok;
+        } else {
+            return record_refuse(from, PctlResult::StartFailed);
+        }
+    } else if (state == SdPrintState::Printing) {
+        return record_refuse(from, PctlResult::WrongState);
+    } else {
+        return record_refuse(from, PctlResult::NoFile);
+    }
+}
+
+PctlResult mc_pctl_pause(PctlFrom from) {
+    if (mc_is_killed()) {
+        return record_refuse(from, PctlResult::Killed);
+    }
+
+    if (mc_sdprint_state() == SdPrintState::Printing) {
+        if (mc_sdprint_pause()) {
+            mc_dbg_548_pctl_last_act  = 2U; // 2 = pause
+            mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
+            mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
+            return PctlResult::Ok;
+        }
+    }
+    return record_refuse(from, PctlResult::WrongState);
+}
+
+PctlResult mc_pctl_stop(PctlFrom from) {
+    mc_quick_stop();
+    mc_dbg_548_pctl_last_act  = 4U; // 4 = stop
+    mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
+    mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
+    return PctlResult::Ok;
+}
+
+}  // namespace mc
