@@ -34,6 +34,7 @@ static uint32_t g_fsel_cursor      = 255U; // 255 = BACK
 static uint32_t g_fsel_win_start   = 0U;
 static uint8_t  g_fsel_step        = 0U;
 static uint8_t  g_fsel_live_cycle   = 0U;
+static uint8_t  g_fsel_status_key  = 0xFF; // بند ۱۲.۸
 
 static bool     g_msg_shown        = false;
 static char     g_msg_text[24]     = {0};
@@ -105,6 +106,16 @@ static uint32_t fsel_scan_and_count() {
     }
     mc_fs_dir_close();
     return count;
+}
+
+// کلید وضعیت درایو برای تشخیص تغییرات وضعیت کارت/فلش (بند ۱۲.۸)
+static uint8_t fsel_status_key() {
+    uint8_t key = 0U;
+    if (mc_fs_is_mounted(g_fsel_vol))    { key |= 1U; }
+    if (mc_fs_media_present(g_fsel_vol)) { key |= 2U; }
+    if (mc_fs_mount_failed(g_fsel_vol))  { key |= 4U; }
+    if (mc_sdprint_active())            { key |= 8U; }
+    return key;
 }
 
 static bool fsel_read_name_at(uint32_t target_idx, char* out_name, uint16_t cap) {
@@ -461,6 +472,7 @@ void mc_ui_fsel_open(FsVolume v, const char* title, uint16_t accent_color) {
     g_fsel_accent_color = accent_color;
 
     g_fsel_total_files  = fsel_scan_and_count();
+    g_fsel_status_key   = fsel_status_key();
     g_fsel_cursor       = 255U; // BACK
     g_fsel_win_start    = 0U;
     g_fsel_step         = 0U;
@@ -603,13 +615,15 @@ FselResult mc_ui_fsel_poll() {
         }
     }
 
-    // به‌روزرسانی زنده وضعیت کارت
+    // به‌روزرسانی زنده وضعیت کارت (بند ۱۲.۸)
     g_fsel_live_cycle = static_cast<uint8_t>((g_fsel_live_cycle + 1U) % 2U);
     if (g_fsel_live_cycle == 0U) {
         const uint32_t new_total = fsel_scan_and_count();
-        if (new_total != g_fsel_total_files) {
-            g_fsel_total_files = new_total;
+        const uint8_t  new_key   = fsel_status_key();
+        if ((new_total != g_fsel_total_files) || (new_key != g_fsel_status_key)) {
+            g_fsel_total_files    = new_total;
             mc_dbg_539_fsel_total = new_total;
+            g_fsel_status_key     = new_key;
             update_cursor_window();
             draw_status_card();
             draw_file_list_area();
