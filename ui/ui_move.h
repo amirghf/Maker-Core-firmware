@@ -21,6 +21,7 @@ extern volatile uint32_t mc_dbg_397_mv_act_refused;     // خواندنی: تع�
 extern volatile uint32_t mc_dbg_398_mv_act_en;          // نوشتنی: 0 = دکمه‌ها هیچ کاری نمی‌کنند (پیش‌فرض 1)
 extern volatile uint32_t mc_dbg_399_mv_refuse_reason;   // خواندنی: علت آخرین رد شدن
 extern volatile int32_t  mc_dbg_400_mv_jog_last_um;     // خواندنی: آخرین حرکت دکمه‌های ± محورها، علامت‌دار، به میکرومتر
+extern volatile uint32_t mc_dbg_555_ui_jog_block_cnt;  // خواندنی: تعداد حرکت دستی ردشده به‌خاطر چاپ (بند ۱۲.۱۲)
 
 #ifdef __cplusplus
 }

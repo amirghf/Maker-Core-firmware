@@ -13,6 +13,7 @@
 #include "../core/gcode_parser.h"
 #include "../core/motion_modes.h"
 #include "../core/soft_limits.h"
+#include "../core/sd_print.h"
 #include "../gcode/gcode_dispatch.h"
 #include "../hal/hal_display.h"
 #include "../hal/hal_stepper.h"
@@ -34,6 +35,7 @@ volatile uint32_t mc_dbg_397_mv_act_refused    = 0;   // خواندنی: تعد�
 volatile uint32_t mc_dbg_398_mv_act_en         = 1;   // نوشتنی: 0 = دکمه‌ها هیچ کاری نمی‌کنند (پیش‌فرض 1)
 volatile uint32_t mc_dbg_399_mv_refuse_reason  = 0;   // خواندنی: علت آخرین رد شدن
 volatile int32_t  mc_dbg_400_mv_jog_last_um    = 0;   // خواندنی: آخرین حرکت دکمه‌های ± محورها، علامت‌دار، به میکرومتر
+volatile uint32_t mc_dbg_555_ui_jog_block_cnt = 0U;  // خواندنی: تعداد حرکت دستی ردشده به‌خاطر چاپ (بند ۱۲.۱۲)
 }
 
 namespace mc {
@@ -264,13 +266,14 @@ static const int32_t kMoveStepX10[3] = { 1, 10, 100 };
 static void move_refuse_feedback(uint32_t reason) {
     const char* txt = "REFUSED";
     switch (reason) {
-        case 2U: txt = "KILLED";             break;
-        case 3U: txt = "FAKE MODE ON";       break;
-        case 4U: txt = "BUTTONS DISABLED";   break;
-        case 6U: txt = "MOTION NOT ARMED";   break;
-        case 7U: txt = "WAIT: JOB RUNNING";  break;
-        case 8U: txt = "QUEUE ERROR";        break;
-        case 9U: txt = "SOFT LIMIT";         break;
+        case 2U:  txt = "KILLED";             break;
+        case 3U:  txt = "FAKE MODE ON";       break;
+        case 4U:  txt = "BUTTONS DISABLED";   break;
+        case 6U:  txt = "MOTION NOT ARMED";   break;
+        case 7U:  txt = "WAIT: JOB RUNNING";  break;
+        case 8U:  txt = "QUEUE ERROR";        break;
+        case 9U:  txt = "SOFT LIMIT";         break;
+        case 10U: txt = "PRINTING";           break;
         default: break;
     }
     mc_gfx_fill_rect(0U, 0U, 480U, 36U, kTopBarBg);
@@ -331,6 +334,11 @@ static void move_run_action(uint8_t item_idx) {
     if (mc_dbg_398_mv_act_en == 0U)             { move_note_refuse(4U); return; }
     if ((!is_off) && (mc_dbg_80_mv_arm != 1U))  { move_note_refuse(6U); return; }
     if (move_job_busy())                        { move_note_refuse(7U); return; }
+    if (is_jog && (MC_UI_BLOCK_JOG_WHILE_PRINT != 0) && (mc_sdprint_state() == SdPrintState::Printing)) {
+        mc_dbg_555_ui_jog_block_cnt = mc_dbg_555_ui_jog_block_cnt + 1U;
+        move_note_refuse(10U);
+        return;
+    }
 
     char line[48];
 

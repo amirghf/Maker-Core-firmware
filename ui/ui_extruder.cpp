@@ -16,6 +16,7 @@
 #include "../core/gcode_parser.h"
 #include "../core/motion_modes.h"
 #include "../core/machine_state.h"
+#include "../core/sd_print.h"
 #include "../hal/hal_display.h"
 #include "../hal/hal_buzzer.h"
 #include "../hal/hal_time.h"
@@ -23,6 +24,7 @@
 
 extern "C" {
 extern volatile uint32_t mc_dbg_80_mv_arm;
+extern volatile uint32_t mc_dbg_555_ui_jog_block_cnt;
 
 volatile uint32_t mc_dbg_334_ex_sel_shown       = 7;   // خواندنی: اندیس مورد فوکوس‌شده (۰ تا ۷)
 volatile uint32_t mc_dbg_335_ex_enter_cnt       = 0;   // خواندنی: تعداد اینترها روی مورد غیر BACK و غیر چیپ‌ها
@@ -446,6 +448,7 @@ static void ex_refuse_feedback(uint32_t reason) {
         case 6U: txt = "MOTION NOT ARMED";    break;
         case 7U: txt = "WAIT: MOVE RUNNING";  break;
         case 8U: txt = "QUEUE ERROR";         break;
+        case 9U: txt = "PRINTING";            break;
         default: break;
     }
     mc_gfx_fill_rect(14U, 266U, 300U, 28U, kScreenBg);
@@ -502,6 +505,13 @@ static void ex_run_action(uint8_t item_idx) {
 
     // ۵ تا ۸) فقط برای FEED (2 و 3)
     if ((item_idx == 2U) || (item_idx == 3U)) {
+        if ((MC_UI_BLOCK_JOG_WHILE_PRINT != 0) && (mc_sdprint_state() == SdPrintState::Printing)) {
+            mc_dbg_555_ui_jog_block_cnt = mc_dbg_555_ui_jog_block_cnt + 1U;
+            mc_dbg_391_ex_act_refused = mc_dbg_391_ex_act_refused + 1U;
+            mc_dbg_393_ex_refuse_reason = 9U;
+            ex_refuse_feedback(9U);
+            return;
+        }
         if (!mc_extruder_allowed()) {
             mc_extruder_note_refused();
             mc_dbg_391_ex_act_refused = mc_dbg_391_ex_act_refused + 1U;

@@ -3,6 +3,7 @@
 #include "ui_screen.h"
 #include "ui_touch.h"
 #include "../core/encoder.h"
+#include "../core/keys.h"
 #include "../core/touch_input.h"
 #include "../core/disp_settings.h"
 #include "../hal/hal_display.h"
@@ -27,6 +28,7 @@ bool     g_asleep           = false;   // نمایشگر الان خاموش ا�
 uint32_t g_last_active_ms   = 0U;      // زمان آخرین فعالیت کاربر
 uint32_t g_last_enc_cnt     = 0U;      // آخرین مقدار شمارنده فعالیت انکودر
 uint32_t g_last_touch_cnt   = 0U;      // آخرین مقدار شمارنده فشردن لمس
+uint32_t g_last_key_cnt     = 0U;      // آخرین مقدار شمارنده فعالیت کلیدها
 
 // تبدیل ثانیه به میلی‌ثانیه با سقف یک روز (تا سرریز نشود)
 uint32_t seconds_to_ms(uint32_t s) {
@@ -77,6 +79,7 @@ void mc_ui_screen_init() {
     g_last_active_ms = mc_millis();
     g_last_enc_cnt   = mc_encoder_activity_count();
     g_last_touch_cnt = mc_touchin_down_count();
+    g_last_key_cnt   = mc_keys_activity_seq();
     mc_dbg_417_scr_sleep_en  = 1U;
     mc_dbg_418_scr_state     = 0U;
     mc_dbg_419_scr_idle_ms   = 0U;
@@ -97,12 +100,16 @@ bool mc_ui_screen_poll(bool can_sleep, bool can_exit) {
     const uint32_t now       = mc_millis();
     const uint32_t enc_cnt   = mc_encoder_activity_count();
     const uint32_t touch_cnt = mc_touchin_down_count();
+    const uint32_t key_cnt   = mc_keys_activity_seq();
 
     // فعالیت: تغییر شمارنده‌ها از دور قبل، یا نگه‌داشتن دکمه انکودر یا انگشت روی صفحه
     const bool enc_act   = (enc_cnt != g_last_enc_cnt) || mc_encoder_is_pressed();
     const bool touch_act = (touch_cnt != g_last_touch_cnt) || mc_touchin_is_down();
+    const bool key_act   = (key_cnt != g_last_key_cnt);
+
     g_last_enc_cnt   = enc_cnt;
     g_last_touch_cnt = touch_cnt;
+    g_last_key_cnt   = key_cnt;
 
     const uint32_t tmo   = timeout_ms();
     const uint32_t mtmo  = menu_exit_ms();
@@ -113,11 +120,13 @@ bool mc_ui_screen_poll(bool can_sleep, bool can_exit) {
     if (g_asleep) {
         if (!enabled) {
             wake_up(0U, false);                         // شرط خاموشی برداشته شد؛ ورودی نخورد
+        } else if (key_act) {
+            wake_up(3U, false);                         // بیدار شدن با کلید فیزیکی (ورودی ورداشته نمی‌شود)
         } else if (enc_act || touch_act) {
             wake_up(touch_act ? 2U : 1U, true);         // ورودی بیدارکننده اجرا نمی‌شود
         }
     } else {
-        if (enc_act || touch_act) {
+        if (enc_act || touch_act || key_act) {
             g_last_active_ms = now;
         } else if (exit_armed && mc_time_elapsed_ms(g_last_active_ms, mtmo)) {
             // بند ۸.۲۰: بیکاری در منو یا صفحه داخلی؛ برگشت به صفحه اصلی و شروع دوباره تایمر برای خاموشی
