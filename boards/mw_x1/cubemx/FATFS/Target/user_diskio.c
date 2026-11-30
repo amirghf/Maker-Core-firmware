@@ -43,6 +43,12 @@
 /* Disk status */
 static volatile DSTATUS Stat = STA_NOINIT;
 
+extern DSTATUS mc_sd_c_status(BYTE pdrv);
+extern DSTATUS mc_sd_c_init(BYTE pdrv);
+extern DRESULT mc_sd_c_read(BYTE pdrv, BYTE *buff, DWORD sector, UINT count);
+extern DRESULT mc_sd_c_write(BYTE pdrv, const BYTE *buff, DWORD sector, UINT count);
+extern DRESULT mc_sd_c_ioctl(BYTE pdrv, BYTE cmd, void *buff);
+
 /* USER CODE END DECL */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -81,8 +87,7 @@ DSTATUS USER_initialize (
 )
 {
   /* USER CODE BEGIN INIT */
-    Stat = STA_NOINIT;
-    return Stat;
+    return mc_sd_c_init(pdrv);
   /* USER CODE END INIT */
 }
 
@@ -96,8 +101,7 @@ DSTATUS USER_status (
 )
 {
   /* USER CODE BEGIN STATUS */
-    Stat = STA_NOINIT;
-    return Stat;
+    return mc_sd_c_status(pdrv);
   /* USER CODE END STATUS */
 }
 
@@ -117,7 +121,7 @@ DRESULT USER_read (
 )
 {
   /* USER CODE BEGIN READ */
-    return RES_OK;
+    return mc_sd_c_read(pdrv, buff, sector, count);
   /* USER CODE END READ */
 }
 
@@ -138,8 +142,7 @@ DRESULT USER_write (
 )
 {
   /* USER CODE BEGIN WRITE */
-  /* USER CODE HERE */
-    return RES_OK;
+    return mc_sd_c_write(pdrv, buff, sector, count);
   /* USER CODE END WRITE */
 }
 #endif /* _USE_WRITE == 1 */
@@ -159,8 +162,7 @@ DRESULT USER_ioctl (
 )
 {
   /* USER CODE BEGIN IOCTL */
-    DRESULT res = RES_ERROR;
-    return res;
+    return mc_sd_c_ioctl(pdrv, cmd, buff);
   /* USER CODE END IOCTL */
 }
 #endif /* _USE_IOCTL == 1 */

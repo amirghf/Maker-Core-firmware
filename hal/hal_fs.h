@@ -1,0 +1,41 @@
+#pragma once
+// رابط مستقل از سیستم‌فایل (FatFs). هیچ هدر ST یا ff.h اینجا include نمی‌شود.
+#include <stdint.h>
+
+#ifdef __cplusplus
+namespace mc {
+
+enum class FsVolume : uint8_t {
+    Sd  = 0,
+    Usb = 1
+};
+
+// راه‌اندازی و مانت درایو (SD یا USB). true = موفق.
+bool mc_fs_mount(FsVolume v);
+
+// آزادسازی (ان‌مانت) درایو.
+void mc_fs_unmount(FsVolume v);
+
+// آیا درایو مانت شده است؟
+bool mc_fs_is_mounted(FsVolume v);
+
+// باز کردن فهرست ریشه درایو برای پیمایش. true = موفق.
+bool mc_fs_dir_open(FsVolume v);
+
+// دریافت فایل یا پوشه بعدی. false = تمام شد یا خطا.
+bool mc_fs_dir_next(char* name, uint16_t cap, uint32_t* size, bool* is_dir);
+
+// بستن فهرست باز شده.
+void mc_fs_dir_close();
+
+// تست نوشتن و خواندن مجدد فایل آزمایشی MCTEST.TXT. true = موفق.
+bool mc_fs_test_write(FsVolume v);
+
+// مقدار فضای خالی درایو به مگابایت.
+uint32_t mc_fs_free_mb(FsVolume v);
+
+// وظیفه پایش و پردازش درخواست‌های دیباگ سیستم‌فایل (ثبت در زمان‌بند).
+void mc_fs_poll();
+
+}  // namespace mc
+#endif
