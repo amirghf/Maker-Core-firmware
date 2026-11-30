@@ -23,6 +23,7 @@
 #include "../core/thermistor.h"
 #include "../core/heater_ex.h"
 #include "../core/filament_change.h"
+#include "../core/sd_print.h"
 #include "../core/heater_bed.h"
 #include "../core/machine_state.h"
 #include "../core/output_pwm.h"
@@ -356,14 +357,15 @@ static bool media_otg_present() {
     return false;
 }
 
-// فعلاً فرمان‌ها فقط از کابل USB (CDC) می‌آیند. تشخیص واقعی SD در بند ۹.۳ و OTG در بند ۹.۴ وصل می‌شود
 static uint32_t input_source_real() {
+    if (mc_sdprint_active()) {
+        return 3U; // 3 = SD CARD
+    }
     return 1U; // 1 = USB
 }
 
-// در بند ۱۱.۶ به درصد چاپ (M73) وصل می‌شود
 static uint32_t print_pct_real() {
-    return 0U;
+    return mc_sdprint_percent();
 }
 
 // بررسی فعال بودن یک محور (با پشتیبانی از حالت fake)
@@ -616,6 +618,10 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             } else {
                 if (mc_is_killed()) {
                     st_code = 3U; // KILLED
+                } else if (mc_sdprint_state() == SdPrintState::Printing) {
+                    st_code = 4U; // PRINTING
+                } else if (mc_sdprint_state() == SdPrintState::Paused) {
+                    st_code = 5U; // PAUSED
                 } else if (mc_motion_busy()) {
                     st_code = 2U; // BUSY
                 } else {
