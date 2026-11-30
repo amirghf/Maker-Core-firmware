@@ -1,0 +1,10 @@
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:31:13:const char* mc::{anonymous}::get_volume_path(mc::FsVolume)	16	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:37:6:bool mc::mc_fs_mount(FsVolume)	24	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:67:6:void mc::mc_fs_unmount(FsVolume)	16	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:81:6:bool mc::mc_fs_is_mounted(FsVolume)	16	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:88:6:bool mc::mc_fs_dir_open(FsVolume)	24	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:101:6:bool mc::mc_fs_dir_next(char*, uint16_t, uint32_t*, bool*)	320	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:127:6:void mc::mc_fs_dir_close()	8	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:134:6:bool mc::mc_fs_test_write(FsVolume)	120	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:188:10:uint32_t mc::mc_fs_free_mb(FsVolume)	72	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/src/board_fs.cpp:203:6:void mc::mc_fs_poll()	88	static

@@ -92,6 +92,7 @@ bool mc_fs_dir_open(FsVolume v) {
     FRESULT res = f_opendir(&g_dir_obj, path);
     if (res == FR_OK) {
         g_dir_open = true;
+        mc_dbg_517_fs_file_cnt = 0U;  // شروع فهرست‌گیری: صفر کردن شمارنده
         return true;
     }
     g_dir_open = false;
@@ -121,6 +122,8 @@ bool mc_fs_dir_next(char* name, uint16_t cap, uint32_t* size, bool* is_dir) {
     if (is_dir != nullptr) {
         *is_dir = ((fno.fattrib & AM_DIR) != 0U);
     }
+
+    mc_dbg_517_fs_file_cnt = mc_dbg_517_fs_file_cnt + 1U;  // افزایش شمارنده ورودی‌ها
     return true;
 }
 
@@ -221,16 +224,14 @@ void mc_fs_poll() {
         mc_fs_unmount(FsVolume::Sd);
     } else if (mc_dbg_518_fs_req == 3U) {
         mc_dbg_518_fs_req = 0U;
-        uint32_t cnt = 0U;
         if (mc_fs_dir_open(FsVolume::Sd)) {
             char name[64];
             uint32_t size = 0U;
             bool is_dir = false;
             while (mc_fs_dir_next(name, sizeof(name), &size, &is_dir)) {
-                cnt++;
+                // mc_fs_dir_next به طور خودکار mc_dbg_517_fs_file_cnt را یکی زیاد می‌کند
             }
         }
-        mc_dbg_517_fs_file_cnt = cnt;
     } else if (mc_dbg_518_fs_req == 4U) {
         mc_dbg_518_fs_req = 0U;
         (void)mc_fs_test_write(FsVolume::Sd);
