@@ -5,6 +5,7 @@
 #include "log.h"
 #include "host_reply.h"
 #include "hal_time.h"
+#include "sd_print.h"
 
 // متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
 extern "C" {
@@ -62,6 +63,8 @@ void mc_dispatch_poll() {
             }
             if (g_cmd.source == 0U) {
                 mc_reply_unknown(g_cmd.text);   // کامپیوتر پاسخ می‌گیرد (echo + ok)
+            } else {
+                mc_sdprint_note_line_done();
             }
             return;
         }
@@ -87,6 +90,9 @@ void mc_dispatch_poll() {
 
     g_active = false;
     mc_dbg_disp_busy = 0U;
+    if (g_cmd.source == 1U) {
+        mc_sdprint_note_line_done();
+    }
     if (s == GcodeStatus::Error) {
         mc_dbg_disp_errors = mc_dbg_disp_errors + 1U;
         if (g_cmd.source == 1U) {

@@ -25,6 +25,8 @@ extern volatile uint32_t mc_dbg_535_sdp_elapsed_s;
 extern volatile uint32_t mc_dbg_536_sdp_remain_min;
 extern volatile uint32_t mc_dbg_537_sdp_lost_cnt;
 extern volatile uint32_t mc_dbg_538_sdp_fake_lost;
+extern volatile uint32_t mc_dbg_546_sdp_exec_pos;
+extern volatile uint32_t mc_dbg_547_sdp_inflight;
 
 #ifdef __cplusplus
 }
@@ -56,6 +58,9 @@ bool mc_sdprint_active();  // Printing یا Paused
 uint32_t    mc_sdprint_pos();
 uint32_t    mc_sdprint_size();
 const char* mc_sdprint_name();
+FsVolume    mc_sdprint_volume();
+
+void        mc_sdprint_note_line_done();
 
 uint8_t  mc_sdprint_percent();
 uint32_t mc_sdprint_elapsed_s();

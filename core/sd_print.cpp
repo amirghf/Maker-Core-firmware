@@ -33,6 +33,8 @@ volatile uint32_t mc_dbg_535_sdp_elapsed_s  = 0U;  // خواندنی: زمان �
 volatile uint32_t mc_dbg_536_sdp_remain_min = 0U;  // خواندنی: زمان باقی‌مانده به دقیقه
 volatile uint32_t mc_dbg_537_sdp_lost_cnt   = 0U;  // خواندنی: تعداد توقف‌های ایمن به‌خاطر از دست رفتن کارت یا خطای خواندن
 volatile uint32_t mc_dbg_538_sdp_fake_lost  = 0U;  // نوشتنی: 1 = شبیه‌سازی از دست رفتن کارت
+volatile uint32_t mc_dbg_546_sdp_exec_pos   = 0U;  // خواندنی: بایت‌های فایل که دستورشان کامل اجرا شده
+volatile uint32_t mc_dbg_547_sdp_inflight   = 0U;  // خواندنی: تعداد خط‌های فایل که در صف هستند
 }
 
 namespace mc {
@@ -61,7 +63,41 @@ uint16_t     g_line_buf_len   = 0U;
 bool         g_line_overflow  = false;
 
 GcodeCommand g_pending_cmd;
+uint32_t     g_pending_pos    = 0U;
 bool         g_has_pending    = false;
+
+constexpr uint16_t kLinePosRingSize = kCmdQueueSize;
+struct LinePosRing {
+    uint32_t buf[kLinePosRingSize];
+    uint8_t head;
+    uint8_t tail;
+    uint8_t count;
+
+    void clear() {
+        head = 0U;
+        tail = 0U;
+        count = 0U;
+    }
+
+    bool push(uint32_t pos) {
+        if (count >= kLinePosRingSize) { return false; }
+        buf[head] = pos;
+        head = static_cast<uint8_t>((head + 1U) % kLinePosRingSize);
+        count++;
+        return true;
+    }
+
+    bool pop(uint32_t& out) {
+        if (count == 0U) { return false; }
+        out = buf[tail];
+        tail = static_cast<uint8_t>((tail + 1U) % kLinePosRingSize);
+        count--;
+        return true;
+    }
+};
+
+LinePosRing g_line_pos_ring;
+uint32_t    g_exec_pos = 0U;
 
 void sdprint_handle_card_lost(const char* log_msg) {
     mc_dbg_537_sdp_lost_cnt = mc_dbg_537_sdp_lost_cnt + 1U;
@@ -71,6 +107,19 @@ void sdprint_handle_card_lost(const char* log_msg) {
 }
 
 }  // namespace
+
+FsVolume mc_sdprint_volume() {
+    return g_volume;
+}
+
+void mc_sdprint_note_line_done() {
+    uint32_t pos = 0U;
+    if (g_line_pos_ring.pop(pos)) {
+        g_exec_pos = pos;
+    }
+    mc_dbg_546_sdp_exec_pos = g_exec_pos;
+    mc_dbg_547_sdp_inflight = g_line_pos_ring.count;
+}
 
 void mc_sdprint_init() {
     g_state          = SdPrintState::Idle;
@@ -88,6 +137,8 @@ void mc_sdprint_init() {
     g_line_buf_len   = 0U;
     g_line_overflow  = false;
     g_has_pending    = false;
+    g_line_pos_ring.clear();
+    g_exec_pos       = 0U;
 
     mc_dbg_523_sdp_state      = 0U;
     mc_dbg_524_sdp_pos        = 0U;
@@ -105,6 +156,8 @@ void mc_sdprint_init() {
     mc_dbg_536_sdp_remain_min = 0U;
     mc_dbg_537_sdp_lost_cnt   = 0U;
     mc_dbg_538_sdp_fake_lost  = 0U;
+    mc_dbg_546_sdp_exec_pos   = 0U;
+    mc_dbg_547_sdp_inflight   = 0U;
 }
 
 bool mc_sdprint_select(FsVolume v, const char* name) {
@@ -137,12 +190,16 @@ bool mc_sdprint_select(FsVolume v, const char* name) {
     g_line_buf_len   = 0U;
     g_line_overflow  = false;
     g_has_pending    = false;
+    g_line_pos_ring.clear();
+    g_exec_pos       = 0U;
 
     mc_dbg_524_sdp_pos        = 0U;
     mc_dbg_525_sdp_size       = g_file_size;
     mc_dbg_526_sdp_lines      = 0U;
     mc_dbg_527_sdp_err_cnt    = 0U;
     mc_dbg_528_sdp_skip_cnt   = 0U;
+    mc_dbg_546_sdp_exec_pos   = 0U;
+    mc_dbg_547_sdp_inflight   = 0U;
 
     g_state = SdPrintState::Selected;
     mc_dbg_523_sdp_state = static_cast<uint32_t>(g_state);
@@ -160,10 +217,14 @@ bool mc_sdprint_start() {
         g_line_buf_len   = 0U;
         g_line_overflow  = false;
         g_has_pending    = false;
+        g_line_pos_ring.clear();
+        g_exec_pos       = 0U;
 
         mc_dbg_526_sdp_lines    = 0U;
         mc_dbg_527_sdp_err_cnt  = 0U;
         mc_dbg_528_sdp_skip_cnt = 0U;
+        mc_dbg_546_sdp_exec_pos = 0U;
+        mc_dbg_547_sdp_inflight = 0U;
 
         g_state = SdPrintState::Printing;
         mc_dbg_523_sdp_state = static_cast<uint32_t>(g_state);
@@ -199,11 +260,20 @@ bool mc_sdprint_seek(uint32_t pos) {
     g_line_buf_len  = 0U;
     g_line_overflow = false;
     g_has_pending   = false;
+    g_line_pos_ring.clear();
+    g_exec_pos      = pos;
     mc_dbg_524_sdp_pos = pos;
+    mc_dbg_546_sdp_exec_pos = pos;
+    mc_dbg_547_sdp_inflight = 0U;
     return true;
 }
 
 void mc_sdprint_abort() {
+    g_line_pos_ring.clear();
+    g_exec_pos = 0U;
+    mc_dbg_546_sdp_exec_pos = 0U;
+    mc_dbg_547_sdp_inflight = 0U;
+
     if ((g_state == SdPrintState::Printing) || (g_state == SdPrintState::Paused)) {
         mc_fs_file_close();
         g_state = SdPrintState::Aborted;
@@ -252,7 +322,7 @@ uint8_t mc_sdprint_percent() {
     mc_dbg_534_sdp_pct_src = 0U;
     if (g_state == SdPrintState::Done) { return 100U; }
     if (g_file_size == 0U) { return 0U; }
-    const uint32_t pos = mc_sdprint_pos();
+    const uint32_t pos = g_exec_pos;
     const uint32_t pct = static_cast<uint32_t>((static_cast<uint64_t>(pos) * 100ULL) / g_file_size);
     return static_cast<uint8_t>((pct > 100U) ? 100U : pct);
 }
@@ -290,6 +360,8 @@ void mc_sdprint_set_m27_interval(uint16_t interval_s) {
 }
 
 void mc_sdprint_poll() {
+    (void)mc_dbg_546_sdp_exec_pos;
+    (void)mc_dbg_547_sdp_inflight;
     const uint32_t now = mc_millis();
 
     // ۱) درخواست‌های دیباگ
@@ -372,6 +444,8 @@ void mc_sdprint_poll() {
         if (g_has_pending) {
             if (mc_cmdq_push(g_pending_cmd)) {
                 g_has_pending = false;
+                g_line_pos_ring.push(g_pending_pos);
+                mc_dbg_547_sdp_inflight = g_line_pos_ring.count;
                 mc_dbg_526_sdp_lines = mc_dbg_526_sdp_lines + 1U;
                 lines_processed++;
                 if ((mc_cmdq_count() + MC_SDPRINT_QUEUE_RESERVE) >= mc_cmdq_capacity()) {
@@ -398,10 +472,14 @@ void mc_sdprint_poll() {
                         GcodeResult r = mc_gcode_parse(g_line_buf, cmd);
                         if (r == GcodeResult::Ok) {
                             cmd.source = 1U;
+                            const uint32_t line_end_pos = mc_sdprint_pos();
                             if (mc_cmdq_push(cmd)) {
+                                g_line_pos_ring.push(line_end_pos);
+                                mc_dbg_547_sdp_inflight = g_line_pos_ring.count;
                                 mc_dbg_526_sdp_lines = mc_dbg_526_sdp_lines + 1U;
                             } else {
                                 g_pending_cmd = cmd;
+                                g_pending_pos = line_end_pos;
                                 g_has_pending = true;
                             }
                         } else if (r != GcodeResult::Empty) {
@@ -415,9 +493,11 @@ void mc_sdprint_poll() {
                     lines_processed++;
                 }
 
-                if (!g_has_pending && mc_cmdq_empty() && !mc_dispatch_busy() && !mc_mq_busy()) {
+                if (!g_has_pending && (g_line_pos_ring.count == 0U) && mc_cmdq_empty() && !mc_dispatch_busy() && !mc_mq_busy()) {
                     mc_fs_file_close();
                     g_state = SdPrintState::Done;
+                    g_exec_pos = g_file_size;
+                    mc_dbg_546_sdp_exec_pos = g_exec_pos;
                     mc_dbg_523_sdp_state = static_cast<uint32_t>(g_state);
                     mc_dbg_533_sdp_pct   = 100U;
                     mc_reply_line("Done printing file");
@@ -447,10 +527,14 @@ void mc_sdprint_poll() {
                 GcodeResult r = mc_gcode_parse(g_line_buf, cmd);
                 if (r == GcodeResult::Ok) {
                     cmd.source = 1U;
+                    const uint32_t line_end_pos = mc_sdprint_pos();
                     if (mc_cmdq_push(cmd)) {
+                        g_line_pos_ring.push(line_end_pos);
+                        mc_dbg_547_sdp_inflight = g_line_pos_ring.count;
                         mc_dbg_526_sdp_lines = mc_dbg_526_sdp_lines + 1U;
                     } else {
                         g_pending_cmd = cmd;
+                        g_pending_pos = line_end_pos;
                         g_has_pending = true;
                     }
                 } else if (r == GcodeResult::Empty) {
