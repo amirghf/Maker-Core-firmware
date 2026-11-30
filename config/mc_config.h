@@ -89,7 +89,7 @@
 // آفست پیش‌فرض پراب نسبت به نازل (M851 عوضش می‌کند)
 #define MC_PROBE_OFFSET_X_MM        0.0f
 #define MC_PROBE_OFFSET_Y_MM        0.0f
-#define MC_PROBE_OFFSET_Z_MM        0.0f
+#define MC_PROBE_OFFSET_Z_MM        -0.95f  // مقدار بعد از تنظیم با کاغذ روی دستگاه واقعی، بعد از تغییر طول نازل
 // حد مجاز قدر مطلق آفست
 #define MC_PROBE_OFFSET_XY_LIMIT_MM 50.0f
 #define MC_PROBE_OFFSET_Z_LIMIT_MM  20.0f
