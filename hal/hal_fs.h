@@ -40,6 +40,15 @@ bool mc_fs_test_write(FsVolume v);
 // مقدار فضای خالی درایو به مگابایت.
 uint32_t mc_fs_free_mb(FsVolume v);
 
+// مدیریت فایل برای چاپ از فایل (SD یا USB) (بند ۱۲.۳)
+bool     mc_fs_file_open(FsVolume v, const char* name);
+int32_t  mc_fs_file_read(uint8_t* buf, uint16_t cap);
+bool     mc_fs_file_seek(uint32_t pos);
+uint32_t mc_fs_file_size();
+uint32_t mc_fs_file_pos();
+bool     mc_fs_file_is_open();
+void     mc_fs_file_close();
+
 // وظیفه پایش و پردازش درخواست‌های دیباگ سیستم‌فایل (ثبت در زمان‌بند).
 void mc_fs_poll();
 

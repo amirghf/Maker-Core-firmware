@@ -27,10 +27,12 @@ FATFS g_sd_fatfs;
 FATFS g_usb_fatfs;
 DIR   g_dir_obj;
 FIL   g_file_obj;
-bool  g_sd_mounted    = false;
-bool  g_usb_mounted   = false;
-bool  g_dir_open      = false;
-bool  g_user_released = false;  // پرچم آزادسازی دستی کارت با M22 (بند ۱۲.۲)
+FIL   g_print_file;
+bool  g_sd_mounted      = false;
+bool  g_usb_mounted     = false;
+bool  g_dir_open        = false;
+bool  g_user_released   = false;  // پرچم آزادسازی دستی کارت با M22 (بند ۱۲.۲)
+bool  g_print_file_open = false;  // پرچم باز بودن فایل چاپ (بند ۱۲.۳)
 
 uint8_t  g_mount_fail_cnt       = 0U;
 bool     g_mount_wait           = false;
@@ -100,12 +102,14 @@ bool mc_fs_mount(FsVolume v) {
 
 void mc_fs_unmount(FsVolume v) {
     if (v == FsVolume::Sd) {
+        if (g_print_file_open) { mc_fs_file_close(); }
         if (g_dir_open) { mc_fs_dir_close(); }
         (void)f_mount(nullptr, USERPath, 0U);
         g_sd_mounted = false;
         mc_dbg_516_fs_mounted = 0U;
         mc_log(LogLevel::Info, "SD unmounted");
     } else {
+        if (g_print_file_open) { mc_fs_file_close(); }
         if (g_dir_open) { mc_fs_dir_close(); }
         (void)f_mount(nullptr, USBHPath, 0U);
         g_usb_mounted = false;
@@ -242,6 +246,68 @@ uint32_t mc_fs_free_mb(FsVolume v) {
         return free_mb;
     }
     return 0U;
+}
+
+bool mc_fs_file_open(FsVolume v, const char* name) {
+    if ((name == nullptr) || (name[0] == '\0')) { return false; }
+    if (g_print_file_open) { mc_fs_file_close(); }
+
+    const char* vpath = get_volume_path(v);
+    if ((vpath == nullptr) || !mc_fs_is_mounted(v)) { return false; }
+
+    char path[128];
+    if (name[0] == '/') {
+        snprintf(path, sizeof(path), "%s%s", vpath, name);
+    } else {
+        snprintf(path, sizeof(path), "%s/%s", vpath, name);
+    }
+
+    FRESULT res = f_open(&g_print_file, path, FA_READ);
+    if (res == FR_OK) {
+        g_print_file_open = true;
+        return true;
+    }
+    g_print_file_open = false;
+    return false;
+}
+
+int32_t mc_fs_file_read(uint8_t* buf, uint16_t cap) {
+    if (!g_print_file_open || (buf == nullptr) || (cap == 0U)) {
+        return -1;
+    }
+    UINT br = 0U;
+    FRESULT res = f_read(&g_print_file, buf, cap, &br);
+    if (res != FR_OK) {
+        return -1;
+    }
+    return static_cast<int32_t>(br);
+}
+
+bool mc_fs_file_seek(uint32_t pos) {
+    if (!g_print_file_open) { return false; }
+    FRESULT res = f_lseek(&g_print_file, pos);
+    return (res == FR_OK);
+}
+
+uint32_t mc_fs_file_size() {
+    if (!g_print_file_open) { return 0U; }
+    return static_cast<uint32_t>(f_size(&g_print_file));
+}
+
+uint32_t mc_fs_file_pos() {
+    if (!g_print_file_open) { return 0U; }
+    return static_cast<uint32_t>(f_tell(&g_print_file));
+}
+
+bool mc_fs_file_is_open() {
+    return g_print_file_open;
+}
+
+void mc_fs_file_close() {
+    if (g_print_file_open) {
+        (void)f_close(&g_print_file);
+        g_print_file_open = false;
+    }
 }
 
 void mc_fs_poll() {

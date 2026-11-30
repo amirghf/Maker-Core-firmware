@@ -68,6 +68,7 @@ GcodeResult mc_gcode_parse(const char* line, GcodeCommand& out) {
     out.sub         = -1;
     out.param_count = 0U;
     out.args_offset = 0U;
+    out.source      = 0U;
     out.text[0]     = '\0';
     if (line == nullptr) { return GcodeResult::Empty; }
 

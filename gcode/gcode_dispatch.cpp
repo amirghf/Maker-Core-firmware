@@ -16,6 +16,7 @@ volatile uint32_t mc_dbg_disp_done       = 0;   // تعداد دستورهایی
 volatile uint32_t mc_dbg_disp_unknown    = 0;   // تعداد دستورهای ناشناس (در جدول نبودند)
 volatile uint32_t mc_dbg_disp_errors     = 0;   // تعداد دستورهایی که Error برگرداندند
 volatile uint32_t mc_dbg_disp_busy       = 0;   // ۱ = الان یک دستور در حال اجراست
+extern volatile uint32_t mc_dbg_527_sdp_err_cnt; // تعداد دستورهای فایل که با Error تمام شدند (بند ۱۲.۳)
 }
 
 namespace mc {
@@ -58,7 +59,9 @@ void mc_dispatch_poll() {
             } else {
                 mc_log_value(LogLevel::Warn, "unknown T command", g_cmd.number);
             }
-            mc_reply_unknown(g_cmd.text);   // کامپیوتر پاسخ می‌گیرد (echo + ok)
+            if (g_cmd.source == 0U) {
+                mc_reply_unknown(g_cmd.text);   // کامپیوتر پاسخ می‌گیرد (echo + ok)
+            }
             return;
         }
         g_active = true;
@@ -70,8 +73,8 @@ void mc_dispatch_poll() {
     const GcodeStatus s = g_entry->handler(g_cmd, g_first);
     g_first = false;
     if (s == GcodeStatus::Busy) {
-        // دستور طولانی: هر ۲ ثانیه به کامپیوتر بگو هنوز مشغولیم
-        if (mc_time_elapsed_ms(g_busy_ms, kBusyIntervalMs)) {
+        // دستور طولانی: هر ۲ ثانیه به کامپیوتر بگو هنوز مشغولیم (فقط برای دستورهای کامپیوتر)
+        if (g_cmd.source == 0U && mc_time_elapsed_ms(g_busy_ms, kBusyIntervalMs)) {
             mc_reply_busy();
             g_busy_ms = mc_millis();
         }
@@ -82,13 +85,20 @@ void mc_dispatch_poll() {
     mc_dbg_disp_busy = 0U;
     if (s == GcodeStatus::Error) {
         mc_dbg_disp_errors = mc_dbg_disp_errors + 1U;
+        if (g_cmd.source == 1U) {
+            mc_dbg_527_sdp_err_cnt = mc_dbg_527_sdp_err_cnt + 1U;
+        }
         mc_log_value(LogLevel::Error, "gcode command failed", g_cmd.number);
-        mc_reply_command_failed(g_cmd.letter, g_cmd.number);
+        if (g_cmd.source == 0U) {
+            mc_reply_command_failed(g_cmd.letter, g_cmd.number);
+        }
     } else if (s == GcodeStatus::DoneReplied) {
         mc_dbg_disp_done = mc_dbg_disp_done + 1U;   // ok را خود دستور فرستاده
     } else {
         mc_dbg_disp_done = mc_dbg_disp_done + 1U;
-        mc_reply_ok();
+        if (g_cmd.source == 0U) {
+            mc_reply_ok();
+        }
     }
 }
 

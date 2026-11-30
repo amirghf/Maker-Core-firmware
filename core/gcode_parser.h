@@ -30,6 +30,7 @@ struct GcodeCommand {
     int8_t     sub;                        // رقم بعد از نقطه (G38.2 ← ۲)، و -۱ اگر نبود
     uint8_t    param_count;
     uint8_t    args_offset;                // جای شروع متن بعد از کلمه دستور داخل text
+    uint8_t    source;                     // 0 = کامپیوتر، 1 = فایل (بند ۱۲.۳)
     GcodeParam params[kGcodeMaxParams];
     char       text[kLineMaxChars + 1U];   // متن خط بدون کامنت و بدون فاصله‌های انتها
 };
