@@ -13,6 +13,7 @@ extern "C" {
 volatile uint32_t mc_dbg_548_pctl_last_act  = 0U; // خواندنی: آخرین کار موفق: 0 هیچ، 1 start، 2 pause، 3 resume، 4 stop
 volatile uint32_t mc_dbg_549_pctl_last_from = 0U; // خواندنی: منشأ آخرین کار: 1 صفحه، 2 کلید فیزیکی
 volatile uint32_t mc_dbg_550_pctl_refuse    = 0U; // خواندنی: آخرین رد شدن: 0 هیچ، 1 Killed، 2 NoFile، 3 FilChange، 4 WrongState، 5 StartFailed
+volatile uint32_t mc_dbg_562_pctl_refuse_from = 0U; // خواندنی: منشأ آخرین رد شدن: 0 هیچ، 1 صفحه، 2 کلید فیزیکی (بند ۱۲.۱۰)
 }
 
 namespace mc {
@@ -20,10 +21,13 @@ namespace {
 
 static uint32_t   g_refuse_seq  = 0U;
 static PctlResult g_last_refuse = PctlResult::Ok;
+static PctlFrom   g_last_refuse_from = PctlFrom::Screen; // منشأ آخرین رد شدن
 
 static PctlResult record_refuse(PctlFrom from, PctlResult res) {
     mc_dbg_550_pctl_refuse = static_cast<uint32_t>(res);
+    mc_dbg_562_pctl_refuse_from = static_cast<uint32_t>(from); // منشأ همین رد شدن
     g_last_refuse = res;
+    g_last_refuse_from = from;                                  // منشأ همین رد شدن
     g_refuse_seq++;
     if (from == PctlFrom::Key) {
         mc_buzzer_click(MC_UI_REFUSE_BEEP_MS);
@@ -39,6 +43,10 @@ uint32_t mc_pctl_refuse_seq() {
 
 PctlResult mc_pctl_last_refuse() {
     return g_last_refuse;
+}
+
+PctlFrom mc_pctl_last_refuse_from() {
+    return g_last_refuse_from;
 }
 
 PctlResult mc_pctl_start(PctlFrom from) {

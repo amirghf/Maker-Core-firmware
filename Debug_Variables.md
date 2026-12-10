@@ -633,6 +633,7 @@
 | `mc_dbg_548_pctl_last_act` | `uint32_t` | خواندنی | آخرین کار موفق: 0 هیچ، 1 start، 2 pause، 3 resume، 4 stop |
 | `mc_dbg_549_pctl_last_from` | `uint32_t` | خواندنی | منشأ آخرین کار: 1 صفحه، 2 کلید فیزیکی |
 | `mc_dbg_550_pctl_refuse` | `uint32_t` | خواندنی | آخرین رد شدن: 0 هیچ، 1 Killed، 2 NoFile، 3 FilChange، 4 WrongState، 5 StartFailed |
+| `mc_dbg_562_pctl_refuse_from` | `uint32_t` | خواندنی | منشأ آخرین رد شدن: 0 هیچ، 1 صفحه، 2 کلید فیزیکی (فایل `core/print_ctrl.cpp`) |
 | `mc_dbg_551_key_start_cnt` | `uint32_t` | خواندنی | تعداد فشردن‌های پذیرفته‌شده کلید START |
 | `mc_dbg_552_key_stop_cnt` | `uint32_t` | خواندنی | تعداد فشردن‌های پذیرفته‌شده کلید STOP |
 | `mc_dbg_553_key_start_lvl` | `uint32_t` | خواندنی | سطح خام پین START (0 = فشرده) |

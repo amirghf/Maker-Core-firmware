@@ -1304,7 +1304,7 @@ void mc_ui_poll() {
     const uint32_t cur_refuse_seq = mc_pctl_refuse_seq();
     if (cur_refuse_seq != s_last_refuse_seq) {
         s_last_refuse_seq = cur_refuse_seq;
-        if ((mc_dbg_549_pctl_last_from == static_cast<uint32_t>(PctlFrom::Key)) && (mc_dbg_323_ui_page == 0U)) {
+        if ((mc_pctl_last_refuse_from() == PctlFrom::Key) && (mc_dbg_323_ui_page == 0U)) { // بند ۱۲.۱۰: منشأ خود رد شدن، نه آخرین کار موفق
             const PctlResult res = mc_pctl_last_refuse();
             const uint32_t reason = pctl_res_to_home_reason(res, 0U);
             if (reason != 0U) {
