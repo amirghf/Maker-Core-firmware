@@ -102,7 +102,8 @@ uint32_t    g_exec_pos = 0U;
 void sdprint_handle_card_lost(const char* log_msg) {
     mc_dbg_537_sdp_lost_cnt = mc_dbg_537_sdp_lost_cnt + 1U;
     mc_log(LogLevel::Error, log_msg);
-    mc_alert_raise(AlertLevel::Error, "SD CARD REMOVED", "PRINT STOPPED");
+    const bool usb = (g_volume == FsVolume::Usb);
+    mc_alert_raise(AlertLevel::Error, usb ? "USB DRIVE REMOVED" : "SD CARD REMOVED", "PRINT STOPPED");
     mc_quick_stop();
 }
 
@@ -384,7 +385,7 @@ void mc_sdprint_poll() {
         const bool fake_lost = (mc_dbg_538_sdp_fake_lost == 1U);
         if (fake_lost) { mc_dbg_538_sdp_fake_lost = 0U; }
         if (fake_lost || !mc_fs_is_mounted(g_volume) || !mc_fs_file_is_open()) {
-            sdprint_handle_card_lost("SD removed during print");
+            sdprint_handle_card_lost("media removed during print");
             return;
         }
     } else if (g_state == SdPrintState::Selected) {
@@ -460,7 +461,7 @@ void mc_sdprint_poll() {
         if (g_read_buf_pos >= g_read_buf_len) {
             const int32_t br = mc_fs_file_read(g_read_buf, sizeof(g_read_buf));
             if (br < 0) {
-                sdprint_handle_card_lost("SD read error");
+                sdprint_handle_card_lost("media read error");
                 return;
             }
             if (br == 0) {

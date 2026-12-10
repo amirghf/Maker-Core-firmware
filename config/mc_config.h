@@ -10,9 +10,9 @@
 // X برابر 42.11، Y برابر 386.53، Z برابر 421.05 (تأیید نهایی با چاپ مکعب).
 // E برابر 100 است و هنوز کالیبره نشده (کالیبراسیون E بعداً انجام می‌شود).
 // با دستور M92 می‌شود موقتی عوض کرد (تا ریست)، و با M500 در EEPROM ذخیره می‌شود.
-#define MC_STEPS_PER_MM_X   42.11f
-#define MC_STEPS_PER_MM_Y   386.53f
-#define MC_STEPS_PER_MM_Z   421.05f
+#define MC_STEPS_PER_MM_X   40.80f
+#define MC_STEPS_PER_MM_Y   393.01f
+#define MC_STEPS_PER_MM_Z   399.48f
 #define MC_STEPS_PER_MM_E   100.0f
 
 #define MC_X_DIR_INVERT   0   // وارونه‌سازی جهت موتور X (0 = عادی، 1 = برعکس)
@@ -89,7 +89,7 @@
 // آفست پیش‌فرض پراب نسبت به نازل (M851 عوضش می‌کند)
 #define MC_PROBE_OFFSET_X_MM        0.0f
 #define MC_PROBE_OFFSET_Y_MM        0.0f
-#define MC_PROBE_OFFSET_Z_MM        -0.95f  // مقدار بعد از تنظیم با کاغذ روی دستگاه واقعی، بعد از تغییر طول نازل
+#define MC_PROBE_OFFSET_Z_MM       -1.95f  // مقدار بعد از تنظیم با کاغذ روی دستگاه واقعی، بعد از تغییر طول نازل
 // حد مجاز قدر مطلق آفست
 #define MC_PROBE_OFFSET_XY_LIMIT_MM 50.0f
 #define MC_PROBE_OFFSET_Z_LIMIT_MM  20.0f
@@ -315,6 +315,8 @@
 #define MC_SD_FAST_PRESCALER     8       // تقسیم‌کننده سرعت بالای SPI3 (8 = حدود 5.25 مگابیت بر ثانیه با کلاک 42 مگاهرتز APB1)
 #define MC_SD_MOUNT_RETRY_MS     1000    // فاصله بین دو تلاش مانت خودکار بعد از شکست (میلی‌ثانیه) (بند ۱۲.۲)
 #define MC_SD_MOUNT_MAX_RETRY    3       // حداکثر تعداد تلاش مانت خودکار بعد از جا زدن کارت (بند ۱۲.۲)
+#define MC_USB_MOUNT_RETRY_MS    1000    // فاصله دو تلاش مانت فلش USB (میلی‌ثانیه) (بند ۱۲.۴)
+#define MC_USB_MOUNT_MAX_RETRY   3       // حداکثر تلاش مانت فلش USB (بند ۱۲.۴)
 
 // ===================== ۲۸. اجرای فایل و چاپ SD (بند ۱۲.۳ و ۱۲.۶) =====================
 #define MC_SDPRINT_POLL_MS           10     // دوره وظیفه چاپ از فایل (میلی‌ثانیه)

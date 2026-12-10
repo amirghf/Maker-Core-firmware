@@ -560,6 +560,19 @@
 
 ---
 
+## 🔷 بند ۱۲.۴: USB OTG Host (فلش USB) (`boards/mw_x1/src/board_fs.cpp`)
+
+| نام کامل | نوع | دسترسی | توضیح |
+| :--- | :--- | :--- | :--- |
+| `mc_dbg_556_usbfs_app_state` | `uint32_t` | خواندنی | وضعیت برنامه‌کاربر میزبان USB: 0 بیکار، 1 وصل شده، 2 آماده، 3 جدا شده |
+| `mc_dbg_557_usbfs_mounted` | `uint32_t` | خواندنی | وضعیت مانت فلش USB (1 = مانت است، 0 = نیست) |
+| `mc_dbg_558_usbfs_mount_res` | `uint32_t` | خواندنی | نتیجه آخرین مانت فلش USB (FRESULT؛ 0 = FR_OK) |
+| `mc_dbg_559_usbfs_mount_cnt` | `uint32_t` | خواندنی | تعداد مانت‌های موفق فلش USB |
+| `mc_dbg_560_usbfs_remove_cnt` | `uint32_t` | خواندنی | تعداد ان‌مانت‌های فلش USB به‌خاطر جدا شدن فیزیکی |
+| `mc_dbg_561_usbfs_fail_cnt` | `uint32_t` | خواندنی | تعداد مانت‌های ناموفق پشت‌سرهم فلش USB |
+
+---
+
 ## 🔷 بند ۱۲.۵: pause، resume، stop (`core/sd_print.cpp`)
 
 | نام کامل | نوع | دسترسی | توضیح |

@@ -1,4 +1,4 @@
-// پیاده‌سازی لایه سیستم‌فایل FatFs برای برد MW-X1 (بند ۱۲.۲).
+// پیاده‌سازی لایه سیستم‌فایل FatFs برای برد MW-X1 (بند ۱۲.۲، ۱۲.۴).
 // فقط پوشه boards مجاز به include کردن هدرهای ST و FatFs است.
 #include "hal_fs.h"
 #include "hal_sd.h"
@@ -7,8 +7,11 @@
 #include "ff.h"
 #include "fatfs.h"
 #include "log.h"
+#include "usb_host.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند (بند ۱۲.۲).
+extern "C" ApplicationTypeDef Appli_state;  // وضعیت میزبان USB (تعریف در usb_host.c)
+
+// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند (بند ۱۲.۲ و ۱۲.۴).
 extern "C" {
 volatile uint32_t mc_dbg_515_fs_mount_res = 0;  // خواندنی: FRESULT آخرین مانت (0 = OK)
 volatile uint32_t mc_dbg_516_fs_mounted   = 0;  // خواندنی: 1 = SD مانت است
@@ -18,6 +21,12 @@ volatile uint32_t mc_dbg_519_fs_write_res = 0;  // خواندنی: نتیجه ت
 volatile uint32_t mc_dbg_520_fs_free_mb   = 0;  // خواندنی: فضای خالی SD به مگابایت
 volatile uint32_t mc_dbg_521_fs_fail_b510 = 0;  // خواندنی: بایت‌های 510 و 511 سکتور 0 در آخرین مانت ناموفق (0xAA55 یعنی سکتور شبیه کارت فرمت‌شده است؛ 0xFFFFFFFF یعنی خواندن سکتور 0 ناموفق بود) (بند ۱۲.۲)
 volatile uint32_t mc_dbg_522_fs_fail_cnt  = 0;  // خواندنی: تعداد مانت‌های ناموفق پشت‌سرهم (با مانت موفق یا جدا شدن کارت یا M21 صفر می‌شود) (بند ۱۲.۲)
+volatile uint32_t mc_dbg_556_usbfs_app_state  = 0;  // خواندنی: 0 بیکار، 1 وصل شده، 2 آماده، 3 جدا شده
+volatile uint32_t mc_dbg_557_usbfs_mounted    = 0;  // خواندنی: 1 = فلش مانت است
+volatile uint32_t mc_dbg_558_usbfs_mount_res  = 0;  // خواندنی: FRESULT آخرین مانت فلش
+volatile uint32_t mc_dbg_559_usbfs_mount_cnt  = 0;  // خواندنی: تعداد مانت‌های موفق
+volatile uint32_t mc_dbg_560_usbfs_remove_cnt = 0;  // خواندنی: تعداد ان‌مانت به‌خاطر جدا شدن
+volatile uint32_t mc_dbg_561_usbfs_fail_cnt   = 0;  // خواندنی: تعداد مانت‌های ناموفق پشت‌سرهم
 }
 
 namespace mc {
@@ -33,6 +42,11 @@ bool  g_usb_mounted     = false;
 bool  g_dir_open        = false;
 bool  g_user_released   = false;  // پرچم آزادسازی دستی کارت با M22 (بند ۱۲.۲)
 bool  g_print_file_open = false;  // پرچم باز بودن فایل چاپ (بند ۱۲.۳)
+
+FsVolume g_print_vol = FsVolume::Sd;  // فایل چاپ باز روی کدام درایو است
+FsVolume g_dir_vol   = FsVolume::Sd;  // فهرست باز روی کدام درایو است
+uint8_t  g_usb_fail_cnt       = 0U;
+uint32_t g_usb_retry_start_ms = 0U;
 
 uint8_t  g_mount_fail_cnt       = 0U;
 bool     g_mount_wait           = false;
@@ -90,29 +104,45 @@ bool mc_fs_mount(FsVolume v) {
             return false;
         }
     } else {
+        if (Appli_state != APPLICATION_READY) {
+            mc_dbg_558_usbfs_mount_res = static_cast<uint32_t>(FR_NOT_READY);
+            return false;
+        }
         FRESULT res = f_mount(&g_usb_fatfs, USBHPath, 1U);
+        mc_dbg_558_usbfs_mount_res = static_cast<uint32_t>(res);
         if (res == FR_OK) {
             g_usb_mounted = true;
+            g_usb_fail_cnt = 0U;
+            mc_dbg_557_usbfs_mounted = 1U;
+            mc_dbg_561_usbfs_fail_cnt = 0U;
+            mc_dbg_559_usbfs_mount_cnt = mc_dbg_559_usbfs_mount_cnt + 1U;
+            mc_log(LogLevel::Info, "USB mounted");
             return true;
         }
         g_usb_mounted = false;
+        mc_dbg_557_usbfs_mounted = 0U;
+        if (g_usb_fail_cnt < 255U) { g_usb_fail_cnt++; }
+        mc_dbg_561_usbfs_fail_cnt = g_usb_fail_cnt;
+        mc_log_value(LogLevel::Error, "USB mount failed res", static_cast<uint32_t>(res));
         return false;
     }
 }
 
 void mc_fs_unmount(FsVolume v) {
     if (v == FsVolume::Sd) {
-        if (g_print_file_open) { mc_fs_file_close(); }
-        if (g_dir_open) { mc_fs_dir_close(); }
+        if (g_print_file_open && (g_print_vol == v)) { mc_fs_file_close(); }
+        if (g_dir_open && (g_dir_vol == v)) { mc_fs_dir_close(); }
         (void)f_mount(nullptr, USERPath, 0U);
         g_sd_mounted = false;
         mc_dbg_516_fs_mounted = 0U;
         mc_log(LogLevel::Info, "SD unmounted");
     } else {
-        if (g_print_file_open) { mc_fs_file_close(); }
-        if (g_dir_open) { mc_fs_dir_close(); }
+        if (g_print_file_open && (g_print_vol == v)) { mc_fs_file_close(); }
+        if (g_dir_open && (g_dir_vol == v)) { mc_fs_dir_close(); }
         (void)f_mount(nullptr, USBHPath, 0U);
         g_usb_mounted = false;
+        mc_dbg_557_usbfs_mounted = 0U;
+        mc_log(LogLevel::Info, "USB unmounted");
     }
 }
 
@@ -134,14 +164,15 @@ bool mc_fs_media_present(FsVolume v) {
     if (v == FsVolume::Sd) {
         return mc_sd_hw_card_present();
     }
-    return g_usb_mounted; // فعلاً برای USB
+    return (Appli_state == APPLICATION_START) || (Appli_state == APPLICATION_READY);
 }
 
 bool mc_fs_mount_failed(FsVolume v) {
     if (v == FsVolume::Sd) {
         return mc_sd_hw_card_present() && !g_sd_mounted && (g_mount_gave_up || (g_mount_fail_cnt >= MC_SD_MOUNT_MAX_RETRY));
     }
-    return false;
+    return (Appli_state == APPLICATION_READY) && !g_usb_mounted &&
+           (g_usb_fail_cnt >= MC_USB_MOUNT_MAX_RETRY);
 }
 
 bool mc_fs_dir_open(FsVolume v) {
@@ -151,6 +182,7 @@ bool mc_fs_dir_open(FsVolume v) {
     FRESULT res = f_opendir(&g_dir_obj, path);
     if (res == FR_OK) {
         g_dir_open = true;
+        g_dir_vol  = v;
         mc_dbg_517_fs_file_cnt = 0U;  // شروع فهرست‌گیری: صفر کردن شمارنده
         return true;
     }
@@ -279,6 +311,7 @@ bool mc_fs_file_open(FsVolume v, const char* name) {
     FRESULT res = f_open(&g_print_file, path, FA_READ);
     if (res == FR_OK) {
         g_print_file_open = true;
+        g_print_vol       = v;
         return true;
     }
     g_print_file_open = false;
@@ -348,6 +381,25 @@ void mc_fs_poll() {
         }
         if (g_sd_mounted) {
             mc_fs_unmount(FsVolume::Sd);
+        }
+    }
+
+    // مانت و ان‌مانت خودکار فلش USB (بند ۱۲.۴)
+    mc_dbg_556_usbfs_app_state = static_cast<uint32_t>(Appli_state);
+    if (Appli_state == APPLICATION_READY) {
+        if (!g_usb_mounted && (g_usb_fail_cnt < MC_USB_MOUNT_MAX_RETRY) &&
+            ((g_usb_fail_cnt == 0U) ||
+             mc_time_elapsed_ms(g_usb_retry_start_ms, MC_USB_MOUNT_RETRY_MS))) {
+            if (!mc_fs_mount(FsVolume::Usb)) {
+                g_usb_retry_start_ms = mc_millis();
+            }
+        }
+    } else {
+        g_usb_fail_cnt = 0U;
+        mc_dbg_561_usbfs_fail_cnt = 0U;
+        if (g_usb_mounted) {
+            mc_dbg_560_usbfs_remove_cnt = mc_dbg_560_usbfs_remove_cnt + 1U;
+            mc_fs_unmount(FsVolume::Usb);
         }
     }
 

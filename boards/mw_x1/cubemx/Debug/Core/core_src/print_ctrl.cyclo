@@ -1,0 +1,6 @@
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/print_ctrl.cpp:24:19:mc::PctlResult mc::{anonymous}::record_refuse(mc::PctlFrom, mc::PctlResult)	2
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/print_ctrl.cpp:36:10:uint32_t mc::mc_pctl_refuse_seq()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/print_ctrl.cpp:40:12:mc::PctlResult mc::mc_pctl_last_refuse()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/print_ctrl.cpp:44:12:mc::PctlResult mc::mc_pctl_start(PctlFrom)	10
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/print_ctrl.cpp:70:12:mc::PctlResult mc::mc_pctl_pause(PctlFrom)	4
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/print_ctrl.cpp:86:12:mc::PctlResult mc::mc_pctl_stop(PctlFrom)	1

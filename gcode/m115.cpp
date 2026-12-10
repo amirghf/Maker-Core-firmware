@@ -15,7 +15,7 @@ const char* const kCaps[] = {
     "Cap:AUTOREPORT_TEMP:1",
 
     "Cap:AUTOREPORT_POS:0",
-    "Cap:SDCARD:0",
+    "Cap:SDCARD:1",
     "Cap:EMERGENCY_PARSER:0",
     "Cap:THERMAL_PROTECTION:1",
 };
