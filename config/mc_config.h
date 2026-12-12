@@ -361,6 +361,7 @@
 #define MC_HEAT_CONTINUE_MAX            2   // حداکثر تعداد دفعات مجاز ادامه
 #define MC_HEAT_CONTINUE_BEEP_PERIOD_S  10  // فاصله بوق یادآوری در انتظار کاربر (ثانیه)
 #define MC_HEAT_CONTINUE_RESET_DELAY_MS 500 // مکث قبل از ریست سیستم (میلی‌ثانیه)
+#define MC_HREC_UI_TEMP_MS              500 // کمترین فاصله بین دو به‌روزرسانی دمای صفحه HEATING ERROR (میلی‌ثانیه)
 
 #define MC_PREPRINT_CHECK_ENABLE        1   // 1 = فعال‌بودن بررسی و تنظیمات اولیه قبل از چاپ از SD/OTG
 #define MC_PREPRINT_AUTO_HOME           1   // 1 = اجرای خودکار G28 قبل از چاپ اگر محورها هوم نشده باشند

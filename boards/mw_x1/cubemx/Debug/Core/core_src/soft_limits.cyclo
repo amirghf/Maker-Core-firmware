@@ -1,0 +1,13 @@
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:38:9:int32_t mc::{anonymous}::to_mm10(float)	2
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:43:6:void mc::{anonymous}::refresh_debug()	2
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:52:6:void mc::mc_softlimit_init()	2
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:72:6:void mc::mc_softlimit_poll()	12
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:132:6:bool mc::mc_softlimit_enabled_get()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:134:6:void mc::mc_softlimit_enabled_set(bool)	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:139:7:float mc::mc_softlimit_min_get(uint8_t)	2
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:144:7:float mc::mc_softlimit_max_get(uint8_t)	2
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:149:6:bool mc::mc_softlimit_set(uint8_t, float, float)	7
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:161:6:bool mc::mc_softlimit_allows(uint8_t, float)	6
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:171:6:bool mc::mc_softlimit_allows_all(const float*)	3
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:178:6:void mc::mc_softlimit_note_refused()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/soft_limits.cpp:180:6:void mc::mc_softlimit_note_homed_refused(uint8_t)	1

@@ -35,8 +35,9 @@ static uint8_t  g_hrec_sel          = 0U; // 0 = CONTINUE, 1 = RESET
 static uint8_t  g_hrec_step         = 0U; // گام نقاشی ورود (۰ تا ۴، ۲۵۵ = کار عادی)
 
 static uint32_t g_cached_code       = 255U;
-static int32_t  g_cached_ex_cur_x10 = -99999;
-static int32_t  g_cached_bed_cur_x10 = -99999;
+static char     g_shown_ex[20]      = {0};  // متن دمای نازل که الان روی صفحه است
+static char     g_shown_bed[20]     = {0};  // متن دمای بستر که الان روی صفحه است
+static uint32_t g_last_temp_ms      = 0U;   // زمان آخرین به‌روزرسانی دما
 
 static const char* code_to_text(uint32_t code) {
     const ErrorCode err = static_cast<ErrorCode>(code);
@@ -76,11 +77,65 @@ static void draw_info_card() {
     g_cached_code = code;
 }
 
-static void draw_temp_card() {
+static void build_temp_text(char* out, uint16_t size, bool ok, int32_t cur_x10, int32_t tgt_x10) {
+    uint16_t p = 0U;
+    if (!ok) {
+        p = mc_fmt_text(out, size, 0U, "--- / OFF");
+    } else {
+        const float val = static_cast<float>(cur_x10) / 10.0f;
+        p = mc_fmt_float(out, size, 0U, val, 1U);
+        p = mc_fmt_text(out, size, p, " / ");
+        if (tgt_x10 <= 0) {
+            p = mc_fmt_text(out, size, p, "OFF");
+        } else {
+            const uint32_t deg = static_cast<uint32_t>((tgt_x10 + 5) / 10);
+            p = mc_fmt_uint(out, size, p, deg);
+            p = mc_fmt_text(out, size, p, " C");
+        }
+    }
+    while ((p < 16U) && (p + 1U < size)) {
+        out[p] = ' ';
+        p++;
+    }
+    out[p] = '\0';
+}
+
+static bool same_text(const char* a, const char* b) {
+    uint16_t i = 0U;
+    while ((a[i] != '\0') && (b[i] != '\0')) {
+        if (a[i] != b[i]) { return false; }
+        i++;
+    }
+    return a[i] == b[i];
+}
+
+static void copy_text(char* dst, const char* src, uint16_t size) {
+    uint16_t i = 0U;
+    while ((src[i] != '\0') && (i + 1U < size)) {
+        dst[i] = src[i];
+        i++;
+    }
+    dst[i] = '\0';
+}
+
+static void draw_temp_frame() {
     constexpr uint16_t bx = 14U;
     constexpr uint16_t by = 118U;
     constexpr uint16_t bw = 452U;
     constexpr uint16_t bh = 100U;
+
+    mc_gfx_fill_rect(bx, by, bw, bh, kCardBg);
+    mc_gfx_rect(bx, by, bw, bh, kCardBorder);
+
+    mc_gfx_text(24U, by + 12U, "NOZZLE:", kLabelGray, kCardBg, 2U);
+    mc_gfx_text(24U, by + 52U, "BED:", kLabelGray, kCardBg, 2U);
+
+    g_shown_ex[0]  = '\0';
+    g_shown_bed[0] = '\0';
+}
+
+static void draw_temp_values() {
+    constexpr uint16_t by = 118U;
 
     int32_t ex_cur_x10 = 0;
     int32_t ex_tgt_x10 = 0;
@@ -103,49 +158,19 @@ static void draw_temp_card() {
         bed_tgt_x10 = mc_heater_bed_target_x10();
     }
 
-    mc_gfx_fill_rect(bx, by, bw, bh, kCardBg);
-    mc_gfx_rect(bx, by, bw, bh, kCardBorder);
-
-    // اکسترودر
-    mc_gfx_text(24U, by + 12U, "NOZZLE:", kLabelGray, kCardBg, 2U);
-    char buf_ex[32];
-    if (!ex_ok) {
-        mc_fmt_text(buf_ex, sizeof(buf_ex), 0U, "--- / OFF");
-    } else {
-        const float val = static_cast<float>(ex_cur_x10) / 10.0f;
-        uint16_t p = mc_fmt_float(buf_ex, sizeof(buf_ex), 0U, val, 1U);
-        p = mc_fmt_text(buf_ex, sizeof(buf_ex), p, " / ");
-        if (ex_tgt_x10 <= 0) {
-            (void)mc_fmt_text(buf_ex, sizeof(buf_ex), p, "OFF");
-        } else {
-            const uint32_t deg = static_cast<uint32_t>((ex_tgt_x10 + 5) / 10);
-            p = mc_fmt_uint(buf_ex, sizeof(buf_ex), p, deg);
-            (void)mc_fmt_text(buf_ex, sizeof(buf_ex), p, " C");
-        }
+    char g_ex_buf[20];
+    build_temp_text(g_ex_buf, sizeof(g_ex_buf), ex_ok, ex_cur_x10, ex_tgt_x10);
+    if (!same_text(g_ex_buf, g_shown_ex)) {
+        mc_gfx_text(160U, by + 12U, g_ex_buf, kColorWhite, kCardBg, 2U);
+        copy_text(g_shown_ex, g_ex_buf, sizeof(g_shown_ex));
     }
-    mc_gfx_text(160U, by + 12U, buf_ex, kColorWhite, kCardBg, 2U);
 
-    // بستر
-    mc_gfx_text(24U, by + 52U, "BED:", kLabelGray, kCardBg, 2U);
-    char buf_bed[32];
-    if (!bed_ok) {
-        mc_fmt_text(buf_bed, sizeof(buf_bed), 0U, "--- / OFF");
-    } else {
-        const float val = static_cast<float>(bed_cur_x10) / 10.0f;
-        uint16_t p = mc_fmt_float(buf_bed, sizeof(buf_bed), 0U, val, 1U);
-        p = mc_fmt_text(buf_bed, sizeof(buf_bed), p, " / ");
-        if (bed_tgt_x10 <= 0) {
-            (void)mc_fmt_text(buf_bed, sizeof(buf_bed), p, "OFF");
-        } else {
-            const uint32_t deg = static_cast<uint32_t>((bed_tgt_x10 + 5) / 10);
-            p = mc_fmt_uint(buf_bed, sizeof(buf_bed), p, deg);
-            (void)mc_fmt_text(buf_bed, sizeof(buf_bed), p, " C");
-        }
+    char g_bed_buf[20];
+    build_temp_text(g_bed_buf, sizeof(g_bed_buf), bed_ok, bed_cur_x10, bed_tgt_x10);
+    if (!same_text(g_bed_buf, g_shown_bed)) {
+        mc_gfx_text(160U, by + 52U, g_bed_buf, kColorWhite, kCardBg, 2U);
+        copy_text(g_shown_bed, g_bed_buf, sizeof(g_shown_bed));
     }
-    mc_gfx_text(160U, by + 52U, buf_bed, kColorWhite, kCardBg, 2U);
-
-    g_cached_ex_cur_x10  = ex_cur_x10;
-    g_cached_bed_cur_x10 = bed_cur_x10;
 }
 
 static void draw_buttons() {
@@ -207,8 +232,9 @@ void mc_ui_hrec_open() {
     g_hrec_step         = 0U;
 
     g_cached_code       = 255U;
-    g_cached_ex_cur_x10 = -99999;
-    g_cached_bed_cur_x10 = -99999;
+    g_shown_ex[0]       = '\0';
+    g_shown_bed[0]      = '\0';
+    g_last_temp_ms      = 0U;
 
     (void)mc_encoder_take_clicks();
     (void)mc_encoder_take_press();
@@ -239,7 +265,9 @@ HrecUiResult mc_ui_hrec_poll() {
                 return HrecUiResult::Stay;
 
             case 3:
-                draw_temp_card();
+                draw_temp_frame();
+                draw_temp_values();
+                g_last_temp_ms = mc_millis();
                 g_hrec_step = 4U;
                 return HrecUiResult::Stay;
 
@@ -294,18 +322,9 @@ HrecUiResult mc_ui_hrec_poll() {
         draw_info_card();
     }
 
-    int32_t ex_cur_x10 = 0;
-    int32_t bed_cur_x10 = 0;
-    if (mc_dbg_297_ui_fake_on != 0U) {
-        ex_cur_x10 = mc_dbg_298_ui_fake_noz_x10;
-        bed_cur_x10 = mc_dbg_299_ui_fake_bed_x10;
-    } else {
-        (void)mc_temp_get_x10(AdcChannel::TempExtruder, &ex_cur_x10);
-        (void)mc_temp_get_x10(AdcChannel::TempBed, &bed_cur_x10);
-    }
-
-    if ((ex_cur_x10 != g_cached_ex_cur_x10) || (bed_cur_x10 != g_cached_bed_cur_x10)) {
-        draw_temp_card();
+    if (mc_time_elapsed_ms(g_last_temp_ms, MC_HREC_UI_TEMP_MS)) {
+        g_last_temp_ms = mc_millis();
+        draw_temp_values();
     }
 
     return HrecUiResult::Stay;
