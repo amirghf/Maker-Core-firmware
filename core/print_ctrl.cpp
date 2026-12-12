@@ -5,6 +5,8 @@
 #include "error.h"
 #include "filament_change.h"
 #include "filament_load.h"
+#include "heat_recover.h"
+#include "print_prep.h"
 #include "quick_stop.h"
 #include "host_stop.h"
 #include "command_queue.h"
@@ -15,7 +17,7 @@
 extern "C" {
 volatile uint32_t mc_dbg_548_pctl_last_act  = 0U; // خواندنی: آخرین کار موفق: 0 هیچ، 1 start، 2 pause، 3 resume، 4 stop
 volatile uint32_t mc_dbg_549_pctl_last_from = 0U; // خواندنی: منشأ آخرین کار: 1 صفحه، 2 کلید فیزیکی
-volatile uint32_t mc_dbg_550_pctl_refuse    = 0U; // خواندنی: آخرین رد شدن: 0 هیچ، 1 Killed، 2 NoFile، 3 FilChange، 4 WrongState، 5 StartFailed
+volatile uint32_t mc_dbg_550_pctl_refuse    = 0U; // خواندنی: آخرین رد شدن: 0 هیچ، 1 Killed، 2 NoFile، 3 FilChange، 4 WrongState، 5 StartFailed، 6 PrepSensor، 7 NoFilament
 volatile uint32_t mc_dbg_562_pctl_refuse_from = 0U; // خواندنی: منشأ آخرین رد شدن: 0 هیچ، 1 صفحه، 2 کلید فیزیکی (بند ۱۲.۱۰)
 }
 
@@ -56,15 +58,39 @@ PctlResult mc_pctl_start(PctlFrom from) {
     if (mc_is_killed()) {
         return record_refuse(from, PctlResult::Killed);
     }
+    if (mc_hrec_state() == HrecState::WaitUser) {
+        mc_hrec_continue();
+        mc_dbg_548_pctl_last_act  = 3U; // 3 = resume
+        mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
+        mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
+        return PctlResult::Ok;
+    } else if (mc_hrec_state() != HrecState::Idle) {
+        return record_refuse(from, PctlResult::WrongState);
+    }
+
     if (mc_filchg_active() || mc_fload_active()) {
         return record_refuse(from, PctlResult::FilChange);
     }
 
     const SdPrintState state = mc_sdprint_state();
-    if ((state == SdPrintState::Selected) || (state == SdPrintState::Paused)) {
-        const bool was_selected = (state == SdPrintState::Selected);
+    if (state == SdPrintState::Selected) {
+        const PctlResult prep_res = mc_prep_check();
+        if (prep_res != PctlResult::Ok) {
+            return record_refuse(from, prep_res);
+        }
+        mc_hrec_reset_count();
         if (mc_sdprint_start()) {
-            mc_dbg_548_pctl_last_act  = was_selected ? 1U : 3U; // 1 = start, 3 = resume
+            mc_prep_apply();
+            mc_dbg_548_pctl_last_act  = 1U; // 1 = start
+            mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
+            mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
+            return PctlResult::Ok;
+        } else {
+            return record_refuse(from, PctlResult::StartFailed);
+        }
+    } else if (state == SdPrintState::Paused) {
+        if (mc_sdprint_start()) {
+            mc_dbg_548_pctl_last_act  = 3U; // 3 = resume
             mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
             mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
             return PctlResult::Ok;
@@ -95,7 +121,7 @@ PctlResult mc_pctl_pause(PctlFrom from) {
 }
 
 PctlResult mc_pctl_stop(PctlFrom from) {
-    const bool host_active = mc_host_stop_is_active();
+    const bool host_active = mc_host_stop_is_active() || mc_hrec_host_waiting();
     uint32_t pending_ok = 0U;
     if (host_active) {
         pending_ok = mc_cmdq_count();

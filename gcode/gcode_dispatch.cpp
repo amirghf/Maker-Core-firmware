@@ -6,6 +6,8 @@
 #include "host_reply.h"
 #include "hal_time.h"
 #include "sd_print.h"
+#include "../core/heat_recover.h"
+#include "../core/quick_stop.h"
 
 // متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
 extern "C" {
@@ -49,6 +51,7 @@ void mc_dispatch_abort() {
 
 void mc_dispatch_poll() {
     if (!g_active) {
+        if (mc_hrec_hold_queue()) { return; }
         if (!mc_cmdq_pop(g_cmd)) { return; }
         mc_dbg_disp_taken  = mc_dbg_disp_taken + 1U;
         mc_dbg_disp_letter = static_cast<uint32_t>(static_cast<uint8_t>(g_cmd.letter));
@@ -67,7 +70,7 @@ void mc_dispatch_poll() {
             }
             if (g_cmd.source == 0U) {
                 mc_reply_unknown(g_cmd.text);   // کامپیوتر پاسخ می‌گیرد (echo + ok)
-            } else {
+            } else if (g_cmd.source == 1U) {
                 mc_sdprint_note_line_done();
             }
             return;
@@ -101,6 +104,10 @@ void mc_dispatch_poll() {
         mc_dbg_disp_errors = mc_dbg_disp_errors + 1U;
         if (g_cmd.source == 1U) {
             mc_dbg_527_sdp_err_cnt = mc_dbg_527_sdp_err_cnt + 1U;
+        }
+        if (g_cmd.source == 2U) {
+            mc_quick_stop();
+            mc_reply_line("Error:PRE-PRINT HOMING FAILED");
         }
         mc_log_value(LogLevel::Error, "gcode command failed", g_cmd.number);
         if (g_cmd.source == 0U) {

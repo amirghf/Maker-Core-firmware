@@ -63,6 +63,8 @@
 #include "touch_cal_store.h"
 #include "disp_settings.h"
 #include "host_stop.h"
+#include "heat_recover.h"
+#include "print_prep.h"
 #include "../ui/ui_home.h"
 
 
@@ -470,6 +472,7 @@ extern "C" void mc_core_init_c(void) {
     mc::mc_filament_init();  // بند ۸.۱۶.۴: سنسور فیلامنت
     mc::mc_filchg_init();    // بند ۹.۱: تعویض فیلامنت
     mc::mc_fload_init();     // بند ۹.۲: بارگذاری و تخلیه فیلامنت
+    mc::mc_hrec_init();      // بند ۱۳.۴: بازیابی خطای گرمایش
     mc::mc_filrun_init();    // بند ۹.۴: واکنش به اتمام فیلامنت
     mc::mc_print_init();     // بند ۹.۴: وضعیت چاپ
     mc::mc_sdprint_init();   // بند ۱۲.۳: چاپ از فایل SD
@@ -529,6 +532,7 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::mc_filament_poll, 10U);   // بند ۸.۱۶.۴: سنسور فیلامنت
     mc::g_main.add(mc::mc_filchg_poll, 100U);   // بند ۹.۱: تعویض فیلامنت
     mc::g_main.add(mc::mc_fload_poll, 100U);    // بند ۹.۲: بارگذاری و تخلیه فیلامنت
+    mc::g_main.add(mc::mc_hrec_poll, 50U);      // بند ۱۳.۴: بازیابی خطای گرمایش
     mc::g_main.add(mc::mc_filrun_poll, 100U);   // بند ۹.۴: واکنش به اتمام فیلامنت
     mc::g_main.add(mc::mc_print_poll, 100U);    // بند ۹.۴: وضعیت چاپ
     mc::g_main.add(mc::mc_sd_hw_poll, MC_SD_POLL_MS); // بند ۱۲.۱: درایور SD روی SPI3

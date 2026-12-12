@@ -5,6 +5,7 @@
 #include "heater_bed.h"
 #include "error.h"
 #include "hal_time.h"
+#include "heat_recover.h"
 
 // متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
 extern "C" {
@@ -57,8 +58,11 @@ struct Channel {
 Channel g_ex;
 Channel g_bed;
 
-[[noreturn]] void trip(ErrorCode code) {
+void trip(ErrorCode code) {
     mc_dbg_32_pt_trip = static_cast<uint32_t>(code);
+    if (mc_hrec_try(code)) {
+        return;
+    }
     mc_kill(code);
 }
 
@@ -100,7 +104,10 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
             c.runaway_low = false;
         } else {
             // heater failed: کل زمان گرم‌شدن
-            if ((MC_CHECK_HEATER_FAILED == 1) && mc_time_elapsed_ms(c.failed_start_ms, failed_s * 1000U)) { trip(p.failed_err); }
+            if ((MC_CHECK_HEATER_FAILED == 1) && mc_time_elapsed_ms(c.failed_start_ms, failed_s * 1000U)) {
+                trip(p.failed_err);
+                return;
+            }
 
             // watch heating: فقط وقتی هنوز خیلی دور از هدف است
             const int32_t gap_x10 = target_x10 - t_x10;
@@ -114,6 +121,7 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
                     c.watch_start_ms = now;
                 } else if ((MC_CHECK_WATCH_HEATING == 1) && mc_time_elapsed_ms(c.watch_start_ms, watch_s * 1000U)) {
                     trip(p.watch_err);
+                    return;
                 }
             } else {
                 c.watching = false;
@@ -130,6 +138,7 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
             c.runaway_start_ms = now;
         } else if ((MC_CHECK_THERMAL_RUNAWAY == 1) && mc_time_elapsed_ms(c.runaway_start_ms, runaway_s * 1000U)) {
             trip(p.runaway_err);
+            return;
         }
     }
 }

@@ -11,6 +11,7 @@
 #include "probe.h"
 #include "temp_wait.h"
 #include "pid_autotune.h"
+#include "heat_recover.h"
 #include "filament_change.h"
 #include "filament_load.h"
 #include "filament_runout.h"
@@ -52,6 +53,7 @@ void mc_quick_stop() {
     mc_probe_init();
     mc_temp_wait_abort();
     mc_autotune_release();
+    mc_hrec_abort();
     mc_filchg_abort();
     mc_fload_abort();
     mc_filrun_abort();

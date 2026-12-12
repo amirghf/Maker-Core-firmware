@@ -1,4 +1,5 @@
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/cubemx/../../../hal/hal_time.h:27:13:bool mc::mc_time_elapsed_ms(uint32_t, uint32_t)	16	static
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/gcode_dispatch.cpp:35:6:bool mc::mc_dispatch_busy()	4	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/gcode_dispatch.cpp:39:6:void mc::mc_dispatch_abort()	8	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/gcode_dispatch.cpp:46:6:void mc::mc_dispatch_poll()	16	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/gcode_dispatch.cpp:39:6:bool mc::mc_dispatch_active_is_host()	4	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/gcode_dispatch.cpp:43:6:void mc::mc_dispatch_abort()	8	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/gcode_dispatch.cpp:50:6:void mc::mc_dispatch_poll()	16	static

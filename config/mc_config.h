@@ -356,6 +356,16 @@
 #define MC_HOST_ACTIVE_WINDOW_S    30  // ثانیه بعد از آخرین حرکت یا گرمایش که چاپ کامپیوتر فعال است
 #define MC_HOST_STOP_SEND_ERROR    0   // 1 = علاوه بر action:cancel خط Error هم فرستاده شود
 
+// ===================== ۳۱. کنترل خطای گرمایش و پیش‌تنظیمات چاپ (بند ۱۳.۴ و ۱۳.۵) =====================
+#define MC_HEAT_CONTINUE_ENABLE         1   // 1 = فعال‌بودن دکمه CONTINUE برای خطاهای گرمایش قابل ادامه
+#define MC_HEAT_CONTINUE_MAX            2   // حداکثر تعداد دفعات مجاز ادامه
+#define MC_HEAT_CONTINUE_BEEP_PERIOD_S  10  // فاصله بوق یادآوری در انتظار کاربر (ثانیه)
+#define MC_HEAT_CONTINUE_RESET_DELAY_MS 500 // مکث قبل از ریست سیستم (میلی‌ثانیه)
+
+#define MC_PREPRINT_CHECK_ENABLE        1   // 1 = فعال‌بودن بررسی و تنظیمات اولیه قبل از چاپ از SD/OTG
+#define MC_PREPRINT_AUTO_HOME           1   // 1 = اجرای خودکار G28 قبل از چاپ اگر محورها هوم نشده باشند
+
+
 
 
 

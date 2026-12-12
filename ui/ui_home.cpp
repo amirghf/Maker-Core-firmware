@@ -13,6 +13,7 @@
 #include "ui_about.h"
 #include "ui_display.h"
 #include "ui_filchg.h"
+#include "ui_hrec.h"
 #include "ui_msg.h"
 #include "ui_tcal.h"
 #include "ui_touch.h"
@@ -23,6 +24,7 @@
 #include "../core/thermistor.h"
 #include "../core/heater_ex.h"
 #include "../core/filament_change.h"
+#include "../core/heat_recover.h"
 #include "../core/sd_print.h"
 #include "../core/print_ctrl.h"
 #include "../core/keys.h"
@@ -259,6 +261,8 @@ static void home_refuse_feedback(uint32_t reason) {
         case 2U:  txt = "KILLED";           break;
         case 3U:  txt = "FAKE MODE ON";     break;
         case 4U:  txt = "BUTTONS DISABLED"; break;
+        case 6U:  txt = "SENSOR ERROR";     break; // بند ۱۳.۵
+        case 7U:  txt = "NO FILAMENT";      break; // بند ۱۳.۵
         case 8U:  txt = "QUEUE ERROR";      break;
         case 9U:  txt = "NO FILE";          break;
         case 10U: txt = "FILAMENT CHANGE";  break;
@@ -303,6 +307,8 @@ static uint32_t pctl_res_to_home_reason(PctlResult res, uint8_t idx) {
         case PctlResult::FilChange:   return 10U;
         case PctlResult::WrongState:  return (idx == 0U) ? 11U : 12U;
         case PctlResult::StartFailed: return 13U;
+        case PctlResult::PrepSensor:  return 6U; // بند ۱۳.۵: SENSOR ERROR
+        case PctlResult::NoFilament:  return 7U; // بند ۱۳.۵: NO FILAMENT
         default:                      return 0U;
     }
 }
@@ -1437,6 +1443,24 @@ void mc_ui_poll() {
         }
     }
 
+    // بند ۱۳.۴: مدیریت صفحه HEATING ERROR (صفحه ۱۳)
+    if (mc_hrec_state() == HrecState::WaitUser) {
+        if ((mc_dbg_323_ui_page != 13U) && (mc_dbg_323_ui_page != 9U)) {
+            mc_ui_msg_abort();   // لغو صفحه پیام در صورت فعال شدن خطای گرمایش
+            mc_ui_screen_wake();
+            mc_dbg_323_ui_page = 13U;
+            mc_ui_hrec_open();
+        }
+    } else {
+        if (mc_dbg_323_ui_page == 13U) {
+            mc_dbg_323_ui_page = 0U;
+            if (mc_dbg_294_ui_state != 5U) {
+                g_static_frame_step = 0U;
+                mc_dbg_294_ui_state = 3U;   // بازنقاشی کامل صفحه اصلی
+            }
+        }
+    }
+
     // بند ۱۰.۱: مدیریت صفحه MESSAGE (صفحه ۱۲)
     mc_ui_msg_test_poll();
     if (mc_ui_msg_pending() && (mc_dbg_323_ui_page == 0U) && (mc_dbg_294_ui_state == 4U)) {
@@ -1663,6 +1687,17 @@ void mc_ui_poll() {
     if (mc_dbg_323_ui_page == 11U) {
         const FilChgUiResult fc_res = mc_ui_filchg_poll();
         (void)fc_res;
+        const uint32_t elapsed_us = mc_micros() - start_us;
+        if (elapsed_us > mc_dbg_296_ui_max_tick_us) {
+            mc_dbg_296_ui_max_tick_us = elapsed_us;
+        }
+        return;
+    }
+
+    // اگر صفحه فعال صفحه HEATING ERROR باشد (۱۳) (بند ۱۳.۴)
+    if (mc_dbg_323_ui_page == 13U) {
+        const HrecUiResult hrec_res = mc_ui_hrec_poll();
+        (void)hrec_res;
         const uint32_t elapsed_us = mc_micros() - start_us;
         if (elapsed_us > mc_dbg_296_ui_max_tick_us) {
             mc_dbg_296_ui_max_tick_us = elapsed_us;

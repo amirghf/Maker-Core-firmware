@@ -676,6 +676,30 @@
 | `mc_dbg_569_host_drop_cnt` | `uint32_t` | خواندنی | تعداد دستور ردشده به‌خاطر توقف |
 | `mc_dbg_570_host_release_cnt` | `uint32_t` | خواندنی | تعداد باز شدن قفل توقف (با M110) |
 
+---
+
+## 🔷 بند ۱۳.۴: دکمه CONTINUE برای خطاهای قابل ادامه گرمایش (`core/heat_recover.cpp`)
+
+| نام کامل | نوع | دسترسی | توضیح |
+| :--- | :--- | :--- | :--- |
+| `mc_dbg_571_hrec_state` | `uint32_t` | خواندنی | 0 تا 5 مطابق HrecState (0 Idle, 1 Parking, 2 WaitUser, 3 Reheat, 4 Return, 5 Resetting) |
+| `mc_dbg_572_hrec_code` | `uint32_t` | خواندنی | کد آخرین خطای قابل ادامه |
+| `mc_dbg_573_hrec_count` | `uint32_t` | خواندنی | تعداد ادامه‌ها |
+| `mc_dbg_574_hrec_host` | `uint32_t` | خواندنی | 1 = منشأ چاپ کامپیوتر |
+| `mc_dbg_575_hrec_resume_cnt` | `uint32_t` | خواندنی | تعداد ادامه‌های کامل‌شده |
+| `mc_dbg_576_hrec_req` | `uint32_t` | نوشتنی | 1 = CONTINUE، 2 = RESET؛ خودش صفر می‌شود |
+
+---
+
+## 🔷 بند ۱۳.۵: بررسی و تنظیمات اولیه قبل از چاپ از SD/OTG (`core/print_prep.cpp`)
+
+| نام کامل | نوع | دسترسی | توضیح |
+| :--- | :--- | :--- | :--- |
+| `mc_dbg_577_prep_result` | `uint32_t` | خواندنی | 0 اجرا نشده، 1 موفق، 2 سنسور، 3 بدون فیلامنت، 4 مشغول |
+| `mc_dbg_578_prep_home_cnt` | `uint32_t` | خواندنی | تعداد G28 خودکار |
+| `mc_dbg_579_prep_run_cnt` | `uint32_t` | خواندنی | تعداد اجرای تنظیمات اولیه |
+
+
 
 
 
