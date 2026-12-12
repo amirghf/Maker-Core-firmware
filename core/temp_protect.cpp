@@ -100,7 +100,7 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
             c.runaway_low = false;
         } else {
             // heater failed: کل زمان گرم‌شدن
-            if (mc_time_elapsed_ms(c.failed_start_ms, failed_s * 1000U)) { trip(p.failed_err); }
+            if ((MC_CHECK_HEATER_FAILED == 1) && mc_time_elapsed_ms(c.failed_start_ms, failed_s * 1000U)) { trip(p.failed_err); }
 
             // watch heating: فقط وقتی هنوز خیلی دور از هدف است
             const int32_t gap_x10 = target_x10 - t_x10;
@@ -112,7 +112,7 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
                 } else if (t_x10 >= c.watch_goal_x10) {
                     c.watch_goal_x10 = t_x10 + p.watch_rise_x10;   // بالا رفت: پنجره از نو
                     c.watch_start_ms = now;
-                } else if (mc_time_elapsed_ms(c.watch_start_ms, watch_s * 1000U)) {
+                } else if ((MC_CHECK_WATCH_HEATING == 1) && mc_time_elapsed_ms(c.watch_start_ms, watch_s * 1000U)) {
                     trip(p.watch_err);
                 }
             } else {
@@ -128,7 +128,7 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
         } else if (!c.runaway_low) {
             c.runaway_low      = true;
             c.runaway_start_ms = now;
-        } else if (mc_time_elapsed_ms(c.runaway_start_ms, runaway_s * 1000U)) {
+        } else if ((MC_CHECK_THERMAL_RUNAWAY == 1) && mc_time_elapsed_ms(c.runaway_start_ms, runaway_s * 1000U)) {
             trip(p.runaway_err);
         }
     }

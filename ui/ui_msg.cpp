@@ -23,6 +23,9 @@ volatile uint32_t mc_dbg_471_msg_refused        = 0;  // خواندنی: تعد�
 volatile uint32_t mc_dbg_472_msg_refuse_reason  = 0;  // خواندنی: علت آخرین رد شدن: 0 = هنوز، 1 = صفحه فعال 0 نبود یا UI آماده نبود، 2 = نوع/نمونه نامعتبر.
 volatile uint32_t mc_dbg_494_msg_queue_depth    = 0;  // خواندنی: تعداد پیام‌های در انتظار و باز (بند ۱۰.۱۳)
 volatile uint32_t mc_dbg_495_msg_queue_drop_cnt = 0;  // خواندنی: تعداد پیام‌هایی که چون صف پر بود دور ریخته شدند (بند ۱۰.۱۳)
+volatile uint32_t mc_dbg_564_msg_enable_mask =
+    (MC_MSG_ERROR_ENABLE ? 1U : 0U) | (MC_MSG_WARNING_ENABLE ? 2U : 0U) | (MC_MSG_INFO_ENABLE ? 4U : 0U);
+volatile uint32_t mc_dbg_565_msg_blocked_cnt = 0U;
 }
 
 namespace mc {
@@ -311,8 +314,18 @@ void mc_ui_msg_init() {
     mc_dbg_495_msg_queue_drop_cnt = 0U;
 }
 
+bool mc_ui_msg_enabled(MsgType type) {
+    if (type == MsgType::None) { return false; }
+    const uint32_t bit = static_cast<uint32_t>(type) - 1U;
+    return (mc_dbg_564_msg_enable_mask & (1U << bit)) != 0U;
+}
+
 void mc_ui_msg_show(MsgType type, const char* text, const char* detail) {
     if (type == MsgType::None) { return; }
+    if (!mc_ui_msg_enabled(type)) {
+        mc_dbg_565_msg_blocked_cnt = mc_dbg_565_msg_blocked_cnt + 1U;
+        return;
+    }
 
     char up_text[MC_UI_MSG_TEXT_MAX + 1U];
     char up_detail[MC_UI_MSG_DETAIL_MAX + 1U];

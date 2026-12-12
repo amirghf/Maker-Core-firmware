@@ -137,18 +137,20 @@ void mc_alert_raise(AlertLevel level, const char* text, const char* detail) {
     mc_dbg_482_alert_raise_cnt  = mc_dbg_482_alert_raise_cnt + 1U;
     mc_dbg_483_alert_last_level = static_cast<uint32_t>(level);
 
-    // ۱) بازر غیرمسدودکننده
-    if (level == AlertLevel::Error) {
-        mc_buzzer_click(MC_ALERT_BEEP_MS * 2U);
-    } else {
-        mc_buzzer_click(MC_ALERT_BEEP_MS);
-    }
-
-    // ۲) پیام روی نمایشگر (از طریق ماژول ui_msg)
     MsgType ui_type = MsgType::Info;
     if (level == AlertLevel::Warning) { ui_type = MsgType::Warning; }
     else if (level == AlertLevel::Error) { ui_type = MsgType::Error; }
 
+    // ۱) بازر غیرمسدودکننده
+    if (mc_ui_msg_enabled(ui_type)) {
+        if (level == AlertLevel::Error) {
+            mc_buzzer_click(MC_ALERT_BEEP_MS * 2U);
+        } else {
+            mc_buzzer_click(MC_ALERT_BEEP_MS);
+        }
+    }
+
+    // ۲) پیام روی نمایشگر
     mc_ui_msg_show(ui_type, text, detail);
 
     // ۳) پاسخ/اعلان سریال به هاست

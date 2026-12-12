@@ -50,7 +50,7 @@ void mc_extruder_poll() {
 }
 
 bool mc_extruder_allowed() {
-    if (g_cold_ok) { return true; }
+    if ((MC_CHECK_COLD_EXTRUDE == 0) || g_cold_ok) { return true; }
     int32_t t = 0;
     if (!read_temp(&t)) { return false; }   // سنسور سالم نیست
     return t >= g_min_temp_x10;

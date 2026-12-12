@@ -19,6 +19,8 @@ extern volatile uint32_t mc_dbg_471_msg_refused;       // خواندنی: تعد
 extern volatile uint32_t mc_dbg_472_msg_refuse_reason; // خواندنی: علت آخرین رد شدن: 0 = هنوز، 1 = صفحه فعال 0 نبود یا UI آماده نبود، 2 = نوع/نمونه نامعتبر.
 extern volatile uint32_t mc_dbg_494_msg_queue_depth;   // خواندنی: تعداد پیام‌های در انتظار و باز (بند ۱۰.۱۳)
 extern volatile uint32_t mc_dbg_495_msg_queue_drop_cnt; // خواندنی: تعداد پیام‌هایی که چون صف پر بود دور ریخته شدند (بند ۱۰.۱۳)
+extern volatile uint32_t mc_dbg_564_msg_enable_mask; // نوشتنی: بیت0 خطا، بیت1 هشدار، بیت2 اطلاعات
+extern volatile uint32_t mc_dbg_565_msg_blocked_cnt; // خواندنی: تعداد پیام مسدودشده
 
 #ifdef __cplusplus
 }
@@ -26,6 +28,7 @@ extern volatile uint32_t mc_dbg_495_msg_queue_drop_cnt; // خواندنی: تع�
 namespace mc {
 
 enum class MsgType : uint8_t { None = 0, Error = 1, Warning = 2, Info = 3 };
+bool mc_ui_msg_enabled(MsgType type);
 enum class MsgUiResult : uint8_t { Stay = 0, Closed = 1 };
 
 // پیام را آماده نمایش می‌کند. متن‌ها را داخل بافرهای ثابت داخلی کپی می‌کند (بدون حافظه پویا).
