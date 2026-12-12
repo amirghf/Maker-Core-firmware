@@ -333,12 +333,13 @@ static void move_run_action(uint8_t item_idx) {
     if (mc_dbg_297_ui_fake_on != 0U)            { move_note_refuse(3U); return; }
     if (mc_dbg_398_mv_act_en == 0U)             { move_note_refuse(4U); return; }
     if ((!is_off) && (mc_dbg_80_mv_arm != 1U))  { move_note_refuse(6U); return; }
-    if (move_job_busy())                        { move_note_refuse(7U); return; }
+    // قفل حرکت دستی هنگام چاپ قبل از شرط مشغول بودن بررسی می‌شود (بند ۱۲.۱۲)
     if (is_jog && (MC_UI_BLOCK_JOG_WHILE_PRINT != 0) && (mc_sdprint_state() == SdPrintState::Printing)) {
         mc_dbg_555_ui_jog_block_cnt = mc_dbg_555_ui_jog_block_cnt + 1U;
         move_note_refuse(10U);
         return;
     }
+    if (move_job_busy())                        { move_note_refuse(7U); return; }
 
     char line[48];
 
