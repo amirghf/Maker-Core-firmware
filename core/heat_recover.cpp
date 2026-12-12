@@ -1,6 +1,8 @@
 // بازیابی و ادامه از خطاهای قابل ادامه گرمایش (بند ۱۳.۴). هیچ هدر ST اینجا include نمی‌شود.
 #include "heat_recover.h"
 #include "../config/mc_config.h"
+#include "machine_state.h"
+#include "../gcode/gcode_dispatch.h"
 #include "heater_ex.h"
 #include "heater_bed.h"
 #include "thermistor.h"
