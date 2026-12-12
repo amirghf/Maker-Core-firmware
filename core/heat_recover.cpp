@@ -55,6 +55,7 @@ bool     g_saved_e_rel          = false;
 bool     g_host_active          = false;
 bool     g_parked_z             = false;
 bool     g_parked_xy            = false;
+bool     g_pos_saved            = false;
 
 uint32_t g_continue_count       = 0U;
 uint32_t g_resume_count         = 0U;
@@ -106,6 +107,7 @@ void mc_hrec_init() {
     g_host_active          = false;
     g_parked_z             = false;
     g_parked_xy            = false;
+    g_pos_saved            = false;
     g_continue_count       = 0U;
     g_resume_count         = 0U;
     g_sub_step             = 0U;
@@ -134,6 +136,7 @@ bool mc_hrec_try(ErrorCode code) {
         g_host_active          = mc_host_stop_is_active();
         g_parked_z             = false;
         g_parked_xy            = false;
+        g_pos_saved            = false;
         g_sub_step             = 0U;
         g_sub_first            = true;
         g_state                = HrecState::Parking;
@@ -196,7 +199,7 @@ void mc_hrec_poll() {
                 mc_temp_wait_abort();
             }
 
-            if (g_sub_step == 0U) {
+            if (!g_pos_saved) {
                 g_saved_x     = mc_position_get(kAxisX);
                 g_saved_y     = mc_position_get(kAxisY);
                 g_saved_z     = mc_position_get(kAxisZ);
@@ -211,14 +214,16 @@ void mc_hrec_poll() {
                 const uint8_t homed = mc_homing_homed_mask();
                 g_parked_z  = (homed & 4U) != 0U;
                 g_parked_xy = (homed & 3U) == 3U;
+                g_pos_saved = true;
+            }
 
+            if (g_sub_step == 0U) {
                 if (g_parked_z) {
-                    const float cur_z = mc_position_get(kAxisZ);
-                    float tgt_z = cur_z + MC_FILCHG_Z_LIFT_MM;
+                    float tgt_z = g_saved_z + MC_FILCHG_Z_LIFT_MM;
                     const float max_z = mc_softlimit_max_get(kAxisZ);
                     if (tgt_z > max_z) { tgt_z = max_z; }
 
-                    if (tgt_z > cur_z) {
+                    if (tgt_z > g_saved_z) {
                         char line[64];
                         uint16_t p = mc_fmt_text(line, sizeof(line), 0U, "G1 Z");
                         p = mc_fmt_float(line, sizeof(line), p, tgt_z, 3U);
@@ -412,6 +417,7 @@ void mc_hrec_abort() {
     g_state = HrecState::Idle;
     g_sub_step  = 0U;
     g_sub_first = true;
+    g_pos_saved = false;
 }
 
 void mc_hrec_reset_count() {
