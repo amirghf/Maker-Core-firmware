@@ -21,6 +21,7 @@ volatile uint32_t mc_dbg_162_sl_chk_result   = 0;  // خواندنی: نتیجه
 volatile uint32_t mc_dbg_163_sl_refused      = 0;  // خواندنی: تعداد کل رد شدن‌ها (نوشتن نامعتبر و مقصد نامجاز)
 volatile uint32_t mc_dbg_473_hsl_refused_cnt = 0;  // خواندنی: تعداد حرکت‌های ردشده به‌خاطر بیرون از محدوده بعد از هومینگ (بند ۱۰.۶)
 volatile uint32_t mc_dbg_474_hsl_last_axis    = 0;  // خواندنی: محور آخرین رد شدن: 0=X، 1=Y، 2=Z، 3=G92 (بند ۱۰.۶)
+volatile uint32_t mc_dbg_563_cfg_soft_max_y_um = 0U; // خواندنی: حد بالای Y به میکرومتر
 }
 
 namespace mc {
@@ -125,6 +126,7 @@ void mc_softlimit_poll() {
     }
 
     refresh_debug();
+    mc_dbg_563_cfg_soft_max_y_um = static_cast<uint32_t>(g_max[1] * 1000.0f);
 }
 
 bool mc_softlimit_enabled_get() { return g_enabled; }
@@ -157,7 +159,7 @@ bool mc_softlimit_set(uint8_t axis, float min_mm, float max_mm) {
 }
 
 bool mc_softlimit_allows(uint8_t axis, float target_mm) {
-    if (!g_enabled) { return true; }
+    if ((MC_CHECK_SOFT_LIMITS == 0) || !g_enabled) { return true; }
     if (axis >= kLimitedAxes) { return true; }   // E (و هر شماره دیگر) حد ندارد
     // بند ۱۰.۶: حدود نرم‌افزاری فقط برای محورهای هوم‌شده اعمال می‌شود
     const bool is_homed = (mc_homing_homed_mask() & (1U << axis)) != 0U;

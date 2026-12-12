@@ -24,7 +24,7 @@
 // اندازه مسیر قابل استفاده بعد از هومینگ (میلی‌متر).
 #define MC_SOFT_MIN_MM      0.0f
 #define MC_SOFT_MAX_X_MM    240.0f
-#define MC_SOFT_MAX_Y_MM    120.0f
+#define MC_SOFT_MAX_Y_MM    200.0f
 #define MC_SOFT_MAX_Z_MM    200.0f
 
 // ===================== ۳. سرعت و شتاب (بند ۵.۸ و ۵.۱۱) =====================
@@ -48,7 +48,7 @@
 // ===================== ۴. هومینگ (بند ۶.۳ و ۶.۷) =====================
 // سقف مسافت جست‌وجوی سوئیچ در مرحله سریع (میلی‌متر)
 #define MC_HOME_MAX_X_MM        260.0f
-#define MC_HOME_MAX_Y_MM        130.0f
+#define MC_HOME_MAX_Y_MM        210.0f
 #define MC_HOME_MAX_Z_MM        210.0f
 // سرعت مرحله سریع (میلی‌متر بر ثانیه). سقف عملی هر محور 2000 گام بر ثانیه است.
 #define MC_HOME_FAST_X_MM_S     10.0f
@@ -64,7 +64,7 @@
 #define MC_HOME_BACKOFF_Z_MM    3.0f
 // نقطه امن X و Y که قبل از هومینگ Z نازل به آن می‌رود (میلی‌متر). X برابر 100 یعنی وسط صفحه داغ 200 میلی‌متری روی مسیر 240 میلی‌متری X.
 #define MC_SAFE_HOME_X_MM       100.0f
-#define MC_SAFE_HOME_Y_MM       60.0f
+#define MC_SAFE_HOME_Y_MM       100.0f
 // بالا بردن Z در شروع G28 قبل از حرکت دیگر محورها (میلی‌متر و سرعت به میلی‌متر بر ثانیه) (بند ۶.۳ و ۶.۷)
 // وقتی Z هوم‌نشده است نسبی و فقط یک‌بار؛ وقتی Z هوم‌شده است تا همین ارتفاع مطلق
 #define MC_HOME_Z_LIFT_MM                 20.0f
@@ -97,7 +97,7 @@
 #define MC_PROBE_SAFE_MIN_X_MM      0.0f
 #define MC_PROBE_SAFE_MAX_X_MM      240.0f
 #define MC_PROBE_SAFE_MIN_Y_MM      0.0f
-#define MC_PROBE_SAFE_MAX_Y_MM      120.0f
+#define MC_PROBE_SAFE_MAX_Y_MM      200.0f
 // زمان‌بندی BLTouch (میلی‌ثانیه)
 #define MC_BLTOUCH_HOLD_MS          500U    // مدت پالس هر فرمان
 #define MC_BLTOUCH_SETTLE_MS        300U    // صبر بعد از Deploy و Stow
@@ -336,6 +336,25 @@
 #define MC_KEY_DEBOUNCE_MS           30     // مدت پایداری سطح کلید تا فشردن پذیرفته شود (میلی‌ثانیه)
 #define MC_KEY_BOOT_IGNORE_MS        1000   // مدت بعد از روشن شدن که فشردن کلیدها نادیده گرفته می‌شود (میلی‌ثانیه)
 #define MC_UI_BLOCK_JOG_WHILE_PRINT  1      // 1 = وقتی چاپ از فایل در حال اجراست، دکمه‌های حرکت دستی در UI رد می‌شوند
+
+// ===================== 30. کلید بررسی‌ها و پیام‌ها (بند 13.2) =====================
+// 1 = فعال، 0 = غیرفعال. حداقل و حداکثر دما و M112 کلید ندارند و همیشه فعال‌اند.
+// هشدار: خاموش‌کردن سه حفاظت گرمایش خطر آتش‌سوزی دارد.
+#define MC_CHECK_THERMAL_RUNAWAY   1
+#define MC_CHECK_WATCH_HEATING     1
+#define MC_CHECK_HEATER_FAILED     1
+#define MC_CHECK_COLD_EXTRUDE      1
+#define MC_CHECK_SOFT_LIMITS       1
+// بررسی اندستاپ حین چاپ: MC_ENDSTOP_PRINT_CHECK_DEFAULT (بخش 23)
+// سنسور اتمام فیلامنت: MC_FILRUN_ENABLE_DEFAULT (بخش 21)
+#define MC_MSG_ERROR_ENABLE        1   // پیام خطا روی نمایشگر و بوق آن
+#define MC_MSG_WARNING_ENABLE      1   // پیام هشدار
+#define MC_MSG_INFO_ENABLE         1   // پیام اطلاعات
+#if (MC_CHECK_THERMAL_RUNAWAY == 0) || (MC_CHECK_WATCH_HEATING == 0) || (MC_CHECK_HEATER_FAILED == 0)
+#warning "MakerCore: a heater protection is DISABLED (fire risk)"
+#endif
+#define MC_HOST_ACTIVE_WINDOW_S    30  // ثانیه بعد از آخرین حرکت یا گرمایش که چاپ کامپیوتر فعال است
+#define MC_HOST_STOP_SEND_ERROR    0   // 1 = علاوه بر action:cancel خط Error هم فرستاده شود
 
 
 
