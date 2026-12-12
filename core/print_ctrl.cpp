@@ -6,6 +6,9 @@
 #include "filament_change.h"
 #include "filament_load.h"
 #include "quick_stop.h"
+#include "host_stop.h"
+#include "command_queue.h"
+#include "../gcode/gcode_dispatch.h"
 #include "../hal/hal_buzzer.h"
 #include "../config/mc_config.h"
 
@@ -92,7 +95,16 @@ PctlResult mc_pctl_pause(PctlFrom from) {
 }
 
 PctlResult mc_pctl_stop(PctlFrom from) {
+    const bool host_active = mc_host_stop_is_active();
+    uint32_t pending_ok = 0U;
+    if (host_active) {
+        pending_ok = mc_cmdq_count();
+        if (mc_dispatch_active_is_host()) { pending_ok++; }
+    }
     mc_quick_stop();
+    if (host_active && !mc_is_killed()) {
+        mc_host_stop_latch(pending_ok);
+    }
     mc_dbg_548_pctl_last_act  = 4U; // 4 = stop
     mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
     mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);

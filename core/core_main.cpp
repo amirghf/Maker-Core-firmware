@@ -62,6 +62,7 @@
 #include "touch_input.h"
 #include "touch_cal_store.h"
 #include "disp_settings.h"
+#include "host_stop.h"
 #include "../ui/ui_home.h"
 
 
@@ -421,13 +422,17 @@ void task_cmd_intake() {
     const GcodeResult r = mc_gcode_parse(cmd_text, cmd);
     mc_dbg_gc_result = static_cast<uint32_t>(r);
     if (r == GcodeResult::Ok) {
-        if ((cmd.letter == 'M') && (cmd.number == 108U) && (cmd.sub == -1) && mc_filchg_waiting_user()) {
+        if (mc_host_stop_filter(cmd)) {
+            mc_reply_ok();
+        } else if ((cmd.letter == 'M') && (cmd.number == 108U) && (cmd.sub == -1) && mc_filchg_waiting_user()) {
             mc_filchg_resume_request(3U);
             mc_reply_ok();
         } else {
             if (!mc_cmdq_push(cmd)) {
                 mc_log(LogLevel::Error, "command queue push failed");
                 mc_reply_error("Command queue full");
+            } else {
+                mc_host_stop_note_cmd(cmd);
             }
         }
     } else if (r == GcodeResult::Empty) {
@@ -539,6 +544,7 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::mc_line_poll, 0U);
     mc::g_main.add(mc::task_cmd_intake, 0U);
     mc::g_main.add(mc::mc_dispatch_poll, 0U);
+    mc::g_main.add(mc::mc_host_stop_poll, 100U);   // بند 13.3
 }
 
 extern "C" void mc_core_loop_c(void) {

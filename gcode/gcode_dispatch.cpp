@@ -36,6 +36,10 @@ bool mc_dispatch_busy() {
     return g_active;
 }
 
+bool mc_dispatch_active_is_host() {
+    return g_active && (g_cmd.source == 0U);
+}
+
 void mc_dispatch_abort() {
     g_active = false;
     g_entry  = nullptr;
