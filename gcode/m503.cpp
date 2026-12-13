@@ -126,7 +126,10 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_float(buf, cap, n, mc_shaper_freq_get(0U), 1U);
     n = mc_fmt_text(buf, cap, n, " D");
     n = mc_fmt_float(buf, cap, n, mc_shaper_zeta_get(0U), 2U);
-    n = mc_fmt_text(buf, cap, n, " Y F");
+    mc_reply_line(buf);
+
+    n = 0U;
+    n = mc_fmt_text(buf, cap, n, "M593 Y F");
     n = mc_fmt_float(buf, cap, n, mc_shaper_freq_get(1U), 1U);
     n = mc_fmt_text(buf, cap, n, " D");
     n = mc_fmt_float(buf, cap, n, mc_shaper_zeta_get(1U), 2U);

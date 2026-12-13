@@ -660,6 +660,7 @@ void stepgen_isr_callback() {
             g_running = false;
             g_ramp = false;
             g_multi = false;
+            mc_dbg_604_is_state = mc_shaper_enabled_get() ? 1U : 0U;
             if (g_plan) {
                 plan_end_flags();
                 mc_dbg_134_pl_total_ms = mc_millis() - g_plan_start_ms;
