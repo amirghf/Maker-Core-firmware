@@ -18,6 +18,7 @@
 #include "host_reply.h"
 #include "alert.h"
 #include "text_format.h"
+#include "zcomp.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -237,6 +238,7 @@ bool mc_probe_busy() {
 
 GcodeStatus mc_probe_run(const GcodeCommand& cmd, bool first_call) {
     if (first_call) {
+        mc_zcomp_release();
         g = Ctx{};
         g.stage = Stage::WaitIdle;
         mc_dbg_236_pr_state        = kStateBusy;

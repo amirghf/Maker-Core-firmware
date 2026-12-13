@@ -18,6 +18,8 @@
 #include "log.h"
 #include "soft_limits.h"
 #include "probe.h"
+#include "zcomp.h"
+#include "bed_mesh.h"
 #include "bltouch.h"
 #include "alert.h"
 #include <math.h>
@@ -266,6 +268,13 @@ GcodeStatus begin_next_axis() {
         mc_dbg_206_hm_state  = kStateDone;
         mc_dbg_209_hm_result = kResOk;
         mc_dbg_211_hm_runs   = mc_dbg_211_hm_runs + 1U;
+
+#if (MC_MESH_REENABLE_AFTER_G28 == 0)
+        mc_mesh_enabled_set(false);
+#endif
+#if (MC_BABY_RESET_ON_HOME == 1)
+        mc_zcomp_baby_reset();
+#endif
         return GcodeStatus::Done;
     }
 
@@ -494,6 +503,7 @@ bool mc_homing_busy() {
 
 GcodeStatus mc_homing_run(const GcodeCommand& cmd, bool first_call) {
     if (first_call) {
+        mc_zcomp_release();
         g = Ctx{};
         g.axis  = 0xFFU;
         g.mv_axis = 0xFFU;
