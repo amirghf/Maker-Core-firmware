@@ -119,7 +119,11 @@ float    volatile g_la_a_cur         = 0.0f;
 int32_t  volatile g_la_extra_acc     = 0;
 int32_t  volatile g_la_extra_dec     = 0;
 int32_t  volatile g_la_carry         = 0;
-uint32_t volatile g_la_extra_emitted = 0U;
+uint32_t volatile g_la_e_done       = 0U;     // گام منطقی E بلوک (بدون extra)، برای موقعیت
+uint8_t  volatile g_la_phase        = 0xFFU;  // 0 = شتاب، 1 = سرعت ثابت، 2 = کاهش، 0xFF = هنوز شروع نشده
+uint32_t volatile g_la_phase_acc    = 0U;     // انباشتگر پالس فیزیکی E در فاز فعلی
+uint32_t volatile g_la_phase_len    = 1U;     // طول فاز فعلی (گام محور اصلی)
+uint32_t volatile g_la_phase_target = 0U;     // تعداد پالس فیزیکی E در فاز فعلی
 
 // ----------------- متغیرهای حالت S-curve (۱۴.۲) -----------------
 bool     volatile g_sc_active = false;
@@ -300,49 +304,56 @@ void mx_pulse_all() {
         }
 
         if ((i == 3U) && g_la_eligible) {
+            // شمارش منطقی E (بدون extra)، مثل محور معمولی و بدون پالس
+            g_mx_acc[3] += g_mx_steps[3];
+            if (g_mx_acc[3] >= g_mx_total) {
+                g_mx_acc[3] -= g_mx_total;
+                g_la_e_done += 1U;
+            }
+
             const uint32_t k = g_total_steps - g_remaining;
-            int32_t  phase_extra = 0;
-            uint32_t phase_len   = 1U;
-            uint32_t base_e      = 0U;
+            const uint8_t phase = (k < g_acc_steps) ? 0U : ((g_remaining <= g_dec_steps) ? 2U : 1U);
 
-            if (k < g_acc_steps) {
-                phase_len   = g_acc_steps;
-                base_e      = (g_acc_steps > 0U) ? static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_acc_steps) / g_total_steps) : 0U;
-                phase_extra = g_la_extra_acc;
-            } else if (g_remaining <= g_dec_steps) {
-                phase_len   = g_dec_steps;
-                base_e      = (g_dec_steps > 0U) ? static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_dec_steps) / g_total_steps) : 0U;
-                phase_extra = g_la_extra_dec;
-            } else {
-                phase_len = g_total_steps - g_acc_steps - g_dec_steps;
-                const uint32_t base_acc = (g_acc_steps > 0U) ? static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_acc_steps) / g_total_steps) : 0U;
-                const uint32_t base_dec = (g_dec_steps > 0U) ? static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_dec_steps) / g_total_steps) : 0U;
-                base_e = (g_mx_steps[3] >= (base_acc + base_dec)) ? (g_mx_steps[3] - base_acc - base_dec) : 0U;
-                phase_extra = 0;
+            // فقط هنگام ورود به فاز تازه: هدف پالس فاز حساب می‌شود و carry یک بار اعمال می‌شود
+            if (phase != g_la_phase) {
+                g_la_phase = phase;
+                const uint32_t base_acc = static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_acc_steps) / g_total_steps);
+                const uint32_t base_dec = static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_dec_steps) / g_total_steps);
+
+                uint32_t len   = 1U;
+                uint32_t base  = 0U;
+                int32_t  extra = 0;
+                if (phase == 0U) {
+                    len   = g_acc_steps;
+                    base  = base_acc;
+                    extra = g_la_extra_acc;
+                } else if (phase == 2U) {
+                    len   = g_dec_steps;
+                    base  = base_dec;
+                    extra = g_la_extra_dec;
+                } else {
+                    len  = g_total_steps - g_acc_steps - g_dec_steps;
+                    base = (g_mx_steps[3] >= (base_acc + base_dec)) ? (g_mx_steps[3] - base_acc - base_dec) : 0U;
+                }
+                if (len == 0U) { len = 1U; }
+
+                const int32_t raw = static_cast<int32_t>(base) + extra + g_la_carry;
+                int32_t target = raw;
+                if (target < 0) { target = 0; }
+                if (target > static_cast<int32_t>(len)) { target = static_cast<int32_t>(len); }
+                g_la_carry = raw - target;
+                mc_dbg_584_la_carry = g_la_carry;
+
+                g_la_phase_len    = len;
+                g_la_phase_target = static_cast<uint32_t>(target);
+                g_la_phase_acc    = len / 2U;
             }
-            if (phase_len == 0U) { phase_len = 1U; }
 
-            int32_t num = static_cast<int32_t>(base_e) + phase_extra + g_la_carry;
-            if (num < 0) {
-                g_la_carry = num;
-                num = 0;
-            } else if (num > static_cast<int32_t>(phase_len)) {
-                g_la_carry = num - static_cast<int32_t>(phase_len);
-                num = static_cast<int32_t>(phase_len);
-            } else {
-                g_la_carry = 0;
-            }
-            mc_dbg_584_la_carry = g_la_carry;
-
-            g_mx_acc[3] += static_cast<uint32_t>(num);
-            if (g_mx_acc[3] >= phase_len) {
-                g_mx_acc[3] -= phase_len;
+            g_la_phase_acc += g_la_phase_target;
+            if (g_la_phase_acc >= g_la_phase_len) {
+                g_la_phase_acc -= g_la_phase_len;
                 emit_axis_pulse(3U);
                 g_mx_emit[3] += 1U;
-                if (phase_extra != 0) {
-                    g_la_extra_emitted += 1U;
-                    mc_la_note_extra_emitted(1);
-                }
             }
             continue;
         }
@@ -368,13 +379,12 @@ void plan_fold_current() {
     for (uint8_t i = 0U; i < 4U; ++i) {
         int32_t e = static_cast<int32_t>(g_mx_emit[i]);
         if ((i == 3U) && g_la_eligible) {
-            e -= static_cast<int32_t>(g_la_extra_emitted);
-            if (e < 0) { e = 0; }
+            e = static_cast<int32_t>(g_la_e_done);
         }
         g_fold[i] += (((g_cur_dirs >> i) & 1U) != 0U) ? e : -e;
     }
     g_cur_open = false;
-    g_la_extra_emitted = 0U;
+    g_la_e_done = 0U;
 }
 
 void plan_end_flags() {
@@ -414,7 +424,10 @@ void plan_apply(const PlanExec& p) {
                     (p.master != 3U) &&
                     mc_la_enabled_get() &&
                     (mc_la_k_get() > 0.0f);
-    g_la_extra_emitted = 0U;
+    g_la_e_done       = 0U;
+    g_la_phase        = 0xFFU;
+    g_la_phase_acc    = 0U;
+    g_la_phase_target = 0U;
 
     if (g_la_eligible) {
         const float k_la = mc_la_k_get();
@@ -449,6 +462,7 @@ void plan_apply(const PlanExec& p) {
         g_la_a_cur     = 0.0f;
         g_la_extra_acc = 0;
         g_la_extra_dec = 0;
+        g_la_carry     = 0;
         mc_dbg_586_la_clamp_cnt++;
         mc_dbg_582_la_extra_acc = 0;
         mc_dbg_583_la_extra_dec = 0;
@@ -714,7 +728,11 @@ void mc_stepgen_init() {
     g_la_extra_acc     = 0;
     g_la_extra_dec     = 0;
     g_la_carry         = 0;
-    g_la_extra_emitted = 0U;
+    g_la_e_done        = 0U;
+    g_la_phase         = 0xFFU;
+    g_la_phase_acc     = 0U;
+    g_la_phase_len     = 1U;
+    g_la_phase_target  = 0U;
     g_sc_active        = false;
 
     clear_shaper_queue();
@@ -938,8 +956,7 @@ uint32_t mc_stepgen_axis_emitted(StepAxis axis) {
         return 0U;
     }
     if (idx == 3U && g_la_eligible) {
-        const int32_t net = static_cast<int32_t>(g_mx_emit[3]) - static_cast<int32_t>(g_la_extra_emitted);
-        return (net > 0) ? static_cast<uint32_t>(net) : 0U;
+        return g_la_e_done;
     }
     return g_mx_emit[idx];
 }
@@ -1013,8 +1030,7 @@ int32_t mc_stepgen_plan_delta(StepAxis axis) {
     if (g_cur_open) {
         int32_t e = static_cast<int32_t>(g_mx_emit[i]);
         if (i == 3U && g_la_eligible) {
-            e -= static_cast<int32_t>(g_la_extra_emitted);
-            if (e < 0) { e = 0; }
+            e = static_cast<int32_t>(g_la_e_done);
         }
         d += (((g_cur_dirs >> i) & 1U) != 0U) ? e : -e;
     }
