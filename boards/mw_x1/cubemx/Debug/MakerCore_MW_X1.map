@@ -1288,7 +1288,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/axis_move.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/axis_move.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/axis_move.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/axis_move.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/axis_move.o
  .group         0x00000000        0x8 ./Core/core_src/bed_mesh.o
  .group         0x00000000        0x8 ./Core/core_src/bed_mesh.o
  .group         0x00000000        0x8 ./Core/core_src/bed_mesh.o
@@ -1402,7 +1402,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/bed_mesh.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/bed_mesh.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/bed_mesh.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/bed_mesh.o
  .debug_macro   0x00000000       0x61 ./Core/core_src/bed_mesh.o
  .debug_macro   0x00000000       0x2a ./Core/core_src/bed_mesh.o
  .debug_macro   0x00000000       0x43 ./Core/core_src/bed_mesh.o
@@ -1458,7 +1458,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/bltouch.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/bltouch.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/bltouch.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/bltouch.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/bltouch.o
  .group         0x00000000        0xc ./Core/core_src/command_queue.o
  .group         0x00000000        0x8 ./Core/core_src/command_queue.o
  .group         0x00000000        0xc ./Core/core_src/command_queue.o
@@ -1796,7 +1796,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/core_main.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/core_main.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/core_main.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/core_main.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/core_main.o
  .group         0x00000000        0x8 ./Core/core_src/core_selftest.o
  .group         0x00000000        0xc ./Core/core_src/core_selftest.o
  .group         0x00000000        0x8 ./Core/core_src/core_selftest.o
@@ -1951,7 +1951,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/disp_settings.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/disp_settings.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/disp_settings.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/disp_settings.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/disp_settings.o
  .debug_macro   0x00000000       0x61 ./Core/core_src/disp_settings.o
  .debug_macro   0x00000000       0x2a ./Core/core_src/disp_settings.o
  .debug_macro   0x00000000       0x43 ./Core/core_src/disp_settings.o
@@ -2021,7 +2021,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/eeprom_at24.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/eeprom_at24.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/eeprom_at24.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/eeprom_at24.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/eeprom_at24.o
  .group         0x00000000        0xc ./Core/core_src/encoder.o
  .group         0x00000000        0xc ./Core/core_src/encoder.o
  .group         0x00000000        0xc ./Core/core_src/encoder.o
@@ -2046,7 +2046,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/encoder.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/encoder.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/encoder.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/encoder.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/encoder.o
  .debug_macro   0x00000000       0x1c ./Core/core_src/encoder.o
  .group         0x00000000        0xc ./Core/core_src/endstop.o
  .group         0x00000000        0xc ./Core/core_src/endstop.o
@@ -2078,7 +2078,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/endstop.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/endstop.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/endstop.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/endstop.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/endstop.o
  .group         0x00000000        0xc ./Core/core_src/endstop_guard.o
  .group         0x00000000        0xc ./Core/core_src/endstop_guard.o
  .group         0x00000000        0xc ./Core/core_src/endstop_guard.o
@@ -2191,7 +2191,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/endstop_guard.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/endstop_guard.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/endstop_guard.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/endstop_guard.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/endstop_guard.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/endstop_guard.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/endstop_guard.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/endstop_guard.o
@@ -2288,7 +2288,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/endstop_print.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/endstop_print.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/endstop_print.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/endstop_print.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/endstop_print.o
  .group         0x00000000        0xc ./Core/core_src/error.o
  .group         0x00000000        0x8 ./Core/core_src/error.o
  .group         0x00000000        0xc ./Core/core_src/error.o
@@ -2373,7 +2373,7 @@ Discarded input sections
  .debug_macro   0x00000000       0x6a ./Core/core_src/error.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/error.o
  .debug_macro   0x00000000       0x1c ./Core/core_src/error.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/error.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/error.o
  .debug_macro   0x00000000      0x2b3 ./Core/core_src/error.o
  .debug_macro   0x00000000       0x2e ./Core/core_src/error.o
  .debug_macro   0x00000000       0x2f ./Core/core_src/error.o
@@ -2450,7 +2450,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/extruder.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/extruder.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/extruder.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/extruder.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/extruder.o
  .group         0x00000000        0xc ./Core/core_src/filament_change.o
  .group         0x00000000        0x8 ./Core/core_src/filament_change.o
  .group         0x00000000        0xc ./Core/core_src/filament_change.o
@@ -2598,7 +2598,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/filament_change.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/filament_change.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/filament_change.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/filament_change.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/filament_change.o
  .debug_macro   0x00000000       0x1c ./Core/core_src/filament_change.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/filament_change.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/filament_change.o
@@ -2792,7 +2792,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/filament_load.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/filament_load.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/filament_load.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/filament_load.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/filament_load.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/filament_load.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/filament_load.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/filament_load.o
@@ -2874,7 +2874,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/filament_runout.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/filament_runout.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/filament_runout.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/filament_runout.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/filament_runout.o
  .debug_macro   0x00000000       0x1c ./Core/core_src/filament_runout.o
  .group         0x00000000        0xc ./Core/core_src/filament_sensor.o
  .group         0x00000000        0xc ./Core/core_src/filament_sensor.o
@@ -2896,7 +2896,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/filament_sensor.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/filament_sensor.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/filament_sensor.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/filament_sensor.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/filament_sensor.o
  .group         0x00000000        0xc ./Core/core_src/gcode_parser.o
  .group         0x00000000        0xc ./Core/core_src/gcode_parser.o
  .group         0x00000000        0xc ./Core/core_src/gcode_parser.o
@@ -3117,7 +3117,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/heat_recover.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/heat_recover.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/heat_recover.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/heat_recover.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/heat_recover.o
  .debug_macro   0x00000000       0x1c ./Core/core_src/heat_recover.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/heat_recover.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/heat_recover.o
@@ -3227,7 +3227,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/heater_bed.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/heater_bed.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/heater_bed.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/heater_bed.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/heater_bed.o
  .group         0x00000000        0x8 ./Core/core_src/heater_ex.o
  .group         0x00000000        0x8 ./Core/core_src/heater_ex.o
  .group         0x00000000        0xc ./Core/core_src/heater_ex.o
@@ -3298,7 +3298,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/heater_ex.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/heater_ex.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/heater_ex.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/heater_ex.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/heater_ex.o
  .group         0x00000000        0xc ./Core/core_src/homing.o
  .group         0x00000000        0xc ./Core/core_src/homing.o
  .group         0x00000000        0xc ./Core/core_src/homing.o
@@ -3536,7 +3536,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/homing.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/homing.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/homing.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/homing.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/homing.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/homing.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/homing.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/homing.o
@@ -3640,7 +3640,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/host_stop.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/host_stop.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/host_stop.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/host_stop.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/host_stop.o
  .group         0x00000000        0x8 ./Core/core_src/input_shaper.o
  .group         0x00000000        0xc ./Core/core_src/input_shaper.o
  .group         0x00000000        0xc ./Core/core_src/input_shaper.o
@@ -3718,7 +3718,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/input_shaper.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/input_shaper.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/input_shaper.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/input_shaper.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/input_shaper.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/input_shaper.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/input_shaper.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/input_shaper.o
@@ -3796,7 +3796,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/keys.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/keys.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/keys.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/keys.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/keys.o
  .group         0x00000000        0xc ./Core/core_src/line_check.o
  .group         0x00000000        0xc ./Core/core_src/line_check.o
  .group         0x00000000        0xc ./Core/core_src/line_check.o
@@ -3928,7 +3928,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/linear_advance.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/linear_advance.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/linear_advance.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/linear_advance.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/linear_advance.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/linear_advance.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/linear_advance.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/linear_advance.o
@@ -3991,6 +3991,7 @@ Discarded input sections
  .group         0x00000000        0xc ./Core/core_src/log.o
  .group         0x00000000        0xc ./Core/core_src/log.o
  .group         0x00000000        0xc ./Core/core_src/log.o
+ .group         0x00000000        0xc ./Core/core_src/log.o
  .text          0x00000000        0x0 ./Core/core_src/log.o
  .data          0x00000000        0x0 ./Core/core_src/log.o
  .bss           0x00000000        0x0 ./Core/core_src/log.o
@@ -4008,6 +4009,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/log.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/log.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/log.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/log.o
  .group         0x00000000        0xc ./Core/core_src/machine_state.o
  .group         0x00000000        0xc ./Core/core_src/machine_state.o
  .group         0x00000000        0xc ./Core/core_src/machine_state.o
@@ -4213,7 +4215,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/motion_cmd.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/motion_cmd.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/motion_cmd.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/motion_cmd.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/motion_cmd.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/motion_cmd.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/motion_cmd.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/motion_cmd.o
@@ -4317,7 +4319,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/motion_limits.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/motion_limits.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/motion_limits.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/motion_limits.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/motion_limits.o
  .group         0x00000000        0xc ./Core/core_src/motion_modes.o
  .group         0x00000000        0xc ./Core/core_src/motion_modes.o
  .group         0x00000000        0xc ./Core/core_src/motion_modes.o
@@ -4350,7 +4352,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/motion_modes.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/motion_modes.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/motion_modes.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/motion_modes.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/motion_modes.o
  .group         0x00000000        0xc ./Core/core_src/motion_queue.o
  .group         0x00000000        0xc ./Core/core_src/motion_queue.o
  .group         0x00000000        0xc ./Core/core_src/motion_queue.o
@@ -4401,7 +4403,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/motion_queue.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/motion_queue.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/motion_queue.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/motion_queue.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/motion_queue.o
  .group         0x00000000        0xc ./Core/core_src/output_pwm.o
  .group         0x00000000        0xc ./Core/core_src/output_pwm.o
  .group         0x00000000        0xc ./Core/core_src/output_pwm.o
@@ -4507,7 +4509,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/pid_autotune.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/pid_autotune.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/pid_autotune.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/pid_autotune.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/pid_autotune.o
  .group         0x00000000        0xc ./Core/core_src/planner.o
  .group         0x00000000        0xc ./Core/core_src/planner.o
  .group         0x00000000        0xc ./Core/core_src/planner.o
@@ -4612,7 +4614,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/planner.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/planner.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/planner.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/planner.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/planner.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/planner.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/planner.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/planner.o
@@ -4695,7 +4697,7 @@ Discarded input sections
  .debug_macro   0x00000000       0x6a ./Core/core_src/print_ctrl.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/print_ctrl.o
  .debug_macro   0x00000000       0x1c ./Core/core_src/print_ctrl.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/print_ctrl.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/print_ctrl.o
  .group         0x00000000        0xc ./Core/core_src/print_prep.o
  .group         0x00000000        0xc ./Core/core_src/print_prep.o
  .group         0x00000000        0xc ./Core/core_src/print_prep.o
@@ -4758,7 +4760,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/print_prep.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/print_prep.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/print_prep.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/print_prep.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/print_prep.o
  .group         0x00000000        0xc ./Core/core_src/print_state.o
  .group         0x00000000        0xc ./Core/core_src/print_state.o
  .group         0x00000000        0xc ./Core/core_src/print_state.o
@@ -4796,7 +4798,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/print_state.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/print_state.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/print_state.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/print_state.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/print_state.o
  .group         0x00000000        0x8 ./Core/core_src/probe.o
  .group         0x00000000        0xc ./Core/core_src/probe.o
  .group         0x00000000        0xc ./Core/core_src/probe.o
@@ -5019,7 +5021,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/probe.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/probe.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/probe.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/probe.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/probe.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/probe.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/probe.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/probe.o
@@ -5171,7 +5173,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/quick_stop.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/quick_stop.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/quick_stop.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/quick_stop.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/quick_stop.o
  .group         0x00000000        0xc ./Core/core_src/scheduler.o
  .group         0x00000000        0xc ./Core/core_src/scheduler.o
  .group         0x00000000        0xc ./Core/core_src/scheduler.o
@@ -5214,7 +5216,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/scurve.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/scurve.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/scurve.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/scurve.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/scurve.o
  .group         0x00000000        0xc ./Core/core_src/sd_print.o
  .group         0x00000000        0xc ./Core/core_src/sd_print.o
  .group         0x00000000        0xc ./Core/core_src/sd_print.o
@@ -5274,7 +5276,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/sd_print.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/sd_print.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/sd_print.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/sd_print.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/sd_print.o
  .debug_macro   0x00000000       0x61 ./Core/core_src/sd_print.o
  .debug_macro   0x00000000       0x2a ./Core/core_src/sd_print.o
  .debug_macro   0x00000000       0x43 ./Core/core_src/sd_print.o
@@ -5341,7 +5343,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/settings_boot.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/settings_boot.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/settings_boot.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/settings_boot.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/settings_boot.o
  .group         0x00000000        0x8 ./Core/core_src/settings_data.o
  .group         0x00000000        0xc ./Core/core_src/settings_data.o
  .group         0x00000000        0xc ./Core/core_src/settings_data.o
@@ -5546,7 +5548,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/settings_data.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/settings_data.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/settings_data.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/settings_data.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/settings_data.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/settings_data.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/settings_data.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/settings_data.o
@@ -5703,7 +5705,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/settings_store.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/settings_store.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/settings_store.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/settings_store.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/settings_store.o
  .group         0x00000000        0xc ./Core/core_src/soft_limits.o
  .group         0x00000000        0xc ./Core/core_src/soft_limits.o
  .group         0x00000000        0xc ./Core/core_src/soft_limits.o
@@ -5764,7 +5766,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/soft_limits.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/soft_limits.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/soft_limits.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/soft_limits.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/soft_limits.o
  .group         0x00000000        0xc ./Core/core_src/splash.o
  .group         0x00000000        0xc ./Core/core_src/splash.o
  .group         0x00000000        0xc ./Core/core_src/splash.o
@@ -5910,7 +5912,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/step_gen.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/step_gen.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/step_gen.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/step_gen.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/step_gen.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/step_gen.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/step_gen.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/step_gen.o
@@ -6005,7 +6007,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/stepper_out.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/stepper_out.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/stepper_out.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/stepper_out.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/stepper_out.o
  .group         0x00000000        0xc ./Core/core_src/temp_limits.o
  .group         0x00000000        0xc ./Core/core_src/temp_limits.o
  .group         0x00000000        0xc ./Core/core_src/temp_limits.o
@@ -6060,7 +6062,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/temp_limits.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/temp_limits.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/temp_limits.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/temp_limits.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/temp_limits.o
  .group         0x00000000        0xc ./Core/core_src/temp_protect.o
  .group         0x00000000        0xc ./Core/core_src/temp_protect.o
  .group         0x00000000        0xc ./Core/core_src/temp_protect.o
@@ -6134,7 +6136,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/temp_protect.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/temp_protect.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/temp_protect.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/temp_protect.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/temp_protect.o
  .group         0x00000000        0xc ./Core/core_src/temp_report.o
  .group         0x00000000        0xc ./Core/core_src/temp_report.o
  .group         0x00000000        0xc ./Core/core_src/temp_report.o
@@ -6208,7 +6210,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/temp_report.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/temp_report.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/temp_report.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/temp_report.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/temp_report.o
  .group         0x00000000        0xc ./Core/core_src/temp_wait.o
  .group         0x00000000        0xc ./Core/core_src/temp_wait.o
  .group         0x00000000        0xc ./Core/core_src/temp_wait.o
@@ -6250,7 +6252,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/temp_wait.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/temp_wait.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/temp_wait.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/temp_wait.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/temp_wait.o
  .group         0x00000000        0xc ./Core/core_src/text_format.o
  .group         0x00000000        0xc ./Core/core_src/text_format.o
  .group         0x00000000        0xc ./Core/core_src/text_format.o
@@ -6468,7 +6470,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/touch_cal_store.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/touch_cal_store.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/touch_cal_store.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/touch_cal_store.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/touch_cal_store.o
  .debug_macro   0x00000000       0x61 ./Core/core_src/touch_cal_store.o
  .debug_macro   0x00000000       0x2a ./Core/core_src/touch_cal_store.o
  .debug_macro   0x00000000       0x43 ./Core/core_src/touch_cal_store.o
@@ -6506,7 +6508,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/touch_input.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/touch_input.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/touch_input.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/touch_input.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/touch_input.o
  .group         0x00000000        0x8 ./Core/core_src/zcomp.o
  .group         0x00000000        0x8 ./Core/core_src/zcomp.o
  .group         0x00000000        0xc ./Core/core_src/zcomp.o
@@ -6633,7 +6635,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./Core/core_src/zcomp.o
  .debug_macro   0x00000000       0x6a ./Core/core_src/zcomp.o
  .debug_macro   0x00000000      0x1df ./Core/core_src/zcomp.o
- .debug_macro   0x00000000      0x782 ./Core/core_src/zcomp.o
+ .debug_macro   0x00000000      0x794 ./Core/core_src/zcomp.o
  .debug_macro   0x00000000      0x1f2 ./Core/core_src/zcomp.o
  .debug_macro   0x00000000       0x10 ./Core/core_src/zcomp.o
  .debug_macro   0x00000000       0xc1 ./Core/core_src/zcomp.o
@@ -14876,7 +14878,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./board_src/board_fs.o
  .debug_macro   0x00000000       0x6a ./board_src/board_fs.o
  .debug_macro   0x00000000      0x1df ./board_src/board_fs.o
- .debug_macro   0x00000000      0x782 ./board_src/board_fs.o
+ .debug_macro   0x00000000      0x794 ./board_src/board_fs.o
  .debug_macro   0x00000000      0x2b3 ./board_src/board_fs.o
  .debug_macro   0x00000000       0x2e ./board_src/board_fs.o
  .debug_macro   0x00000000       0x2f ./board_src/board_fs.o
@@ -15493,7 +15495,7 @@ Discarded input sections
  .debug_macro   0x00000000       0x9e ./board_src/board_sd.o
  .debug_macro   0x00000000      0x12d ./board_src/board_sd.o
  .debug_macro   0x00000000      0x343 ./board_src/board_sd.o
- .debug_macro   0x00000000      0x782 ./board_src/board_sd.o
+ .debug_macro   0x00000000      0x794 ./board_src/board_sd.o
  .debug_macro   0x00000000       0x16 ./board_src/board_sd.o
  .debug_macro   0x00000000       0x7c ./board_src/board_sd.o
  .group         0x00000000        0xc ./board_src/board_serial.o
@@ -16106,7 +16108,7 @@ Discarded input sections
  .debug_macro   0x00000000       0xba ./board_src/board_stepper.o
  .debug_macro   0x00000000       0x9e ./board_src/board_stepper.o
  .debug_macro   0x00000000      0x12d ./board_src/board_stepper.o
- .debug_macro   0x00000000      0x782 ./board_src/board_stepper.o
+ .debug_macro   0x00000000      0x794 ./board_src/board_stepper.o
  .group         0x00000000        0xc ./board_src/board_thermistor.o
  .group         0x00000000        0xc ./board_src/board_thermistor.o
  .group         0x00000000        0xc ./board_src/board_thermistor.o
@@ -16643,7 +16645,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/g29.o
  .debug_macro   0x00000000       0x6a ./gcode/g29.o
  .debug_macro   0x00000000      0x1df ./gcode/g29.o
- .debug_macro   0x00000000      0x782 ./gcode/g29.o
+ .debug_macro   0x00000000      0x794 ./gcode/g29.o
  .debug_macro   0x00000000      0x1f2 ./gcode/g29.o
  .debug_macro   0x00000000       0x10 ./gcode/g29.o
  .debug_macro   0x00000000       0xc1 ./gcode/g29.o
@@ -16738,7 +16740,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/g30.o
  .debug_macro   0x00000000       0x6a ./gcode/g30.o
  .debug_macro   0x00000000      0x1df ./gcode/g30.o
- .debug_macro   0x00000000      0x782 ./gcode/g30.o
+ .debug_macro   0x00000000      0x794 ./gcode/g30.o
  .group         0x00000000        0xc ./gcode/g4.o
  .group         0x00000000        0xc ./gcode/g4.o
  .group         0x00000000        0xc ./gcode/g4.o
@@ -16815,7 +16817,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/g90.o
  .debug_macro   0x00000000       0x6a ./gcode/g90.o
  .debug_macro   0x00000000      0x1df ./gcode/g90.o
- .debug_macro   0x00000000      0x782 ./gcode/g90.o
+ .debug_macro   0x00000000      0x794 ./gcode/g90.o
  .group         0x00000000        0xc ./gcode/g91.o
  .group         0x00000000        0xc ./gcode/g91.o
  .group         0x00000000        0xc ./gcode/g91.o
@@ -16854,7 +16856,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/g91.o
  .debug_macro   0x00000000       0x6a ./gcode/g91.o
  .debug_macro   0x00000000      0x1df ./gcode/g91.o
- .debug_macro   0x00000000      0x782 ./gcode/g91.o
+ .debug_macro   0x00000000      0x794 ./gcode/g91.o
  .group         0x00000000        0xc ./gcode/g92.o
  .group         0x00000000        0xc ./gcode/g92.o
  .group         0x00000000        0xc ./gcode/g92.o
@@ -16913,7 +16915,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/g92.o
  .debug_macro   0x00000000       0x6a ./gcode/g92.o
  .debug_macro   0x00000000      0x1df ./gcode/g92.o
- .debug_macro   0x00000000      0x782 ./gcode/g92.o
+ .debug_macro   0x00000000      0x794 ./gcode/g92.o
  .group         0x00000000        0xc ./gcode/gcode_dispatch.o
  .group         0x00000000        0xc ./gcode/gcode_dispatch.o
  .group         0x00000000        0xc ./gcode/gcode_dispatch.o
@@ -16945,7 +16947,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/gcode_dispatch.o
  .debug_macro   0x00000000       0x6a ./gcode/gcode_dispatch.o
  .debug_macro   0x00000000      0x1df ./gcode/gcode_dispatch.o
- .debug_macro   0x00000000      0x782 ./gcode/gcode_dispatch.o
+ .debug_macro   0x00000000      0x794 ./gcode/gcode_dispatch.o
  .group         0x00000000        0xc ./gcode/gcode_table.o
  .group         0x00000000        0xc ./gcode/gcode_table.o
  .group         0x00000000        0xc ./gcode/gcode_table.o
@@ -17010,7 +17012,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m104.o
  .debug_macro   0x00000000       0x6a ./gcode/m104.o
  .debug_macro   0x00000000      0x1df ./gcode/m104.o
- .debug_macro   0x00000000      0x782 ./gcode/m104.o
+ .debug_macro   0x00000000      0x794 ./gcode/m104.o
  .group         0x00000000        0xc ./gcode/m105.o
  .group         0x00000000        0xc ./gcode/m105.o
  .group         0x00000000        0xc ./gcode/m105.o
@@ -17162,7 +17164,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m109.o
  .debug_macro   0x00000000       0x6a ./gcode/m109.o
  .debug_macro   0x00000000      0x1df ./gcode/m109.o
- .debug_macro   0x00000000      0x782 ./gcode/m109.o
+ .debug_macro   0x00000000      0x794 ./gcode/m109.o
  .group         0x00000000        0xc ./gcode/m110.o
  .group         0x00000000        0xc ./gcode/m110.o
  .group         0x00000000        0xc ./gcode/m110.o
@@ -17291,7 +17293,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m117.o
  .debug_macro   0x00000000       0x6a ./gcode/m117.o
  .debug_macro   0x00000000      0x1df ./gcode/m117.o
- .debug_macro   0x00000000      0x782 ./gcode/m117.o
+ .debug_macro   0x00000000      0x794 ./gcode/m117.o
  .group         0x00000000        0xc ./gcode/m119.o
  .group         0x00000000        0xc ./gcode/m119.o
  .group         0x00000000        0xc ./gcode/m119.o
@@ -17322,7 +17324,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m119.o
  .debug_macro   0x00000000       0x6a ./gcode/m119.o
  .debug_macro   0x00000000      0x1df ./gcode/m119.o
- .debug_macro   0x00000000      0x782 ./gcode/m119.o
+ .debug_macro   0x00000000      0x794 ./gcode/m119.o
  .group         0x00000000        0x8 ./gcode/m140.o
  .group         0x00000000        0xc ./gcode/m140.o
  .group         0x00000000        0xc ./gcode/m140.o
@@ -17366,7 +17368,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m140.o
  .debug_macro   0x00000000       0x6a ./gcode/m140.o
  .debug_macro   0x00000000      0x1df ./gcode/m140.o
- .debug_macro   0x00000000      0x782 ./gcode/m140.o
+ .debug_macro   0x00000000      0x794 ./gcode/m140.o
  .group         0x00000000        0xc ./gcode/m155.o
  .group         0x00000000        0xc ./gcode/m155.o
  .group         0x00000000        0xc ./gcode/m155.o
@@ -17485,7 +17487,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m190.o
  .debug_macro   0x00000000       0x6a ./gcode/m190.o
  .debug_macro   0x00000000      0x1df ./gcode/m190.o
- .debug_macro   0x00000000      0x782 ./gcode/m190.o
+ .debug_macro   0x00000000      0x794 ./gcode/m190.o
  .group         0x00000000        0xc ./gcode/m20.o
  .group         0x00000000        0xc ./gcode/m20.o
  .group         0x00000000        0xc ./gcode/m20.o
@@ -17658,7 +17660,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m203.o
  .debug_macro   0x00000000       0x6a ./gcode/m203.o
  .debug_macro   0x00000000      0x1df ./gcode/m203.o
- .debug_macro   0x00000000      0x782 ./gcode/m203.o
+ .debug_macro   0x00000000      0x794 ./gcode/m203.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m203.o
  .debug_macro   0x00000000       0x10 ./gcode/m203.o
  .debug_macro   0x00000000       0xc1 ./gcode/m203.o
@@ -17822,7 +17824,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m204.o
  .debug_macro   0x00000000       0x6a ./gcode/m204.o
  .debug_macro   0x00000000      0x1df ./gcode/m204.o
- .debug_macro   0x00000000      0x782 ./gcode/m204.o
+ .debug_macro   0x00000000      0x794 ./gcode/m204.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m204.o
  .debug_macro   0x00000000       0x10 ./gcode/m204.o
  .debug_macro   0x00000000       0xc1 ./gcode/m204.o
@@ -17994,7 +17996,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m205.o
  .debug_macro   0x00000000       0x6a ./gcode/m205.o
  .debug_macro   0x00000000      0x1df ./gcode/m205.o
- .debug_macro   0x00000000      0x782 ./gcode/m205.o
+ .debug_macro   0x00000000      0x794 ./gcode/m205.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m205.o
  .debug_macro   0x00000000       0x10 ./gcode/m205.o
  .debug_macro   0x00000000       0xc1 ./gcode/m205.o
@@ -18161,7 +18163,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m211.o
  .debug_macro   0x00000000       0x6a ./gcode/m211.o
  .debug_macro   0x00000000      0x1df ./gcode/m211.o
- .debug_macro   0x00000000      0x782 ./gcode/m211.o
+ .debug_macro   0x00000000      0x794 ./gcode/m211.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m211.o
  .debug_macro   0x00000000       0x10 ./gcode/m211.o
  .debug_macro   0x00000000       0xc1 ./gcode/m211.o
@@ -18321,7 +18323,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m220.o
  .debug_macro   0x00000000       0x6a ./gcode/m220.o
  .debug_macro   0x00000000      0x1df ./gcode/m220.o
- .debug_macro   0x00000000      0x782 ./gcode/m220.o
+ .debug_macro   0x00000000      0x794 ./gcode/m220.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m220.o
  .debug_macro   0x00000000       0x10 ./gcode/m220.o
  .debug_macro   0x00000000       0xc1 ./gcode/m220.o
@@ -18460,7 +18462,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m221.o
  .debug_macro   0x00000000       0x6a ./gcode/m221.o
  .debug_macro   0x00000000      0x1df ./gcode/m221.o
- .debug_macro   0x00000000      0x782 ./gcode/m221.o
+ .debug_macro   0x00000000      0x794 ./gcode/m221.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m221.o
  .debug_macro   0x00000000       0x10 ./gcode/m221.o
  .debug_macro   0x00000000       0xc1 ./gcode/m221.o
@@ -18811,7 +18813,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m280.o
  .debug_macro   0x00000000       0x6a ./gcode/m280.o
  .debug_macro   0x00000000      0x1df ./gcode/m280.o
- .debug_macro   0x00000000      0x782 ./gcode/m280.o
+ .debug_macro   0x00000000      0x794 ./gcode/m280.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m280.o
  .debug_macro   0x00000000       0x10 ./gcode/m280.o
  .debug_macro   0x00000000       0xc1 ./gcode/m280.o
@@ -18970,7 +18972,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m290.o
  .debug_macro   0x00000000       0x6a ./gcode/m290.o
  .debug_macro   0x00000000      0x1df ./gcode/m290.o
- .debug_macro   0x00000000      0x782 ./gcode/m290.o
+ .debug_macro   0x00000000      0x794 ./gcode/m290.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m290.o
  .debug_macro   0x00000000       0x10 ./gcode/m290.o
  .debug_macro   0x00000000       0xc1 ./gcode/m290.o
@@ -19051,7 +19053,7 @@ Discarded input sections
  .debug_macro   0x00000000       0x6a ./gcode/m300.o
  .debug_macro   0x00000000      0x1df ./gcode/m300.o
  .debug_macro   0x00000000       0x1c ./gcode/m300.o
- .debug_macro   0x00000000      0x782 ./gcode/m300.o
+ .debug_macro   0x00000000      0x794 ./gcode/m300.o
  .group         0x00000000        0x8 ./gcode/m301.o
  .group         0x00000000        0xc ./gcode/m301.o
  .group         0x00000000        0xc ./gcode/m301.o
@@ -19150,7 +19152,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m301.o
  .debug_macro   0x00000000       0x6a ./gcode/m301.o
  .debug_macro   0x00000000      0x1df ./gcode/m301.o
- .debug_macro   0x00000000      0x782 ./gcode/m301.o
+ .debug_macro   0x00000000      0x794 ./gcode/m301.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m301.o
  .debug_macro   0x00000000       0x10 ./gcode/m301.o
  .debug_macro   0x00000000       0xc1 ./gcode/m301.o
@@ -19233,7 +19235,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m302.o
  .debug_macro   0x00000000       0x6a ./gcode/m302.o
  .debug_macro   0x00000000      0x1df ./gcode/m302.o
- .debug_macro   0x00000000      0x782 ./gcode/m302.o
+ .debug_macro   0x00000000      0x794 ./gcode/m302.o
  .group         0x00000000        0x8 ./gcode/m303.o
  .group         0x00000000        0xc ./gcode/m303.o
  .group         0x00000000        0xc ./gcode/m303.o
@@ -19302,7 +19304,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m303.o
  .debug_macro   0x00000000       0x6a ./gcode/m303.o
  .debug_macro   0x00000000      0x1df ./gcode/m303.o
- .debug_macro   0x00000000      0x782 ./gcode/m303.o
+ .debug_macro   0x00000000      0x794 ./gcode/m303.o
  .group         0x00000000        0xc ./gcode/m31.o
  .group         0x00000000        0xc ./gcode/m31.o
  .group         0x00000000        0xc ./gcode/m31.o
@@ -19443,7 +19445,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m401.o
  .debug_macro   0x00000000       0x6a ./gcode/m401.o
  .debug_macro   0x00000000      0x1df ./gcode/m401.o
- .debug_macro   0x00000000      0x782 ./gcode/m401.o
+ .debug_macro   0x00000000      0x794 ./gcode/m401.o
  .group         0x00000000        0xc ./gcode/m402.o
  .group         0x00000000        0xc ./gcode/m402.o
  .group         0x00000000        0xc ./gcode/m402.o
@@ -19488,7 +19490,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m402.o
  .debug_macro   0x00000000       0x6a ./gcode/m402.o
  .debug_macro   0x00000000      0x1df ./gcode/m402.o
- .debug_macro   0x00000000      0x782 ./gcode/m402.o
+ .debug_macro   0x00000000      0x794 ./gcode/m402.o
  .group         0x00000000        0xc ./gcode/m410.o
  .group         0x00000000        0xc ./gcode/m410.o
  .group         0x00000000        0xc ./gcode/m410.o
@@ -19536,7 +19538,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m412.o
  .debug_macro   0x00000000       0x6a ./gcode/m412.o
  .debug_macro   0x00000000      0x1df ./gcode/m412.o
- .debug_macro   0x00000000      0x782 ./gcode/m412.o
+ .debug_macro   0x00000000      0x794 ./gcode/m412.o
  .group         0x00000000        0x8 ./gcode/m420.o
  .group         0x00000000        0xc ./gcode/m420.o
  .group         0x00000000        0xc ./gcode/m420.o
@@ -19622,7 +19624,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m420.o
  .debug_macro   0x00000000       0x6a ./gcode/m420.o
  .debug_macro   0x00000000      0x1df ./gcode/m420.o
- .debug_macro   0x00000000      0x782 ./gcode/m420.o
+ .debug_macro   0x00000000      0x794 ./gcode/m420.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m420.o
  .debug_macro   0x00000000       0x10 ./gcode/m420.o
  .debug_macro   0x00000000       0xc1 ./gcode/m420.o
@@ -19730,7 +19732,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m500.o
  .debug_macro   0x00000000       0x6a ./gcode/m500.o
  .debug_macro   0x00000000      0x1df ./gcode/m500.o
- .debug_macro   0x00000000      0x782 ./gcode/m500.o
+ .debug_macro   0x00000000      0x794 ./gcode/m500.o
  .group         0x00000000        0xc ./gcode/m501.o
  .group         0x00000000        0xc ./gcode/m501.o
  .group         0x00000000        0xc ./gcode/m501.o
@@ -19784,7 +19786,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m501.o
  .debug_macro   0x00000000       0x6a ./gcode/m501.o
  .debug_macro   0x00000000      0x1df ./gcode/m501.o
- .debug_macro   0x00000000      0x782 ./gcode/m501.o
+ .debug_macro   0x00000000      0x794 ./gcode/m501.o
  .group         0x00000000        0xc ./gcode/m502.o
  .group         0x00000000        0xc ./gcode/m502.o
  .group         0x00000000        0xc ./gcode/m502.o
@@ -19835,7 +19837,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m502.o
  .debug_macro   0x00000000       0x6a ./gcode/m502.o
  .debug_macro   0x00000000      0x1df ./gcode/m502.o
- .debug_macro   0x00000000      0x782 ./gcode/m502.o
+ .debug_macro   0x00000000      0x794 ./gcode/m502.o
  .group         0x00000000        0xc ./gcode/m503.o
  .group         0x00000000        0xc ./gcode/m503.o
  .group         0x00000000        0xc ./gcode/m503.o
@@ -19976,7 +19978,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m503.o
  .debug_macro   0x00000000       0x6a ./gcode/m503.o
  .debug_macro   0x00000000      0x1df ./gcode/m503.o
- .debug_macro   0x00000000      0x782 ./gcode/m503.o
+ .debug_macro   0x00000000      0x794 ./gcode/m503.o
  .group         0x00000000        0xc ./gcode/m524.o
  .group         0x00000000        0xc ./gcode/m524.o
  .group         0x00000000        0xc ./gcode/m524.o
@@ -20085,7 +20087,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m593.o
  .debug_macro   0x00000000       0x6a ./gcode/m593.o
  .debug_macro   0x00000000      0x1df ./gcode/m593.o
- .debug_macro   0x00000000      0x782 ./gcode/m593.o
+ .debug_macro   0x00000000      0x794 ./gcode/m593.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m593.o
  .debug_macro   0x00000000       0x10 ./gcode/m593.o
  .debug_macro   0x00000000       0xc1 ./gcode/m593.o
@@ -20270,7 +20272,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m82.o
  .debug_macro   0x00000000       0x6a ./gcode/m82.o
  .debug_macro   0x00000000      0x1df ./gcode/m82.o
- .debug_macro   0x00000000      0x782 ./gcode/m82.o
+ .debug_macro   0x00000000      0x794 ./gcode/m82.o
  .group         0x00000000        0xc ./gcode/m83.o
  .group         0x00000000        0xc ./gcode/m83.o
  .group         0x00000000        0xc ./gcode/m83.o
@@ -20309,7 +20311,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m83.o
  .debug_macro   0x00000000       0x6a ./gcode/m83.o
  .debug_macro   0x00000000      0x1df ./gcode/m83.o
- .debug_macro   0x00000000      0x782 ./gcode/m83.o
+ .debug_macro   0x00000000      0x794 ./gcode/m83.o
  .group         0x00000000        0xc ./gcode/m84.o
  .group         0x00000000        0xc ./gcode/m84.o
  .group         0x00000000        0xc ./gcode/m84.o
@@ -20421,7 +20423,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m851.o
  .debug_macro   0x00000000       0x6a ./gcode/m851.o
  .debug_macro   0x00000000      0x1df ./gcode/m851.o
- .debug_macro   0x00000000      0x782 ./gcode/m851.o
+ .debug_macro   0x00000000      0x794 ./gcode/m851.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m851.o
  .debug_macro   0x00000000       0x10 ./gcode/m851.o
  .debug_macro   0x00000000       0xc1 ./gcode/m851.o
@@ -20557,7 +20559,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m900.o
  .debug_macro   0x00000000       0x6a ./gcode/m900.o
  .debug_macro   0x00000000      0x1df ./gcode/m900.o
- .debug_macro   0x00000000      0x782 ./gcode/m900.o
+ .debug_macro   0x00000000      0x794 ./gcode/m900.o
  .debug_macro   0x00000000      0x1f2 ./gcode/m900.o
  .debug_macro   0x00000000       0x10 ./gcode/m900.o
  .debug_macro   0x00000000       0xc1 ./gcode/m900.o
@@ -20650,7 +20652,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./gcode/m92.o
  .debug_macro   0x00000000       0x6a ./gcode/m92.o
  .debug_macro   0x00000000      0x1df ./gcode/m92.o
- .debug_macro   0x00000000      0x782 ./gcode/m92.o
+ .debug_macro   0x00000000      0x794 ./gcode/m92.o
  .group         0x00000000        0xc ./gcode/m999.o
  .group         0x00000000        0xc ./gcode/m999.o
  .group         0x00000000        0xc ./gcode/m999.o
@@ -20787,7 +20789,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_about.o
  .debug_macro   0x00000000       0x6a ./ui/ui_about.o
  .debug_macro   0x00000000      0x1df ./ui/ui_about.o
- .debug_macro   0x00000000      0x782 ./ui/ui_about.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_about.o
  .debug_macro   0x00000000       0x10 ./ui/ui_about.o
  .group         0x00000000        0xc ./ui/ui_bed.o
  .group         0x00000000        0xc ./ui/ui_bed.o
@@ -20887,7 +20889,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_bed.o
  .debug_macro   0x00000000       0x6a ./ui/ui_bed.o
  .debug_macro   0x00000000      0x1df ./ui/ui_bed.o
- .debug_macro   0x00000000      0x782 ./ui/ui_bed.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_bed.o
  .group         0x00000000        0xc ./ui/ui_display.o
  .group         0x00000000        0xc ./ui/ui_display.o
  .group         0x00000000        0xc ./ui/ui_display.o
@@ -20989,7 +20991,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_display.o
  .debug_macro   0x00000000       0x6a ./ui/ui_display.o
  .debug_macro   0x00000000      0x1df ./ui/ui_display.o
- .debug_macro   0x00000000      0x782 ./ui/ui_display.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_display.o
  .group         0x00000000        0xc ./ui/ui_extruder.o
  .group         0x00000000        0xc ./ui/ui_extruder.o
  .group         0x00000000        0xc ./ui/ui_extruder.o
@@ -21129,7 +21131,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_extruder.o
  .debug_macro   0x00000000       0x6a ./ui/ui_extruder.o
  .debug_macro   0x00000000      0x1df ./ui/ui_extruder.o
- .debug_macro   0x00000000      0x782 ./ui/ui_extruder.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_extruder.o
  .debug_macro   0x00000000       0x1c ./ui/ui_extruder.o
  .group         0x00000000        0x8 ./ui/ui_filchg.o
  .group         0x00000000        0xc ./ui/ui_filchg.o
@@ -21240,7 +21242,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_filchg.o
  .debug_macro   0x00000000       0x6a ./ui/ui_filchg.o
  .debug_macro   0x00000000      0x1df ./ui/ui_filchg.o
- .debug_macro   0x00000000      0x782 ./ui/ui_filchg.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_filchg.o
  .debug_macro   0x00000000       0x1c ./ui/ui_filchg.o
  .group         0x00000000        0xc ./ui/ui_fsel.o
  .group         0x00000000        0xc ./ui/ui_fsel.o
@@ -21312,7 +21314,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_fsel.o
  .debug_macro   0x00000000       0x6a ./ui/ui_fsel.o
  .debug_macro   0x00000000      0x1df ./ui/ui_fsel.o
- .debug_macro   0x00000000      0x782 ./ui/ui_fsel.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_fsel.o
  .debug_macro   0x00000000       0x1c ./ui/ui_fsel.o
  .group         0x00000000        0xc ./ui/ui_home.o
  .group         0x00000000        0xc ./ui/ui_home.o
@@ -21542,7 +21544,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_home.o
  .debug_macro   0x00000000       0x6a ./ui/ui_home.o
  .debug_macro   0x00000000      0x1df ./ui/ui_home.o
- .debug_macro   0x00000000      0x782 ./ui/ui_home.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_home.o
  .debug_macro   0x00000000       0x61 ./ui/ui_home.o
  .debug_macro   0x00000000       0x2a ./ui/ui_home.o
  .debug_macro   0x00000000       0x43 ./ui/ui_home.o
@@ -21671,7 +21673,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_hrec.o
  .debug_macro   0x00000000       0x6a ./ui/ui_hrec.o
  .debug_macro   0x00000000      0x1df ./ui/ui_hrec.o
- .debug_macro   0x00000000      0x782 ./ui/ui_hrec.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_hrec.o
  .debug_macro   0x00000000       0x1c ./ui/ui_hrec.o
  .group         0x00000000        0x8 ./ui/ui_icons.o
  .group         0x00000000        0xc ./ui/ui_icons.o
@@ -21765,7 +21767,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_menu.o
  .debug_macro   0x00000000       0x6a ./ui/ui_menu.o
  .debug_macro   0x00000000      0x1df ./ui/ui_menu.o
- .debug_macro   0x00000000      0x782 ./ui/ui_menu.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_menu.o
  .group         0x00000000        0xc ./ui/ui_move.o
  .group         0x00000000        0xc ./ui/ui_move.o
  .group         0x00000000        0xc ./ui/ui_move.o
@@ -21885,7 +21887,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_move.o
  .debug_macro   0x00000000       0x6a ./ui/ui_move.o
  .debug_macro   0x00000000      0x1df ./ui/ui_move.o
- .debug_macro   0x00000000      0x782 ./ui/ui_move.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_move.o
  .debug_macro   0x00000000       0x1c ./ui/ui_move.o
  .group         0x00000000        0xc ./ui/ui_msg.o
  .group         0x00000000        0xc ./ui/ui_msg.o
@@ -21969,7 +21971,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_msg.o
  .debug_macro   0x00000000       0x6a ./ui/ui_msg.o
  .debug_macro   0x00000000      0x1df ./ui/ui_msg.o
- .debug_macro   0x00000000      0x782 ./ui/ui_msg.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_msg.o
  .group         0x00000000        0xc ./ui/ui_otg.o
  .group         0x00000000        0xc ./ui/ui_otg.o
  .group         0x00000000        0xc ./ui/ui_otg.o
@@ -22040,7 +22042,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_otg.o
  .debug_macro   0x00000000       0x6a ./ui/ui_otg.o
  .debug_macro   0x00000000      0x1df ./ui/ui_otg.o
- .debug_macro   0x00000000      0x782 ./ui/ui_otg.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_otg.o
  .group         0x00000000        0xc ./ui/ui_screen.o
  .group         0x00000000        0xc ./ui/ui_screen.o
  .group         0x00000000        0xc ./ui/ui_screen.o
@@ -22078,7 +22080,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_screen.o
  .debug_macro   0x00000000       0x6a ./ui/ui_screen.o
  .debug_macro   0x00000000      0x1df ./ui/ui_screen.o
- .debug_macro   0x00000000      0x782 ./ui/ui_screen.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_screen.o
  .group         0x00000000        0xc ./ui/ui_sd.o
  .group         0x00000000        0xc ./ui/ui_sd.o
  .group         0x00000000        0xc ./ui/ui_sd.o
@@ -22149,7 +22151,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_sd.o
  .debug_macro   0x00000000       0x6a ./ui/ui_sd.o
  .debug_macro   0x00000000      0x1df ./ui/ui_sd.o
- .debug_macro   0x00000000      0x782 ./ui/ui_sd.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_sd.o
  .group         0x00000000        0x8 ./ui/ui_sensors.o
  .group         0x00000000        0xc ./ui/ui_sensors.o
  .group         0x00000000        0xc ./ui/ui_sensors.o
@@ -22262,7 +22264,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_sensors.o
  .debug_macro   0x00000000       0x6a ./ui/ui_sensors.o
  .debug_macro   0x00000000      0x1df ./ui/ui_sensors.o
- .debug_macro   0x00000000      0x782 ./ui/ui_sensors.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_sensors.o
  .debug_macro   0x00000000       0x1c ./ui/ui_sensors.o
  .group         0x00000000        0xc ./ui/ui_tcal.o
  .group         0x00000000        0xc ./ui/ui_tcal.o
@@ -22361,7 +22363,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_tcal.o
  .debug_macro   0x00000000       0x6a ./ui/ui_tcal.o
  .debug_macro   0x00000000      0x1df ./ui/ui_tcal.o
- .debug_macro   0x00000000      0x782 ./ui/ui_tcal.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_tcal.o
  .debug_macro   0x00000000      0x1f2 ./ui/ui_tcal.o
  .debug_macro   0x00000000       0x10 ./ui/ui_tcal.o
  .debug_macro   0x00000000       0xc1 ./ui/ui_tcal.o
@@ -22409,7 +22411,7 @@ Discarded input sections
  .debug_macro   0x00000000      0x103 ./ui/ui_touch.o
  .debug_macro   0x00000000       0x6a ./ui/ui_touch.o
  .debug_macro   0x00000000      0x1df ./ui/ui_touch.o
- .debug_macro   0x00000000      0x782 ./ui/ui_touch.o
+ .debug_macro   0x00000000      0x794 ./ui/ui_touch.o
  .debug_macro   0x00000000       0x1c ./ui/ui_touch.o
  .text          0x00000000        0x0 C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740/tools/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-wf_exp.o)
  .data          0x00000000        0x0 C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740/tools/bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-wf_exp.o)
@@ -33369,7 +33371,7 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
  .debug_rnglists
                 0x00004179       0x3b ./ui/ui_touch.o
 
-.debug_macro    0x00000000    0x42340
+.debug_macro    0x00000000    0x4235b
  .debug_macro   0x00000000      0x252 ./Core/Src/adc.o
  .debug_macro   0x00000252      0xad8 ./Core/Src/adc.o
  .debug_macro   0x00000d2a      0x2b3 ./Core/Src/adc.o
@@ -33472,308 +33474,308 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
  .debug_macro   0x00023de5       0x1c ./Core/core_src/adc_sampler.o
  .debug_macro   0x00023e01       0x56 ./Core/core_src/adc_sampler.o
  .debug_macro   0x00023e57       0x8a ./Core/core_src/alert.o
- .debug_macro   0x00023ee1      0x782 ./Core/core_src/alert.o
- .debug_macro   0x00024663       0x91 ./Core/core_src/axis_move.o
- .debug_macro   0x000246f4      0x444 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00024b38      0x1f2 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00024d2a       0x10 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00024d3a       0xc1 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00024dfb       0xed ./Core/core_src/bed_mesh.o
- .debug_macro   0x00024ee8      0x464 ./Core/core_src/bed_mesh.o
- .debug_macro   0x0002534c      0x712 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00025a5e       0x12 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00025a70       0x34 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00025aa4      0x197 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00025c3b      0x380 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00025fbb       0x4a ./Core/core_src/bed_mesh.o
- .debug_macro   0x00026005       0x16 ./Core/core_src/bed_mesh.o
- .debug_macro   0x0002601b       0xe5 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00026100       0x10 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00026110       0x3c ./Core/core_src/bed_mesh.o
- .debug_macro   0x0002614c       0x22 ./Core/core_src/bed_mesh.o
- .debug_macro   0x0002616e       0x10 ./Core/core_src/bed_mesh.o
- .debug_macro   0x0002617e       0x16 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00026194      0x719 ./Core/core_src/bed_mesh.o
- .debug_macro   0x000268ad      0x4f5 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00026da2       0x16 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00026db8      0x719 ./Core/core_src/bed_mesh.o
- .debug_macro   0x000274d1       0x1c ./Core/core_src/bed_mesh.o
- .debug_macro   0x000274ed       0x4f ./Core/core_src/bed_mesh.o
- .debug_macro   0x0002753c       0x94 ./Core/core_src/bed_mesh.o
- .debug_macro   0x000275d0      0x75c ./Core/core_src/bed_mesh.o
- .debug_macro   0x00027d2c       0x1f ./Core/core_src/bed_mesh.o
- .debug_macro   0x00027d4b       0x20 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00027d6b       0x28 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00027d93       0x2e ./Core/core_src/bed_mesh.o
- .debug_macro   0x00027dc1       0x12 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00027dd3       0x88 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00027e5b       0x10 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00027e6b      0x6ac ./Core/core_src/bed_mesh.o
- .debug_macro   0x00028517       0x22 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00028539       0x12 ./Core/core_src/bed_mesh.o
- .debug_macro   0x0002854b      0x158 ./Core/core_src/bed_mesh.o
- .debug_macro   0x000286a3       0x11 ./Core/core_src/bed_mesh.o
- .debug_macro   0x000286b4       0x17 ./Core/core_src/bed_mesh.o
- .debug_macro   0x000286cb       0x17 ./Core/core_src/bed_mesh.o
- .debug_macro   0x000286e2       0x17 ./Core/core_src/bed_mesh.o
- .debug_macro   0x000286f9       0x17 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00028710       0x17 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00028727       0x17 ./Core/core_src/bed_mesh.o
- .debug_macro   0x0002873e       0x16 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00028754      0x6ba ./Core/core_src/bed_mesh.o
- .debug_macro   0x00028e0e       0x2a ./Core/core_src/bed_mesh.o
- .debug_macro   0x00028e38       0xf0 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00028f28       0x46 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00028f6e      0x6ba ./Core/core_src/bed_mesh.o
- .debug_macro   0x00029628      0x682 ./Core/core_src/bed_mesh.o
- .debug_macro   0x00029caa       0x8e ./Core/core_src/bed_mesh.o
- .debug_macro   0x00029d38       0x85 ./Core/core_src/bltouch.o
- .debug_macro   0x00029dbd       0x78 ./Core/core_src/command_queue.o
- .debug_macro   0x00029e35      0x199 ./Core/core_src/core_main.o
- .debug_macro   0x00029fce       0x78 ./Core/core_src/core_selftest.o
- .debug_macro   0x0002a046       0x6c ./Core/core_src/crc32.o
- .debug_macro   0x0002a0b2      0x14c ./Core/core_src/disp_settings.o
- .debug_macro   0x0002a1fe       0x10 ./Core/core_src/disp_settings.o
- .debug_macro   0x0002a20e       0x7d ./Core/core_src/eeprom_at24.o
- .debug_macro   0x0002a28b       0x86 ./Core/core_src/encoder.o
- .debug_macro   0x0002a311       0x7d ./Core/core_src/endstop.o
- .debug_macro   0x0002a38e      0x37a ./Core/core_src/endstop_guard.o
- .debug_macro   0x0002a708       0x9d ./Core/core_src/endstop_print.o
- .debug_macro   0x0002a7a5      0x28a ./Core/core_src/error.o
- .debug_macro   0x0002aa2f     0x1011 ./Core/core_src/error.o
- .debug_macro   0x0002ba40      0x343 ./Core/core_src/error.o
- .debug_macro   0x0002bd83       0x81 ./Core/core_src/extruder.o
- .debug_macro   0x0002be04      0x3c3 ./Core/core_src/filament_change.o
- .debug_macro   0x0002c1c7      0x3ae ./Core/core_src/filament_load.o
- .debug_macro   0x0002c575       0xb2 ./Core/core_src/filament_runout.o
- .debug_macro   0x0002c627       0x7d ./Core/core_src/filament_sensor.o
- .debug_macro   0x0002c6a4       0x70 ./Core/core_src/gcode_parser.o
- .debug_macro   0x0002c714       0x74 ./Core/core_src/gfx.o
- .debug_macro   0x0002c788      0x3d3 ./Core/core_src/heat_recover.o
- .debug_macro   0x0002cb5b       0x89 ./Core/core_src/heater_bed.o
- .debug_macro   0x0002cbe4       0x91 ./Core/core_src/heater_ex.o
- .debug_macro   0x0002cc75      0x3cd ./Core/core_src/homing.o
- .debug_macro   0x0002d042       0x70 ./Core/core_src/host_reply.o
- .debug_macro   0x0002d0b2       0x91 ./Core/core_src/host_stop.o
- .debug_macro   0x0002d143      0x354 ./Core/core_src/input_shaper.o
- .debug_macro   0x0002d497       0x81 ./Core/core_src/keys.o
- .debug_macro   0x0002d518       0x74 ./Core/core_src/line_check.o
- .debug_macro   0x0002d58c       0x78 ./Core/core_src/line_reader.o
- .debug_macro   0x0002d604      0x354 ./Core/core_src/linear_advance.o
- .debug_macro   0x0002d958       0x74 ./Core/core_src/log.o
- .debug_macro   0x0002d9cc       0x70 ./Core/core_src/machine_state.o
- .debug_macro   0x0002da3c      0x3c1 ./Core/core_src/motion_cmd.o
- .debug_macro   0x0002ddfd       0x75 ./Core/core_src/motion_limits.o
- .debug_macro   0x0002de72       0x75 ./Core/core_src/motion_modes.o
- .debug_macro   0x0002dee7       0x99 ./Core/core_src/motion_queue.o
- .debug_macro   0x0002df80       0x78 ./Core/core_src/output_pwm.o
- .debug_macro   0x0002dff8       0x6c ./Core/core_src/pid.o
- .debug_macro   0x0002e064       0x79 ./Core/core_src/pid_autotune.o
- .debug_macro   0x0002e0dd      0x376 ./Core/core_src/planner.o
- .debug_macro   0x0002e453       0xb6 ./Core/core_src/print_ctrl.o
- .debug_macro   0x0002e509       0xb1 ./Core/core_src/print_prep.o
- .debug_macro   0x0002e5ba       0x81 ./Core/core_src/print_state.o
- .debug_macro   0x0002e63b      0x3cd ./Core/core_src/probe.o
- .debug_macro   0x0002ea08       0xe1 ./Core/core_src/quick_stop.o
- .debug_macro   0x0002eae9       0x70 ./Core/core_src/scheduler.o
- .debug_macro   0x0002eb59       0x75 ./Core/core_src/scurve.o
- .debug_macro   0x0002ebce      0x17c ./Core/core_src/sd_print.o
- .debug_macro   0x0002ed4a       0x9e ./Core/core_src/sd_print.o
- .debug_macro   0x0002ede8      0x119 ./Core/core_src/sd_print.o
- .debug_macro   0x0002ef01      0x115 ./Core/core_src/sd_print.o
- .debug_macro   0x0002f016       0x8d ./Core/core_src/settings_boot.o
- .debug_macro   0x0002f0a3      0x3cc ./Core/core_src/settings_data.o
- .debug_macro   0x0002f46f       0x81 ./Core/core_src/settings_store.o
- .debug_macro   0x0002f4f0       0x8d ./Core/core_src/soft_limits.o
- .debug_macro   0x0002f57d       0x7c ./Core/core_src/splash.o
- .debug_macro   0x0002f5f9      0x38d ./Core/core_src/step_gen.o
- .debug_macro   0x0002f986       0x95 ./Core/core_src/stepper_out.o
- .debug_macro   0x0002fa1b       0x8d ./Core/core_src/temp_limits.o
- .debug_macro   0x0002faa8       0x99 ./Core/core_src/temp_protect.o
- .debug_macro   0x0002fb41       0xa5 ./Core/core_src/temp_report.o
- .debug_macro   0x0002fbe6       0x91 ./Core/core_src/temp_wait.o
- .debug_macro   0x0002fc77       0x6c ./Core/core_src/text_format.o
- .debug_macro   0x0002fce3      0x137 ./Core/core_src/thermistor.o
- .debug_macro   0x0002fe1a       0x70 ./Core/core_src/touch.o
- .debug_macro   0x0002fe8a      0x14c ./Core/core_src/touch_cal_store.o
- .debug_macro   0x0002ffd6       0x81 ./Core/core_src/touch_input.o
- .debug_macro   0x00030057      0x418 ./Core/core_src/zcomp.o
- .debug_macro   0x0003046f      0x29e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
- .debug_macro   0x0003070d      0x23f ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_adc.o
- .debug_macro   0x0003094c      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
- .debug_macro   0x00030b8a      0x244 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
- .debug_macro   0x00030dce      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_hcd.o
- .debug_macro   0x0003100c      0x28c ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
- .debug_macro   0x00031298      0x24a ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd.o
- .debug_macro   0x000314e2      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd_ex.o
- .debug_macro   0x00031720      0x262 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
- .debug_macro   0x00031982      0x24d ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
- .debug_macro   0x00031bcf      0x23f ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
- .debug_macro   0x00031e0e      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
- .debug_macro   0x0003204c      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
- .debug_macro   0x0003228a      0x44f ./FATFS/App/fatfs.o
- .debug_macro   0x000326d9      0x442 ./FATFS/Target/usbh_diskio.o
- .debug_macro   0x00032b1b       0x16 ./FATFS/Target/usbh_diskio.o
- .debug_macro   0x00032b31       0x7c ./FATFS/Target/usbh_diskio.o
- .debug_macro   0x00032bad      0x426 ./FATFS/Target/user_diskio.o
- .debug_macro   0x00032fd3       0x56 ./FATFS/Target/user_diskio.o
- .debug_macro   0x00033029       0x1c ./FATFS/Target/user_diskio.o
- .debug_macro   0x00033045      0x3d7 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
- .debug_macro   0x0003341c       0x9e ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
- .debug_macro   0x000334ba      0x112 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
- .debug_macro   0x000335cc       0x65 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
- .debug_macro   0x00033631      0x20f ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
- .debug_macro   0x00033840       0x95 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
- .debug_macro   0x000338d5      0x3be ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
- .debug_macro   0x00033c93      0x215 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
- .debug_macro   0x00033ea8      0x3c8 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.o
- .debug_macro   0x00034270      0x3c4 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.o
- .debug_macro   0x00034634      0x3f4 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc.o
- .debug_macro   0x00034a28      0x3f6 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_bot.o
- .debug_macro   0x00034e1e       0x5f ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_bot.o
- .debug_macro   0x00034e7d      0x3f4 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_scsi.o
- .debug_macro   0x00035271      0x3dd ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_core.o
- .debug_macro   0x0003564e      0x3d5 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
- .debug_macro   0x00035a23       0x28 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
- .debug_macro   0x00035a4b      0x3cf ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ioreq.o
- .debug_macro   0x00035e1a      0x3cf ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_pipes.o
- .debug_macro   0x000361e9      0x432 ./Middlewares/Third_Party/FatFs/src/diskio.o
- .debug_macro   0x0003661b      0x840 ./Middlewares/Third_Party/FatFs/src/ff.o
- .debug_macro   0x00036e5b       0x4c ./Middlewares/Third_Party/FatFs/src/ff.o
- .debug_macro   0x00036ea7      0x432 ./Middlewares/Third_Party/FatFs/src/ff_gen_drv.o
- .debug_macro   0x000372d9      0x420 ./Middlewares/Third_Party/FatFs/src/option/ccsbcs.o
- .debug_macro   0x000376f9      0x3fd ./USB_DEVICE/App/usb_device.o
- .debug_macro   0x00037af6       0x22 ./USB_DEVICE/App/usb_device.o
- .debug_macro   0x00037b18       0x16 ./USB_DEVICE/App/usb_device.o
- .debug_macro   0x00037b2e      0x3e6 ./USB_DEVICE/App/usbd_cdc_if.o
- .debug_macro   0x00037f14       0x10 ./USB_DEVICE/App/usbd_cdc_if.o
- .debug_macro   0x00037f24      0x401 ./USB_DEVICE/App/usbd_desc.o
- .debug_macro   0x00038325       0x1c ./USB_DEVICE/App/usbd_desc.o
- .debug_macro   0x00038341      0x3e1 ./USB_DEVICE/Target/usbd_conf.o
- .debug_macro   0x00038722      0x3fc ./USB_HOST/App/usb_host.o
- .debug_macro   0x00038b1e      0x3cb ./USB_HOST/Target/usbh_conf.o
- .debug_macro   0x00038ee9      0x268 ./board_src/board_adc.o
- .debug_macro   0x00039151      0x259 ./board_src/board_buzzer.o
- .debug_macro   0x000393aa      0x268 ./board_src/board_display.o
- .debug_macro   0x00039612      0x268 ./board_src/board_flash.o
- .debug_macro   0x0003987a      0x4b7 ./board_src/board_fs.o
- .debug_macro   0x00039d31       0x10 ./board_src/board_fs.o
- .debug_macro   0x00039d41       0x1c ./board_src/board_fs.o
- .debug_macro   0x00039d5d       0xde ./board_src/board_fs.o
- .debug_macro   0x00039e3b       0xeb ./board_src/board_fs.o
- .debug_macro   0x00039f26       0x12 ./board_src/board_fs.o
- .debug_macro   0x00039f38      0x250 ./board_src/board_gpio.o
- .debug_macro   0x0003a188      0x264 ./board_src/board_i2c.o
- .debug_macro   0x0003a3ec      0x247 ./board_src/board_irq.o
- .debug_macro   0x0003a633       0x1e ./board_src/board_name.o
- .debug_macro   0x0003a651       0x10 ./board_src/board_name.o
- .debug_macro   0x0003a661      0x250 ./board_src/board_safe_state.o
- .debug_macro   0x0003a8b1      0x295 ./board_src/board_sd.o
- .debug_macro   0x0003ab46      0x446 ./board_src/board_serial.o
- .debug_macro   0x0003af8c       0x10 ./board_src/board_serial.o
- .debug_macro   0x0003af9c      0x264 ./board_src/board_servo.o
- .debug_macro   0x0003b200      0x268 ./board_src/board_spi.o
- .debug_macro   0x0003b468      0x25b ./board_src/board_step_timer.o
- .debug_macro   0x0003b6c3      0x254 ./board_src/board_stepper.o
- .debug_macro   0x0003b917       0x70 ./board_src/board_thermistor.o
- .debug_macro   0x0003b987      0x264 ./board_src/board_time.o
- .debug_macro   0x0003bbeb      0x268 ./board_src/board_touch.o
- .debug_macro   0x0003be53      0x250 ./board_src/board_watchdog.o
- .debug_macro   0x0003c0a3       0x78 ./gcode/g0.o
- .debug_macro   0x0003c11b       0x78 ./gcode/g1.o
- .debug_macro   0x0003c193       0x78 ./gcode/g28.o
- .debug_macro   0x0003c20b      0x434 ./gcode/g29.o
- .debug_macro   0x0003c63f       0x81 ./gcode/g30.o
- .debug_macro   0x0003c6c0       0x7c ./gcode/g4.o
- .debug_macro   0x0003c73c       0x81 ./gcode/g90.o
- .debug_macro   0x0003c7bd       0x81 ./gcode/g91.o
- .debug_macro   0x0003c83e       0x99 ./gcode/g92.o
- .debug_macro   0x0003c8d7       0xa5 ./gcode/gcode_dispatch.o
- .debug_macro   0x0003c97c       0x74 ./gcode/gcode_table.o
- .debug_macro   0x0003c9f0       0x8d ./gcode/m104.o
- .debug_macro   0x0003ca7d       0x7c ./gcode/m105.o
- .debug_macro   0x0003caf9       0x7c ./gcode/m106.o
- .debug_macro   0x0003cb75       0x7c ./gcode/m107.o
- .debug_macro   0x0003cbf1       0x78 ./gcode/m108.o
- .debug_macro   0x0003cc69       0x91 ./gcode/m109.o
- .debug_macro   0x0003ccfa       0x80 ./gcode/m110.o
- .debug_macro   0x0003cd7a       0x78 ./gcode/m112.o
- .debug_macro   0x0003cdf2       0x80 ./gcode/m114.o
- .debug_macro   0x0003ce72       0x89 ./gcode/m115.o
- .debug_macro   0x0003cefb       0x81 ./gcode/m117.o
- .debug_macro   0x0003cf7c       0x89 ./gcode/m119.o
- .debug_macro   0x0003d005       0x8d ./gcode/m140.o
- .debug_macro   0x0003d092       0x78 ./gcode/m155.o
- .debug_macro   0x0003d10a       0x80 ./gcode/m17.o
- .debug_macro   0x0003d18a       0x84 ./gcode/m18.o
- .debug_macro   0x0003d20e       0x91 ./gcode/m190.o
- .debug_macro   0x0003d29f      0x157 ./gcode/m20.o
- .debug_macro   0x0003d3f6      0x372 ./gcode/m203.o
- .debug_macro   0x0003d768      0x372 ./gcode/m204.o
- .debug_macro   0x0003dada      0x374 ./gcode/m205.o
- .debug_macro   0x0003de4e       0x80 ./gcode/m21.o
- .debug_macro   0x0003dece      0x372 ./gcode/m211.o
- .debug_macro   0x0003e240       0x7c ./gcode/m22.o
- .debug_macro   0x0003e2bc      0x368 ./gcode/m220.o
- .debug_macro   0x0003e624      0x368 ./gcode/m221.o
- .debug_macro   0x0003e98c      0x157 ./gcode/m23.o
- .debug_macro   0x0003eae3       0x84 ./gcode/m24.o
- .debug_macro   0x0003eb67       0x80 ./gcode/m25.o
- .debug_macro   0x0003ebe7       0x80 ./gcode/m26.o
- .debug_macro   0x0003ec67      0x157 ./gcode/m27.o
- .debug_macro   0x0003edbe      0x36e ./gcode/m280.o
- .debug_macro   0x0003f12c      0x384 ./gcode/m290.o
- .debug_macro   0x0003f4b0       0x86 ./gcode/m300.o
- .debug_macro   0x0003f536      0x36c ./gcode/m301.o
- .debug_macro   0x0003f8a2       0x89 ./gcode/m302.o
- .debug_macro   0x0003f92b       0xb1 ./gcode/m303.o
- .debug_macro   0x0003f9dc      0x157 ./gcode/m31.o
- .debug_macro   0x0003fb33       0x7c ./gcode/m400.o
- .debug_macro   0x0003fbaf       0x85 ./gcode/m401.o
- .debug_macro   0x0003fc34       0x85 ./gcode/m402.o
- .debug_macro   0x0003fcb9       0x78 ./gcode/m410.o
- .debug_macro   0x0003fd31       0x85 ./gcode/m412.o
- .debug_macro   0x0003fdb6      0x368 ./gcode/m420.o
- .debug_macro   0x0004011e       0x95 ./gcode/m500.o
- .debug_macro   0x000401b3       0x95 ./gcode/m501.o
- .debug_macro   0x00040248       0x91 ./gcode/m502.o
- .debug_macro   0x000402d9       0xc5 ./gcode/m503.o
- .debug_macro   0x0004039e       0x84 ./gcode/m524.o
- .debug_macro   0x00040422      0x374 ./gcode/m593.o
- .debug_macro   0x00040796       0x78 ./gcode/m600.o
- .debug_macro   0x0004080e       0x78 ./gcode/m701.o
- .debug_macro   0x00040886       0x78 ./gcode/m702.o
- .debug_macro   0x000408fe       0x80 ./gcode/m73.o
- .debug_macro   0x0004097e       0x81 ./gcode/m82.o
- .debug_macro   0x000409ff       0x81 ./gcode/m83.o
- .debug_macro   0x00040a80       0x84 ./gcode/m84.o
- .debug_macro   0x00040b04      0x372 ./gcode/m851.o
- .debug_macro   0x00040e76      0x368 ./gcode/m900.o
- .debug_macro   0x000411de       0x8d ./gcode/m92.o
- .debug_macro   0x0004126b       0x78 ./gcode/m999.o
- .debug_macro   0x000412e3       0x80 ./gcode/m9999.o
- .debug_macro   0x00041363       0x9a ./ui/ui_about.o
- .debug_macro   0x000413fd       0xa9 ./ui/ui_bed.o
- .debug_macro   0x000414a6       0x91 ./ui/ui_display.o
- .debug_macro   0x00041537       0xda ./ui/ui_extruder.o
- .debug_macro   0x00041611       0xca ./ui/ui_filchg.o
- .debug_macro   0x000416db       0xa2 ./ui/ui_fsel.o
- .debug_macro   0x0004177d      0x20e ./ui/ui_home.o
- .debug_macro   0x0004198b       0xbe ./ui/ui_hrec.o
- .debug_macro   0x00041a49       0x70 ./ui/ui_icons.o
- .debug_macro   0x00041ab9       0x91 ./ui/ui_menu.o
- .debug_macro   0x00041b4a       0xca ./ui/ui_move.o
- .debug_macro   0x00041c14       0x8d ./ui/ui_msg.o
- .debug_macro   0x00041ca1       0x99 ./ui/ui_otg.o
- .debug_macro   0x00041d3a       0x91 ./ui/ui_screen.o
- .debug_macro   0x00041dcb       0x99 ./ui/ui_sd.o
- .debug_macro   0x00041e64       0xc6 ./ui/ui_sensors.o
- .debug_macro   0x00041f2a      0x1d6 ./ui/ui_tcal.o
- .debug_macro   0x00042100      0x11c ./ui/ui_tcal.o
- .debug_macro   0x0004221c       0xa2 ./ui/ui_tcal.o
- .debug_macro   0x000422be       0x82 ./ui/ui_touch.o
+ .debug_macro   0x00023ee1      0x794 ./Core/core_src/alert.o
+ .debug_macro   0x00024675       0x91 ./Core/core_src/axis_move.o
+ .debug_macro   0x00024706      0x444 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00024b4a      0x1f2 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00024d3c       0x10 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00024d4c       0xc1 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00024e0d       0xed ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00024efa      0x464 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x0002535e      0x712 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00025a70       0x12 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00025a82       0x34 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00025ab6      0x197 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00025c4d      0x380 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00025fcd       0x4a ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00026017       0x16 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x0002602d       0xe5 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00026112       0x10 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00026122       0x3c ./Core/core_src/bed_mesh.o
+ .debug_macro   0x0002615e       0x22 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00026180       0x10 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00026190       0x16 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x000261a6      0x719 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x000268bf      0x4f5 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00026db4       0x16 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00026dca      0x719 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x000274e3       0x1c ./Core/core_src/bed_mesh.o
+ .debug_macro   0x000274ff       0x4f ./Core/core_src/bed_mesh.o
+ .debug_macro   0x0002754e       0x94 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x000275e2      0x75c ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00027d3e       0x1f ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00027d5d       0x20 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00027d7d       0x28 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00027da5       0x2e ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00027dd3       0x12 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00027de5       0x88 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00027e6d       0x10 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00027e7d      0x6ac ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00028529       0x22 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x0002854b       0x12 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x0002855d      0x158 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x000286b5       0x11 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x000286c6       0x17 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x000286dd       0x17 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x000286f4       0x17 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x0002870b       0x17 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00028722       0x17 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00028739       0x17 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00028750       0x16 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00028766      0x6ba ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00028e20       0x2a ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00028e4a       0xf0 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00028f3a       0x46 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00028f80      0x6ba ./Core/core_src/bed_mesh.o
+ .debug_macro   0x0002963a      0x682 ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00029cbc       0x8e ./Core/core_src/bed_mesh.o
+ .debug_macro   0x00029d4a       0x85 ./Core/core_src/bltouch.o
+ .debug_macro   0x00029dcf       0x78 ./Core/core_src/command_queue.o
+ .debug_macro   0x00029e47      0x199 ./Core/core_src/core_main.o
+ .debug_macro   0x00029fe0       0x78 ./Core/core_src/core_selftest.o
+ .debug_macro   0x0002a058       0x6c ./Core/core_src/crc32.o
+ .debug_macro   0x0002a0c4      0x14c ./Core/core_src/disp_settings.o
+ .debug_macro   0x0002a210       0x10 ./Core/core_src/disp_settings.o
+ .debug_macro   0x0002a220       0x7d ./Core/core_src/eeprom_at24.o
+ .debug_macro   0x0002a29d       0x86 ./Core/core_src/encoder.o
+ .debug_macro   0x0002a323       0x7d ./Core/core_src/endstop.o
+ .debug_macro   0x0002a3a0      0x37a ./Core/core_src/endstop_guard.o
+ .debug_macro   0x0002a71a       0x9d ./Core/core_src/endstop_print.o
+ .debug_macro   0x0002a7b7      0x28a ./Core/core_src/error.o
+ .debug_macro   0x0002aa41     0x1011 ./Core/core_src/error.o
+ .debug_macro   0x0002ba52      0x343 ./Core/core_src/error.o
+ .debug_macro   0x0002bd95       0x81 ./Core/core_src/extruder.o
+ .debug_macro   0x0002be16      0x3c3 ./Core/core_src/filament_change.o
+ .debug_macro   0x0002c1d9      0x3ae ./Core/core_src/filament_load.o
+ .debug_macro   0x0002c587       0xb2 ./Core/core_src/filament_runout.o
+ .debug_macro   0x0002c639       0x7d ./Core/core_src/filament_sensor.o
+ .debug_macro   0x0002c6b6       0x70 ./Core/core_src/gcode_parser.o
+ .debug_macro   0x0002c726       0x74 ./Core/core_src/gfx.o
+ .debug_macro   0x0002c79a      0x3d3 ./Core/core_src/heat_recover.o
+ .debug_macro   0x0002cb6d       0x89 ./Core/core_src/heater_bed.o
+ .debug_macro   0x0002cbf6       0x91 ./Core/core_src/heater_ex.o
+ .debug_macro   0x0002cc87      0x3cd ./Core/core_src/homing.o
+ .debug_macro   0x0002d054       0x70 ./Core/core_src/host_reply.o
+ .debug_macro   0x0002d0c4       0x91 ./Core/core_src/host_stop.o
+ .debug_macro   0x0002d155      0x354 ./Core/core_src/input_shaper.o
+ .debug_macro   0x0002d4a9       0x81 ./Core/core_src/keys.o
+ .debug_macro   0x0002d52a       0x74 ./Core/core_src/line_check.o
+ .debug_macro   0x0002d59e       0x78 ./Core/core_src/line_reader.o
+ .debug_macro   0x0002d616      0x354 ./Core/core_src/linear_advance.o
+ .debug_macro   0x0002d96a       0x7d ./Core/core_src/log.o
+ .debug_macro   0x0002d9e7       0x70 ./Core/core_src/machine_state.o
+ .debug_macro   0x0002da57      0x3c1 ./Core/core_src/motion_cmd.o
+ .debug_macro   0x0002de18       0x75 ./Core/core_src/motion_limits.o
+ .debug_macro   0x0002de8d       0x75 ./Core/core_src/motion_modes.o
+ .debug_macro   0x0002df02       0x99 ./Core/core_src/motion_queue.o
+ .debug_macro   0x0002df9b       0x78 ./Core/core_src/output_pwm.o
+ .debug_macro   0x0002e013       0x6c ./Core/core_src/pid.o
+ .debug_macro   0x0002e07f       0x79 ./Core/core_src/pid_autotune.o
+ .debug_macro   0x0002e0f8      0x376 ./Core/core_src/planner.o
+ .debug_macro   0x0002e46e       0xb6 ./Core/core_src/print_ctrl.o
+ .debug_macro   0x0002e524       0xb1 ./Core/core_src/print_prep.o
+ .debug_macro   0x0002e5d5       0x81 ./Core/core_src/print_state.o
+ .debug_macro   0x0002e656      0x3cd ./Core/core_src/probe.o
+ .debug_macro   0x0002ea23       0xe1 ./Core/core_src/quick_stop.o
+ .debug_macro   0x0002eb04       0x70 ./Core/core_src/scheduler.o
+ .debug_macro   0x0002eb74       0x75 ./Core/core_src/scurve.o
+ .debug_macro   0x0002ebe9      0x17c ./Core/core_src/sd_print.o
+ .debug_macro   0x0002ed65       0x9e ./Core/core_src/sd_print.o
+ .debug_macro   0x0002ee03      0x119 ./Core/core_src/sd_print.o
+ .debug_macro   0x0002ef1c      0x115 ./Core/core_src/sd_print.o
+ .debug_macro   0x0002f031       0x8d ./Core/core_src/settings_boot.o
+ .debug_macro   0x0002f0be      0x3cc ./Core/core_src/settings_data.o
+ .debug_macro   0x0002f48a       0x81 ./Core/core_src/settings_store.o
+ .debug_macro   0x0002f50b       0x8d ./Core/core_src/soft_limits.o
+ .debug_macro   0x0002f598       0x7c ./Core/core_src/splash.o
+ .debug_macro   0x0002f614      0x38d ./Core/core_src/step_gen.o
+ .debug_macro   0x0002f9a1       0x95 ./Core/core_src/stepper_out.o
+ .debug_macro   0x0002fa36       0x8d ./Core/core_src/temp_limits.o
+ .debug_macro   0x0002fac3       0x99 ./Core/core_src/temp_protect.o
+ .debug_macro   0x0002fb5c       0xa5 ./Core/core_src/temp_report.o
+ .debug_macro   0x0002fc01       0x91 ./Core/core_src/temp_wait.o
+ .debug_macro   0x0002fc92       0x6c ./Core/core_src/text_format.o
+ .debug_macro   0x0002fcfe      0x137 ./Core/core_src/thermistor.o
+ .debug_macro   0x0002fe35       0x70 ./Core/core_src/touch.o
+ .debug_macro   0x0002fea5      0x14c ./Core/core_src/touch_cal_store.o
+ .debug_macro   0x0002fff1       0x81 ./Core/core_src/touch_input.o
+ .debug_macro   0x00030072      0x418 ./Core/core_src/zcomp.o
+ .debug_macro   0x0003048a      0x29e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
+ .debug_macro   0x00030728      0x23f ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_adc.o
+ .debug_macro   0x00030967      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
+ .debug_macro   0x00030ba5      0x244 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
+ .debug_macro   0x00030de9      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_hcd.o
+ .debug_macro   0x00031027      0x28c ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
+ .debug_macro   0x000312b3      0x24a ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd.o
+ .debug_macro   0x000314fd      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd_ex.o
+ .debug_macro   0x0003173b      0x262 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
+ .debug_macro   0x0003199d      0x24d ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
+ .debug_macro   0x00031bea      0x23f ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
+ .debug_macro   0x00031e29      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
+ .debug_macro   0x00032067      0x23e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
+ .debug_macro   0x000322a5      0x44f ./FATFS/App/fatfs.o
+ .debug_macro   0x000326f4      0x442 ./FATFS/Target/usbh_diskio.o
+ .debug_macro   0x00032b36       0x16 ./FATFS/Target/usbh_diskio.o
+ .debug_macro   0x00032b4c       0x7c ./FATFS/Target/usbh_diskio.o
+ .debug_macro   0x00032bc8      0x426 ./FATFS/Target/user_diskio.o
+ .debug_macro   0x00032fee       0x56 ./FATFS/Target/user_diskio.o
+ .debug_macro   0x00033044       0x1c ./FATFS/Target/user_diskio.o
+ .debug_macro   0x00033060      0x3d7 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
+ .debug_macro   0x00033437       0x9e ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
+ .debug_macro   0x000334d5      0x112 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
+ .debug_macro   0x000335e7       0x65 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
+ .debug_macro   0x0003364c      0x20f ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
+ .debug_macro   0x0003385b       0x95 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
+ .debug_macro   0x000338f0      0x3be ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
+ .debug_macro   0x00033cae      0x215 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
+ .debug_macro   0x00033ec3      0x3c8 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.o
+ .debug_macro   0x0003428b      0x3c4 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.o
+ .debug_macro   0x0003464f      0x3f4 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc.o
+ .debug_macro   0x00034a43      0x3f6 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_bot.o
+ .debug_macro   0x00034e39       0x5f ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_bot.o
+ .debug_macro   0x00034e98      0x3f4 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_scsi.o
+ .debug_macro   0x0003528c      0x3dd ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_core.o
+ .debug_macro   0x00035669      0x3d5 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
+ .debug_macro   0x00035a3e       0x28 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
+ .debug_macro   0x00035a66      0x3cf ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ioreq.o
+ .debug_macro   0x00035e35      0x3cf ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_pipes.o
+ .debug_macro   0x00036204      0x432 ./Middlewares/Third_Party/FatFs/src/diskio.o
+ .debug_macro   0x00036636      0x840 ./Middlewares/Third_Party/FatFs/src/ff.o
+ .debug_macro   0x00036e76       0x4c ./Middlewares/Third_Party/FatFs/src/ff.o
+ .debug_macro   0x00036ec2      0x432 ./Middlewares/Third_Party/FatFs/src/ff_gen_drv.o
+ .debug_macro   0x000372f4      0x420 ./Middlewares/Third_Party/FatFs/src/option/ccsbcs.o
+ .debug_macro   0x00037714      0x3fd ./USB_DEVICE/App/usb_device.o
+ .debug_macro   0x00037b11       0x22 ./USB_DEVICE/App/usb_device.o
+ .debug_macro   0x00037b33       0x16 ./USB_DEVICE/App/usb_device.o
+ .debug_macro   0x00037b49      0x3e6 ./USB_DEVICE/App/usbd_cdc_if.o
+ .debug_macro   0x00037f2f       0x10 ./USB_DEVICE/App/usbd_cdc_if.o
+ .debug_macro   0x00037f3f      0x401 ./USB_DEVICE/App/usbd_desc.o
+ .debug_macro   0x00038340       0x1c ./USB_DEVICE/App/usbd_desc.o
+ .debug_macro   0x0003835c      0x3e1 ./USB_DEVICE/Target/usbd_conf.o
+ .debug_macro   0x0003873d      0x3fc ./USB_HOST/App/usb_host.o
+ .debug_macro   0x00038b39      0x3cb ./USB_HOST/Target/usbh_conf.o
+ .debug_macro   0x00038f04      0x268 ./board_src/board_adc.o
+ .debug_macro   0x0003916c      0x259 ./board_src/board_buzzer.o
+ .debug_macro   0x000393c5      0x268 ./board_src/board_display.o
+ .debug_macro   0x0003962d      0x268 ./board_src/board_flash.o
+ .debug_macro   0x00039895      0x4b7 ./board_src/board_fs.o
+ .debug_macro   0x00039d4c       0x10 ./board_src/board_fs.o
+ .debug_macro   0x00039d5c       0x1c ./board_src/board_fs.o
+ .debug_macro   0x00039d78       0xde ./board_src/board_fs.o
+ .debug_macro   0x00039e56       0xeb ./board_src/board_fs.o
+ .debug_macro   0x00039f41       0x12 ./board_src/board_fs.o
+ .debug_macro   0x00039f53      0x250 ./board_src/board_gpio.o
+ .debug_macro   0x0003a1a3      0x264 ./board_src/board_i2c.o
+ .debug_macro   0x0003a407      0x247 ./board_src/board_irq.o
+ .debug_macro   0x0003a64e       0x1e ./board_src/board_name.o
+ .debug_macro   0x0003a66c       0x10 ./board_src/board_name.o
+ .debug_macro   0x0003a67c      0x250 ./board_src/board_safe_state.o
+ .debug_macro   0x0003a8cc      0x295 ./board_src/board_sd.o
+ .debug_macro   0x0003ab61      0x446 ./board_src/board_serial.o
+ .debug_macro   0x0003afa7       0x10 ./board_src/board_serial.o
+ .debug_macro   0x0003afb7      0x264 ./board_src/board_servo.o
+ .debug_macro   0x0003b21b      0x268 ./board_src/board_spi.o
+ .debug_macro   0x0003b483      0x25b ./board_src/board_step_timer.o
+ .debug_macro   0x0003b6de      0x254 ./board_src/board_stepper.o
+ .debug_macro   0x0003b932       0x70 ./board_src/board_thermistor.o
+ .debug_macro   0x0003b9a2      0x264 ./board_src/board_time.o
+ .debug_macro   0x0003bc06      0x268 ./board_src/board_touch.o
+ .debug_macro   0x0003be6e      0x250 ./board_src/board_watchdog.o
+ .debug_macro   0x0003c0be       0x78 ./gcode/g0.o
+ .debug_macro   0x0003c136       0x78 ./gcode/g1.o
+ .debug_macro   0x0003c1ae       0x78 ./gcode/g28.o
+ .debug_macro   0x0003c226      0x434 ./gcode/g29.o
+ .debug_macro   0x0003c65a       0x81 ./gcode/g30.o
+ .debug_macro   0x0003c6db       0x7c ./gcode/g4.o
+ .debug_macro   0x0003c757       0x81 ./gcode/g90.o
+ .debug_macro   0x0003c7d8       0x81 ./gcode/g91.o
+ .debug_macro   0x0003c859       0x99 ./gcode/g92.o
+ .debug_macro   0x0003c8f2       0xa5 ./gcode/gcode_dispatch.o
+ .debug_macro   0x0003c997       0x74 ./gcode/gcode_table.o
+ .debug_macro   0x0003ca0b       0x8d ./gcode/m104.o
+ .debug_macro   0x0003ca98       0x7c ./gcode/m105.o
+ .debug_macro   0x0003cb14       0x7c ./gcode/m106.o
+ .debug_macro   0x0003cb90       0x7c ./gcode/m107.o
+ .debug_macro   0x0003cc0c       0x78 ./gcode/m108.o
+ .debug_macro   0x0003cc84       0x91 ./gcode/m109.o
+ .debug_macro   0x0003cd15       0x80 ./gcode/m110.o
+ .debug_macro   0x0003cd95       0x78 ./gcode/m112.o
+ .debug_macro   0x0003ce0d       0x80 ./gcode/m114.o
+ .debug_macro   0x0003ce8d       0x89 ./gcode/m115.o
+ .debug_macro   0x0003cf16       0x81 ./gcode/m117.o
+ .debug_macro   0x0003cf97       0x89 ./gcode/m119.o
+ .debug_macro   0x0003d020       0x8d ./gcode/m140.o
+ .debug_macro   0x0003d0ad       0x78 ./gcode/m155.o
+ .debug_macro   0x0003d125       0x80 ./gcode/m17.o
+ .debug_macro   0x0003d1a5       0x84 ./gcode/m18.o
+ .debug_macro   0x0003d229       0x91 ./gcode/m190.o
+ .debug_macro   0x0003d2ba      0x157 ./gcode/m20.o
+ .debug_macro   0x0003d411      0x372 ./gcode/m203.o
+ .debug_macro   0x0003d783      0x372 ./gcode/m204.o
+ .debug_macro   0x0003daf5      0x374 ./gcode/m205.o
+ .debug_macro   0x0003de69       0x80 ./gcode/m21.o
+ .debug_macro   0x0003dee9      0x372 ./gcode/m211.o
+ .debug_macro   0x0003e25b       0x7c ./gcode/m22.o
+ .debug_macro   0x0003e2d7      0x368 ./gcode/m220.o
+ .debug_macro   0x0003e63f      0x368 ./gcode/m221.o
+ .debug_macro   0x0003e9a7      0x157 ./gcode/m23.o
+ .debug_macro   0x0003eafe       0x84 ./gcode/m24.o
+ .debug_macro   0x0003eb82       0x80 ./gcode/m25.o
+ .debug_macro   0x0003ec02       0x80 ./gcode/m26.o
+ .debug_macro   0x0003ec82      0x157 ./gcode/m27.o
+ .debug_macro   0x0003edd9      0x36e ./gcode/m280.o
+ .debug_macro   0x0003f147      0x384 ./gcode/m290.o
+ .debug_macro   0x0003f4cb       0x86 ./gcode/m300.o
+ .debug_macro   0x0003f551      0x36c ./gcode/m301.o
+ .debug_macro   0x0003f8bd       0x89 ./gcode/m302.o
+ .debug_macro   0x0003f946       0xb1 ./gcode/m303.o
+ .debug_macro   0x0003f9f7      0x157 ./gcode/m31.o
+ .debug_macro   0x0003fb4e       0x7c ./gcode/m400.o
+ .debug_macro   0x0003fbca       0x85 ./gcode/m401.o
+ .debug_macro   0x0003fc4f       0x85 ./gcode/m402.o
+ .debug_macro   0x0003fcd4       0x78 ./gcode/m410.o
+ .debug_macro   0x0003fd4c       0x85 ./gcode/m412.o
+ .debug_macro   0x0003fdd1      0x368 ./gcode/m420.o
+ .debug_macro   0x00040139       0x95 ./gcode/m500.o
+ .debug_macro   0x000401ce       0x95 ./gcode/m501.o
+ .debug_macro   0x00040263       0x91 ./gcode/m502.o
+ .debug_macro   0x000402f4       0xc5 ./gcode/m503.o
+ .debug_macro   0x000403b9       0x84 ./gcode/m524.o
+ .debug_macro   0x0004043d      0x374 ./gcode/m593.o
+ .debug_macro   0x000407b1       0x78 ./gcode/m600.o
+ .debug_macro   0x00040829       0x78 ./gcode/m701.o
+ .debug_macro   0x000408a1       0x78 ./gcode/m702.o
+ .debug_macro   0x00040919       0x80 ./gcode/m73.o
+ .debug_macro   0x00040999       0x81 ./gcode/m82.o
+ .debug_macro   0x00040a1a       0x81 ./gcode/m83.o
+ .debug_macro   0x00040a9b       0x84 ./gcode/m84.o
+ .debug_macro   0x00040b1f      0x372 ./gcode/m851.o
+ .debug_macro   0x00040e91      0x368 ./gcode/m900.o
+ .debug_macro   0x000411f9       0x8d ./gcode/m92.o
+ .debug_macro   0x00041286       0x78 ./gcode/m999.o
+ .debug_macro   0x000412fe       0x80 ./gcode/m9999.o
+ .debug_macro   0x0004137e       0x9a ./ui/ui_about.o
+ .debug_macro   0x00041418       0xa9 ./ui/ui_bed.o
+ .debug_macro   0x000414c1       0x91 ./ui/ui_display.o
+ .debug_macro   0x00041552       0xda ./ui/ui_extruder.o
+ .debug_macro   0x0004162c       0xca ./ui/ui_filchg.o
+ .debug_macro   0x000416f6       0xa2 ./ui/ui_fsel.o
+ .debug_macro   0x00041798      0x20e ./ui/ui_home.o
+ .debug_macro   0x000419a6       0xbe ./ui/ui_hrec.o
+ .debug_macro   0x00041a64       0x70 ./ui/ui_icons.o
+ .debug_macro   0x00041ad4       0x91 ./ui/ui_menu.o
+ .debug_macro   0x00041b65       0xca ./ui/ui_move.o
+ .debug_macro   0x00041c2f       0x8d ./ui/ui_msg.o
+ .debug_macro   0x00041cbc       0x99 ./ui/ui_otg.o
+ .debug_macro   0x00041d55       0x91 ./ui/ui_screen.o
+ .debug_macro   0x00041de6       0x99 ./ui/ui_sd.o
+ .debug_macro   0x00041e7f       0xc6 ./ui/ui_sensors.o
+ .debug_macro   0x00041f45      0x1d6 ./ui/ui_tcal.o
+ .debug_macro   0x0004211b      0x11c ./ui/ui_tcal.o
+ .debug_macro   0x00042237       0xa2 ./ui/ui_tcal.o
+ .debug_macro   0x000422d9       0x82 ./ui/ui_touch.o
 
-.debug_line     0x00000000    0xaff5b
+.debug_line     0x00000000    0xaffd2
  .debug_line    0x00000000      0x8a7 ./Core/Src/adc.o
  .debug_line    0x000008a7      0x8dc ./Core/Src/gpio.o
  .debug_line    0x00001183      0x88d ./Core/Src/i2c.o
@@ -33819,420 +33821,420 @@ LOAD C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.exte
  .debug_line    0x0001ef61      0x985 ./Core/core_src/line_check.o
  .debug_line    0x0001f8e6      0x658 ./Core/core_src/line_reader.o
  .debug_line    0x0001ff3e     0x12ee ./Core/core_src/linear_advance.o
- .debug_line    0x0002122c      0x753 ./Core/core_src/log.o
- .debug_line    0x0002197f      0x4e9 ./Core/core_src/machine_state.o
- .debug_line    0x00021e68     0x1fa8 ./Core/core_src/motion_cmd.o
- .debug_line    0x00023e10      0x701 ./Core/core_src/motion_limits.o
- .debug_line    0x00024511      0x794 ./Core/core_src/motion_modes.o
- .debug_line    0x00024ca5      0x9b8 ./Core/core_src/motion_queue.o
- .debug_line    0x0002565d      0x781 ./Core/core_src/output_pwm.o
- .debug_line    0x00025dde      0x58f ./Core/core_src/pid.o
- .debug_line    0x0002636d      0xa3e ./Core/core_src/pid_autotune.o
- .debug_line    0x00026dab     0x1c25 ./Core/core_src/planner.o
- .debug_line    0x000289d0      0x9fc ./Core/core_src/print_ctrl.o
- .debug_line    0x000293cc      0x858 ./Core/core_src/print_prep.o
- .debug_line    0x00029c24      0x663 ./Core/core_src/print_state.o
- .debug_line    0x0002a287     0x1e70 ./Core/core_src/probe.o
- .debug_line    0x0002c0f7      0x859 ./Core/core_src/quick_stop.o
- .debug_line    0x0002c950      0x5f5 ./Core/core_src/scheduler.o
- .debug_line    0x0002cf45      0x573 ./Core/core_src/scurve.o
- .debug_line    0x0002d4b8     0x117d ./Core/core_src/sd_print.o
- .debug_line    0x0002e635      0x6ef ./Core/core_src/settings_boot.o
- .debug_line    0x0002ed24     0x1ed8 ./Core/core_src/settings_data.o
- .debug_line    0x00030bfc      0xf86 ./Core/core_src/settings_store.o
- .debug_line    0x00031b82      0x956 ./Core/core_src/soft_limits.o
- .debug_line    0x000324d8      0x679 ./Core/core_src/splash.o
- .debug_line    0x00032b51     0x29ae ./Core/core_src/step_gen.o
- .debug_line    0x000354ff      0x915 ./Core/core_src/stepper_out.o
- .debug_line    0x00035e14      0x6bb ./Core/core_src/temp_limits.o
- .debug_line    0x000364cf      0x7bf ./Core/core_src/temp_protect.o
- .debug_line    0x00036c8e      0x7a2 ./Core/core_src/temp_report.o
- .debug_line    0x00037430      0x718 ./Core/core_src/temp_wait.o
- .debug_line    0x00037b48      0x5dc ./Core/core_src/text_format.o
- .debug_line    0x00038124      0x92d ./Core/core_src/thermistor.o
- .debug_line    0x00038a51      0x8f7 ./Core/core_src/touch.o
- .debug_line    0x00039348      0xb39 ./Core/core_src/touch_cal_store.o
- .debug_line    0x00039e81      0x816 ./Core/core_src/touch_input.o
- .debug_line    0x0003a697     0x16b5 ./Core/core_src/zcomp.o
- .debug_line    0x0003bd4c      0xb14 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
- .debug_line    0x0003c860     0x1328 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_adc.o
- .debug_line    0x0003db88      0xde1 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
- .debug_line    0x0003e969      0xc66 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
- .debug_line    0x0003f5cf     0x16b7 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_hcd.o
- .debug_line    0x00040c86     0x3bbe ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
- .debug_line    0x00044844     0x155a ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd.o
- .debug_line    0x00045d9e      0x8da ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd_ex.o
- .debug_line    0x00046678      0xf20 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
- .debug_line    0x00047598     0x1dac ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
- .debug_line    0x00049344     0x388c ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
- .debug_line    0x0004cbd0     0x1a71 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
- .debug_line    0x0004e641     0x1e4b ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
- .debug_line    0x0005048c      0xb8e ./FATFS/App/fatfs.o
- .debug_line    0x0005101a      0xc6b ./FATFS/Target/usbh_diskio.o
- .debug_line    0x00051c85      0xb93 ./FATFS/Target/user_diskio.o
- .debug_line    0x00052818      0xf7f ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
- .debug_line    0x00053797     0x1037 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
- .debug_line    0x000547ce     0x11f9 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.o
- .debug_line    0x000559c7      0xb3e ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.o
- .debug_line    0x00056505     0x1187 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc.o
- .debug_line    0x0005768c      0xdb8 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_bot.o
- .debug_line    0x00058444      0xdea ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_scsi.o
- .debug_line    0x0005922e     0x1232 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_core.o
- .debug_line    0x0005a460     0x11aa ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
- .debug_line    0x0005b60a      0xb7f ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ioreq.o
- .debug_line    0x0005c189      0xb2c ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_pipes.o
- .debug_line    0x0005ccb5      0xbff ./Middlewares/Third_Party/FatFs/src/diskio.o
- .debug_line    0x0005d8b4     0x3fcd ./Middlewares/Third_Party/FatFs/src/ff.o
- .debug_line    0x00061881      0xbfc ./Middlewares/Third_Party/FatFs/src/ff_gen_drv.o
- .debug_line    0x0006247d      0xc3a ./Middlewares/Third_Party/FatFs/src/option/ccsbcs.o
- .debug_line    0x000630b7      0xb04 ./USB_DEVICE/App/usb_device.o
- .debug_line    0x00063bbb      0xbef ./USB_DEVICE/App/usbd_cdc_if.o
- .debug_line    0x000647aa      0xbad ./USB_DEVICE/App/usbd_desc.o
- .debug_line    0x00065357      0xee1 ./USB_DEVICE/Target/usbd_conf.o
- .debug_line    0x00066238      0xb44 ./USB_HOST/App/usb_host.o
- .debug_line    0x00066d7c      0xdcb ./USB_HOST/Target/usbh_conf.o
- .debug_line    0x00067b47      0xb72 ./board_src/board_adc.o
- .debug_line    0x000686b9      0xb70 ./board_src/board_buzzer.o
- .debug_line    0x00069229      0xcd1 ./board_src/board_display.o
- .debug_line    0x00069efa      0xe1b ./board_src/board_flash.o
- .debug_line    0x0006ad15     0x19e7 ./board_src/board_fs.o
- .debug_line    0x0006c6fc      0xcc3 ./board_src/board_gpio.o
- .debug_line    0x0006d3bf      0xa8d ./board_src/board_i2c.o
- .debug_line    0x0006de4c      0x939 ./board_src/board_irq.o
- .debug_line    0x0006e785      0x1b7 ./board_src/board_name.o
- .debug_line    0x0006e93c      0xaf6 ./board_src/board_safe_state.o
- .debug_line    0x0006f432     0x12b9 ./board_src/board_sd.o
- .debug_line    0x000706eb     0x136b ./board_src/board_serial.o
- .debug_line    0x00071a56      0xa8b ./board_src/board_servo.o
- .debug_line    0x000724e1      0xa6b ./board_src/board_spi.o
- .debug_line    0x00072f4c      0xa0d ./board_src/board_step_timer.o
- .debug_line    0x00073959      0xb74 ./board_src/board_stepper.o
- .debug_line    0x000744cd      0x534 ./board_src/board_thermistor.o
- .debug_line    0x00074a01      0xb7f ./board_src/board_time.o
- .debug_line    0x00075580      0xb96 ./board_src/board_touch.o
- .debug_line    0x00076116      0xa8d ./board_src/board_watchdog.o
- .debug_line    0x00076ba3      0x503 ./gcode/g0.o
- .debug_line    0x000770a6      0x503 ./gcode/g1.o
- .debug_line    0x000775a9      0x500 ./gcode/g28.o
- .debug_line    0x00077aa9     0x1b42 ./gcode/g29.o
- .debug_line    0x000795eb      0x576 ./gcode/g30.o
- .debug_line    0x00079b61      0x64f ./gcode/g4.o
- .debug_line    0x0007a1b0      0x57f ./gcode/g90.o
- .debug_line    0x0007a72f      0x57f ./gcode/g91.o
- .debug_line    0x0007acae      0x72e ./gcode/g92.o
- .debug_line    0x0007b3dc      0x8dc ./gcode/gcode_dispatch.o
- .debug_line    0x0007bcb8      0x53e ./gcode/gcode_table.o
- .debug_line    0x0007c1f6      0x66c ./gcode/m104.o
- .debug_line    0x0007c862      0x51c ./gcode/m105.o
- .debug_line    0x0007cd7e      0x573 ./gcode/m106.o
- .debug_line    0x0007d2f1      0x543 ./gcode/m107.o
- .debug_line    0x0007d834      0x574 ./gcode/m108.o
- .debug_line    0x0007dda8      0x6a3 ./gcode/m109.o
- .debug_line    0x0007e44b      0x5a0 ./gcode/m110.o
- .debug_line    0x0007e9eb      0x508 ./gcode/m112.o
- .debug_line    0x0007eef3      0x564 ./gcode/m114.o
- .debug_line    0x0007f457      0x648 ./gcode/m115.o
- .debug_line    0x0007fa9f      0x5bb ./gcode/m117.o
- .debug_line    0x0008005a      0x66b ./gcode/m119.o
- .debug_line    0x000806c5      0x63b ./gcode/m140.o
- .debug_line    0x00080d00      0x544 ./gcode/m155.o
- .debug_line    0x00081244      0x62e ./gcode/m17.o
- .debug_line    0x00081872      0x61c ./gcode/m18.o
- .debug_line    0x00081e8e      0x672 ./gcode/m190.o
- .debug_line    0x00082500      0x775 ./gcode/m20.o
- .debug_line    0x00082c75     0x13b7 ./gcode/m203.o
- .debug_line    0x0008402c     0x14cf ./gcode/m204.o
- .debug_line    0x000854fb     0x148c ./gcode/m205.o
- .debug_line    0x00086987      0x5ef ./gcode/m21.o
- .debug_line    0x00086f76     0x1364 ./gcode/m211.o
- .debug_line    0x000882da      0x58d ./gcode/m22.o
- .debug_line    0x00088867     0x1333 ./gcode/m220.o
- .debug_line    0x00089b9a     0x1333 ./gcode/m221.o
- .debug_line    0x0008aecd      0x74d ./gcode/m23.o
- .debug_line    0x0008b61a      0x5e3 ./gcode/m24.o
- .debug_line    0x0008bbfd      0x5ad ./gcode/m25.o
- .debug_line    0x0008c1aa      0x5ec ./gcode/m26.o
- .debug_line    0x0008c796      0x727 ./gcode/m27.o
- .debug_line    0x0008cebd     0x1381 ./gcode/m280.o
- .debug_line    0x0008e23e     0x147d ./gcode/m290.o
- .debug_line    0x0008f6bb      0x619 ./gcode/m300.o
- .debug_line    0x0008fcd4     0x1442 ./gcode/m301.o
- .debug_line    0x00091116      0x67f ./gcode/m302.o
- .debug_line    0x00091795      0x933 ./gcode/m303.o
- .debug_line    0x000920c8      0x703 ./gcode/m31.o
- .debug_line    0x000927cb      0x5d1 ./gcode/m400.o
- .debug_line    0x00092d9c      0x5e2 ./gcode/m401.o
- .debug_line    0x0009337e      0x5e2 ./gcode/m402.o
- .debug_line    0x00093960      0x513 ./gcode/m410.o
- .debug_line    0x00093e73      0x64d ./gcode/m412.o
- .debug_line    0x000944c0     0x13dc ./gcode/m420.o
- .debug_line    0x0009589c      0x743 ./gcode/m500.o
- .debug_line    0x00095fdf      0x769 ./gcode/m501.o
- .debug_line    0x00096748      0x5f4 ./gcode/m502.o
- .debug_line    0x00096d3c      0x8ba ./gcode/m503.o
- .debug_line    0x000975f6      0x5c5 ./gcode/m524.o
- .debug_line    0x00097bbb     0x14d0 ./gcode/m593.o
- .debug_line    0x0009908b      0x571 ./gcode/m600.o
- .debug_line    0x000995fc      0x56f ./gcode/m701.o
- .debug_line    0x00099b6b      0x56f ./gcode/m702.o
- .debug_line    0x0009a0da      0x5e2 ./gcode/m73.o
- .debug_line    0x0009a6bc      0x581 ./gcode/m82.o
- .debug_line    0x0009ac3d      0x581 ./gcode/m83.o
- .debug_line    0x0009b1be      0x61c ./gcode/m84.o
- .debug_line    0x0009b7da     0x1384 ./gcode/m851.o
- .debug_line    0x0009cb5e     0x12ff ./gcode/m900.o
- .debug_line    0x0009de5d      0x6d1 ./gcode/m92.o
- .debug_line    0x0009e52e      0x57b ./gcode/m999.o
- .debug_line    0x0009eaa9      0x645 ./gcode/m9999.o
- .debug_line    0x0009f0ee      0xa46 ./ui/ui_about.o
- .debug_line    0x0009fb34      0xd9b ./ui/ui_bed.o
- .debug_line    0x000a08cf      0xbec ./ui/ui_display.o
- .debug_line    0x000a14bb     0x1444 ./ui/ui_extruder.o
- .debug_line    0x000a28ff      0xd69 ./ui/ui_filchg.o
- .debug_line    0x000a3668     0x1162 ./ui/ui_fsel.o
- .debug_line    0x000a47ca     0x2a92 ./ui/ui_home.o
- .debug_line    0x000a725c      0xbe4 ./ui/ui_hrec.o
- .debug_line    0x000a7e40      0xe6b ./ui/ui_icons.o
- .debug_line    0x000a8cab      0xa9f ./ui/ui_menu.o
- .debug_line    0x000a974a     0x1301 ./ui/ui_move.o
- .debug_line    0x000aaa4b      0xf21 ./ui/ui_msg.o
- .debug_line    0x000ab96c      0xadb ./ui/ui_otg.o
- .debug_line    0x000ac447      0x92c ./ui/ui_screen.o
- .debug_line    0x000acd73      0xadb ./ui/ui_sd.o
- .debug_line    0x000ad84e      0xf53 ./ui/ui_sensors.o
- .debug_line    0x000ae7a1     0x1044 ./ui/ui_tcal.o
- .debug_line    0x000af7e5      0x776 ./ui/ui_touch.o
+ .debug_line    0x0002122c      0x7ca ./Core/core_src/log.o
+ .debug_line    0x000219f6      0x4e9 ./Core/core_src/machine_state.o
+ .debug_line    0x00021edf     0x1fa8 ./Core/core_src/motion_cmd.o
+ .debug_line    0x00023e87      0x701 ./Core/core_src/motion_limits.o
+ .debug_line    0x00024588      0x794 ./Core/core_src/motion_modes.o
+ .debug_line    0x00024d1c      0x9b8 ./Core/core_src/motion_queue.o
+ .debug_line    0x000256d4      0x781 ./Core/core_src/output_pwm.o
+ .debug_line    0x00025e55      0x58f ./Core/core_src/pid.o
+ .debug_line    0x000263e4      0xa3e ./Core/core_src/pid_autotune.o
+ .debug_line    0x00026e22     0x1c25 ./Core/core_src/planner.o
+ .debug_line    0x00028a47      0x9fc ./Core/core_src/print_ctrl.o
+ .debug_line    0x00029443      0x858 ./Core/core_src/print_prep.o
+ .debug_line    0x00029c9b      0x663 ./Core/core_src/print_state.o
+ .debug_line    0x0002a2fe     0x1e70 ./Core/core_src/probe.o
+ .debug_line    0x0002c16e      0x859 ./Core/core_src/quick_stop.o
+ .debug_line    0x0002c9c7      0x5f5 ./Core/core_src/scheduler.o
+ .debug_line    0x0002cfbc      0x573 ./Core/core_src/scurve.o
+ .debug_line    0x0002d52f     0x117d ./Core/core_src/sd_print.o
+ .debug_line    0x0002e6ac      0x6ef ./Core/core_src/settings_boot.o
+ .debug_line    0x0002ed9b     0x1ed8 ./Core/core_src/settings_data.o
+ .debug_line    0x00030c73      0xf86 ./Core/core_src/settings_store.o
+ .debug_line    0x00031bf9      0x956 ./Core/core_src/soft_limits.o
+ .debug_line    0x0003254f      0x679 ./Core/core_src/splash.o
+ .debug_line    0x00032bc8     0x29ae ./Core/core_src/step_gen.o
+ .debug_line    0x00035576      0x915 ./Core/core_src/stepper_out.o
+ .debug_line    0x00035e8b      0x6bb ./Core/core_src/temp_limits.o
+ .debug_line    0x00036546      0x7bf ./Core/core_src/temp_protect.o
+ .debug_line    0x00036d05      0x7a2 ./Core/core_src/temp_report.o
+ .debug_line    0x000374a7      0x718 ./Core/core_src/temp_wait.o
+ .debug_line    0x00037bbf      0x5dc ./Core/core_src/text_format.o
+ .debug_line    0x0003819b      0x92d ./Core/core_src/thermistor.o
+ .debug_line    0x00038ac8      0x8f7 ./Core/core_src/touch.o
+ .debug_line    0x000393bf      0xb39 ./Core/core_src/touch_cal_store.o
+ .debug_line    0x00039ef8      0x816 ./Core/core_src/touch_input.o
+ .debug_line    0x0003a70e     0x16b5 ./Core/core_src/zcomp.o
+ .debug_line    0x0003bdc3      0xb14 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
+ .debug_line    0x0003c8d7     0x1328 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_adc.o
+ .debug_line    0x0003dbff      0xde1 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
+ .debug_line    0x0003e9e0      0xc66 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
+ .debug_line    0x0003f646     0x16b7 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_hcd.o
+ .debug_line    0x00040cfd     0x3bbe ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
+ .debug_line    0x000448bb     0x155a ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd.o
+ .debug_line    0x00045e15      0x8da ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd_ex.o
+ .debug_line    0x000466ef      0xf20 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
+ .debug_line    0x0004760f     0x1dac ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
+ .debug_line    0x000493bb     0x388c ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
+ .debug_line    0x0004cc47     0x1a71 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
+ .debug_line    0x0004e6b8     0x1e4b ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
+ .debug_line    0x00050503      0xb8e ./FATFS/App/fatfs.o
+ .debug_line    0x00051091      0xc6b ./FATFS/Target/usbh_diskio.o
+ .debug_line    0x00051cfc      0xb93 ./FATFS/Target/user_diskio.o
+ .debug_line    0x0005288f      0xf7f ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
+ .debug_line    0x0005380e     0x1037 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
+ .debug_line    0x00054845     0x11f9 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.o
+ .debug_line    0x00055a3e      0xb3e ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.o
+ .debug_line    0x0005657c     0x1187 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc.o
+ .debug_line    0x00057703      0xdb8 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_bot.o
+ .debug_line    0x000584bb      0xdea ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_scsi.o
+ .debug_line    0x000592a5     0x1232 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_core.o
+ .debug_line    0x0005a4d7     0x11aa ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
+ .debug_line    0x0005b681      0xb7f ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ioreq.o
+ .debug_line    0x0005c200      0xb2c ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_pipes.o
+ .debug_line    0x0005cd2c      0xbff ./Middlewares/Third_Party/FatFs/src/diskio.o
+ .debug_line    0x0005d92b     0x3fcd ./Middlewares/Third_Party/FatFs/src/ff.o
+ .debug_line    0x000618f8      0xbfc ./Middlewares/Third_Party/FatFs/src/ff_gen_drv.o
+ .debug_line    0x000624f4      0xc3a ./Middlewares/Third_Party/FatFs/src/option/ccsbcs.o
+ .debug_line    0x0006312e      0xb04 ./USB_DEVICE/App/usb_device.o
+ .debug_line    0x00063c32      0xbef ./USB_DEVICE/App/usbd_cdc_if.o
+ .debug_line    0x00064821      0xbad ./USB_DEVICE/App/usbd_desc.o
+ .debug_line    0x000653ce      0xee1 ./USB_DEVICE/Target/usbd_conf.o
+ .debug_line    0x000662af      0xb44 ./USB_HOST/App/usb_host.o
+ .debug_line    0x00066df3      0xdcb ./USB_HOST/Target/usbh_conf.o
+ .debug_line    0x00067bbe      0xb72 ./board_src/board_adc.o
+ .debug_line    0x00068730      0xb70 ./board_src/board_buzzer.o
+ .debug_line    0x000692a0      0xcd1 ./board_src/board_display.o
+ .debug_line    0x00069f71      0xe1b ./board_src/board_flash.o
+ .debug_line    0x0006ad8c     0x19e7 ./board_src/board_fs.o
+ .debug_line    0x0006c773      0xcc3 ./board_src/board_gpio.o
+ .debug_line    0x0006d436      0xa8d ./board_src/board_i2c.o
+ .debug_line    0x0006dec3      0x939 ./board_src/board_irq.o
+ .debug_line    0x0006e7fc      0x1b7 ./board_src/board_name.o
+ .debug_line    0x0006e9b3      0xaf6 ./board_src/board_safe_state.o
+ .debug_line    0x0006f4a9     0x12b9 ./board_src/board_sd.o
+ .debug_line    0x00070762     0x136b ./board_src/board_serial.o
+ .debug_line    0x00071acd      0xa8b ./board_src/board_servo.o
+ .debug_line    0x00072558      0xa6b ./board_src/board_spi.o
+ .debug_line    0x00072fc3      0xa0d ./board_src/board_step_timer.o
+ .debug_line    0x000739d0      0xb74 ./board_src/board_stepper.o
+ .debug_line    0x00074544      0x534 ./board_src/board_thermistor.o
+ .debug_line    0x00074a78      0xb7f ./board_src/board_time.o
+ .debug_line    0x000755f7      0xb96 ./board_src/board_touch.o
+ .debug_line    0x0007618d      0xa8d ./board_src/board_watchdog.o
+ .debug_line    0x00076c1a      0x503 ./gcode/g0.o
+ .debug_line    0x0007711d      0x503 ./gcode/g1.o
+ .debug_line    0x00077620      0x500 ./gcode/g28.o
+ .debug_line    0x00077b20     0x1b42 ./gcode/g29.o
+ .debug_line    0x00079662      0x576 ./gcode/g30.o
+ .debug_line    0x00079bd8      0x64f ./gcode/g4.o
+ .debug_line    0x0007a227      0x57f ./gcode/g90.o
+ .debug_line    0x0007a7a6      0x57f ./gcode/g91.o
+ .debug_line    0x0007ad25      0x72e ./gcode/g92.o
+ .debug_line    0x0007b453      0x8dc ./gcode/gcode_dispatch.o
+ .debug_line    0x0007bd2f      0x53e ./gcode/gcode_table.o
+ .debug_line    0x0007c26d      0x66c ./gcode/m104.o
+ .debug_line    0x0007c8d9      0x51c ./gcode/m105.o
+ .debug_line    0x0007cdf5      0x573 ./gcode/m106.o
+ .debug_line    0x0007d368      0x543 ./gcode/m107.o
+ .debug_line    0x0007d8ab      0x574 ./gcode/m108.o
+ .debug_line    0x0007de1f      0x6a3 ./gcode/m109.o
+ .debug_line    0x0007e4c2      0x5a0 ./gcode/m110.o
+ .debug_line    0x0007ea62      0x508 ./gcode/m112.o
+ .debug_line    0x0007ef6a      0x564 ./gcode/m114.o
+ .debug_line    0x0007f4ce      0x648 ./gcode/m115.o
+ .debug_line    0x0007fb16      0x5bb ./gcode/m117.o
+ .debug_line    0x000800d1      0x66b ./gcode/m119.o
+ .debug_line    0x0008073c      0x63b ./gcode/m140.o
+ .debug_line    0x00080d77      0x544 ./gcode/m155.o
+ .debug_line    0x000812bb      0x62e ./gcode/m17.o
+ .debug_line    0x000818e9      0x61c ./gcode/m18.o
+ .debug_line    0x00081f05      0x672 ./gcode/m190.o
+ .debug_line    0x00082577      0x775 ./gcode/m20.o
+ .debug_line    0x00082cec     0x13b7 ./gcode/m203.o
+ .debug_line    0x000840a3     0x14cf ./gcode/m204.o
+ .debug_line    0x00085572     0x148c ./gcode/m205.o
+ .debug_line    0x000869fe      0x5ef ./gcode/m21.o
+ .debug_line    0x00086fed     0x1364 ./gcode/m211.o
+ .debug_line    0x00088351      0x58d ./gcode/m22.o
+ .debug_line    0x000888de     0x1333 ./gcode/m220.o
+ .debug_line    0x00089c11     0x1333 ./gcode/m221.o
+ .debug_line    0x0008af44      0x74d ./gcode/m23.o
+ .debug_line    0x0008b691      0x5e3 ./gcode/m24.o
+ .debug_line    0x0008bc74      0x5ad ./gcode/m25.o
+ .debug_line    0x0008c221      0x5ec ./gcode/m26.o
+ .debug_line    0x0008c80d      0x727 ./gcode/m27.o
+ .debug_line    0x0008cf34     0x1381 ./gcode/m280.o
+ .debug_line    0x0008e2b5     0x147d ./gcode/m290.o
+ .debug_line    0x0008f732      0x619 ./gcode/m300.o
+ .debug_line    0x0008fd4b     0x1442 ./gcode/m301.o
+ .debug_line    0x0009118d      0x67f ./gcode/m302.o
+ .debug_line    0x0009180c      0x933 ./gcode/m303.o
+ .debug_line    0x0009213f      0x703 ./gcode/m31.o
+ .debug_line    0x00092842      0x5d1 ./gcode/m400.o
+ .debug_line    0x00092e13      0x5e2 ./gcode/m401.o
+ .debug_line    0x000933f5      0x5e2 ./gcode/m402.o
+ .debug_line    0x000939d7      0x513 ./gcode/m410.o
+ .debug_line    0x00093eea      0x64d ./gcode/m412.o
+ .debug_line    0x00094537     0x13dc ./gcode/m420.o
+ .debug_line    0x00095913      0x743 ./gcode/m500.o
+ .debug_line    0x00096056      0x769 ./gcode/m501.o
+ .debug_line    0x000967bf      0x5f4 ./gcode/m502.o
+ .debug_line    0x00096db3      0x8ba ./gcode/m503.o
+ .debug_line    0x0009766d      0x5c5 ./gcode/m524.o
+ .debug_line    0x00097c32     0x14d0 ./gcode/m593.o
+ .debug_line    0x00099102      0x571 ./gcode/m600.o
+ .debug_line    0x00099673      0x56f ./gcode/m701.o
+ .debug_line    0x00099be2      0x56f ./gcode/m702.o
+ .debug_line    0x0009a151      0x5e2 ./gcode/m73.o
+ .debug_line    0x0009a733      0x581 ./gcode/m82.o
+ .debug_line    0x0009acb4      0x581 ./gcode/m83.o
+ .debug_line    0x0009b235      0x61c ./gcode/m84.o
+ .debug_line    0x0009b851     0x1384 ./gcode/m851.o
+ .debug_line    0x0009cbd5     0x12ff ./gcode/m900.o
+ .debug_line    0x0009ded4      0x6d1 ./gcode/m92.o
+ .debug_line    0x0009e5a5      0x57b ./gcode/m999.o
+ .debug_line    0x0009eb20      0x645 ./gcode/m9999.o
+ .debug_line    0x0009f165      0xa46 ./ui/ui_about.o
+ .debug_line    0x0009fbab      0xd9b ./ui/ui_bed.o
+ .debug_line    0x000a0946      0xbec ./ui/ui_display.o
+ .debug_line    0x000a1532     0x1444 ./ui/ui_extruder.o
+ .debug_line    0x000a2976      0xd69 ./ui/ui_filchg.o
+ .debug_line    0x000a36df     0x1162 ./ui/ui_fsel.o
+ .debug_line    0x000a4841     0x2a92 ./ui/ui_home.o
+ .debug_line    0x000a72d3      0xbe4 ./ui/ui_hrec.o
+ .debug_line    0x000a7eb7      0xe6b ./ui/ui_icons.o
+ .debug_line    0x000a8d22      0xa9f ./ui/ui_menu.o
+ .debug_line    0x000a97c1     0x1301 ./ui/ui_move.o
+ .debug_line    0x000aaac2      0xf21 ./ui/ui_msg.o
+ .debug_line    0x000ab9e3      0xadb ./ui/ui_otg.o
+ .debug_line    0x000ac4be      0x92c ./ui/ui_screen.o
+ .debug_line    0x000acdea      0xadb ./ui/ui_sd.o
+ .debug_line    0x000ad8c5      0xf53 ./ui/ui_sensors.o
+ .debug_line    0x000ae818     0x1044 ./ui/ui_tcal.o
+ .debug_line    0x000af85c      0x776 ./ui/ui_touch.o
 
-.debug_str      0x00000000   0x106ec9
- .debug_str     0x00000000   0x106ec9 ./Core/Src/adc.o
+.debug_str      0x00000000   0x106ee0
+ .debug_str     0x00000000   0x106ee0 ./Core/Src/adc.o
                               0xd33e0 (size before relaxing)
- .debug_str     0x00106ec9    0xd2f6e ./Core/Src/gpio.o
- .debug_str     0x00106ec9    0xd349d ./Core/Src/i2c.o
- .debug_str     0x00106ec9    0xd95ca ./Core/Src/main.o
- .debug_str     0x00106ec9    0xd3420 ./Core/Src/spi.o
- .debug_str     0x00106ec9    0xd2ea3 ./Core/Src/stm32f4xx_hal_msp.o
- .debug_str     0x00106ec9    0xd3a09 ./Core/Src/stm32f4xx_it.o
- .debug_str     0x00106ec9     0x773f ./Core/Src/sysmem.o
- .debug_str     0x00106ec9    0xd2f53 ./Core/Src/system_stm32f4xx.o
- .debug_str     0x00106ec9    0xd3cb6 ./Core/Src/tim.o
- .debug_str     0x00106ec9       0xb7 ./Core/Startup/startup_stm32f407vgtx.o
- .debug_str     0x00106ec9     0x47f5 ./Core/core_src/adc_sampler.o
- .debug_str     0x00106ec9     0x667d ./Core/core_src/alert.o
- .debug_str     0x00106ec9     0x6b07 ./Core/core_src/axis_move.o
- .debug_str     0x00106ec9    0x1335f ./Core/core_src/bed_mesh.o
- .debug_str     0x00106ec9     0x66c1 ./Core/core_src/bltouch.o
- .debug_str     0x00106ec9     0x48e3 ./Core/core_src/command_queue.o
- .debug_str     0x00106ec9     0x8a20 ./Core/core_src/core_main.o
- .debug_str     0x00106ec9     0x4856 ./Core/core_src/core_selftest.o
- .debug_str     0x00106ec9     0x44e7 ./Core/core_src/crc32.o
- .debug_str     0x00106ec9     0x9df9 ./Core/core_src/disp_settings.o
- .debug_str     0x00106ec9     0x673d ./Core/core_src/eeprom_at24.o
- .debug_str     0x00106ec9     0x6693 ./Core/core_src/encoder.o
- .debug_str     0x00106ec9     0x6568 ./Core/core_src/endstop.o
- .debug_str     0x00106ec9    0x131cb ./Core/core_src/endstop_guard.o
- .debug_str     0x00106ec9     0x644b ./Core/core_src/endstop_print.o
- .debug_str     0x00106ec9    0xd6745 ./Core/core_src/error.o
- .debug_str     0x00106ec9     0x64f5 ./Core/core_src/extruder.o
- .debug_str     0x00106ec9    0x13f14 ./Core/core_src/filament_change.o
- .debug_str     0x00106ec9    0x13973 ./Core/core_src/filament_load.o
- .debug_str     0x00106ec9     0x6796 ./Core/core_src/filament_runout.o
- .debug_str     0x00106ec9     0x651b ./Core/core_src/filament_sensor.o
- .debug_str     0x00106ec9     0x4775 ./Core/core_src/gcode_parser.o
- .debug_str     0x00106ec9     0x4799 ./Core/core_src/gfx.o
- .debug_str     0x00106ec9    0x13e33 ./Core/core_src/heat_recover.o
- .debug_str     0x00106ec9     0x65aa ./Core/core_src/heater_bed.o
- .debug_str     0x00106ec9     0x68b2 ./Core/core_src/heater_ex.o
- .debug_str     0x00106ec9    0x14218 ./Core/core_src/homing.o
- .debug_str     0x00106ec9     0x4717 ./Core/core_src/host_reply.o
- .debug_str     0x00106ec9     0x651b ./Core/core_src/host_stop.o
- .debug_str     0x00106ec9    0x12830 ./Core/core_src/input_shaper.o
- .debug_str     0x00106ec9     0x65e0 ./Core/core_src/keys.o
- .debug_str     0x00106ec9     0x472f ./Core/core_src/line_check.o
- .debug_str     0x00106ec9     0x46cf ./Core/core_src/line_reader.o
- .debug_str     0x00106ec9    0x12747 ./Core/core_src/linear_advance.o
- .debug_str     0x00106ec9     0x4758 ./Core/core_src/log.o
- .debug_str     0x00106ec9     0x45ae ./Core/core_src/machine_state.o
- .debug_str     0x00106ec9    0x1400e ./Core/core_src/motion_cmd.o
- .debug_str     0x00106ec9     0x6521 ./Core/core_src/motion_limits.o
- .debug_str     0x00106ec9     0x65b2 ./Core/core_src/motion_modes.o
- .debug_str     0x00106ec9     0x68c1 ./Core/core_src/motion_queue.o
- .debug_str     0x00106ec9     0x495a ./Core/core_src/output_pwm.o
- .debug_str     0x00106ec9     0x45f3 ./Core/core_src/pid.o
- .debug_str     0x00106ec9     0x6731 ./Core/core_src/pid_autotune.o
- .debug_str     0x00106ec9    0x1339c ./Core/core_src/planner.o
- .debug_str     0x00106ec9     0x67e4 ./Core/core_src/print_ctrl.o
- .debug_str     0x00106ec9     0x679f ./Core/core_src/print_prep.o
- .debug_str     0x00106ec9     0x638d ./Core/core_src/print_state.o
- .debug_str     0x00106ec9    0x141d5 ./Core/core_src/probe.o
- .debug_str     0x00106ec9     0x6820 ./Core/core_src/quick_stop.o
- .debug_str     0x00106ec9     0x4622 ./Core/core_src/scheduler.o
- .debug_str     0x00106ec9     0x62bd ./Core/core_src/scurve.o
- .debug_str     0x00106ec9     0xa7e1 ./Core/core_src/sd_print.o
- .debug_str     0x00106ec9     0x6728 ./Core/core_src/settings_boot.o
- .debug_str     0x00106ec9    0x13540 ./Core/core_src/settings_data.o
- .debug_str     0x00106ec9     0x6a7b ./Core/core_src/settings_store.o
- .debug_str     0x00106ec9     0x675a ./Core/core_src/soft_limits.o
- .debug_str     0x00106ec9     0x47e2 ./Core/core_src/splash.o
- .debug_str     0x00106ec9    0x13859 ./Core/core_src/step_gen.o
- .debug_str     0x00106ec9     0x667b ./Core/core_src/stepper_out.o
- .debug_str     0x00106ec9     0x6639 ./Core/core_src/temp_limits.o
- .debug_str     0x00106ec9     0x6800 ./Core/core_src/temp_protect.o
- .debug_str     0x00106ec9     0x6691 ./Core/core_src/temp_report.o
- .debug_str     0x00106ec9     0x64e7 ./Core/core_src/temp_wait.o
- .debug_str     0x00106ec9     0x4586 ./Core/core_src/text_format.o
- .debug_str     0x00106ec9     0x7dc1 ./Core/core_src/thermistor.o
- .debug_str     0x00106ec9     0x46a5 ./Core/core_src/touch.o
- .debug_str     0x00106ec9     0x9d2c ./Core/core_src/touch_cal_store.o
- .debug_str     0x00106ec9     0x65d1 ./Core/core_src/touch_input.o
- .debug_str     0x00106ec9    0x131dc ./Core/core_src/zcomp.o
- .debug_str     0x00106ec9    0xd3ad7 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
- .debug_str     0x00106ec9    0xd3540 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_adc.o
- .debug_str     0x00106ec9    0xd3853 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
- .debug_str     0x00106ec9    0xd30ce ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
- .debug_str     0x00106ec9    0xd383b ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_hcd.o
- .debug_str     0x00106ec9    0xd3f71 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
- .debug_str     0x00106ec9    0xd3a31 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd.o
- .debug_str     0x00106ec9    0xd3321 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd_ex.o
- .debug_str     0x00106ec9    0xd3387 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
- .debug_str     0x00106ec9    0xd3811 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
- .debug_str     0x00106ec9    0xd42dd ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
- .debug_str     0x00106ec9    0xd3ae9 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
- .debug_str     0x00106ec9    0xd390c ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
- .debug_str     0x00106ec9    0xd8626 ./FATFS/App/fatfs.o
- .debug_str     0x00106ec9    0xd8f59 ./FATFS/Target/usbh_diskio.o
- .debug_str     0x00106ec9    0xd8522 ./FATFS/Target/user_diskio.o
- .debug_str     0x00106ec9    0xd7f52 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
- .debug_str     0x00106ec9    0xd78b2 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
- .debug_str     0x00106ec9    0xd76dd ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.o
- .debug_str     0x00106ec9    0xd75b2 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.o
- .debug_str     0x00106ec9    0xd8d2f ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc.o
- .debug_str     0x00106ec9    0xd8cb4 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_bot.o
- .debug_str     0x00106ec9    0xd8b65 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_scsi.o
- .debug_str     0x00106ec9    0xd82f7 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_core.o
- .debug_str     0x00106ec9    0xd82a6 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
- .debug_str     0x00106ec9    0xd8099 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ioreq.o
- .debug_str     0x00106ec9    0xd802f ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_pipes.o
- .debug_str     0x00106ec9    0xd84e7 ./Middlewares/Third_Party/FatFs/src/diskio.o
- .debug_str     0x00106ec9    0xd97b7 ./Middlewares/Third_Party/FatFs/src/ff.o
- .debug_str     0x00106ec9    0xd8538 ./Middlewares/Third_Party/FatFs/src/ff_gen_drv.o
- .debug_str     0x00106ec9    0xd82bc ./Middlewares/Third_Party/FatFs/src/option/ccsbcs.o
- .debug_str     0x00106ec9    0xd7965 ./USB_DEVICE/App/usb_device.o
- .debug_str     0x00106ec9    0xd79c4 ./USB_DEVICE/App/usbd_cdc_if.o
- .debug_str     0x00106ec9    0xd74aa ./USB_DEVICE/App/usbd_desc.o
- .debug_str     0x00106ec9    0xd87a7 ./USB_DEVICE/Target/usbd_conf.o
- .debug_str     0x00106ec9    0xd8705 ./USB_HOST/App/usb_host.o
- .debug_str     0x00106ec9    0xd8f75 ./USB_HOST/Target/usbh_conf.o
- .debug_str     0x00106ec9    0xd4949 ./board_src/board_adc.o
- .debug_str     0x00106ec9    0xd44f1 ./board_src/board_buzzer.o
- .debug_str     0x00106ec9    0xd4b3f ./board_src/board_display.o
- .debug_str     0x00106ec9    0xd4ad4 ./board_src/board_flash.o
- .debug_str     0x00106ec9    0xddbf6 ./board_src/board_fs.o
- .debug_str     0x00106ec9    0xd4589 ./board_src/board_gpio.o
- .debug_str     0x00106ec9    0xd4915 ./board_src/board_i2c.o
- .debug_str     0x00106ec9    0xd34e0 ./board_src/board_irq.o
- .debug_str     0x00106ec9     0x360a ./board_src/board_name.o
- .debug_str     0x00106ec9    0xd4575 ./board_src/board_safe_state.o
- .debug_str     0x00106ec9    0xd6bf2 ./board_src/board_sd.o
- .debug_str     0x00106ec9    0xdb6ee ./board_src/board_serial.o
- .debug_str     0x00106ec9    0xd4aa6 ./board_src/board_servo.o
- .debug_str     0x00106ec9    0xd4961 ./board_src/board_spi.o
- .debug_str     0x00106ec9    0xd3d69 ./board_src/board_step_timer.o
- .debug_str     0x00106ec9    0xd5656 ./board_src/board_stepper.o
- .debug_str     0x00106ec9     0x4573 ./board_src/board_thermistor.o
- .debug_str     0x00106ec9    0xd4a0d ./board_src/board_time.o
- .debug_str     0x00106ec9    0xd49c4 ./board_src/board_touch.o
- .debug_str     0x00106ec9    0xd4477 ./board_src/board_watchdog.o
- .debug_str     0x00106ec9     0x45e9 ./gcode/g0.o
- .debug_str     0x00106ec9     0x45e9 ./gcode/g1.o
- .debug_str     0x00106ec9     0x45ee ./gcode/g28.o
- .debug_str     0x00106ec9    0x13653 ./gcode/g29.o
- .debug_str     0x00106ec9     0x62f9 ./gcode/g30.o
- .debug_str     0x00106ec9     0x4731 ./gcode/g4.o
- .debug_str     0x00106ec9     0x635e ./gcode/g90.o
- .debug_str     0x00106ec9     0x635e ./gcode/g91.o
- .debug_str     0x00106ec9     0x66a3 ./gcode/g92.o
- .debug_str     0x00106ec9     0x66e0 ./gcode/gcode_dispatch.o
- .debug_str     0x00106ec9     0x55b4 ./gcode/gcode_table.o
- .debug_str     0x00106ec9     0x64ec ./gcode/m104.o
- .debug_str     0x00106ec9     0x461b ./gcode/m105.o
- .debug_str     0x00106ec9     0x4720 ./gcode/m106.o
- .debug_str     0x00106ec9     0x46dd ./gcode/m107.o
- .debug_str     0x00106ec9     0x45f3 ./gcode/m108.o
- .debug_str     0x00106ec9     0x6569 ./gcode/m109.o
- .debug_str     0x00106ec9     0x46b2 ./gcode/m110.o
- .debug_str     0x00106ec9     0x46ea ./gcode/m112.o
- .debug_str     0x00106ec9     0x4681 ./gcode/m114.o
- .debug_str     0x00106ec9     0x466a ./gcode/m115.o
- .debug_str     0x00106ec9     0x632e ./gcode/m117.o
- .debug_str     0x00106ec9     0x6351 ./gcode/m119.o
- .debug_str     0x00106ec9     0x64cd ./gcode/m140.o
- .debug_str     0x00106ec9     0x4670 ./gcode/m155.o
- .debug_str     0x00106ec9     0x467f ./gcode/m17.o
- .debug_str     0x00106ec9     0x4697 ./gcode/m18.o
- .debug_str     0x00106ec9     0x654a ./gcode/m190.o
- .debug_str     0x00106ec9     0x80eb ./gcode/m20.o
- .debug_str     0x00106ec9    0x13128 ./gcode/m203.o
- .debug_str     0x00106ec9    0x1314b ./gcode/m204.o
- .debug_str     0x00106ec9    0x12a53 ./gcode/m205.o
- .debug_str     0x00106ec9     0x470d ./gcode/m21.o
- .debug_str     0x00106ec9    0x13139 ./gcode/m211.o
- .debug_str     0x00106ec9     0x45f9 ./gcode/m22.o
- .debug_str     0x00106ec9    0x12829 ./gcode/m220.o
- .debug_str     0x00106ec9    0x12825 ./gcode/m221.o
- .debug_str     0x00106ec9     0x80eb ./gcode/m23.o
- .debug_str     0x00106ec9     0x4693 ./gcode/m24.o
- .debug_str     0x00106ec9     0x466f ./gcode/m25.o
- .debug_str     0x00106ec9     0x4702 ./gcode/m26.o
- .debug_str     0x00106ec9     0x80fe ./gcode/m27.o
- .debug_str     0x00106ec9    0x130c2 ./gcode/m280.o
- .debug_str     0x00106ec9    0x12a46 ./gcode/m290.o
- .debug_str     0x00106ec9     0x6353 ./gcode/m300.o
- .debug_str     0x00106ec9    0x12956 ./gcode/m301.o
- .debug_str     0x00106ec9     0x64fd ./gcode/m302.o
- .debug_str     0x00106ec9     0x6ab0 ./gcode/m303.o
- .debug_str     0x00106ec9     0x7feb ./gcode/m31.o
- .debug_str     0x00106ec9     0x4674 ./gcode/m400.o
- .debug_str     0x00106ec9     0x63cc ./gcode/m401.o
- .debug_str     0x00106ec9     0x63cc ./gcode/m402.o
- .debug_str     0x00106ec9     0x4620 ./gcode/m410.o
- .debug_str     0x00106ec9     0x63c8 ./gcode/m412.o
- .debug_str     0x00106ec9    0x12953 ./gcode/m420.o
- .debug_str     0x00106ec9     0x66a1 ./gcode/m500.o
- .debug_str     0x00106ec9     0x65ee ./gcode/m501.o
- .debug_str     0x00106ec9     0x642b ./gcode/m502.o
- .debug_str     0x00106ec9     0x6ac1 ./gcode/m503.o
- .debug_str     0x00106ec9     0x4661 ./gcode/m524.o
- .debug_str     0x00106ec9    0x128ce ./gcode/m593.o
- .debug_str     0x00106ec9     0x45f1 ./gcode/m600.o
- .debug_str     0x00106ec9     0x45f0 ./gcode/m701.o
- .debug_str     0x00106ec9     0x45f0 ./gcode/m702.o
- .debug_str     0x00106ec9     0x46b4 ./gcode/m73.o
- .debug_str     0x00106ec9     0x6362 ./gcode/m82.o
- .debug_str     0x00106ec9     0x6362 ./gcode/m83.o
- .debug_str     0x00106ec9     0x4697 ./gcode/m84.o
- .debug_str     0x00106ec9    0x130ca ./gcode/m851.o
- .debug_str     0x00106ec9    0x127fb ./gcode/m900.o
- .debug_str     0x00106ec9     0x6512 ./gcode/m92.o
- .debug_str     0x00106ec9     0x45e1 ./gcode/m999.o
- .debug_str     0x00106ec9     0x47b7 ./gcode/m9999.o
- .debug_str     0x00106ec9     0x66c8 ./ui/ui_about.o
- .debug_str     0x00106ec9     0x6b4f ./ui/ui_bed.o
- .debug_str     0x00106ec9     0x69cd ./ui/ui_display.o
- .debug_str     0x00106ec9     0x71f9 ./ui/ui_extruder.o
- .debug_str     0x00106ec9     0x6ae7 ./ui/ui_filchg.o
- .debug_str     0x00106ec9     0x6c0a ./ui/ui_fsel.o
- .debug_str     0x00106ec9     0xbe6d ./ui/ui_home.o
- .debug_str     0x00106ec9     0x6bc7 ./ui/ui_hrec.o
- .debug_str     0x00106ec9     0x49df ./ui/ui_icons.o
- .debug_str     0x00106ec9     0x67d4 ./ui/ui_menu.o
- .debug_str     0x00106ec9     0x6f68 ./ui/ui_move.o
- .debug_str     0x00106ec9     0x6aaa ./ui/ui_msg.o
- .debug_str     0x00106ec9     0x6806 ./ui/ui_otg.o
- .debug_str     0x00106ec9     0x6704 ./ui/ui_screen.o
- .debug_str     0x00106ec9     0x67f5 ./ui/ui_sd.o
- .debug_str     0x00106ec9     0x6d0f ./ui/ui_sensors.o
- .debug_str     0x00106ec9     0xc782 ./ui/ui_tcal.o
- .debug_str     0x00106ec9     0x64e8 ./ui/ui_touch.o
+ .debug_str     0x00106ee0    0xd2f6e ./Core/Src/gpio.o
+ .debug_str     0x00106ee0    0xd349d ./Core/Src/i2c.o
+ .debug_str     0x00106ee0    0xd95ca ./Core/Src/main.o
+ .debug_str     0x00106ee0    0xd3420 ./Core/Src/spi.o
+ .debug_str     0x00106ee0    0xd2ea3 ./Core/Src/stm32f4xx_hal_msp.o
+ .debug_str     0x00106ee0    0xd3a09 ./Core/Src/stm32f4xx_it.o
+ .debug_str     0x00106ee0     0x773f ./Core/Src/sysmem.o
+ .debug_str     0x00106ee0    0xd2f53 ./Core/Src/system_stm32f4xx.o
+ .debug_str     0x00106ee0    0xd3cb6 ./Core/Src/tim.o
+ .debug_str     0x00106ee0       0xb7 ./Core/Startup/startup_stm32f407vgtx.o
+ .debug_str     0x00106ee0     0x47f5 ./Core/core_src/adc_sampler.o
+ .debug_str     0x00106ee0     0x6694 ./Core/core_src/alert.o
+ .debug_str     0x00106ee0     0x6b1e ./Core/core_src/axis_move.o
+ .debug_str     0x00106ee0    0x13376 ./Core/core_src/bed_mesh.o
+ .debug_str     0x00106ee0     0x66d8 ./Core/core_src/bltouch.o
+ .debug_str     0x00106ee0     0x48e3 ./Core/core_src/command_queue.o
+ .debug_str     0x00106ee0     0x8a37 ./Core/core_src/core_main.o
+ .debug_str     0x00106ee0     0x4856 ./Core/core_src/core_selftest.o
+ .debug_str     0x00106ee0     0x44e7 ./Core/core_src/crc32.o
+ .debug_str     0x00106ee0     0x9e10 ./Core/core_src/disp_settings.o
+ .debug_str     0x00106ee0     0x6754 ./Core/core_src/eeprom_at24.o
+ .debug_str     0x00106ee0     0x66aa ./Core/core_src/encoder.o
+ .debug_str     0x00106ee0     0x657f ./Core/core_src/endstop.o
+ .debug_str     0x00106ee0    0x131e2 ./Core/core_src/endstop_guard.o
+ .debug_str     0x00106ee0     0x6462 ./Core/core_src/endstop_print.o
+ .debug_str     0x00106ee0    0xd675c ./Core/core_src/error.o
+ .debug_str     0x00106ee0     0x650c ./Core/core_src/extruder.o
+ .debug_str     0x00106ee0    0x13f2b ./Core/core_src/filament_change.o
+ .debug_str     0x00106ee0    0x1398a ./Core/core_src/filament_load.o
+ .debug_str     0x00106ee0     0x67ad ./Core/core_src/filament_runout.o
+ .debug_str     0x00106ee0     0x6532 ./Core/core_src/filament_sensor.o
+ .debug_str     0x00106ee0     0x4775 ./Core/core_src/gcode_parser.o
+ .debug_str     0x00106ee0     0x4799 ./Core/core_src/gfx.o
+ .debug_str     0x00106ee0    0x13e4a ./Core/core_src/heat_recover.o
+ .debug_str     0x00106ee0     0x65c1 ./Core/core_src/heater_bed.o
+ .debug_str     0x00106ee0     0x68c9 ./Core/core_src/heater_ex.o
+ .debug_str     0x00106ee0    0x1422f ./Core/core_src/homing.o
+ .debug_str     0x00106ee0     0x4717 ./Core/core_src/host_reply.o
+ .debug_str     0x00106ee0     0x6532 ./Core/core_src/host_stop.o
+ .debug_str     0x00106ee0    0x12847 ./Core/core_src/input_shaper.o
+ .debug_str     0x00106ee0     0x65f7 ./Core/core_src/keys.o
+ .debug_str     0x00106ee0     0x472f ./Core/core_src/line_check.o
+ .debug_str     0x00106ee0     0x46cf ./Core/core_src/line_reader.o
+ .debug_str     0x00106ee0    0x1275e ./Core/core_src/linear_advance.o
+ .debug_str     0x00106ee0     0x6427 ./Core/core_src/log.o
+ .debug_str     0x00106ee0     0x45ae ./Core/core_src/machine_state.o
+ .debug_str     0x00106ee0    0x14025 ./Core/core_src/motion_cmd.o
+ .debug_str     0x00106ee0     0x6538 ./Core/core_src/motion_limits.o
+ .debug_str     0x00106ee0     0x65c9 ./Core/core_src/motion_modes.o
+ .debug_str     0x00106ee0     0x68d8 ./Core/core_src/motion_queue.o
+ .debug_str     0x00106ee0     0x495a ./Core/core_src/output_pwm.o
+ .debug_str     0x00106ee0     0x45f3 ./Core/core_src/pid.o
+ .debug_str     0x00106ee0     0x6748 ./Core/core_src/pid_autotune.o
+ .debug_str     0x00106ee0    0x133b3 ./Core/core_src/planner.o
+ .debug_str     0x00106ee0     0x67fb ./Core/core_src/print_ctrl.o
+ .debug_str     0x00106ee0     0x67b6 ./Core/core_src/print_prep.o
+ .debug_str     0x00106ee0     0x63a4 ./Core/core_src/print_state.o
+ .debug_str     0x00106ee0    0x141ec ./Core/core_src/probe.o
+ .debug_str     0x00106ee0     0x6837 ./Core/core_src/quick_stop.o
+ .debug_str     0x00106ee0     0x4622 ./Core/core_src/scheduler.o
+ .debug_str     0x00106ee0     0x62d4 ./Core/core_src/scurve.o
+ .debug_str     0x00106ee0     0xa7f8 ./Core/core_src/sd_print.o
+ .debug_str     0x00106ee0     0x673f ./Core/core_src/settings_boot.o
+ .debug_str     0x00106ee0    0x13557 ./Core/core_src/settings_data.o
+ .debug_str     0x00106ee0     0x6a92 ./Core/core_src/settings_store.o
+ .debug_str     0x00106ee0     0x6771 ./Core/core_src/soft_limits.o
+ .debug_str     0x00106ee0     0x47e2 ./Core/core_src/splash.o
+ .debug_str     0x00106ee0    0x13870 ./Core/core_src/step_gen.o
+ .debug_str     0x00106ee0     0x6692 ./Core/core_src/stepper_out.o
+ .debug_str     0x00106ee0     0x6650 ./Core/core_src/temp_limits.o
+ .debug_str     0x00106ee0     0x6817 ./Core/core_src/temp_protect.o
+ .debug_str     0x00106ee0     0x66a8 ./Core/core_src/temp_report.o
+ .debug_str     0x00106ee0     0x64fe ./Core/core_src/temp_wait.o
+ .debug_str     0x00106ee0     0x4586 ./Core/core_src/text_format.o
+ .debug_str     0x00106ee0     0x7dc1 ./Core/core_src/thermistor.o
+ .debug_str     0x00106ee0     0x46a5 ./Core/core_src/touch.o
+ .debug_str     0x00106ee0     0x9d43 ./Core/core_src/touch_cal_store.o
+ .debug_str     0x00106ee0     0x65e8 ./Core/core_src/touch_input.o
+ .debug_str     0x00106ee0    0x131f3 ./Core/core_src/zcomp.o
+ .debug_str     0x00106ee0    0xd3ad7 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
+ .debug_str     0x00106ee0    0xd3540 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_adc.o
+ .debug_str     0x00106ee0    0xd3853 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
+ .debug_str     0x00106ee0    0xd30ce ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
+ .debug_str     0x00106ee0    0xd383b ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_hcd.o
+ .debug_str     0x00106ee0    0xd3f71 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
+ .debug_str     0x00106ee0    0xd3a31 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd.o
+ .debug_str     0x00106ee0    0xd3321 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd_ex.o
+ .debug_str     0x00106ee0    0xd3387 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
+ .debug_str     0x00106ee0    0xd3811 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
+ .debug_str     0x00106ee0    0xd42dd ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
+ .debug_str     0x00106ee0    0xd3ae9 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
+ .debug_str     0x00106ee0    0xd390c ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
+ .debug_str     0x00106ee0    0xd8626 ./FATFS/App/fatfs.o
+ .debug_str     0x00106ee0    0xd8f59 ./FATFS/Target/usbh_diskio.o
+ .debug_str     0x00106ee0    0xd8522 ./FATFS/Target/user_diskio.o
+ .debug_str     0x00106ee0    0xd7f52 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
+ .debug_str     0x00106ee0    0xd78b2 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
+ .debug_str     0x00106ee0    0xd76dd ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.o
+ .debug_str     0x00106ee0    0xd75b2 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.o
+ .debug_str     0x00106ee0    0xd8d2f ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc.o
+ .debug_str     0x00106ee0    0xd8cb4 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_bot.o
+ .debug_str     0x00106ee0    0xd8b65 ./Middlewares/ST/STM32_USB_Host_Library/Class/MSC/Src/usbh_msc_scsi.o
+ .debug_str     0x00106ee0    0xd82f7 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_core.o
+ .debug_str     0x00106ee0    0xd82a6 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ctlreq.o
+ .debug_str     0x00106ee0    0xd8099 ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_ioreq.o
+ .debug_str     0x00106ee0    0xd802f ./Middlewares/ST/STM32_USB_Host_Library/Core/Src/usbh_pipes.o
+ .debug_str     0x00106ee0    0xd84e7 ./Middlewares/Third_Party/FatFs/src/diskio.o
+ .debug_str     0x00106ee0    0xd97b7 ./Middlewares/Third_Party/FatFs/src/ff.o
+ .debug_str     0x00106ee0    0xd8538 ./Middlewares/Third_Party/FatFs/src/ff_gen_drv.o
+ .debug_str     0x00106ee0    0xd82bc ./Middlewares/Third_Party/FatFs/src/option/ccsbcs.o
+ .debug_str     0x00106ee0    0xd7965 ./USB_DEVICE/App/usb_device.o
+ .debug_str     0x00106ee0    0xd79c4 ./USB_DEVICE/App/usbd_cdc_if.o
+ .debug_str     0x00106ee0    0xd74aa ./USB_DEVICE/App/usbd_desc.o
+ .debug_str     0x00106ee0    0xd87a7 ./USB_DEVICE/Target/usbd_conf.o
+ .debug_str     0x00106ee0    0xd8705 ./USB_HOST/App/usb_host.o
+ .debug_str     0x00106ee0    0xd8f75 ./USB_HOST/Target/usbh_conf.o
+ .debug_str     0x00106ee0    0xd4949 ./board_src/board_adc.o
+ .debug_str     0x00106ee0    0xd44f1 ./board_src/board_buzzer.o
+ .debug_str     0x00106ee0    0xd4b3f ./board_src/board_display.o
+ .debug_str     0x00106ee0    0xd4ad4 ./board_src/board_flash.o
+ .debug_str     0x00106ee0    0xddc0d ./board_src/board_fs.o
+ .debug_str     0x00106ee0    0xd4589 ./board_src/board_gpio.o
+ .debug_str     0x00106ee0    0xd4915 ./board_src/board_i2c.o
+ .debug_str     0x00106ee0    0xd34e0 ./board_src/board_irq.o
+ .debug_str     0x00106ee0     0x360a ./board_src/board_name.o
+ .debug_str     0x00106ee0    0xd4575 ./board_src/board_safe_state.o
+ .debug_str     0x00106ee0    0xd6c09 ./board_src/board_sd.o
+ .debug_str     0x00106ee0    0xdb6ee ./board_src/board_serial.o
+ .debug_str     0x00106ee0    0xd4aa6 ./board_src/board_servo.o
+ .debug_str     0x00106ee0    0xd4961 ./board_src/board_spi.o
+ .debug_str     0x00106ee0    0xd3d69 ./board_src/board_step_timer.o
+ .debug_str     0x00106ee0    0xd566d ./board_src/board_stepper.o
+ .debug_str     0x00106ee0     0x4573 ./board_src/board_thermistor.o
+ .debug_str     0x00106ee0    0xd4a0d ./board_src/board_time.o
+ .debug_str     0x00106ee0    0xd49c4 ./board_src/board_touch.o
+ .debug_str     0x00106ee0    0xd4477 ./board_src/board_watchdog.o
+ .debug_str     0x00106ee0     0x45e9 ./gcode/g0.o
+ .debug_str     0x00106ee0     0x45e9 ./gcode/g1.o
+ .debug_str     0x00106ee0     0x45ee ./gcode/g28.o
+ .debug_str     0x00106ee0    0x1366a ./gcode/g29.o
+ .debug_str     0x00106ee0     0x6310 ./gcode/g30.o
+ .debug_str     0x00106ee0     0x4731 ./gcode/g4.o
+ .debug_str     0x00106ee0     0x6375 ./gcode/g90.o
+ .debug_str     0x00106ee0     0x6375 ./gcode/g91.o
+ .debug_str     0x00106ee0     0x66ba ./gcode/g92.o
+ .debug_str     0x00106ee0     0x66f7 ./gcode/gcode_dispatch.o
+ .debug_str     0x00106ee0     0x55b4 ./gcode/gcode_table.o
+ .debug_str     0x00106ee0     0x6503 ./gcode/m104.o
+ .debug_str     0x00106ee0     0x461b ./gcode/m105.o
+ .debug_str     0x00106ee0     0x4720 ./gcode/m106.o
+ .debug_str     0x00106ee0     0x46dd ./gcode/m107.o
+ .debug_str     0x00106ee0     0x45f3 ./gcode/m108.o
+ .debug_str     0x00106ee0     0x6580 ./gcode/m109.o
+ .debug_str     0x00106ee0     0x46b2 ./gcode/m110.o
+ .debug_str     0x00106ee0     0x46ea ./gcode/m112.o
+ .debug_str     0x00106ee0     0x4681 ./gcode/m114.o
+ .debug_str     0x00106ee0     0x466a ./gcode/m115.o
+ .debug_str     0x00106ee0     0x6345 ./gcode/m117.o
+ .debug_str     0x00106ee0     0x6368 ./gcode/m119.o
+ .debug_str     0x00106ee0     0x64e4 ./gcode/m140.o
+ .debug_str     0x00106ee0     0x4670 ./gcode/m155.o
+ .debug_str     0x00106ee0     0x467f ./gcode/m17.o
+ .debug_str     0x00106ee0     0x4697 ./gcode/m18.o
+ .debug_str     0x00106ee0     0x6561 ./gcode/m190.o
+ .debug_str     0x00106ee0     0x80eb ./gcode/m20.o
+ .debug_str     0x00106ee0    0x1313f ./gcode/m203.o
+ .debug_str     0x00106ee0    0x13162 ./gcode/m204.o
+ .debug_str     0x00106ee0    0x12a6a ./gcode/m205.o
+ .debug_str     0x00106ee0     0x470d ./gcode/m21.o
+ .debug_str     0x00106ee0    0x13150 ./gcode/m211.o
+ .debug_str     0x00106ee0     0x45f9 ./gcode/m22.o
+ .debug_str     0x00106ee0    0x12840 ./gcode/m220.o
+ .debug_str     0x00106ee0    0x1283c ./gcode/m221.o
+ .debug_str     0x00106ee0     0x80eb ./gcode/m23.o
+ .debug_str     0x00106ee0     0x4693 ./gcode/m24.o
+ .debug_str     0x00106ee0     0x466f ./gcode/m25.o
+ .debug_str     0x00106ee0     0x4702 ./gcode/m26.o
+ .debug_str     0x00106ee0     0x80fe ./gcode/m27.o
+ .debug_str     0x00106ee0    0x130d9 ./gcode/m280.o
+ .debug_str     0x00106ee0    0x12a5d ./gcode/m290.o
+ .debug_str     0x00106ee0     0x636a ./gcode/m300.o
+ .debug_str     0x00106ee0    0x1296d ./gcode/m301.o
+ .debug_str     0x00106ee0     0x6514 ./gcode/m302.o
+ .debug_str     0x00106ee0     0x6ac7 ./gcode/m303.o
+ .debug_str     0x00106ee0     0x7feb ./gcode/m31.o
+ .debug_str     0x00106ee0     0x4674 ./gcode/m400.o
+ .debug_str     0x00106ee0     0x63e3 ./gcode/m401.o
+ .debug_str     0x00106ee0     0x63e3 ./gcode/m402.o
+ .debug_str     0x00106ee0     0x4620 ./gcode/m410.o
+ .debug_str     0x00106ee0     0x63df ./gcode/m412.o
+ .debug_str     0x00106ee0    0x1296a ./gcode/m420.o
+ .debug_str     0x00106ee0     0x66b8 ./gcode/m500.o
+ .debug_str     0x00106ee0     0x6605 ./gcode/m501.o
+ .debug_str     0x00106ee0     0x6442 ./gcode/m502.o
+ .debug_str     0x00106ee0     0x6ad8 ./gcode/m503.o
+ .debug_str     0x00106ee0     0x4661 ./gcode/m524.o
+ .debug_str     0x00106ee0    0x128e5 ./gcode/m593.o
+ .debug_str     0x00106ee0     0x45f1 ./gcode/m600.o
+ .debug_str     0x00106ee0     0x45f0 ./gcode/m701.o
+ .debug_str     0x00106ee0     0x45f0 ./gcode/m702.o
+ .debug_str     0x00106ee0     0x46b4 ./gcode/m73.o
+ .debug_str     0x00106ee0     0x6379 ./gcode/m82.o
+ .debug_str     0x00106ee0     0x6379 ./gcode/m83.o
+ .debug_str     0x00106ee0     0x4697 ./gcode/m84.o
+ .debug_str     0x00106ee0    0x130e1 ./gcode/m851.o
+ .debug_str     0x00106ee0    0x12812 ./gcode/m900.o
+ .debug_str     0x00106ee0     0x6529 ./gcode/m92.o
+ .debug_str     0x00106ee0     0x45e1 ./gcode/m999.o
+ .debug_str     0x00106ee0     0x47b7 ./gcode/m9999.o
+ .debug_str     0x00106ee0     0x66df ./ui/ui_about.o
+ .debug_str     0x00106ee0     0x6b66 ./ui/ui_bed.o
+ .debug_str     0x00106ee0     0x69e4 ./ui/ui_display.o
+ .debug_str     0x00106ee0     0x7210 ./ui/ui_extruder.o
+ .debug_str     0x00106ee0     0x6afe ./ui/ui_filchg.o
+ .debug_str     0x00106ee0     0x6c21 ./ui/ui_fsel.o
+ .debug_str     0x00106ee0     0xbe84 ./ui/ui_home.o
+ .debug_str     0x00106ee0     0x6bde ./ui/ui_hrec.o
+ .debug_str     0x00106ee0     0x49df ./ui/ui_icons.o
+ .debug_str     0x00106ee0     0x67eb ./ui/ui_menu.o
+ .debug_str     0x00106ee0     0x6f7f ./ui/ui_move.o
+ .debug_str     0x00106ee0     0x6ac1 ./ui/ui_msg.o
+ .debug_str     0x00106ee0     0x681d ./ui/ui_otg.o
+ .debug_str     0x00106ee0     0x671b ./ui/ui_screen.o
+ .debug_str     0x00106ee0     0x680c ./ui/ui_sd.o
+ .debug_str     0x00106ee0     0x6d26 ./ui/ui_sensors.o
+ .debug_str     0x00106ee0     0xc799 ./ui/ui_tcal.o
+ .debug_str     0x00106ee0     0x64ff ./ui/ui_touch.o
 
 .comment        0x00000000       0x43
  .comment       0x00000000       0x43 ./Core/Src/adc.o

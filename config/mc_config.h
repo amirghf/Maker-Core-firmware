@@ -86,29 +86,46 @@
 #define MC_PROBE_MAX_MM             10.0f   // سقف مسافت پایین‌رفتن در G30
 #define MC_PROBE_APPROACH_MM_S      1.0f    // سرعت پایین‌رفتن تا برخورد
 #define MC_PROBE_RETURN_MM_S        2.0f    // سرعت برگشت به ارتفاع شروع
-// آفست پیش‌فرض پراب نسبت به نازل (M851 عوضش می‌کند؛ آفست واقعی پراب: X = -30mm، Y = +39mm، Z = -1.95mm)
-// موقعیت سنسور BLTouch نسبت به نازل (مثل NOZZLE_TO_PROBE_OFFSET در مارلین):
-//   موقعیت سنسور = موقعیت نازل + آفست (X و Y)
-// جهت محورها روی این دستگاه: X مثبت = چپ، Y مثبت = عقب (دور از کاربر)، Z مثبت = بالا.
-// نمای از بالا، وقتی روبه‌روی دستگاه ایستاده‌ای:
+// ---------------------------------------------------------------------------
+// BLTouch position relative to the nozzle (same idea as NOZZLE_TO_PROBE_OFFSET in Marlin).
+// Default values below; M851 changes them at run time and M500 saves them.
+// Real offset on this machine: X = -30 mm, Y = +39 mm, Z = -1.95 mm.
 //
-//          +-------- BACK  (Y+) --------+
-//          |                            |
-//   L (X+) |      1            2        |  R (X-)
-//   E      |                            |  I
-//   F      |             N              |  G
-//   T      |                            |  H
-//          |      3            4        |  T
-//          |                            |
-//          +-------- FRONT (Y-) --------+
+//   probe position = nozzle position + offset        (X and Y)
 //
-//   N = نازل
-//   1 = آفست (X+ ، Y+): سنسور چپ و عقب نازل
-//   2 = آفست (X- ، Y+): سنسور راست و عقب نازل  <-- وضعیت فعلی این دستگاه ( -30 ، +39 )
-//   3 = آفست (X+ ، Y-): سنسور چپ و جلوی نازل
-//   4 = آفست (X- ، Y-): سنسور راست و جلوی نازل
-// آفست Z منفی یعنی نوک پراب بالاتر از نوک نازل وقتی پراب فعال می‌شود (مقدار فعلی با کاغذ تنظیم شده؛ با M851 Z.. عوض و با M500 ذخیره می‌شود).
-// تعداد نقاط مش (X و Y) در بخش ۳۲ (MC_MESH_POINTS_X و MC_MESH_POINTS_Y) است.
+// Axis directions on THIS machine:  X+ = LEFT,  Y+ = FRONT (toward the user),  Z+ = UP.
+//
+// Top view, as seen when standing in FRONT of the machine:
+//
+//                   BACK  (Y-)
+//          +------------------------------+
+//          |                              |
+//          |     [1]              [2]     |
+//          |                              |
+//   LEFT   |              N               |   RIGHT
+//   (X+)   |                              |   (X-)
+//          |                              |
+//          |     [3]              [4]     |
+//          |                              |
+//          +------------------------------+
+//                   FRONT (Y+)
+//
+//   N = nozzle (reference point).
+//   [1] X offset +, Y offset - : probe is LEFT  and BEHIND   the nozzle
+//   [2] X offset -, Y offset - : probe is RIGHT and BEHIND   the nozzle
+//   [3] X offset +, Y offset + : probe is LEFT  and IN FRONT of the nozzle
+//   [4] X offset -, Y offset + : probe is RIGHT and IN FRONT of the nozzle   <-- this machine (-30, +39)
+//
+// Z offset:
+//   Height of the probe trigger point relative to the nozzle tip.
+//   Negative = the probe tip is BELOW the nozzle tip (normal for a BLTouch).
+//   So when the probe triggers, the nozzle is |Z offset| ABOVE the bed.
+//   Example: Z = -1.95 -> nozzle is 1.95 mm above the bed at trigger time,
+//   and after G28 the firmware sets Z = +1.95.
+//   Set it with the paper method, then M851 Z.. and M500.
+//
+// Mesh point count (X and Y) is in section 32 (MC_MESH_POINTS_X, MC_MESH_POINTS_Y).
+// ---------------------------------------------------------------------------
 #define MC_PROBE_OFFSET_X_MM       -30.0f
 #define MC_PROBE_OFFSET_Y_MM        39.0f
 #define MC_PROBE_OFFSET_Z_MM       -1.95f  // مقدار بعد از تنظیم با کاغذ روی دستگاه واقعی، بعد از تغییر طول نازل
@@ -400,21 +417,27 @@
 #define MC_SCURVE_MIN_STEPS             16U     // گام؛ کمتر از این، همان بلوک دوزنقه‌ای اجرا می‌شود
 
 // ۱۴.۳ تراز بستر (مش)
-// تعداد نقاط مش: MC_MESH_POINTS_X در امتداد X و MC_MESH_POINTS_Y در امتداد Y (هرکدام ۲ تا ۵).
-// تعداد کل نقاط = X × Y (الان 2 × 3 = 6 نقطه) و نقطه‌ها مساوی‌الفاصله روی «ناحیه سنسور» پخش می‌شوند.
-// ناحیه سنسور = اشتراک دو چیز:
-//   (۱) لبه‌های شیشه (MC_MESH_BED_X/Y_MIN/MAX) منهای حاشیه MC_MESH_MARGIN_MM، در مختصات «موقعیت سنسور»،
-//   (۲) حدود نرم‌افزاری حرکت نازل (منهای MC_MESH_NOZZLE_EDGE_MM) با آفست پراب اضافه‌شده.
-// اگر عرض ناحیه در یک محور کمتر از MC_MESH_MIN_SPAN_MM باشد G29 اجرا نمی‌شود.
-// مثال 2 × 3 (o = یک نقطه)، نمای از بالا:
+
+// Mesh point count: MC_MESH_POINTS_X points along X, MC_MESH_POINTS_Y points along Y (each 2..5).
+// Total points = X * Y (now 2 x 3 = 6), evenly spaced over the "probe area".
+// Probe area = the overlap of:
+//   (1) the bed glass edges (MC_MESH_BED_X/Y_MIN/MAX) minus MC_MESH_MARGIN_MM,
+//       in PROBE-position coordinates,
+//   (2) the nozzle soft limits (minus MC_MESH_NOZZLE_EDGE_MM) shifted by the probe offset.
+// G29 refuses to run if the area is narrower than MC_MESH_MIN_SPAN_MM in X or in Y.
 //
-//   Y بیشتر (عقب)     o     o
-//   Y وسط             o     o
-//   Y کمتر (جلو)      o     o
-//                  X کم   X زیاد
-//             (راست)    (چپ)
+// Example 2 x 3 (o = one probe point), top view as seen from the front of the machine:
 //
-// بعد از تغییر تعداد نقاط، G29 را دوباره بزن و با M500 ذخیره کن.
+//                     BACK  (Y low)
+//
+//     LEFT (X high)   o         o   RIGHT (X low)
+//                     o         o
+//                     o         o
+//
+//                     FRONT (Y high)
+//
+// After changing the point count, run G29 again and save with M500.
+
 #define MC_MESH_POINTS_X                2       // تعداد نقاط مش X (۲ تا ۵)
 #define MC_MESH_POINTS_Y                3       // تعداد نقاط مش Y (۲ تا ۵)
 #define MC_MESH_BED_X_MIN_MM            0.0f    // لبه‌های شیشه 200 در 200 در مختصات «موقعیت سنسور» (میلی‌متر؛ اندازه‌گیری تقریبی و محافظه‌کارانه، اگر دقیق‌تر اندازه‌گیری شد عوض شود)
