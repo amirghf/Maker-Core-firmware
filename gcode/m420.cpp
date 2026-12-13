@@ -73,7 +73,6 @@ GcodeStatus mc_gcode_m420(const GcodeCommand& cmd, bool first_call) {
         (void)mc_mesh_fade_set(fade_val);
     }
 
-    mc_reply_ok();
     return GcodeStatus::Done;
 }
 

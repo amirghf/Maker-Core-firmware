@@ -27,7 +27,6 @@ GcodeStatus mc_gcode_m900(const GcodeCommand& cmd, bool first_call) {
             return GcodeStatus::Error;
         }
         (void)mc_la_k_set(k_val);
-        mc_reply_ok();
         return GcodeStatus::Done;
     }
 

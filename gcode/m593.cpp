@@ -90,7 +90,6 @@ GcodeStatus mc_gcode_m593(const GcodeCommand& cmd, bool first_call) {
     if (set_x) { (void)mc_shaper_set(0U, freq_val, zeta_val); }
     if (set_y) { (void)mc_shaper_set(1U, freq_val, zeta_val); }
 
-    mc_reply_ok();
     return GcodeStatus::Done;
 }
 

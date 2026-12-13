@@ -38,7 +38,6 @@ GcodeStatus mc_gcode_m290(const GcodeCommand& cmd, bool first_call) {
 
     if (has_r) {
         mc_zcomp_baby_reset();
-        mc_reply_ok();
         return GcodeStatus::Done;
     }
 
@@ -54,7 +53,6 @@ GcodeStatus mc_gcode_m290(const GcodeCommand& cmd, bool first_call) {
                 mc_reply_error("M290 P1: Commit failed");
                 return GcodeStatus::Error;
             }
-            mc_reply_ok();
             return GcodeStatus::Done;
         }
     }
@@ -94,7 +92,6 @@ GcodeStatus mc_gcode_m290(const GcodeCommand& cmd, bool first_call) {
             (void)mc_gmove_run(g0_cmd, true);
         }
 
-        mc_reply_ok();
         return GcodeStatus::Done;
     }
 
