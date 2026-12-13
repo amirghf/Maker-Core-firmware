@@ -1639,7 +1639,7 @@ void mc_ui_poll() {
         const AboutResult ab_res = mc_ui_about_poll();
         if (ab_res == AboutResult::Back) {
             mc_dbg_323_ui_page = 1U;
-            mc_ui_menu_open_at(6U);
+            mc_ui_menu_open_at(7U);
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
         }
@@ -1672,7 +1672,7 @@ void mc_ui_poll() {
         const DisplayResult dp_res = mc_ui_display_poll();
         if (dp_res == DisplayResult::Back) {
             mc_dbg_323_ui_page = 1U;
-            mc_ui_menu_open_at(7U);
+            mc_ui_menu_open_at(6U);
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
         }

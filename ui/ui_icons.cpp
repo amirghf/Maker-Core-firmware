@@ -390,17 +390,17 @@ void mc_icon_menu_item(uint16_t x, uint16_t y, uint8_t id, uint16_t color, uint1
             mc_icon_usb(x + 4U, y + 4U, color, bg);
             break;
 
-        case 6: // ABOUT: دایره توپر و حرف i داخلش
-            mc_ui_fill_circle(x + 16U, y + 16U, 13U, color);
-            mc_gfx_fill_rect(x + 14U, y + 7U, 4U, 4U, bg);
-            mc_gfx_fill_rect(x + 14U, y + 14U, 4U, 11U, bg);
-            break;
-
-        case 7: // DISPLAY: قاب مانیتور با پایه
+        case 6: // DISPLAY: قاب مانیتور با پایه
             mc_gfx_fill_rect(x + 3U, y + 5U, 26U, 18U, color);
             mc_gfx_fill_rect(x + 6U, y + 8U, 20U, 12U, bg);
             mc_gfx_fill_rect(x + 14U, y + 23U, 4U, 4U, color);
             mc_gfx_fill_rect(x + 9U, y + 27U, 14U, 3U, color);
+            break;
+
+        case 7: // ABOUT: دایره توپر و حرف i داخلش
+            mc_ui_fill_circle(x + 16U, y + 16U, 13U, color);
+            mc_gfx_fill_rect(x + 14U, y + 7U, 4U, 4U, bg);
+            mc_gfx_fill_rect(x + 14U, y + 14U, 4U, 11U, bg);
             break;
 
         case 8: // BACK: مثلث رو به چپ

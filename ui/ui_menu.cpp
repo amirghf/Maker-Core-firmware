@@ -37,8 +37,8 @@ static const MenuItemSpec kMenuItems[9] = {
     { "SENSORS",  mc_rgb565(170, 120, 255) },  // 3: SENSORS
     { "SD CARD",  mc_rgb565(0, 200, 100) },    // 4: SD CARD
     { "USB OTG",  kYellowBusy },               // 5: USB OTG
-    { "ABOUT",    kAccFan },                   // 6: ABOUT
-    { "DISPLAY",  mc_rgb565(255, 90, 160) },   // 7: DISPLAY (بند ۸.۲۱)
+    { "DISPLAY",  mc_rgb565(255, 90, 160) },   // 6: DISPLAY (بند ۸.۲۱)
+    { "ABOUT",    kAccFan },                   // 7: ABOUT (بند ۸.۱۸)
     { "BACK",     kLabelGray }                 // 8: BACK
 };
 
@@ -321,18 +321,18 @@ MenuResult mc_ui_menu_poll() {
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
             return MenuResult::OpenOtg;
-        } else if (g_menu_sel == 6U) { // ABOUT (بند ۸.۱۸)
+        } else if (g_menu_sel == 6U) { // DISPLAY (بند ۸.۲۱)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 6U;
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
-            return MenuResult::OpenAbout;
-        } else if (g_menu_sel == 7U) { // DISPLAY (بند ۸.۲۱)
+            return MenuResult::OpenDisplay;
+        } else if (g_menu_sel == 7U) { // ABOUT (بند ۸.۱۸)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 7U;
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
-            return MenuResult::OpenDisplay;
+            return MenuResult::OpenAbout;
         } else {
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = g_menu_sel;
