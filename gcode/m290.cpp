@@ -78,7 +78,7 @@ GcodeStatus mc_gcode_m290(const GcodeCommand& cmd, bool first_call) {
         }
 
         // اگر دستگاه بیکار است و محورها هوم شده‌اند، یک حرکت Z کند بده تا نازل فوراً جا‌به‌جا شود
-        if (!mc_mq_busy() && !mc_print_is_active() && mc_homing_all_homed() && !mc_is_killed()) {
+        if (!mc_mq_busy() && !mc_print_active() && ((mc_homing_homed_mask() & 7U) == 7U) && !mc_is_killed()) {
             const float cur_x = mc_position_get(0U);
             const float cur_y = mc_position_get(1U);
             const float cur_z = mc_position_get(2U);
@@ -86,10 +86,10 @@ GcodeStatus mc_gcode_m290(const GcodeCommand& cmd, bool first_call) {
             g0_cmd.letter = 'G';
             g0_cmd.number = 0U;
             g0_cmd.sub = -1;
-            g0_cmd.params[0] = { 'X', cur_x, true };
-            g0_cmd.params[1] = { 'Y', cur_y, true };
-            g0_cmd.params[2] = { 'Z', cur_z, true };
-            g0_cmd.params[3] = { 'F', MC_BABY_IDLE_FEED_MM_MIN, true };
+            g0_cmd.params[0] = { 'X', true, cur_x };
+            g0_cmd.params[1] = { 'Y', true, cur_y };
+            g0_cmd.params[2] = { 'Z', true, cur_z };
+            g0_cmd.params[3] = { 'F', true, MC_BABY_IDLE_FEED_MM_MIN };
             g0_cmd.param_count = 4U;
             (void)mc_gmove_run(g0_cmd, true);
         }

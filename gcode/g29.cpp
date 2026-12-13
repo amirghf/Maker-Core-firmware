@@ -48,10 +48,10 @@ GcodeStatus enqueue_g0_move(float x, float y, float z, float feed_mm_min) {
     c.letter = 'G';
     c.number = 0U;
     c.sub = -1;
-    c.params[0] = { 'X', x, true };
-    c.params[1] = { 'Y', y, true };
-    c.params[2] = { 'Z', z, true };
-    c.params[3] = { 'F', feed_mm_min, true };
+    c.params[0] = { 'X', true, x };
+    c.params[1] = { 'Y', true, y };
+    c.params[2] = { 'Z', true, z };
+    c.params[3] = { 'F', true, feed_mm_min };
     c.param_count = 4U;
     return mc_gmove_run(c, true);
 }
@@ -70,7 +70,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             return GcodeStatus::Error;
         }
 
-        if (!mc_homing_all_homed()) {
+        if ((mc_homing_homed_mask() & 7U) != 7U) {
             mc_dbg_593_ml_state  = 3U;
             mc_dbg_594_ml_result = 2U;
             mc_dbg_603_ml_refused++;
@@ -78,7 +78,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             return GcodeStatus::Error;
         }
 
-        if (mc_print_is_active() || mc_mq_busy() || mc_probe_busy()) {
+        if (mc_print_active() || mc_mq_busy() || mc_probe_busy()) {
             mc_dbg_593_ml_state  = 3U;
             mc_dbg_594_ml_result = 6U;
             mc_dbg_603_ml_refused++;

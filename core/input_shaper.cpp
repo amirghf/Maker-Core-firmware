@@ -41,7 +41,6 @@ void update_axis_params(uint8_t axis) {
 
     const float k = expf(-z * 3.14159265f / sqrt_z);
     const float a1 = 1.0f / (1.0f + k);
-    const float a2 = k / (1.0f + k);
 
     g_a1_q16[axis] = static_cast<uint32_t>(lroundf(a1 * 65536.0f));
     g_a2_q16[axis] = 65536U - g_a1_q16[axis];

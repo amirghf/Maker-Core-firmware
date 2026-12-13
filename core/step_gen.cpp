@@ -131,7 +131,7 @@ struct ShaperEntry {
     uint32_t due_us;
 };
 
-ShaperEntry volatile g_is_queue[MC_SHAPER_QUEUE_SIZE];
+ShaperEntry g_is_queue[MC_SHAPER_QUEUE_SIZE];  // فقط در وقفه خوانده و نوشته می‌شود
 uint8_t     volatile g_is_head  = 0U;
 uint8_t     volatile g_is_tail  = 0U;
 uint8_t     volatile g_is_count = 0U;
@@ -419,12 +419,10 @@ void plan_apply(const PlanExec& p) {
     if (g_la_eligible) {
         const float k_la = mc_la_k_get();
         const float r_la = static_cast<float>(p.steps[3]) / static_cast<float>(p.total);
-        const float v_in = sqrtf(static_cast<float>(p.entry_sq));
         const float v_out = sqrtf(static_cast<float>(p.exit_sq));
         float v_pk = sqrtf(static_cast<float>(p.entry_sq + (2U * p.accel * p.n_acc)));
         if (v_pk > static_cast<float>(p.nominal_hz)) { v_pk = static_cast<float>(p.nominal_hz); }
 
-        const float a_in  = k_la * v_in * r_la;
         const float a_pk  = k_la * v_pk * r_la;
         const float a_out = k_la * v_out * r_la;
 
@@ -516,7 +514,9 @@ void stepgen_isr_callback() {
             const bool current_dir = ((g_cur_dirs >> entry.axis) & 1U) != 0U;
             if (current_dir != entry.dir) {
                 mc_stepper_set_dir(axis, entry.dir);
-                mc_delay_us(1U);
+                // تأخیر کوتاه برای زمان setup درایور بین DIR و STEP (حداقل ۱ میکروثانیه، ۱۴.۴)
+                const uint32_t t_dir = mc_micros();
+                while ((mc_micros() - t_dir) < 2U) { }
             }
             mc_stepper_pulse(axis);
             if (current_dir != entry.dir) {
