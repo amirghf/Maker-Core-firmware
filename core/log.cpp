@@ -2,10 +2,11 @@
 #include "log.h"
 #include "ring_buffer.h"
 #include "hal_serial.h"
+#include "../config/mc_config.h"
 
 // متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
 extern "C" {
-volatile int      mc_dbg_log_level     = 2;  // سطح فعلی: 0=Error ۱=Warn ۲=Info ۳=Debug (با دیباگر می‌شود عوض کرد)
+volatile int      mc_dbg_log_level     = MC_LOG_LEVEL_DEFAULT;  // سطح فعلی: 0=Error 1=Warn 2=Info 3=Debug (با دیباگر می‌شود عوض کرد)
 volatile uint32_t mc_dbg_log_count     = 0;  // تعداد خط‌های وارد‌شده به صف
 volatile uint32_t mc_dbg_log_dropped   = 0;  // تعداد خط‌های دورریخته (صف پر بود)
 volatile uint32_t mc_dbg_log_sent      = 0;  // تعداد خط‌های فرستاده‌شده به کامپیوتر

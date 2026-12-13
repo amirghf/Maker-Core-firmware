@@ -78,7 +78,7 @@ void mc_eguard_poll() {
     }
     mc_dbg_201_eg_resyncs = mc_dbg_201_eg_resyncs + 1U;
     publish();
-    mc_log_value(LogLevel::Warn, "endstop hit mask", mc_stepgen_endstop_last_mask());
+    mc_log_value(LogLevel::Debug, "endstop hit mask", mc_stepgen_endstop_last_mask());
 }
 
 }  // namespace mc

@@ -170,8 +170,8 @@ void task_heartbeat() {
     }
 
     mc_dbg_heartbeat_count = mc_dbg_heartbeat_count + 1U;
-    mc_log_value(LogLevel::Info, "uptime_s", mc_millis() / 1000U);
-    mc_log_value(LogLevel::Info, "max_task_us", g_main.max_task_us());
+    mc_log_value(LogLevel::Debug, "uptime_s", mc_millis() / 1000U);
+    mc_log_value(LogLevel::Debug, "max_task_us", g_main.max_task_us());
 }
 
 void task_tft_test() {

@@ -109,7 +109,7 @@ void mc_dispatch_poll() {
             mc_quick_stop();
             mc_reply_line("Error:PRE-PRINT HOMING FAILED");
         }
-        mc_log_value(LogLevel::Error, "gcode command failed", g_cmd.number);
+        mc_log_value(LogLevel::Debug, "gcode command failed", g_cmd.number);
         if (g_cmd.source == 0U) {
             mc_reply_command_failed(g_cmd.letter, g_cmd.number);
         }

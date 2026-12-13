@@ -9,4 +9,4 @@ K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core 
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/motion_cmd.cpp:115:6:void mc::mc_gmove_init()	8	static
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/motion_cmd.cpp:129:6:void mc::mc_gmove_poll()	16	static
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/motion_cmd.cpp:145:6:void mc::mc_gmove_note_mt_refused()	4	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/motion_cmd.cpp:149:13:mc::GcodeStatus mc::mc_gmove_run(const GcodeCommand&, bool)	472	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/motion_cmd.cpp:149:13:mc::GcodeStatus mc::mc_gmove_run(const GcodeCommand&, bool)	440	static

@@ -9,5 +9,5 @@ K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core 
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/zcomp.cpp:103:6:bool mc::mc_zcomp_baby_add(float)	32	static
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/zcomp.cpp:125:6:void mc::mc_zcomp_baby_reset()	4	static
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/zcomp.cpp:134:6:bool mc::mc_zcomp_baby_commit_to_probe()	24	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/zcomp.cpp:155:9:int32_t mc::mc_zcomp_baby_pending_steps()	4	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/zcomp.cpp:159:6:void mc::mc_zcomp_baby_consume_steps(int32_t)	24	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/zcomp.cpp:163:9:int32_t mc::mc_zcomp_baby_pending_steps()	4	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/zcomp.cpp:167:6:void mc::mc_zcomp_baby_consume_steps(int32_t)	24	static
