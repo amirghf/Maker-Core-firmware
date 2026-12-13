@@ -23,8 +23,14 @@ extern volatile uint32_t mc_dbg_597_ml_pts_done;
 extern volatile int32_t  mc_dbg_598_ml_zmin_um;
 extern volatile int32_t  mc_dbg_599_ml_zmax_um;
 extern volatile uint32_t mc_dbg_603_ml_refused;
-volatile uint32_t mc_dbg_618_ml_dry_cnt = 0;
-volatile uint32_t mc_dbg_623_ml_cap_um  = 0;
+volatile uint32_t mc_dbg_618_ml_dry_cnt     = 0;
+volatile uint32_t mc_dbg_623_ml_cap_um      = 0;
+volatile uint32_t mc_dbg_624_ml_move_status = 0;
+volatile int32_t  mc_dbg_625_ml_tgt_x_um    = 0;
+volatile int32_t  mc_dbg_626_ml_tgt_y_um    = 0;
+volatile int32_t  mc_dbg_627_ml_pos_x_um    = 0;
+volatile int32_t  mc_dbg_628_ml_pos_y_um    = 0;
+volatile int32_t  mc_dbg_629_ml_bed_z_um    = 0;
 }
 
 namespace mc {
@@ -47,17 +53,74 @@ float    g_pts_ny[25];
 uint8_t  g_pts_ix[25];
 uint8_t  g_pts_iy[25];
 
-GcodeStatus enqueue_g0_move(float x, float y, float z, float feed_mm_min) {
-    GcodeCommand c = {};
-    c.letter = 'G';
-    c.number = 0U;
-    c.sub = -1;
-    c.params[0] = { 'X', true, x };
-    c.params[1] = { 'Y', true, y };
-    c.params[2] = { 'Z', true, z };
-    c.params[3] = { 'F', true, feed_mm_min };
-    c.param_count = 4U;
-    return mc_gmove_run(c, true);
+struct InternalMove {
+    GcodeCommand cmd;
+    bool first_call;
+    bool active;
+};
+
+InternalMove g_internal_move = {};
+
+void prepare_g0_move(float x, float y, float z, float feed_mm_min) {
+    g_internal_move.cmd = {};
+    g_internal_move.cmd.letter = 'G';
+    g_internal_move.cmd.number = 0U;
+    g_internal_move.cmd.sub = -1;
+    g_internal_move.cmd.params[0] = { 'X', true, x };
+    g_internal_move.cmd.params[1] = { 'Y', true, y };
+    g_internal_move.cmd.params[2] = { 'Z', true, z };
+    g_internal_move.cmd.params[3] = { 'F', true, feed_mm_min };
+    g_internal_move.cmd.param_count = 4U;
+    g_internal_move.first_call = true;
+    g_internal_move.active = true;
+    mc_dbg_624_ml_move_status = 1U;  // 1 = در حال اجرا
+}
+
+GcodeStatus drive_g0_move() {
+    if (!g_internal_move.active) {
+        return GcodeStatus::Done;
+    }
+    GcodeStatus s = mc_gmove_run(g_internal_move.cmd, g_internal_move.first_call);
+    g_internal_move.first_call = false;
+
+    if (s == GcodeStatus::Busy) {
+        return GcodeStatus::Busy;
+    }
+
+    if (s == GcodeStatus::Error) {
+        g_internal_move.active = false;
+        mc_dbg_624_ml_move_status = 2U;  // 2 = خطا
+        return GcodeStatus::Error;
+    }
+
+    // s == GcodeStatus::Done: منتظر تمام شدن کامل حرکت فیزیکی در صف می‌مانیم
+    if (mc_mq_busy()) {
+        return GcodeStatus::Busy;
+    }
+
+    g_internal_move.active = false;
+    mc_dbg_624_ml_move_status = 0U;  // 0 = تمام شده / بیکار
+    return GcodeStatus::Done;
+}
+
+GcodeStatus fail_g29(uint32_t res_code, const char* msg) {
+    mc_dbg_593_ml_state = 3U;  // 3 = خطا
+    mc_dbg_594_ml_result = res_code;
+    mc_dbg_603_ml_refused++;
+    mc_probe_cap_set_mm(0.0f);
+    mc_mesh_grid_clear();
+    g_state = G29State::Idle;
+    g_internal_move.active = false;
+    mc_dbg_624_ml_move_status = 0U;
+    mc_reply_error(msg);
+    return GcodeStatus::Error;
+}
+
+GcodeStatus fail_g29_point(uint32_t res_code, const char* prefix, uint8_t pt_1based) {
+    char buf[64];
+    uint16_t n = mc_fmt_text(buf, sizeof(buf), 0U, prefix);
+    n = mc_fmt_uint(buf, sizeof(buf), n, pt_1based);
+    return fail_g29(res_code, buf);
 }
 
 }  // namespace
@@ -81,11 +144,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             }
 
             if (!d_valid) {
-                mc_dbg_593_ml_state  = 3U;
-                mc_dbg_594_ml_result = 7U;
-                mc_dbg_603_ml_refused++;
-                mc_reply_error("G29: Invalid D parameter");
-                return GcodeStatus::Error;
+                return fail_g29(7U, "G29: Invalid D parameter");
             }
 
             if (is_dry_run) {
@@ -93,11 +152,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
 
                 float px_min = 0.0f, px_max = 0.0f, py_min = 0.0f, py_max = 0.0f;
                 if (!mc_mesh_area_get(px_min, px_max, py_min, py_max)) {
-                    mc_dbg_593_ml_state  = 3U;
-                    mc_dbg_594_ml_result = 4U;
-                    mc_dbg_603_ml_refused++;
-                    mc_reply_error("G29: Mesh area invalid");
-                    return GcodeStatus::Error;
+                    return fail_g29(4U, "G29: Mesh area invalid");
                 }
 
                 const uint8_t nx = mc_mesh_nx_get();
@@ -161,35 +216,20 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
 
         // ۲. بررسی شرط‌های اولیه G29 عادی
         if (mc_is_killed()) {
-            mc_dbg_593_ml_state  = 3U;
-            mc_dbg_594_ml_result = 3U;
-            mc_dbg_603_ml_refused++;
-            return GcodeStatus::Error;
+            return fail_g29(3U, "G29: Machine killed");
         }
 
         if ((mc_homing_homed_mask() & 7U) != 7U) {
-            mc_dbg_593_ml_state  = 3U;
-            mc_dbg_594_ml_result = 2U;
-            mc_dbg_603_ml_refused++;
-            mc_reply_error("G29: Axes not homed");
-            return GcodeStatus::Error;
+            return fail_g29(2U, "G29: Axes not homed");
         }
 
         if (mc_print_active() || mc_mq_busy() || mc_probe_busy()) {
-            mc_dbg_593_ml_state  = 3U;
-            mc_dbg_594_ml_result = 6U;
-            mc_dbg_603_ml_refused++;
-            mc_reply_error("G29: Machine busy");
-            return GcodeStatus::Error;
+            return fail_g29(6U, "G29: Machine busy");
         }
 
         float px_min = 0.0f, px_max = 0.0f, py_min = 0.0f, py_max = 0.0f;
         if (!mc_mesh_area_get(px_min, px_max, py_min, py_max)) {
-            mc_dbg_593_ml_state  = 3U;
-            mc_dbg_594_ml_result = 4U;
-            mc_dbg_603_ml_refused++;
-            mc_reply_error("G29: Mesh area invalid");
-            return GcodeStatus::Error;
+            return fail_g29(4U, "G29: Mesh area invalid");
         }
 
         const uint8_t nx = mc_mesh_nx_get();
@@ -225,12 +265,8 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
                                          (ny_pos <= (soft_max_y - MC_MESH_NOZZLE_EDGE_MM));
 
                 if (!sensor_ok || !nozzle_x_ok || !nozzle_y_ok) {
-                    mc_dbg_593_ml_state  = 3U;
-                    mc_dbg_594_ml_result = 4U;
-                    mc_dbg_603_ml_refused++;
                     mc_probe_note_unsafe_refused(px, py);
-                    mc_reply_error("G29: Unsafe probe point");
-                    return GcodeStatus::Error;
+                    return fail_g29(4U, "G29: Unsafe probe point");
                 }
 
                 g_pts_nx[count] = nx_pos;
@@ -250,6 +286,9 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
         mc_dbg_595_ml_idx      = 0U;
         mc_dbg_597_ml_pts_done = 0U;
 
+        g_internal_move.active = false;
+        mc_dbg_624_ml_move_status = 0U;
+
         g_g30_cmd = {};
         g_g30_cmd.letter = 'G';
         g_g30_cmd.number = 30U;
@@ -259,30 +298,61 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
     }
 
     if (g_state == G29State::MoveClearance) {
-        if (mc_mq_busy()) { return GcodeStatus::Busy; }
-
-        const float cur_z = mc_position_get(2U);
-        if (cur_z < MC_MESH_Z_CLEARANCE_MM) {
-            (void)enqueue_g0_move(mc_position_get(0U), mc_position_get(1U), MC_MESH_Z_CLEARANCE_MM, 3000.0f);
+        if (!g_internal_move.active) {
+            const float cur_z = mc_position_get(2U);
+            if (cur_z < MC_MESH_Z_CLEARANCE_MM) {
+                prepare_g0_move(mc_position_get(0U), mc_position_get(1U), MC_MESH_Z_CLEARANCE_MM, 3000.0f);
+            } else {
+                g_state = G29State::MoveXY;
+                return GcodeStatus::Busy;
+            }
         }
+
+        GcodeStatus s = drive_g0_move();
+        if (s == GcodeStatus::Busy) { return GcodeStatus::Busy; }
+        if (s == GcodeStatus::Error) {
+            return fail_g29_point(9U, "G29: clearance move failed at point ", g_point_idx + 1U);
+        }
+
         g_state = G29State::MoveXY;
         return GcodeStatus::Busy;
     }
 
     if (g_state == G29State::MoveXY) {
-        if (mc_mq_busy()) { return GcodeStatus::Busy; }
-
         if (g_point_idx >= g_total_points) {
             g_state = G29State::Finish;
             return GcodeStatus::Busy;
         }
 
-        mc_dbg_595_ml_idx = g_point_idx;
-        const float target_x = g_pts_nx[g_point_idx];
-        const float target_y = g_pts_ny[g_point_idx];
-        const float cur_z = mc_position_get(2U);
+        if (!g_internal_move.active) {
+            mc_dbg_595_ml_idx = g_point_idx;
+            const float target_x = g_pts_nx[g_point_idx];
+            const float target_y = g_pts_ny[g_point_idx];
+            const float cur_z = mc_position_get(2U);
+            prepare_g0_move(target_x, target_y, cur_z, 3000.0f);
+        }
 
-        (void)enqueue_g0_move(target_x, target_y, cur_z, 3000.0f);
+        GcodeStatus s = drive_g0_move();
+        if (s == GcodeStatus::Busy) { return GcodeStatus::Busy; }
+        if (s == GcodeStatus::Error) {
+            return fail_g29_point(9U, "G29: move failed at point ", g_point_idx + 1U);
+        }
+
+        // حرکت فیزیکی تمام شد؛ بررسی تحمل موقعیت قبل از G30
+        const float tgt_x = g_pts_nx[g_point_idx];
+        const float tgt_y = g_pts_ny[g_point_idx];
+        const float pos_x = mc_position_get(0U);
+        const float pos_y = mc_position_get(1U);
+
+        mc_dbg_625_ml_tgt_x_um = static_cast<int32_t>(lroundf(tgt_x * 1000.0f));
+        mc_dbg_626_ml_tgt_y_um = static_cast<int32_t>(lroundf(tgt_y * 1000.0f));
+        mc_dbg_627_ml_pos_x_um = static_cast<int32_t>(lroundf(pos_x * 1000.0f));
+        mc_dbg_628_ml_pos_y_um = static_cast<int32_t>(lroundf(pos_y * 1000.0f));
+
+        if ((std::abs(pos_x - tgt_x) >= 0.05f) || (std::abs(pos_y - tgt_y) >= 0.05f)) {
+            return fail_g29_point(9U, "G29: position mismatch at point ", g_point_idx + 1U);
+        }
+
         g_state = G29State::ProbePoint;
         return GcodeStatus::Busy;
     }
@@ -295,15 +365,8 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             const float cur_z = mc_position_get(2U);
             const float cap = cur_z - MC_MESH_PROBE_MIN_Z_MM;
             if (cap < 0.5f) {
-                mc_probe_cap_set_mm(0.0f);
-                mc_dbg_593_ml_state  = 3U;
-                mc_dbg_594_ml_result = 8U;
-                mc_dbg_603_ml_refused++;
-                mc_mesh_grid_clear();
-                g_state = G29State::Idle;
                 probe_first = true;
-                mc_reply_error("G29: Z too low to probe");
-                return GcodeStatus::Error;
+                return fail_g29(8U, "G29: Z too low to probe");
             }
             mc_probe_cap_set_mm(cap);
             mc_dbg_623_ml_cap_um = static_cast<uint32_t>(lroundf(cap * 1000.0f));
@@ -319,23 +382,18 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
         mc_probe_cap_set_mm(0.0f);
 
         if (status == GcodeStatus::Error) {
-            mc_dbg_593_ml_state  = 3U;
-            mc_dbg_594_ml_result = 5U;
-            mc_dbg_603_ml_refused++;
-            mc_mesh_grid_clear();
-            g_state = G29State::Idle;
-
-            char buf[64];
-            uint16_t n = mc_fmt_text(buf, sizeof(buf), 0U, "G29: probe failed at point ");
-            n = mc_fmt_uint(buf, sizeof(buf), n, g_point_idx + 1U);
-            mc_reply_error(buf);
-            return GcodeStatus::Error;
+            return fail_g29_point(5U, "G29: probe failed at point ", g_point_idx + 1U);
         }
 
-        const float z_meas = mc_position_get(2U);
-        const float z_ref  = -mc_probe_offset_get(2U);  // مثبت (مثلاً 1.95)
-        const float corr_mm = z_meas - z_ref;
-        const int32_t corr_um = lroundf(corr_mm * 1000.0f);
+        float z_bed_mm = 0.0f;
+        if (!mc_probe_last_bed_z_get(z_bed_mm)) {
+            return fail_g29_point(5U, "G29: probe failed at point ", g_point_idx + 1U);
+        }
+
+        // ثبت ارتفاع بستر در مش: z_bed_mm مثبت یعنی بستر بالاتر است و نازل باید بالا رود.
+        // جهت zcomp مثبت با z_bed_mm مثبت هم‌جهت است (zcomp افزودن مقدار مثبت را به Z موتور اضافه می‌کند تا نازل بالا برود).
+        const int32_t corr_um = static_cast<int32_t>(lroundf(z_bed_mm * 1000.0f));
+        mc_dbg_629_ml_bed_z_um = corr_um;
 
         const uint8_t ix = g_pts_ix[g_point_idx];
         const uint8_t iy = g_pts_iy[g_point_idx];
@@ -349,11 +407,16 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
     }
 
     if (g_state == G29State::Finish) {
-        if (mc_mq_busy()) { return GcodeStatus::Busy; }
+        if (!g_internal_move.active) {
+            mc_probe_cap_set_mm(0.0f);
+            prepare_g0_move(mc_position_get(0U), mc_position_get(1U), MC_MESH_Z_CLEARANCE_MM, 3000.0f);
+        }
 
-        mc_probe_cap_set_mm(0.0f);
-
-        (void)enqueue_g0_move(mc_position_get(0U), mc_position_get(1U), MC_MESH_Z_CLEARANCE_MM, 3000.0f);
+        GcodeStatus s = drive_g0_move();
+        if (s == GcodeStatus::Busy) { return GcodeStatus::Busy; }
+        if (s == GcodeStatus::Error) {
+            return fail_g29(9U, "G29: finish move failed");
+        }
 
         mc_mesh_grid_commit_valid();
         mc_mesh_enabled_set(true);

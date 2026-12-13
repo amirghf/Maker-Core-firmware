@@ -98,6 +98,8 @@ struct Ctx {
 Ctx   g                       = {};
 float g_offset[3]             = { MC_PROBE_OFFSET_X_MM, MC_PROBE_OFFSET_Y_MM, MC_PROBE_OFFSET_Z_MM };
 float g_probe_cap_override_mm = 0.0f;
+float g_last_bed_z_mm         = 0.0f;
+bool  g_last_bed_z_valid      = false;
 
 uint32_t clamp_u32(long v, uint32_t lo, uint32_t hi) {
     if (v < static_cast<long>(lo)) { return lo; }
@@ -157,6 +159,7 @@ void start_move_z(Stage s, bool forward, uint32_t steps, float feed_mm_s) {
 }
 
 GcodeStatus fail_g30(uint32_t code, const char* text, bool try_stow = true) {
+    g_last_bed_z_valid = false;
     if ((g.stage == Stage::Approach) || (g.stage == Stage::Return)) {
         mc_mq_clear();
         mc_eguard_resync();
@@ -178,6 +181,7 @@ GcodeStatus finish_g30() {
     g.stage = Stage::Idle;
     mc_dbg_237_pr_stage = 0U;
     if (g.err != 0U) {
+        g_last_bed_z_valid = false;
         mc_dbg_236_pr_state  = kStateError;
         mc_dbg_238_pr_result = g.err;
         refresh_debug();
@@ -187,6 +191,9 @@ GcodeStatus finish_g30() {
     }
 
     const float z_bed = g.trigger_z + g_offset[2];
+    g_last_bed_z_mm = z_bed;
+    g_last_bed_z_valid = true;
+
     char buf[128];
     uint16_t n = 0U;
     const uint16_t cap = static_cast<uint16_t>(sizeof(buf));
@@ -211,8 +218,17 @@ void mc_probe_cap_set_mm(float mm) {
     g_probe_cap_override_mm = (mm > 0.0f) ? mm : 0.0f;
 }
 
+bool mc_probe_last_bed_z_get(float& z_bed_mm) {
+    if (!g_last_bed_z_valid) {
+        return false;
+    }
+    z_bed_mm = g_last_bed_z_mm;
+    return true;
+}
+
 void mc_probe_init() {
     g = Ctx{};
+    g_last_bed_z_valid = false;
     g.stage = Stage::Idle;
     g_probe_cap_override_mm = 0.0f;
     g_offset[0] = MC_PROBE_OFFSET_X_MM;
@@ -247,6 +263,7 @@ GcodeStatus mc_probe_run(const GcodeCommand& cmd, bool first_call) {
     if (first_call) {
         mc_zcomp_release();
         g = Ctx{};
+        g_last_bed_z_valid = false;
         g.stage = Stage::WaitIdle;
         mc_dbg_236_pr_state        = kStateBusy;
         mc_dbg_237_pr_stage        = 1U;

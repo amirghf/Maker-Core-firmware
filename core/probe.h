@@ -33,6 +33,9 @@ void mc_probe_poll();
 // تنظیم سقف پایین‌رفتن Z برای G30 (میلی‌متر، 0 = بدون سقف اضافه)
 void mc_probe_cap_set_mm(float mm);
 
+// دریافت z_bed آخرین G30 موفق (میلی‌متر). true فقط اگر آخرین G30 موفق بوده باشد.
+bool mc_probe_last_bed_z_get(float& z_bed_mm);
+
 // اجرای G30. تا پایان کار Busy برمی‌گرداند و منتظر نمی‌ماند.
 GcodeStatus mc_probe_run(const GcodeCommand& cmd, bool first_call);
 // آیا G30 در حال اجراست؟
