@@ -57,7 +57,7 @@ float mc_zcomp_target(float x_nozzle, float y_nozzle, float z_logical) {
         }
     }
 
-    float total_comp = mesh_corr + g_baby_total;
+    float total_comp = mesh_corr + g_baby_applied;  // جبران هدف فقط بیبی‌استپ اعمال‌شده را می‌گیرد.
 
     // ۱) سقف ایمنی بیشینه قدر مطلق جبران کل
     if (total_comp > MC_ZCOMP_MAX_MM) {
@@ -135,6 +135,11 @@ bool mc_zcomp_baby_commit_to_probe() {
     if (std::abs(g_baby_total) < 1.0e-5f) {
         return true;
     }
+    if (g_bs_pending_steps != 0) {
+        // هنوز گام‌های بیبی‌استپ اجرا نشده؛ اول باید با یک حرکت اعمال شوند
+        mc_dbg_616_bs_refused++;
+        return false;
+    }
     const float old_offset_z = mc_probe_offset_get(2U);
     const float new_offset_z = old_offset_z + g_baby_total;
     if (!mc_probe_offset_valid(2U, new_offset_z)) {
@@ -146,6 +151,9 @@ bool mc_zcomp_baby_commit_to_probe() {
     // به‌روزرسانی Z منطقی تا موقعیت فیزیکی پرش نکند
     const float current_z_log = mc_position_get(2U);
     mc_position_set(2U, current_z_log + g_baby_total);
+
+    g_comp_applied -= g_baby_applied;
+    mc_dbg_600_ml_corr_um = lroundf(g_comp_applied * 1000.0f);
 
     mc_zcomp_baby_reset();
     mc_dbg_617_bs_commit_cnt++;

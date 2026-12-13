@@ -229,6 +229,18 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         uint32_t max_delta = 0U;
         bool any_steps = false;
 
+        // اعمال بیبی‌استپ در انتظار (بند ۱۴.۵): اول مقدار اعمال‌شده به‌روز می‌شود تا جبران هدف آن را بگیرد
+        int32_t bs_steps = 0;
+        const int32_t bs_pending = mc_zcomp_baby_pending_steps();
+        if (bs_pending != 0) {
+            int32_t bs_apply = bs_pending;
+            const int32_t max_bs = static_cast<int32_t>(MC_BABY_MAX_STEPS_PER_MOVE);
+            if (bs_apply > max_bs)  { bs_apply = max_bs; }
+            if (bs_apply < -max_bs) { bs_apply = -max_bs; }
+            mc_zcomp_baby_consume_steps(bs_apply);
+            bs_steps = bs_apply;
+        }
+
         const float comp_start  = mc_zcomp_applied();
         const float comp_target = mc_zcomp_target(target_pos[0], target_pos[1], target_pos[2]);
         g_move.comp_target = comp_target;
@@ -249,19 +261,6 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
                 record_refuse(7U);
                 return GcodeStatus::Error;
             }
-        }
-
-        // اعمال بیبی‌استپ در انتظار (بند ۱۴.۵)
-        int32_t bs_steps = 0;
-        const int32_t bs_pending = mc_zcomp_baby_pending_steps();
-        if (bs_pending != 0) {
-            int32_t bs_apply = bs_pending;
-            const int32_t max_bs = static_cast<int32_t>(MC_BABY_MAX_STEPS_PER_MOVE);
-            if (bs_apply > max_bs)  { bs_apply = max_bs; }
-            if (bs_apply < -max_bs) { bs_apply = -max_bs; }
-            delta[2] += bs_apply;
-            mc_zcomp_baby_consume_steps(bs_apply);
-            bs_steps = bs_apply;
         }
 
         // بند ۱۱.۳: اعمال ضریب جریان M221 روی تغییر گام‌های E
@@ -499,9 +498,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
             seg_comp = last ? g_move.comp_target : mc_zcomp_target(seg_pos[0], seg_pos[1], seg_pos[2]);
 
-            const int32_t bs_cum = static_cast<int32_t>(
-                (static_cast<int64_t>(g_move.bs_steps) * static_cast<int64_t>(k + 1U)) / static_cast<int64_t>(n));
-            seg_z_abs   = static_cast<int32_t>(lroundf((seg_pos[2] + seg_comp) * g_move.spmm[2])) + bs_cum;
+            seg_z_abs   = static_cast<int32_t>(lroundf((seg_pos[2] + seg_comp) * g_move.spmm[2]));
             seg_z_delta = seg_z_abs - g_move.z_prev_abs;
 
             b.steps[2] = static_cast<uint32_t>(labs(seg_z_delta));
