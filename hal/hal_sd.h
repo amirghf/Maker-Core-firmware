@@ -1,11 +1,11 @@
 #pragma once
-// رابط درایور کارت SD روی SPI3 مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// رابط درایور کارت SD مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// خواندن پین PD12 با دیبانس. true = کارت جا زده شده است.
+// خواندن پین سنسور کارت SD با دیبانس. true = کارت جا زده شده است.
 bool mc_sd_hw_card_present();
 
 // راه‌اندازی اولیه درایور سخت‌افزاری SD.

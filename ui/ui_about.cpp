@@ -8,6 +8,7 @@
 #include "../core/text_format.h"
 #include "../core/encoder.h"
 #include "../hal/hal_display.h"
+#include "../hal/hal_board.h"
 #include "../config/mc_version.h"
 
 extern "C" {
@@ -104,12 +105,12 @@ static void draw_info_card() {
         "BOARD"
     };
 
-    static const char* const kValues[5] = {
+    const char* const kValues[5] = {
         MC_FIRMWARE_NAME,
         MC_VERSION_STRING,
         "AMIR GHARZI",
         "1405",
-        "MW-X1"
+        mc_board_name()
     };
 
     for (uint8_t i = 0U; i < 5U; ++i) {

@@ -1,6 +1,8 @@
 // حلقه اصلی هسته MakerCore: زمان‌بند و دو وظیفه نمونه برای تست روی برد.
 // هیچ هدر ST اینجا include نمی‌شود.
 #include "core_main.h"
+#include "../hal/hal_board.h"
+#include "text_format.h"
 #include "scheduler.h"
 #include "hal_watchdog.h"
 #include "error.h"
@@ -115,6 +117,8 @@ volatile uint32_t mc_dbg_cq_full_waits      = 0;  // تعداد خط‌هایی 
 extern volatile uint32_t mc_dbg_485_estop_cnt;
 extern volatile uint32_t mc_dbg_486_qstop_cnt;
 extern volatile uint32_t mc_dbg_487_qstop_busy_cnt;
+
+volatile uint32_t mc_dbg_631_cfg_board_id = MC_BOARD_SELECTED;  // خواندنی: شناسه برد انتخاب‌شده در کانفیگ (1 = MW-X1)
 }
 
 namespace mc {
@@ -131,6 +135,7 @@ void task_1s() {
     mc_dbg_26_sched_max_task_us = g_main.max_task_us();
     mc_dbg_184_sched_count = g_main.count();
     mc_dbg_uptime_s = mc_millis() / 1000U;
+    mc_dbg_631_cfg_board_id = MC_BOARD_SELECTED;
 }
 
 void task_watchdog_feed() {
@@ -246,7 +251,11 @@ void task_gfx_test() {
     mc_gfx_pixel(422U, 50U, kColorBlue);
 
     // متن در چهار اندازه
-    mc_gfx_text(12U, 12U,  "MakerCore | MW-X1", kColorWhite, kColorBlack, 2U);
+    static char title_buf[40];
+    uint16_t title_n = 0U;
+    title_n = mc_fmt_text(title_buf, static_cast<uint16_t>(sizeof(title_buf)), title_n, "MakerCore | ");
+    title_n = mc_fmt_text(title_buf, static_cast<uint16_t>(sizeof(title_buf)), title_n, mc_board_name());
+    mc_gfx_text(12U, 12U, title_buf, kColorWhite, kColorBlack, 2U);
     mc_gfx_text(12U, 40U,  "Scale 1: Hello 0123456789", kColorGreen, kColorBlack, 1U);
     mc_gfx_text(12U, 56U,  "Scale 2: Hello 0123", kColorGreen, kColorBlack, 2U);
     mc_gfx_text(12U, 80U,  "Scale 3: Abc 123", kColorBlue, kColorWhite, 3U);
@@ -493,7 +502,7 @@ extern "C" void mc_core_init_c(void) {
     mc::mc_touchin_init();   // بند ۸.۱۵: سرویس ورودی لمس
     mc::mc_tcal_store_init();   // بند ۸.۱۵: ذخیره‌سازی کالیبراسیون لمس
     mc::mc_dispset_init();   // بند ۸.۲۱: تنظیمات نمایشگر
-    mc::mc_sd_hw_init();     // بند ۱۲.۱: راه‌اندازی کارت SD روی SPI3
+    mc::mc_sd_hw_init();     // بند ۱۲.۱: راه‌اندازی کارت SD
     mc::mc_la_init();        // بند ۱۴.۱
     mc::mc_scurve_init();    // بند ۱۴.۲
     mc::mc_zcomp_init();     // بند ۱۴.۳ و ۱۴.۵
@@ -550,7 +559,7 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::mc_hrec_poll, 50U);      // بند ۱۳.۴: بازیابی خطای گرمایش
     mc::g_main.add(mc::mc_filrun_poll, 100U);   // بند ۹.۴: واکنش به اتمام فیلامنت
     mc::g_main.add(mc::mc_print_poll, 100U);    // بند ۹.۴: وضعیت چاپ
-    mc::g_main.add(mc::mc_sd_hw_poll, MC_SD_POLL_MS); // بند ۱۲.۱: درایور SD روی SPI3
+    mc::g_main.add(mc::mc_sd_hw_poll, MC_SD_POLL_MS); // بند ۱۲.۱: درایور SD
     mc::g_main.add(mc::mc_fs_poll, 50U);        // بند ۱۲.۲: لایه FatFs و سیستم فایل
     mc::g_main.add(mc::mc_sdprint_poll, MC_SDPRINT_POLL_MS); // بند ۱۲.۳: چاپ از فایل SD
     mc::g_main.add(mc::mc_endstop_print_poll, mc::kEndstopPrintPollMs); // بند ۱۰.۸: بررسی اندستاپ حین چاپ

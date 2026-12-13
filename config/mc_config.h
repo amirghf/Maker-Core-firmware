@@ -2,14 +2,19 @@
 // تنظیمات دستگاه MakerCore (مثل Configuration.h در مارلین).
 // همه مقدارهای قابل تنظیم دستگاه اینجا هستند. بعد از هر تغییر باید دوباره بیلد کرد.
 // این فایل فقط عدد و انتخاب دارد و هیچ include ای ندارد.
-// (انتخاب برد در بند ۱۱.۲ به همین فایل اضافه می‌شود.)
 // نسخه و نام فرمویر در mc_version.h است.
 
-// ===================== ۱. مکانیک (بند ۵.۸) =====================
-// گام بر میلی‌متر هر محور. بند 11.1: با تست روی دستگاه و جدول دقیق کالیبره شد.
-// X برابر 42.11، Y برابر 386.53، Z برابر 421.05 (تأیید نهایی با چاپ مکعب).
-// E برابر 100 است و هنوز کالیبره نشده (کالیبراسیون E بعداً انجام می‌شود).
-// با دستور M92 می‌شود موقتی عوض کرد (تا ریست)، و با M500 در EEPROM ذخیره می‌شود.
+// ===================== انتخاب برد و پروفایل (بند ۱۵.۱ و ۱۵.۲) =====================
+// شناسه بردهای پشتیبانی‌شده (برد جدید یک شناسه تازه با عدد بعدی می‌گیرد).
+#define MC_BOARD_ID_MW_X1     1
+// برد انتخاب‌شده برای این بیلد. باید با پروژه CubeIDE که بیلد می‌شود یکی باشد
+// (هر برد پروژه CubeIDE خودش را در boards/<نام برد>/cubemx دارد).
+#define MC_BOARD_SELECTED     MC_BOARD_ID_MW_X1
+
+// هر برد باید همه ماکروهای این بلوک پروفایل را تعریف کند.
+#if (MC_BOARD_SELECTED == MC_BOARD_ID_MW_X1)
+
+// --- مکانیک (بند ۵.۸) ---
 #define MC_STEPS_PER_MM_X   40.80f
 #define MC_STEPS_PER_MM_Y   393.01f
 #define MC_STEPS_PER_MM_Z   399.48f
@@ -20,72 +25,19 @@
 #define MC_Z_DIR_INVERT   0   // وارونه‌سازی جهت موتور Z (0 = عادی، 1 = برعکس)
 #define MC_E_DIR_INVERT   1   // وارونه‌سازی جهت موتور اکسترودر E (0 = عادی، 1 = برعکس). بند 11.3: جهت قبلی برعکس بود
 
-// ===================== ۲. حدود نرم‌افزاری (بند ۵.۱۰) =====================
-// اندازه مسیر قابل استفاده بعد از هومینگ (میلی‌متر).
-#define MC_SOFT_MIN_MM      0.0f
+// --- حدود نرم‌افزاری (بند ۵.۱۰) ---
 #define MC_SOFT_MAX_X_MM    240.0f
 #define MC_SOFT_MAX_Y_MM    200.0f
 #define MC_SOFT_MAX_Z_MM    200.0f
 
-// ===================== ۳. سرعت و شتاب (بند ۵.۸ و ۵.۱۱) =====================
-// حداکثر سرعت هر محور (میلی‌متر بر ثانیه). Y عمداً 5 است (برابر حدود 2000 گام بر ثانیه)؛
-// بعد از تست مکانیک می‌شود زیادش کرد.
-#define MC_MAX_FEED_X_MM_S      20.0f
-#define MC_MAX_FEED_Y_MM_S      5.0f
-#define MC_MAX_FEED_Z_MM_S      4.0f
-#define MC_MAX_FEED_E_MM_S      10.0f
-// شتاب (میلی‌متر بر ثانیه مجذور)
-#define MC_ACCEL_PRINT_MM_S2    100.0f
-#define MC_ACCEL_RETRACT_MM_S2  100.0f
-#define MC_ACCEL_TRAVEL_MM_S2   100.0f
-// حداقل سرعت (M205 S) و فید پیش‌فرض G1 (میلی‌متر بر دقیقه)
-#define MC_MIN_FEED_MM_S        1.0f
-#define MC_DEFAULT_FEED_MM_MIN  1500.0f
-// انحراف گوشه برنامه‌ریز (میکرومتر)
-#define MC_JUNCTION_DEVIATION_UM 50U
-#define MC_MOTION_ARM_AT_BOOT          1     // مقدار اولیه mc_dbg_80_mv_arm بعد از بوت: 1 = حرکت مجاز (دکمه‌های نمایشگر و G-code کار می‌کنند)، 0 = حرکت تا نوشتن 1 در Live Expressions ممنوع
-
-// ===================== ۴. هومینگ (بند ۶.۳ و ۶.۷) =====================
-// سقف مسافت جست‌وجوی سوئیچ در مرحله سریع (میلی‌متر)
+// --- هومینگ (بند ۶.۳ و ۶.۷) ---
 #define MC_HOME_MAX_X_MM        260.0f
 #define MC_HOME_MAX_Y_MM        210.0f
 #define MC_HOME_MAX_Z_MM        210.0f
-// سرعت مرحله سریع (میلی‌متر بر ثانیه). سقف عملی هر محور 2000 گام بر ثانیه است.
-#define MC_HOME_FAST_X_MM_S     10.0f
-#define MC_HOME_FAST_Y_MM_S     4.0f
-#define MC_HOME_FAST_Z_MM_S     2.0f
-// سرعت مرحله آهسته و عقب‌نشینی (میلی‌متر بر ثانیه)
-#define MC_HOME_SLOW_X_MM_S     2.0f
-#define MC_HOME_SLOW_Y_MM_S     1.0f
-#define MC_HOME_SLOW_Z_MM_S     0.5f
-// فاصله عقب‌نشینی بین مرحله سریع و آهسته (میلی‌متر)
-#define MC_HOME_BACKOFF_X_MM    5.0f
-#define MC_HOME_BACKOFF_Y_MM    5.0f
-#define MC_HOME_BACKOFF_Z_MM    3.0f
-// نقطه امن X و Y که قبل از هومینگ Z نازل به آن می‌رود (میلی‌متر). X برابر 100 یعنی وسط صفحه داغ 200 میلی‌متری روی مسیر 240 میلی‌متری X.
 #define MC_SAFE_HOME_X_MM       100.0f
 #define MC_SAFE_HOME_Y_MM       100.0f
-// بالا بردن Z در شروع G28 قبل از حرکت دیگر محورها (میلی‌متر و سرعت به میلی‌متر بر ثانیه) (بند ۶.۳ و ۶.۷)
-// وقتی Z هوم‌نشده است نسبی و فقط یک‌بار؛ وقتی Z هوم‌شده است تا همین ارتفاع مطلق
-#define MC_HOME_Z_LIFT_MM                 20.0f
-#define MC_HOME_Z_LIFT_MM_S               2.0f
-#define MC_HOME_Z_LIFT_FORGET_ON_DISABLE  0     // 0 = وقتی درایور Z خاموش شد، «بالا رفته» را فراموش نکن. 1 = فراموش کن (برای پرینتری که Z بدون برق پایین می‌افتد) (بند ۶.۳ و ۶.۷)
 
-
-// سنسور هومینگ Z: 1 = BLTouch ، 2 = لیمیت‌سوئیچ Z.
-// فعلاً فقط BLTouch پیاده‌سازی و روی دستگاه تست شده است. حالت 2 هنوز نوشته نشده
-// و روی این برد قابل تست نیست (سیگنال BLTouch روی همان ورودی Z-min است).
-#define MC_Z_SENSOR_BLTOUCH     1
-#define MC_Z_SENSOR_ENDSTOP     2
-#define MC_Z_HOME_SENSOR        MC_Z_SENSOR_BLTOUCH
-#if (MC_Z_HOME_SENSOR != MC_Z_SENSOR_BLTOUCH)
-#error "MC_Z_HOME_SENSOR: فعلاً فقط BLTouch پشتیبانی می‌شود (مقدار 1)."
-#endif
-
-// ===================== ۵. پراب BLTouch و G30 (بند ۶.۵ و ۶.۶) =====================
-#define MC_PROBE_MAX_MM             10.0f   // سقف مسافت پایین‌رفتن در G30
-#define MC_PROBE_APPROACH_MM_S      1.0f    // سرعت پایین‌رفتن تا برخورد
-#define MC_PROBE_RETURN_MM_S        2.0f    // سرعت برگشت به ارتفاع شروع
+// --- پراب (بند ۶.۵ و ۶.۶) ---
 // ---------------------------------------------------------------------------
 // BLTouch position relative to the nozzle (same idea as NOZZLE_TO_PROBE_OFFSET in Marlin).
 // Default values below; M851 changes them at run time and M500 saves them.
@@ -129,14 +81,122 @@
 #define MC_PROBE_OFFSET_X_MM       -30.0f
 #define MC_PROBE_OFFSET_Y_MM        39.0f
 #define MC_PROBE_OFFSET_Z_MM       -1.95f  // مقدار بعد از تنظیم با کاغذ روی دستگاه واقعی، بعد از تغییر طول نازل
-// حد مجاز قدر مطلق آفست
-#define MC_PROBE_OFFSET_XY_LIMIT_MM 50.0f
-#define MC_PROBE_OFFSET_Z_LIMIT_MM  20.0f
-// حدود ناحیه امن موقعیت سنسور روی شیشه بستر (میلی‌متر، بند ۱۰.۹)
+
 #define MC_PROBE_SAFE_MIN_X_MM      5.0f
 #define MC_PROBE_SAFE_MAX_X_MM      185.0f
 #define MC_PROBE_SAFE_MIN_Y_MM      5.0f
 #define MC_PROBE_SAFE_MAX_Y_MM      185.0f
+
+// --- مش (بند ۱۴.۳) ---
+#define MC_MESH_BED_X_MIN_MM            0.0f    // لبه‌های شیشه 200 در 200 در مختصات «موقعیت سنسور» (میلی‌متر؛ اندازه‌گیری تقریبی و محافظه‌کارانه، اگر دقیق‌تر اندازه‌گیری شد عوض شد)
+#define MC_MESH_BED_X_MAX_MM            190.0f
+#define MC_MESH_BED_Y_MIN_MM            0.0f
+#define MC_MESH_BED_Y_MAX_MM            190.0f
+
+// --- دما (بند ۴) ---
+#define MC_HOTEND_MIN_TEMP_C        5
+#define MC_HOTEND_MAX_TEMP_C        275
+#define MC_BED_MIN_TEMP_C           5
+#define MC_BED_MAX_TEMP_C           130
+#define MC_HOTEND_PID_KP            20.0f
+#define MC_HOTEND_PID_KI            1.0f
+#define MC_HOTEND_PID_KD            100.0f
+
+// --- تراشه‌ها و سیم‌کشی برد ---
+#define MC_EEPROM_I2C_ADDR          0x50    // آدرس I2C هفت‌بیتی تراشه AT24C32D (A0 تا A2 به GND)
+#define MC_EEPROM_SIZE_BYTES        4096    // ظرفیت تراشه به بایت (32 کیلوبیت)
+#define MC_EEPROM_PAGE_BYTES        32      // اندازه صفحه نوشتن به بایت (یک نوشتن نباید از مرز صفحه رد شود)
+
+#define MC_SD_DET_ACTIVE_LEVEL   0       // سطح پین PD12 وقتی کارت هست (0 = LOW، 1 = HIGH)
+#define MC_SD_FAST_PRESCALER     8       // تقسیم‌کننده سرعت بالای SPI3 (8 = حدود 5.25 مگابیت بر ثانیه با کلاک 42 مگاهرتز APB1)
+
+#else
+#error "MC_BOARD_SELECTED: پروفایل این برد در config/mc_config.h تعریف نشده است."
+#endif
+
+// ===================== ۱. مکانیک (بند ۵.۸) =====================
+// (مقدار در پروفایل برد بالای فایل است: MC_STEPS_PER_MM_X)
+// (مقدار در پروفایل برد بالای فایل است: MC_STEPS_PER_MM_Y)
+// (مقدار در پروفایل برد بالای فایل است: MC_STEPS_PER_MM_Z)
+// (مقدار در پروفایل برد بالای فایل است: MC_STEPS_PER_MM_E)
+// (مقدار در پروفایل برد بالای فایل است: MC_X_DIR_INVERT)
+// (مقدار در پروفایل برد بالای فایل است: MC_Y_DIR_INVERT)
+// (مقدار در پروفایل برد بالای فایل است: MC_Z_DIR_INVERT)
+// (مقدار در پروفایل برد بالای فایل است: MC_E_DIR_INVERT)
+
+// ===================== ۲. حدود نرم‌افزاری (بند ۵.۱۰) =====================
+// اندازه مسیر قابل استفاده بعد از هومینگ (میلی‌متر).
+#define MC_SOFT_MIN_MM      0.0f
+// (مقدار در پروفایل برد بالای فایل است: MC_SOFT_MAX_X_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_SOFT_MAX_Y_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_SOFT_MAX_Z_MM)
+
+// ===================== ۳. سرعت و شتاب (بند ۵.۸ و ۵.۱۱) =====================
+// حداکثر سرعت هر محور (میلی‌متر بر ثانیه). Y عمداً 5 است (برابر حدود 2000 گام بر ثانیه)؛
+// بعد از تست مکانیک می‌شود زیادش کرد.
+#define MC_MAX_FEED_X_MM_S      20.0f
+#define MC_MAX_FEED_Y_MM_S      5.0f
+#define MC_MAX_FEED_Z_MM_S      4.0f
+#define MC_MAX_FEED_E_MM_S      10.0f
+// شتاب (میلی‌متر بر ثانیه مجذور)
+#define MC_ACCEL_PRINT_MM_S2    100.0f
+#define MC_ACCEL_RETRACT_MM_S2  100.0f
+#define MC_ACCEL_TRAVEL_MM_S2   100.0f
+// حداقل سرعت (M205 S) و فید پیش‌فرض G1 (میلی‌متر بر دقیقه)
+#define MC_MIN_FEED_MM_S        1.0f
+#define MC_DEFAULT_FEED_MM_MIN  1500.0f
+// انحراف گوشه برنامه‌ریز (میکرومتر)
+#define MC_JUNCTION_DEVIATION_UM 50U
+#define MC_MOTION_ARM_AT_BOOT          1     // مقدار اولیه mc_dbg_80_mv_arm بعد از بوت: 1 = حرکت مجاز (دکمه‌های نمایشگر و G-code کار می‌کنند)، 0 = حرکت تا نوشتن 1 در Live Expressions ممنوع
+
+// ===================== ۴. هومینگ (بند ۶.۳ و ۶.۷) =====================
+// (مقدار در پروفایل برد بالای فایل است: MC_HOME_MAX_X_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_HOME_MAX_Y_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_HOME_MAX_Z_MM)
+// سرعت مرحله سریع (میلی‌متر بر ثانیه). سقف عملی هر محور 2000 گام بر ثانیه است.
+#define MC_HOME_FAST_X_MM_S     10.0f
+#define MC_HOME_FAST_Y_MM_S     4.0f
+#define MC_HOME_FAST_Z_MM_S     2.0f
+// سرعت مرحله آهسته و عقب‌نشینی (میلی‌متر بر ثانیه)
+#define MC_HOME_SLOW_X_MM_S     2.0f
+#define MC_HOME_SLOW_Y_MM_S     1.0f
+#define MC_HOME_SLOW_Z_MM_S     0.5f
+// فاصله عقب‌نشینی بین مرحله سریع و آهسته (میلی‌متر)
+#define MC_HOME_BACKOFF_X_MM    5.0f
+#define MC_HOME_BACKOFF_Y_MM    5.0f
+#define MC_HOME_BACKOFF_Z_MM    3.0f
+// (مقدار در پروفایل برد بالای فایل است: MC_SAFE_HOME_X_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_SAFE_HOME_Y_MM)
+// بالا بردن Z در شروع G28 قبل از حرکت دیگر محورها (میلی‌متر و سرعت به میلی‌متر بر ثانیه) (بند ۶.۳ و ۶.۷)
+// وقتی Z هوم‌نشده است نسبی و فقط یک‌بار؛ وقتی Z هوم‌شده است تا همین ارتفاع مطلق
+#define MC_HOME_Z_LIFT_MM                 20.0f
+#define MC_HOME_Z_LIFT_MM_S               2.0f
+#define MC_HOME_Z_LIFT_FORGET_ON_DISABLE  0     // 0 = وقتی درایور Z خاموش شد، «بالا رفته» را فراموش نکن. 1 = فراموش کن (برای پرینتری که Z بدون برق پایین می‌افتد) (بند ۶.۳ و ۶.۷)
+
+// سنسور هومینگ Z: 1 = BLTouch ، 2 = لیمیت‌سوئیچ Z.
+// فعلاً فقط BLTouch پیاده‌سازی و روی دستگاه تست شده است. حالت 2 هنوز نوشته نشده
+// و روی این برد قابل تست نیست (سیگنال BLTouch روی همان ورودی Z-min است).
+#define MC_Z_SENSOR_BLTOUCH     1
+#define MC_Z_SENSOR_ENDSTOP     2
+#define MC_Z_HOME_SENSOR        MC_Z_SENSOR_BLTOUCH
+#if (MC_Z_HOME_SENSOR != MC_Z_SENSOR_BLTOUCH)
+#error "MC_Z_HOME_SENSOR: فعلاً فقط BLTouch پشتیبانی می‌شود (مقدار 1)."
+#endif
+
+// ===================== ۵. پراب BLTouch و G30 (بند ۶.۵ و ۶.۶) =====================
+#define MC_PROBE_MAX_MM             10.0f   // سقف مسافت پایین‌رفتن در G30
+#define MC_PROBE_APPROACH_MM_S      1.0f    // سرعت پایین‌رفتن تا برخورد
+#define MC_PROBE_RETURN_MM_S        2.0f    // سرعت برگشت به ارتفاع شروع
+// (مقدار در پروفایل برد بالای فایل است: MC_PROBE_OFFSET_X_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_PROBE_OFFSET_Y_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_PROBE_OFFSET_Z_MM)
+// حد مجاز قدر مطلق آفست
+#define MC_PROBE_OFFSET_XY_LIMIT_MM 50.0f
+#define MC_PROBE_OFFSET_Z_LIMIT_MM  20.0f
+// (مقدار در پروفایل برد بالای فایل است: MC_PROBE_SAFE_MIN_X_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_PROBE_SAFE_MAX_X_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_PROBE_SAFE_MIN_Y_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_PROBE_SAFE_MAX_Y_MM)
 // زمان‌بندی BLTouch (میلی‌ثانیه)
 #define MC_BLTOUCH_HOLD_MS          500U    // مدت پالس هر فرمان
 #define MC_BLTOUCH_SETTLE_MS        300U    // صبر بعد از Deploy و Stow
@@ -152,19 +212,17 @@
 
 // ===================== ۸. دما (بند ۴) =====================
 // همه دماها به درجه سانتی‌گراد.
-// حداقل و حداکثر دما (خارج از این بازه = خطا و خاموشی). سقف هدف = حداکثر منهای فاصله امن.
-#define MC_HOTEND_MIN_TEMP_C        5
-#define MC_HOTEND_MAX_TEMP_C        275
+// (مقدار در پروفایل برد بالای فایل است: MC_HOTEND_MIN_TEMP_C)
+// (مقدار در پروفایل برد بالای فایل است: MC_HOTEND_MAX_TEMP_C)
 #define MC_HOTEND_TARGET_BUFFER_C   15
-#define MC_BED_MIN_TEMP_C           5
-#define MC_BED_MAX_TEMP_C           130
+// (مقدار در پروفایل برد بالای فایل است: MC_BED_MIN_TEMP_C)
+// (مقدار در پروفایل برد بالای فایل است: MC_BED_MAX_TEMP_C)
 #define MC_BED_TARGET_BUFFER_C      10
 // حداقل دمای اکستروژن (M302)
 #define MC_EXTRUDE_MIN_TEMP_C       170
-// PID هات‌اند (M303 با U1 عوضش می‌کند)
-#define MC_HOTEND_PID_KP            20.0f
-#define MC_HOTEND_PID_KI            1.0f
-#define MC_HOTEND_PID_KD            100.0f
+// (مقدار در پروفایل برد بالای فایل است: MC_HOTEND_PID_KP)
+// (مقدار در پروفایل برد بالای فایل است: MC_HOTEND_PID_KI)
+// (مقدار در پروفایل برد بالای فایل است: MC_HOTEND_PID_KD)
 // حفاظت‌ها: watch heating (زمان دوره بر حسب ثانیه، افزایش لازم و هیسترزیس بر حسب درجه)
 #define MC_HOTEND_WATCH_PERIOD_S    20U
 #define MC_HOTEND_WATCH_RISE_C      2
@@ -188,9 +246,9 @@
 #define MC_BUSY_REPLY_INTERVAL_MS   2000U
 
 // ===================== ۱۰. ذخیره‌سازی EEPROM (بند ۷.۱) =====================
-#define MC_EEPROM_I2C_ADDR          0x50    // آدرس I2C هفت‌بیتی تراشه AT24C32D (A0 تا A2 به GND)
-#define MC_EEPROM_SIZE_BYTES        4096    // ظرفیت تراشه به بایت (32 کیلوبیت)
-#define MC_EEPROM_PAGE_BYTES        32      // اندازه صفحه نوشتن به بایت (یک نوشتن نباید از مرز صفحه رد شود)
+// (مقدار در پروفایل برد بالای فایل است: MC_EEPROM_I2C_ADDR)
+// (مقدار در پروفایل برد بالای فایل است: MC_EEPROM_SIZE_BYTES)
+// (مقدار در پروفایل برد بالای فایل است: MC_EEPROM_PAGE_BYTES)
 #define MC_EEPROM_I2C_TIMEOUT_MS    20      // حداکثر زمان یک انتقال I2C (میلی‌ثانیه)
 #define MC_EEPROM_WRITE_TIMEOUT_MS  25      // حداکثر انتظار تراشه بعد از هر نوشتن (میلی‌ثانیه؛ زمان واقعی حدود 5)
 #define MC_EEPROM_POLL_PERIOD_MS    2       // دوره وظیفه درایور (میلی‌ثانیه)
@@ -345,13 +403,13 @@
 #define MC_M300_MAX_MS                 1000U    // حداکثر طول بوق M300 (میلی‌ثانیه) (بند ۱۱.۳)
 
 // ===================== ۲۷. کارت SD روی SPI3 (بند ۱۲.۱) =====================
-#define MC_SD_DET_ACTIVE_LEVEL   0       // سطح پین PD12 وقتی کارت هست (0 = LOW، 1 = HIGH)
+// (مقدار در پروفایل برد بالای فایل است: MC_SD_DET_ACTIVE_LEVEL)
 #define MC_SD_DET_DEBOUNCE_MS    200     // مدت زمان پایداری سطح پین برای تشخیص ورود/خروج کارت (میلی‌ثانیه)
 #define MC_SD_POLL_MS            10      // دوره وظیفه پایش و راه‌اندازی کارت SD (میلی‌ثانیه)
 #define MC_SD_INIT_TIMEOUT_MS    1000    // حداکثر زمان راه‌اندازی کارت SD (میلی‌ثانیه)
 #define MC_SD_READ_TIMEOUT_MS    200     // حداکثر زمان خواندن یک سکتور کارت SD (میلی‌ثانیه)
 #define MC_SD_WRITE_TIMEOUT_MS   500     // حداکثر زمان نوشتن یک سکتور کارت SD (میلی‌ثانیه)
-#define MC_SD_FAST_PRESCALER     8       // تقسیم‌کننده سرعت بالای SPI3 (8 = حدود 5.25 مگابیت بر ثانیه با کلاک 42 مگاهرتز APB1)
+// (مقدار در پروفایل برد بالای فایل است: MC_SD_FAST_PRESCALER)
 #define MC_SD_MOUNT_RETRY_MS     1000    // فاصله بین دو تلاش مانت خودکار بعد از شکست (میلی‌ثانیه) (بند ۱۲.۲)
 #define MC_SD_MOUNT_MAX_RETRY    3       // حداکثر تعداد تلاش مانت خودکار بعد از جا زدن کارت (بند ۱۲.۲)
 #define MC_USB_MOUNT_RETRY_MS    1000    // فاصله دو تلاش مانت فلش USB (میلی‌ثانیه) (بند ۱۲.۴)
@@ -440,10 +498,10 @@
 
 #define MC_MESH_POINTS_X                2       // تعداد نقاط مش X (۲ تا ۵)
 #define MC_MESH_POINTS_Y                3       // تعداد نقاط مش Y (۲ تا ۵)
-#define MC_MESH_BED_X_MIN_MM            0.0f    // لبه‌های شیشه 200 در 200 در مختصات «موقعیت سنسور» (میلی‌متر؛ اندازه‌گیری تقریبی و محافظه‌کارانه، اگر دقیق‌تر اندازه‌گیری شد عوض شود)
-#define MC_MESH_BED_X_MAX_MM            190.0f
-#define MC_MESH_BED_Y_MIN_MM            0.0f
-#define MC_MESH_BED_Y_MAX_MM            190.0f
+// (مقدار در پروفایل برد بالای فایل است: MC_MESH_BED_X_MIN_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_MESH_BED_X_MAX_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_MESH_BED_Y_MIN_MM)
+// (مقدار در پروفایل برد بالای فایل است: MC_MESH_BED_Y_MAX_MM)
 #define MC_MESH_MARGIN_MM               15.0f   // حاشیه سنسور از لبه شیشه (میلی‌متر)
 #define MC_MESH_NOZZLE_EDGE_MM          2.0f    // نازل هرگز نزدیک‌تر از این به حدود نرم‌افزاری نمی‌رود (میلی‌متر)
 #define MC_MESH_MIN_SPAN_MM             20.0f   // کمینه پهنای ناحیه نقاط در هر محور (میلی‌متر)
@@ -473,12 +531,3 @@
 // سطح پیش‌فرض لاگ سریال بعد از روشن شدن: 0 فقط Error، 1 تا Warn، 2 تا Info، 3 تا Debug.
 // با نوشتن عدد دیگر در mc_dbg_log_level (دیباگر) می‌شود موقتاً عوضش کرد.
 #define MC_LOG_LEVEL_DEFAULT            1
-
-
-
-
-
-
-
-
-

@@ -5,7 +5,7 @@
 #ifdef __cplusplus
 namespace mc {
 
-// باس‌های SPI برد. فعلاً فقط باس فلش (SPI2).
+// باس‌های SPI برد. فعلاً فقط باس فلش.
 enum class SpiBus : uint8_t {
     Spi2Flash = 0,
     Count

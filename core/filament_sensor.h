@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 // متغیرهای دیباگ سنسور فیلامنت (بند ۸.۱۶.۴ و ۹.۳)
-extern volatile uint32_t mc_dbg_406_fil_raw;     // خواندنی: سطح خام پین PA4 (0 = LOW، 1 = HIGH)، بدون فیلتر
+extern volatile uint32_t mc_dbg_406_fil_raw;     // خواندنی: سطح خام پین سنسور فیلامنت (0 = LOW، 1 = HIGH)، بدون فیلتر
 extern volatile uint32_t mc_dbg_407_fil_empty;   // خواندنی: نتیجه بعد از debounce (1 = فیلامنت تمام شده، 0 = فیلامنت هست)
 extern volatile uint32_t mc_dbg_408_fil_edges;   // خواندنی: تعداد دفعاتی که سطح پایدار عوض شد (از روشن‌شدن)
 extern volatile uint32_t mc_dbg_456_fil_run_en;   // نوشتنی: 1 تشخیص اتمام فعال، 0 غیرفعال (با M412 هم عوض می‌شود) (بند ۹.۳)

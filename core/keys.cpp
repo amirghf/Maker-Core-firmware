@@ -33,7 +33,7 @@ static bool     g_stop_boot_held   = true;
 
 void mc_keys_init() {
     mc_gpio_set_mode(PinId::KeyStart, PinMode::InputPullUp);
-    mc_gpio_set_mode(PinId::KeyStop, PinMode::InputPullUp); // پول‌آپ داخلی برای PB2 (برد پایین‌کش 100K دارد)
+    mc_gpio_set_mode(PinId::KeyStop, PinMode::InputPullUp); // کلید STOP (در MW-X1 برد پایین‌کش دارد؛ پول‌آپ داخلی فعال شود)
 
     g_boot_ms      = mc_millis();
     g_activity_seq = 0U;

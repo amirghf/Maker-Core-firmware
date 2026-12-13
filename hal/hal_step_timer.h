@@ -29,7 +29,7 @@ bool mc_steptimer_running();
 extern "C" {
 #endif
 
-// پل برای کد C (main.c). فقط از وقفه TIM2 صدا زده شود.
+// پل برای کد C (main.c). فقط از وقفه تایمر پالس STEP صدا زده شود.
 void mc_steptimer_isr_c(void);
 
 #ifdef __cplusplus

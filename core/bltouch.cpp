@@ -9,11 +9,11 @@
 extern "C" {
 volatile uint32_t mc_dbg_226_bl_busy       = 0;  // خواندنی: ۱ = فرمانی (پالس یا صبر) در جریان است
 volatile uint32_t mc_dbg_227_bl_last_angle = 0;  // خواندنی: زاویه آخرین فرمان پذیرفته‌شده (۱۰ و ۹۰ و ۱۲۰ و ۱۶۰). قبل از اولین فرمان ۰
-volatile uint32_t mc_dbg_228_bl_pulse_us   = 0;  // خواندنی: عرض پالسی که همین الان روی PA8 داده می‌شود (۰ = بدون پالس)
+volatile uint32_t mc_dbg_228_bl_pulse_us   = 0;  // خواندنی: عرض پالسی که همین الان روی پین فرمان BLTouch داده می‌شود (۰ = بدون پالس)
 volatile uint32_t mc_dbg_229_bl_cmd_count  = 0;  // خواندنی: تعداد فرمان‌های پذیرفته‌شده از روشن‌شدن
 volatile uint32_t mc_dbg_230_bl_refused    = 0;  // خواندنی: تعداد فرمان‌های ردشده (مشغول، kill، خطای سروو، پارامتر نامعتبر M280)
 volatile uint32_t mc_dbg_231_bl_pin_state  = 0;  // خواندنی: وضعیت پین (۰ = نامعلوم، ۱ = بیرون، ۲ = جمع)
-volatile uint32_t mc_dbg_234_bl_probe_raw  = 0;  // خواندنی: سطح خام پین سیگنال پراب PC4 (۱ = HIGH)
+volatile uint32_t mc_dbg_234_bl_probe_raw  = 0;  // خواندنی: سطح خام پین سیگنال پراب (۱ = HIGH)
 volatile uint32_t mc_dbg_235_bl_phase      = 0;  // خواندنی: مرحله فعلی (۰ = بیکار، ۱ = ارسال پالس، ۲ = صبر)
 }
 
