@@ -158488,8 +158488,8 @@ void mc_ui_poll() {
  804590a:	4b68      	ldr	r3, [pc, #416]	@ (8045aac <_ZN2mc10mc_ui_pollEv+0xe00>)
  804590c:	2201      	movs	r2, #1
  804590e:	601a      	str	r2, [r3, #0]
-            mc_ui_menu_open_at(6U);
- 8045910:	2006      	movs	r0, #6
+            mc_ui_menu_open_at(7U);
+ 8045910:	2007      	movs	r0, #7
  8045912:	f002 fccd 	bl	80482b0 <_ZN2mc18mc_ui_menu_open_atEh>
             (void)mc_encoder_take_clicks();
  8045916:	f7c1 f921 	bl	8006b5c <_ZN2mc22mc_encoder_take_clicksEv>
@@ -158604,8 +158604,8 @@ void mc_ui_poll() {
  80459d6:	4b35      	ldr	r3, [pc, #212]	@ (8045aac <_ZN2mc10mc_ui_pollEv+0xe00>)
  80459d8:	2201      	movs	r2, #1
  80459da:	601a      	str	r2, [r3, #0]
-            mc_ui_menu_open_at(7U);
- 80459dc:	2007      	movs	r0, #7
+            mc_ui_menu_open_at(6U);
+ 80459dc:	2006      	movs	r0, #6
  80459de:	f002 fc67 	bl	80482b0 <_ZN2mc18mc_ui_menu_open_atEh>
             (void)mc_encoder_take_clicks();
  80459e2:	f7c1 f8bb 	bl	8006b5c <_ZN2mc22mc_encoder_take_clicksEv>
@@ -163519,7 +163519,7 @@ void mc_icon_menu_item(uint16_t x, uint16_t y, uint8_t id, uint16_t color, uint1
  8047cdc:	08047ea9 	.word	0x08047ea9
  8047ce0:	08047ebf 	.word	0x08047ebf
  8047ce4:	08047ed5 	.word	0x08047ed5
- 8047ce8:	08047f1b 	.word	0x08047f1b
+ 8047ce8:	08047f37 	.word	0x08047f37
  8047cec:	08047f7d 	.word	0x08047f7d
         case 0: // MOVE: چهار مثلث به چهار جهت دور یک نقطه در جعبه ۳۲ در ۳۲
             mc_ui_fill_circle(x + 16U, y + 16U, 2U, color);
@@ -163811,92 +163811,92 @@ void mc_icon_menu_item(uint16_t x, uint16_t y, uint8_t id, uint16_t color, uint1
             break;
  8047ed2:	e076      	b.n	8047fc2 <_ZN2mc17mc_icon_menu_itemEtthtt+0x322>
 
-        case 6: // ABOUT: دایره توپر و حرف i داخلش
-            mc_ui_fill_circle(x + 16U, y + 16U, 13U, color);
+        case 6: // DISPLAY: قاب مانیتور با پایه
+            mc_gfx_fill_rect(x + 3U, y + 5U, 26U, 18U, color);
  8047ed4:	88fb      	ldrh	r3, [r7, #6]
- 8047ed6:	3310      	adds	r3, #16
+ 8047ed6:	3303      	adds	r3, #3
  8047ed8:	b298      	uxth	r0, r3
  8047eda:	88bb      	ldrh	r3, [r7, #4]
- 8047edc:	3310      	adds	r3, #16
+ 8047edc:	3305      	adds	r3, #5
  8047ede:	b299      	uxth	r1, r3
  8047ee0:	883b      	ldrh	r3, [r7, #0]
- 8047ee2:	220d      	movs	r2, #13
- 8047ee4:	f7fe ffa4 	bl	8046e30 <_ZN2mc17mc_ui_fill_circleEtttt>
-            mc_gfx_fill_rect(x + 14U, y + 7U, 4U, 4U, bg);
- 8047ee8:	88fb      	ldrh	r3, [r7, #6]
- 8047eea:	330e      	adds	r3, #14
- 8047eec:	b298      	uxth	r0, r3
- 8047eee:	88bb      	ldrh	r3, [r7, #4]
- 8047ef0:	3307      	adds	r3, #7
- 8047ef2:	b299      	uxth	r1, r3
- 8047ef4:	8c3b      	ldrh	r3, [r7, #32]
- 8047ef6:	9300      	str	r3, [sp, #0]
- 8047ef8:	2304      	movs	r3, #4
- 8047efa:	2204      	movs	r2, #4
- 8047efc:	f7c2 fd14 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
-            mc_gfx_fill_rect(x + 14U, y + 14U, 4U, 11U, bg);
- 8047f00:	88fb      	ldrh	r3, [r7, #6]
- 8047f02:	330e      	adds	r3, #14
- 8047f04:	b298      	uxth	r0, r3
- 8047f06:	88bb      	ldrh	r3, [r7, #4]
- 8047f08:	330e      	adds	r3, #14
- 8047f0a:	b299      	uxth	r1, r3
- 8047f0c:	8c3b      	ldrh	r3, [r7, #32]
- 8047f0e:	9300      	str	r3, [sp, #0]
- 8047f10:	230b      	movs	r3, #11
- 8047f12:	2204      	movs	r2, #4
- 8047f14:	f7c2 fd08 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
-            break;
- 8047f18:	e053      	b.n	8047fc2 <_ZN2mc17mc_icon_menu_itemEtthtt+0x322>
-
-        case 7: // DISPLAY: قاب مانیتور با پایه
-            mc_gfx_fill_rect(x + 3U, y + 5U, 26U, 18U, color);
- 8047f1a:	88fb      	ldrh	r3, [r7, #6]
- 8047f1c:	3303      	adds	r3, #3
- 8047f1e:	b298      	uxth	r0, r3
- 8047f20:	88bb      	ldrh	r3, [r7, #4]
- 8047f22:	3305      	adds	r3, #5
- 8047f24:	b299      	uxth	r1, r3
- 8047f26:	883b      	ldrh	r3, [r7, #0]
- 8047f28:	9300      	str	r3, [sp, #0]
- 8047f2a:	2312      	movs	r3, #18
- 8047f2c:	221a      	movs	r2, #26
- 8047f2e:	f7c2 fcfb 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
+ 8047ee2:	9300      	str	r3, [sp, #0]
+ 8047ee4:	2312      	movs	r3, #18
+ 8047ee6:	221a      	movs	r2, #26
+ 8047ee8:	f7c2 fd1e 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
             mc_gfx_fill_rect(x + 6U, y + 8U, 20U, 12U, bg);
- 8047f32:	88fb      	ldrh	r3, [r7, #6]
- 8047f34:	3306      	adds	r3, #6
- 8047f36:	b298      	uxth	r0, r3
- 8047f38:	88bb      	ldrh	r3, [r7, #4]
- 8047f3a:	3308      	adds	r3, #8
- 8047f3c:	b299      	uxth	r1, r3
- 8047f3e:	8c3b      	ldrh	r3, [r7, #32]
- 8047f40:	9300      	str	r3, [sp, #0]
- 8047f42:	230c      	movs	r3, #12
- 8047f44:	2214      	movs	r2, #20
- 8047f46:	f7c2 fcef 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
+ 8047eec:	88fb      	ldrh	r3, [r7, #6]
+ 8047eee:	3306      	adds	r3, #6
+ 8047ef0:	b298      	uxth	r0, r3
+ 8047ef2:	88bb      	ldrh	r3, [r7, #4]
+ 8047ef4:	3308      	adds	r3, #8
+ 8047ef6:	b299      	uxth	r1, r3
+ 8047ef8:	8c3b      	ldrh	r3, [r7, #32]
+ 8047efa:	9300      	str	r3, [sp, #0]
+ 8047efc:	230c      	movs	r3, #12
+ 8047efe:	2214      	movs	r2, #20
+ 8047f00:	f7c2 fd12 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
             mc_gfx_fill_rect(x + 14U, y + 23U, 4U, 4U, color);
+ 8047f04:	88fb      	ldrh	r3, [r7, #6]
+ 8047f06:	330e      	adds	r3, #14
+ 8047f08:	b298      	uxth	r0, r3
+ 8047f0a:	88bb      	ldrh	r3, [r7, #4]
+ 8047f0c:	3317      	adds	r3, #23
+ 8047f0e:	b299      	uxth	r1, r3
+ 8047f10:	883b      	ldrh	r3, [r7, #0]
+ 8047f12:	9300      	str	r3, [sp, #0]
+ 8047f14:	2304      	movs	r3, #4
+ 8047f16:	2204      	movs	r2, #4
+ 8047f18:	f7c2 fd06 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
+            mc_gfx_fill_rect(x + 9U, y + 27U, 14U, 3U, color);
+ 8047f1c:	88fb      	ldrh	r3, [r7, #6]
+ 8047f1e:	3309      	adds	r3, #9
+ 8047f20:	b298      	uxth	r0, r3
+ 8047f22:	88bb      	ldrh	r3, [r7, #4]
+ 8047f24:	331b      	adds	r3, #27
+ 8047f26:	b299      	uxth	r1, r3
+ 8047f28:	883b      	ldrh	r3, [r7, #0]
+ 8047f2a:	9300      	str	r3, [sp, #0]
+ 8047f2c:	2303      	movs	r3, #3
+ 8047f2e:	220e      	movs	r2, #14
+ 8047f30:	f7c2 fcfa 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
+            break;
+ 8047f34:	e045      	b.n	8047fc2 <_ZN2mc17mc_icon_menu_itemEtthtt+0x322>
+
+        case 7: // ABOUT: دایره توپر و حرف i داخلش
+            mc_ui_fill_circle(x + 16U, y + 16U, 13U, color);
+ 8047f36:	88fb      	ldrh	r3, [r7, #6]
+ 8047f38:	3310      	adds	r3, #16
+ 8047f3a:	b298      	uxth	r0, r3
+ 8047f3c:	88bb      	ldrh	r3, [r7, #4]
+ 8047f3e:	3310      	adds	r3, #16
+ 8047f40:	b299      	uxth	r1, r3
+ 8047f42:	883b      	ldrh	r3, [r7, #0]
+ 8047f44:	220d      	movs	r2, #13
+ 8047f46:	f7fe ff73 	bl	8046e30 <_ZN2mc17mc_ui_fill_circleEtttt>
+            mc_gfx_fill_rect(x + 14U, y + 7U, 4U, 4U, bg);
  8047f4a:	88fb      	ldrh	r3, [r7, #6]
  8047f4c:	330e      	adds	r3, #14
  8047f4e:	b298      	uxth	r0, r3
  8047f50:	88bb      	ldrh	r3, [r7, #4]
- 8047f52:	3317      	adds	r3, #23
+ 8047f52:	3307      	adds	r3, #7
  8047f54:	b299      	uxth	r1, r3
- 8047f56:	883b      	ldrh	r3, [r7, #0]
+ 8047f56:	8c3b      	ldrh	r3, [r7, #32]
  8047f58:	9300      	str	r3, [sp, #0]
  8047f5a:	2304      	movs	r3, #4
  8047f5c:	2204      	movs	r2, #4
  8047f5e:	f7c2 fce3 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
-            mc_gfx_fill_rect(x + 9U, y + 27U, 14U, 3U, color);
+            mc_gfx_fill_rect(x + 14U, y + 14U, 4U, 11U, bg);
  8047f62:	88fb      	ldrh	r3, [r7, #6]
- 8047f64:	3309      	adds	r3, #9
+ 8047f64:	330e      	adds	r3, #14
  8047f66:	b298      	uxth	r0, r3
  8047f68:	88bb      	ldrh	r3, [r7, #4]
- 8047f6a:	331b      	adds	r3, #27
+ 8047f6a:	330e      	adds	r3, #14
  8047f6c:	b299      	uxth	r1, r3
- 8047f6e:	883b      	ldrh	r3, [r7, #0]
+ 8047f6e:	8c3b      	ldrh	r3, [r7, #32]
  8047f70:	9300      	str	r3, [sp, #0]
- 8047f72:	2303      	movs	r3, #3
- 8047f74:	220e      	movs	r2, #14
+ 8047f72:	230b      	movs	r3, #11
+ 8047f74:	2204      	movs	r2, #4
  8047f76:	f7c2 fcd7 	bl	800a928 <_ZN2mc16mc_gfx_fill_rectEttttt>
             break;
  8047f7a:	e022      	b.n	8047fc2 <_ZN2mc17mc_icon_menu_itemEtthtt+0x322>
@@ -165083,7 +165083,7 @@ MenuResult mc_ui_menu_poll() {
             return MenuResult::OpenOtg;
  8048754:	2307      	movs	r3, #7
  8048756:	e02e      	b.n	80487b6 <_ZN2mc15mc_ui_menu_pollEv+0x47e>
-        } else if (g_menu_sel == 6U) { // ABOUT (بند ۸.۱۸)
+        } else if (g_menu_sel == 6U) { // DISPLAY (بند ۸.۲۱)
  8048758:	4b1a      	ldr	r3, [pc, #104]	@ (80487c4 <_ZN2mc15mc_ui_menu_pollEv+0x48c>)
  804875a:	781b      	ldrb	r3, [r3, #0]
  804875c:	2b06      	cmp	r3, #6
@@ -165102,10 +165102,10 @@ MenuResult mc_ui_menu_poll() {
  8048770:	f7be f9f4 	bl	8006b5c <_ZN2mc22mc_encoder_take_clicksEv>
             (void)mc_encoder_take_press();
  8048774:	f7be fa04 	bl	8006b80 <_ZN2mc21mc_encoder_take_pressEv>
-            return MenuResult::OpenAbout;
- 8048778:	2308      	movs	r3, #8
+            return MenuResult::OpenDisplay;
+ 8048778:	2309      	movs	r3, #9
  804877a:	e01c      	b.n	80487b6 <_ZN2mc15mc_ui_menu_pollEv+0x47e>
-        } else if (g_menu_sel == 7U) { // DISPLAY (بند ۸.۲۱)
+        } else if (g_menu_sel == 7U) { // ABOUT (بند ۸.۱۸)
  804877c:	4b11      	ldr	r3, [pc, #68]	@ (80487c4 <_ZN2mc15mc_ui_menu_pollEv+0x48c>)
  804877e:	781b      	ldrb	r3, [r3, #0]
  8048780:	2b07      	cmp	r3, #7
@@ -165124,8 +165124,8 @@ MenuResult mc_ui_menu_poll() {
  8048794:	f7be f9e2 	bl	8006b5c <_ZN2mc22mc_encoder_take_clicksEv>
             (void)mc_encoder_take_press();
  8048798:	f7be f9f2 	bl	8006b80 <_ZN2mc21mc_encoder_take_pressEv>
-            return MenuResult::OpenDisplay;
- 804879c:	2309      	movs	r3, #9
+            return MenuResult::OpenAbout;
+ 804879c:	2308      	movs	r3, #8
  804879e:	e00a      	b.n	80487b6 <_ZN2mc15mc_ui_menu_pollEv+0x47e>
         } else {
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
