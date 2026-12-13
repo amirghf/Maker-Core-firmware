@@ -10,8 +10,10 @@
 #include "print_state.h"
 #include "host_reply.h"
 #include "text_format.h"
+#include "soft_limits.h"
 #include "error.h"
 #include <cmath>
+#include <algorithm>
 
 extern "C" {
 extern volatile uint32_t mc_dbg_593_ml_state;
@@ -21,6 +23,8 @@ extern volatile uint32_t mc_dbg_597_ml_pts_done;
 extern volatile int32_t  mc_dbg_598_ml_zmin_um;
 extern volatile int32_t  mc_dbg_599_ml_zmax_um;
 extern volatile uint32_t mc_dbg_603_ml_refused;
+volatile uint32_t mc_dbg_618_ml_dry_cnt = 0;
+volatile uint32_t mc_dbg_623_ml_cap_um  = 0;
 }
 
 namespace mc {
@@ -59,10 +63,103 @@ GcodeStatus enqueue_g0_move(float x, float y, float z, float feed_mm_min) {
 }  // namespace
 
 GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
-    (void)cmd;
-
     if (first_call) {
-        // ۱. بررسی شرط‌های اولیه
+        // ۱. بررسی پارامتر D (حالت خشک)
+        if (mc_gcode_has(cmd, 'D')) {
+            bool d_valid = false;
+            bool is_dry_run = false;
+
+            if (mc_gcode_has_value(cmd, 'D')) {
+                const float d_val = mc_gcode_value(cmd, 'D', -1.0f);
+                if (std::abs(d_val - 1.0f) < 0.001f) {
+                    d_valid = true;
+                    is_dry_run = true;
+                } else if (std::abs(d_val - 0.0f) < 0.001f) {
+                    d_valid = true;
+                    is_dry_run = false;
+                }
+            }
+
+            if (!d_valid) {
+                mc_dbg_593_ml_state  = 3U;
+                mc_dbg_594_ml_result = 7U;
+                mc_dbg_603_ml_refused++;
+                mc_reply_error("G29: Invalid D parameter");
+                return GcodeStatus::Error;
+            }
+
+            if (is_dry_run) {
+                mc_dbg_618_ml_dry_cnt++;
+
+                float px_min = 0.0f, px_max = 0.0f, py_min = 0.0f, py_max = 0.0f;
+                if (!mc_mesh_area_get(px_min, px_max, py_min, py_max)) {
+                    mc_dbg_593_ml_state  = 3U;
+                    mc_dbg_594_ml_result = 4U;
+                    mc_dbg_603_ml_refused++;
+                    mc_reply_error("G29: Mesh area invalid");
+                    return GcodeStatus::Error;
+                }
+
+                const uint8_t nx = mc_mesh_nx_get();
+                const uint8_t ny = mc_mesh_ny_get();
+                const uint16_t total = static_cast<uint16_t>(nx) * static_cast<uint16_t>(ny);
+                const float off_x = mc_probe_offset_get(0U);
+                const float off_y = mc_probe_offset_get(1U);
+
+                const float dx = (nx > 1U) ? ((px_max - px_min) / static_cast<float>(nx - 1U)) : 0.0f;
+                const float dy = (ny > 1U) ? ((py_max - py_min) / static_cast<float>(ny - 1U)) : 0.0f;
+
+                char buf[128];
+                const uint16_t cap = static_cast<uint16_t>(sizeof(buf));
+
+                uint16_t n = mc_fmt_text(buf, cap, 0U, "G29 dry run: area X:");
+                n = mc_fmt_float(buf, cap, n, px_min, 2U);
+                n = mc_fmt_text(buf, cap, n, "..");
+                n = mc_fmt_float(buf, cap, n, px_max, 2U);
+                n = mc_fmt_text(buf, cap, n, " Y:");
+                n = mc_fmt_float(buf, cap, n, py_min, 2U);
+                n = mc_fmt_text(buf, cap, n, "..");
+                n = mc_fmt_float(buf, cap, n, py_max, 2U);
+                mc_reply_line(buf);
+
+                n = mc_fmt_text(buf, cap, 0U, "G29 dry run: points ");
+                n = mc_fmt_uint(buf, cap, n, nx);
+                n = mc_fmt_text(buf, cap, n, "x");
+                n = mc_fmt_uint(buf, cap, n, ny);
+                mc_reply_line(buf);
+
+                uint16_t pt_num = 1U;
+                for (uint8_t iy = 0U; iy < ny; iy++) {
+                    const bool reverse_row = ((iy % 2U) != 0U);
+                    for (uint8_t col = 0U; col < nx; col++) {
+                        const uint8_t ix = reverse_row ? ((nx - 1U) - col) : col;
+                        const float px = px_min + (static_cast<float>(ix) * dx);
+                        const float py = py_min + (static_cast<float>(iy) * dy);
+                        const float nx_pos = px - off_x;
+                        const float ny_pos = py - off_y;
+
+                        n = mc_fmt_text(buf, cap, 0U, "P");
+                        n = mc_fmt_uint(buf, cap, n, pt_num);
+                        n = mc_fmt_text(buf, cap, n, "/");
+                        n = mc_fmt_uint(buf, cap, n, total);
+                        n = mc_fmt_text(buf, cap, n, " Probe X:");
+                        n = mc_fmt_float(buf, cap, n, px, 2U);
+                        n = mc_fmt_text(buf, cap, n, " Y:");
+                        n = mc_fmt_float(buf, cap, n, py, 2U);
+                        n = mc_fmt_text(buf, cap, n, " Nozzle X:");
+                        n = mc_fmt_float(buf, cap, n, nx_pos, 2U);
+                        n = mc_fmt_text(buf, cap, n, " Y:");
+                        n = mc_fmt_float(buf, cap, n, ny_pos, 2U);
+                        mc_reply_line(buf);
+
+                        pt_num++;
+                    }
+                }
+                return GcodeStatus::Done;
+            }
+        }
+
+        // ۲. بررسی شرط‌های اولیه G29 عادی
         if (mc_is_killed()) {
             mc_dbg_593_ml_state  = 3U;
             mc_dbg_594_ml_result = 3U;
@@ -86,8 +183,14 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             return GcodeStatus::Error;
         }
 
-        // آزادسازی جبران قبلی Z قبل از حرکت‌های پراب
-        mc_zcomp_release();
+        float px_min = 0.0f, px_max = 0.0f, py_min = 0.0f, py_max = 0.0f;
+        if (!mc_mesh_area_get(px_min, px_max, py_min, py_max)) {
+            mc_dbg_593_ml_state  = 3U;
+            mc_dbg_594_ml_result = 4U;
+            mc_dbg_603_ml_refused++;
+            mc_reply_error("G29: Mesh area invalid");
+            return GcodeStatus::Error;
+        }
 
         const uint8_t nx = mc_mesh_nx_get();
         const uint8_t ny = mc_mesh_ny_get();
@@ -96,26 +199,32 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
         const float off_x = mc_probe_offset_get(0U);
         const float off_y = mc_probe_offset_get(1U);
 
-        const float p_xmin = MC_PROBE_SAFE_MIN_X_MM + MC_MESH_MARGIN_MM;
-        const float p_xmax = MC_PROBE_SAFE_MAX_X_MM - MC_MESH_MARGIN_MM;
-        const float p_ymin = MC_PROBE_SAFE_MIN_Y_MM + MC_MESH_MARGIN_MM;
-        const float p_ymax = MC_PROBE_SAFE_MAX_Y_MM - MC_MESH_MARGIN_MM;
+        const float dx = (nx > 1U) ? ((px_max - px_min) / static_cast<float>(nx - 1U)) : 0.0f;
+        const float dy = (ny > 1U) ? ((py_max - py_min) / static_cast<float>(ny - 1U)) : 0.0f;
 
-        const float dx = (nx > 1U) ? ((p_xmax - p_xmin) / static_cast<float>(nx - 1U)) : 0.0f;
-        const float dy = (ny > 1U) ? ((p_ymax - p_ymin) / static_cast<float>(ny - 1U)) : 0.0f;
+        const float soft_min_x = mc_softlimit_min_get(0U);
+        const float soft_max_x = mc_softlimit_max_get(0U);
+        const float soft_min_y = mc_softlimit_min_get(1U);
+        const float soft_max_y = mc_softlimit_max_get(1U);
 
-        // تولید مسیر S شکل و اعتبارسنجی تمام نقاط در ابتدا
+        // تولید مسیر S شکل و اعتبارسنجی تمام نقاط قبل از هر حرکت
         uint8_t count = 0U;
         for (uint8_t iy = 0U; iy < ny; iy++) {
             const bool reverse_row = ((iy % 2U) != 0U);
             for (uint8_t col = 0U; col < nx; col++) {
                 const uint8_t ix = reverse_row ? ((nx - 1U) - col) : col;
-                const float px = p_xmin + (static_cast<float>(ix) * dx);
-                const float py = p_ymin + (static_cast<float>(iy) * dy);
+                const float px = px_min + (static_cast<float>(ix) * dx);
+                const float py = py_min + (static_cast<float>(iy) * dy);
                 const float nx_pos = px - off_x;
                 const float ny_pos = py - off_y;
 
-                if (!mc_probe_point_ok(nx_pos, ny_pos)) {
+                const bool sensor_ok = mc_probe_point_ok(nx_pos, ny_pos);
+                const bool nozzle_x_ok = (nx_pos >= (soft_min_x + MC_MESH_NOZZLE_EDGE_MM)) &&
+                                         (nx_pos <= (soft_max_x - MC_MESH_NOZZLE_EDGE_MM));
+                const bool nozzle_y_ok = (ny_pos >= (soft_min_y + MC_MESH_NOZZLE_EDGE_MM)) &&
+                                         (ny_pos <= (soft_max_y - MC_MESH_NOZZLE_EDGE_MM));
+
+                if (!sensor_ok || !nozzle_x_ok || !nozzle_y_ok) {
                     mc_dbg_593_ml_state  = 3U;
                     mc_dbg_594_ml_result = 4U;
                     mc_dbg_603_ml_refused++;
@@ -132,13 +241,15 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
+        // آزادسازی جبران قبلی Z قبل از شروع
+        mc_zcomp_release();
+
         g_point_idx = 0U;
         mc_dbg_593_ml_state    = 1U;  // 1 = probing
         mc_dbg_594_ml_result   = 0U;
         mc_dbg_595_ml_idx      = 0U;
         mc_dbg_597_ml_pts_done = 0U;
 
-        // آماده‌سازی دستور G30 برای هر نقطه
         g_g30_cmd = {};
         g_g30_cmd.letter = 'G';
         g_g30_cmd.number = 30U;
@@ -180,13 +291,47 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
         if (mc_mq_busy()) { return GcodeStatus::Busy; }
 
         static bool probe_first = true;
-        if (mc_gcode_g30(g_g30_cmd, probe_first) == GcodeStatus::Busy) {
+        if (probe_first) {
+            const float cur_z = mc_position_get(2U);
+            const float cap = cur_z - MC_MESH_PROBE_MIN_Z_MM;
+            if (cap < 0.5f) {
+                mc_probe_cap_set_mm(0.0f);
+                mc_dbg_593_ml_state  = 3U;
+                mc_dbg_594_ml_result = 8U;
+                mc_dbg_603_ml_refused++;
+                mc_mesh_grid_clear();
+                g_state = G29State::Idle;
+                probe_first = true;
+                mc_reply_error("G29: Z too low to probe");
+                return GcodeStatus::Error;
+            }
+            mc_probe_cap_set_mm(cap);
+            mc_dbg_623_ml_cap_um = static_cast<uint32_t>(lroundf(cap * 1000.0f));
+        }
+
+        GcodeStatus status = mc_gcode_g30(g_g30_cmd, probe_first);
+        if (status == GcodeStatus::Busy) {
             probe_first = false;
             return GcodeStatus::Busy;
         }
-        probe_first = true;
 
-        // پس از اتمام G30، ارتفاع اندازه‌گیری‌شده را از موقعیت Z می‌خوانیم
+        probe_first = true;
+        mc_probe_cap_set_mm(0.0f);
+
+        if (status == GcodeStatus::Error) {
+            mc_dbg_593_ml_state  = 3U;
+            mc_dbg_594_ml_result = 5U;
+            mc_dbg_603_ml_refused++;
+            mc_mesh_grid_clear();
+            g_state = G29State::Idle;
+
+            char buf[64];
+            uint16_t n = mc_fmt_text(buf, sizeof(buf), 0U, "G29: probe failed at point ");
+            n = mc_fmt_uint(buf, sizeof(buf), n, g_point_idx + 1U);
+            mc_reply_error(buf);
+            return GcodeStatus::Error;
+        }
+
         const float z_meas = mc_position_get(2U);
         const float z_ref  = -mc_probe_offset_get(2U);  // مثبت (مثلاً 1.95)
         const float corr_mm = z_meas - z_ref;
@@ -206,7 +351,8 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
     if (g_state == G29State::Finish) {
         if (mc_mq_busy()) { return GcodeStatus::Busy; }
 
-        // بالا بردن Z به ارتفاع ایمن در پایان
+        mc_probe_cap_set_mm(0.0f);
+
         (void)enqueue_g0_move(mc_position_get(0U), mc_position_get(1U), MC_MESH_Z_CLEARANCE_MM, 3000.0f);
 
         mc_mesh_grid_commit_valid();
@@ -229,6 +375,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
         return GcodeStatus::Done;
     }
 
+    mc_probe_cap_set_mm(0.0f);
     return GcodeStatus::Done;
 }
 

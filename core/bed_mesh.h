@@ -8,7 +8,11 @@ namespace mc {
 constexpr uint8_t kMeshMaxPointsX = 5U;
 constexpr uint8_t kMeshMaxPointsY = 5U;
 
+static_assert((MC_MESH_POINTS_X >= 2U) && (MC_MESH_POINTS_X <= kMeshMaxPointsX), "MC_MESH_POINTS_X must be between 2 and kMeshMaxPointsX");
+static_assert((MC_MESH_POINTS_Y >= 2U) && (MC_MESH_POINTS_Y <= kMeshMaxPointsY), "MC_MESH_POINTS_Y must be between 2 and kMeshMaxPointsY");
+
 void    mc_mesh_init();
+bool    mc_mesh_area_get(float& px_min, float& px_max, float& py_min, float& py_max);
 bool    mc_mesh_valid_get();
 bool    mc_mesh_enabled_get();
 void    mc_mesh_enabled_set(bool enable);

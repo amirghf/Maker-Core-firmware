@@ -1,6 +1,6 @@
-// پیاده‌سازی ماژول تراز بستر مش (بند ۱۴.۳) + متغیرهای دیباگ ۵۹۳ تا ۶۰۳.
 #include "bed_mesh.h"
 #include "probe.h"
+#include "soft_limits.h"
 #include <cmath>
 #include <algorithm>
 #include <cstring>
@@ -15,6 +15,10 @@ volatile int32_t  mc_dbg_598_ml_zmin_um  = 0;  // کمینه مقدار جدول
 volatile int32_t  mc_dbg_599_ml_zmax_um  = 0;  // بیشینه مقدار جدول (میکرومتر)
 volatile uint32_t mc_dbg_601_ml_fade_um  = 0;  // ارتفاع fade (میکرومتر)
 volatile uint32_t mc_dbg_602_ml_seg_cnt  = 0;  // تعداد قطعه‌های ساخته‌شده
+volatile int32_t  mc_dbg_619_ml_sx_min_um = 0;  // px_min به میکرومتر
+volatile int32_t  mc_dbg_620_ml_sx_max_um = 0;  // px_max به میکرومتر
+volatile int32_t  mc_dbg_621_ml_sy_min_um = 0;  // py_min به میکرومتر
+volatile int32_t  mc_dbg_622_ml_sy_max_um = 0;  // py_max به میکرومتر
 }
 
 namespace mc {
@@ -66,6 +70,46 @@ void mc_mesh_init() {
     mc_dbg_599_ml_zmax_um  = 0;
     mc_dbg_601_ml_fade_um  = 0U;
     mc_dbg_602_ml_seg_cnt  = 0U;
+    mc_dbg_619_ml_sx_min_um = 0;
+    mc_dbg_620_ml_sx_max_um = 0;
+    mc_dbg_621_ml_sy_min_um = 0;
+    mc_dbg_622_ml_sy_max_um = 0;
+}
+
+bool mc_mesh_area_get(float& px_min, float& px_max, float& py_min, float& py_max) {
+    const float off_x = mc_probe_offset_get(0U);
+    const float off_y = mc_probe_offset_get(1U);
+
+    const float gx_min = MC_MESH_BED_X_MIN_MM + MC_MESH_MARGIN_MM;
+    const float gx_max = MC_MESH_BED_X_MAX_MM - MC_MESH_MARGIN_MM;
+    const float gy_min = MC_MESH_BED_Y_MIN_MM + MC_MESH_MARGIN_MM;
+    const float gy_max = MC_MESH_BED_Y_MAX_MM - MC_MESH_MARGIN_MM;
+
+    const float soft_min_x = mc_softlimit_min_get(0U);
+    const float soft_max_x = mc_softlimit_max_get(0U);
+    const float soft_min_y = mc_softlimit_min_get(1U);
+    const float soft_max_y = mc_softlimit_max_get(1U);
+
+    const float rx_min = soft_min_x + MC_MESH_NOZZLE_EDGE_MM + off_x;
+    const float rx_max = soft_max_x - MC_MESH_NOZZLE_EDGE_MM + off_x;
+    const float ry_min = soft_min_y + MC_MESH_NOZZLE_EDGE_MM + off_y;
+    const float ry_max = soft_max_y - MC_MESH_NOZZLE_EDGE_MM + off_y;
+
+    px_min = std::max(gx_min, rx_min);
+    px_max = std::min(gx_max, rx_max);
+    py_min = std::max(gy_min, ry_min);
+    py_max = std::min(gy_max, ry_max);
+
+    if (((px_max - px_min) < MC_MESH_MIN_SPAN_MM) || ((py_max - py_min) < MC_MESH_MIN_SPAN_MM)) {
+        return false;
+    }
+
+    mc_dbg_619_ml_sx_min_um = static_cast<int32_t>(lroundf(px_min * 1000.0f));
+    mc_dbg_620_ml_sx_max_um = static_cast<int32_t>(lroundf(px_max * 1000.0f));
+    mc_dbg_621_ml_sy_min_um = static_cast<int32_t>(lroundf(py_min * 1000.0f));
+    mc_dbg_622_ml_sy_max_um = static_cast<int32_t>(lroundf(py_max * 1000.0f));
+
+    return true;
 }
 
 bool mc_mesh_valid_get() {
@@ -137,13 +181,16 @@ float mc_mesh_interpolate(float x_nozzle, float y_nozzle) {
         return 0.0f;
     }
 
+    float p_xmin = 0.0f;
+    float p_xmax = 0.0f;
+    float p_ymin = 0.0f;
+    float p_ymax = 0.0f;
+    if (!mc_mesh_area_get(p_xmin, p_xmax, p_ymin, p_ymax)) {
+        return 0.0f;
+    }
+
     const float off_x = mc_probe_offset_get(0U);
     const float off_y = mc_probe_offset_get(1U);
-
-    const float p_xmin = MC_PROBE_SAFE_MIN_X_MM + MC_MESH_MARGIN_MM;
-    const float p_xmax = MC_PROBE_SAFE_MAX_X_MM - MC_MESH_MARGIN_MM;
-    const float p_ymin = MC_PROBE_SAFE_MIN_Y_MM + MC_MESH_MARGIN_MM;
-    const float p_ymax = MC_PROBE_SAFE_MAX_Y_MM - MC_MESH_MARGIN_MM;
 
     const float n_xmin = p_xmin - off_x;
     const float n_xmax = p_xmax - off_x;

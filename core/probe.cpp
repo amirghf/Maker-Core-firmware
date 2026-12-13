@@ -1,5 +1,6 @@
 // کاوش با پراب BLTouch و آفست پراب (بند ۶.۶). جزئیات در probe.h.
 #include "probe.h"
+#include "bed_mesh.h"
 #include "../config/mc_config.h"
 #include "bltouch.h"
 #include "machine_state.h"
@@ -94,8 +95,9 @@ struct Ctx {
     uint32_t err;
 };
 
-Ctx   g           = {};
-float g_offset[3] = { MC_PROBE_OFFSET_X_MM, MC_PROBE_OFFSET_Y_MM, MC_PROBE_OFFSET_Z_MM };
+Ctx   g                       = {};
+float g_offset[3]             = { MC_PROBE_OFFSET_X_MM, MC_PROBE_OFFSET_Y_MM, MC_PROBE_OFFSET_Z_MM };
+float g_probe_cap_override_mm = 0.0f;
 
 uint32_t clamp_u32(long v, uint32_t lo, uint32_t hi) {
     if (v < static_cast<long>(lo)) { return lo; }
@@ -205,9 +207,14 @@ GcodeStatus finish_g30() {
 
 }  // namespace
 
+void mc_probe_cap_set_mm(float mm) {
+    g_probe_cap_override_mm = (mm > 0.0f) ? mm : 0.0f;
+}
+
 void mc_probe_init() {
     g = Ctx{};
     g.stage = Stage::Idle;
+    g_probe_cap_override_mm = 0.0f;
     g_offset[0] = MC_PROBE_OFFSET_X_MM;
     g_offset[1] = MC_PROBE_OFFSET_Y_MM;
     g_offset[2] = MC_PROBE_OFFSET_Z_MM;
@@ -332,6 +339,9 @@ GcodeStatus mc_probe_run(const GcodeCommand& cmd, bool first_call) {
                 const uint32_t ov = mc_dbg_240_pr_cap_mm;
                 if ((ov > 0U) && (static_cast<float>(ov) < cap_mm)) {
                     cap_mm = static_cast<float>(ov);
+                }
+                if ((g_probe_cap_override_mm > 0.0f) && (g_probe_cap_override_mm < cap_mm)) {
+                    cap_mm = g_probe_cap_override_mm;
                 }
                 start_move_z(Stage::Approach, false, mm_to_steps_z(cap_mm), kProbeApproachMmS);
             }
@@ -478,6 +488,9 @@ bool mc_probe_offset_valid(uint8_t axis, float mm) {
 
 bool mc_probe_offset_set(uint8_t axis, float mm) {
     if (!mc_probe_offset_valid(axis, mm)) { return false; }
+    if ((axis == 0U || axis == 1U) && (g_offset[axis] != mm)) {
+        mc_mesh_grid_clear();
+    }
     g_offset[axis] = mm;
     refresh_debug();
     return true;

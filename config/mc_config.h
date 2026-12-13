@@ -86,18 +86,18 @@
 #define MC_PROBE_MAX_MM             10.0f   // سقف مسافت پایین‌رفتن در G30
 #define MC_PROBE_APPROACH_MM_S      1.0f    // سرعت پایین‌رفتن تا برخورد
 #define MC_PROBE_RETURN_MM_S        2.0f    // سرعت برگشت به ارتفاع شروع
-// آفست پیش‌فرض پراب نسبت به نازل (M851 عوضش می‌کند)
-#define MC_PROBE_OFFSET_X_MM        0.0f
-#define MC_PROBE_OFFSET_Y_MM        0.0f
+// آفست پیش‌فرض پراب نسبت به نازل (M851 عوضش می‌کند؛ آفست واقعی پراب: X = -30mm، Y = +39mm، Z = -1.95mm)
+#define MC_PROBE_OFFSET_X_MM       -30.0f
+#define MC_PROBE_OFFSET_Y_MM        39.0f
 #define MC_PROBE_OFFSET_Z_MM       -1.95f  // مقدار بعد از تنظیم با کاغذ روی دستگاه واقعی، بعد از تغییر طول نازل
 // حد مجاز قدر مطلق آفست
 #define MC_PROBE_OFFSET_XY_LIMIT_MM 50.0f
 #define MC_PROBE_OFFSET_Z_LIMIT_MM  20.0f
-// حدود ناحیه امن پراب روی بستر (میلی‌متر، بند ۱۰.۹؛ کاربر باید مقدار واقعی را بعداً با خط‌کش اندازه‌گیری و تنظیم کند)
-#define MC_PROBE_SAFE_MIN_X_MM      0.0f
-#define MC_PROBE_SAFE_MAX_X_MM      240.0f
-#define MC_PROBE_SAFE_MIN_Y_MM      0.0f
-#define MC_PROBE_SAFE_MAX_Y_MM      200.0f
+// حدود ناحیه امن موقعیت سنسور روی شیشه بستر (میلی‌متر، بند ۱۰.۹)
+#define MC_PROBE_SAFE_MIN_X_MM      5.0f
+#define MC_PROBE_SAFE_MAX_X_MM      185.0f
+#define MC_PROBE_SAFE_MIN_Y_MM      5.0f
+#define MC_PROBE_SAFE_MAX_Y_MM      185.0f
 // زمان‌بندی BLTouch (میلی‌ثانیه)
 #define MC_BLTOUCH_HOLD_MS          500U    // مدت پالس هر فرمان
 #define MC_BLTOUCH_SETTLE_MS        300U    // صبر بعد از Deploy و Stow
@@ -378,9 +378,16 @@
 #define MC_SCURVE_MIN_STEPS             16U     // گام؛ کمتر از این، همان بلوک دوزنقه‌ای اجرا می‌شود
 
 // ۱۴.۳ تراز بستر (مش)
-#define MC_MESH_POINTS_X                3       // تعداد نقاط مش X (۲ تا ۵)
+#define MC_MESH_POINTS_X                2       // تعداد نقاط مش X (۲ تا ۵)
 #define MC_MESH_POINTS_Y                3       // تعداد نقاط مش Y (۲ تا ۵)
-#define MC_MESH_MARGIN_MM               20.0f   // حاشیه از لبه ناحیه امن پراب (میلی‌متر)
+#define MC_MESH_BED_X_MIN_MM            0.0f    // لبه‌های شیشه 200 در 200 در مختصات «موقعیت سنسور» (میلی‌متر؛ اندازه‌گیری تقریبی و محافظه‌کارانه، اگر دقیق‌تر اندازه‌گیری شد عوض شود)
+#define MC_MESH_BED_X_MAX_MM            190.0f
+#define MC_MESH_BED_Y_MIN_MM            0.0f
+#define MC_MESH_BED_Y_MAX_MM            190.0f
+#define MC_MESH_MARGIN_MM               15.0f   // حاشیه سنسور از لبه شیشه (میلی‌متر)
+#define MC_MESH_NOZZLE_EDGE_MM          2.0f    // نازل هرگز نزدیک‌تر از این به حدود نرم‌افزاری نمی‌رود (میلی‌متر)
+#define MC_MESH_MIN_SPAN_MM             20.0f   // کمینه پهنای ناحیه نقاط در هر محور (میلی‌متر)
+#define MC_MESH_PROBE_MIN_Z_MM          0.5f    // در G29 نازل هیچ‌وقت پایین‌تر از این ارتفاع نمی‌رود (میلی‌متر)
 #define MC_MESH_Z_CLEARANCE_MM          5.0f    // ارتفاع Z برای حرکت بین نقاط و پایان G29 (میلی‌متر)
 #define MC_MESH_SEG_MM                  5.0f    // حداکثر طول هر قطعه XY با جبران فعال (میلی‌متر)
 #define MC_MESH_REENABLE_AFTER_G28      0       // 1 = فعال‌شدن مجدد خودکار مش بعد از G28
