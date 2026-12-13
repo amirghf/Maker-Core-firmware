@@ -9,6 +9,7 @@
 #include "thermistor.h"
 #include "filament_sensor.h"
 #include "homing.h"
+#include "zcomp.h"
 #include "../gcode/gcode_dispatch.h"
 
 extern "C" {
@@ -58,6 +59,10 @@ void mc_prep_apply() {
     mc_position_set(kAxisE, 0.0f);
     mc_motion_speed_factor_set(100U);
     mc_motion_flow_factor_set(100U);
+
+#if (MC_BABY_RESET_ON_PRINT_START == 1)
+    mc_zcomp_baby_reset();
+#endif
 
     mc_dbg_579_prep_run_cnt = mc_dbg_579_prep_run_cnt + 1U;
 

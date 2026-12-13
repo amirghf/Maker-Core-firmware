@@ -18,6 +18,7 @@
 #include "hal_buzzer.h"
 #include "text_format.h"
 #include "alert.h"
+#include "zcomp.h"
 #include <math.h>
 
 extern "C" {
@@ -213,6 +214,7 @@ GcodeStatus mc_filchg_run(const GcodeCommand& cmd, bool first_call) {
     }
 
     if (first_call) {
+        mc_zcomp_release();
         // ۱) بررسی kill
         if (mc_is_killed()) {
             return filchg_fail(1U, "M600 refused: killed");
