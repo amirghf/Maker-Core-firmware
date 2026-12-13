@@ -63,6 +63,11 @@
 #include "touch_cal_store.h"
 #include "disp_settings.h"
 #include "host_stop.h"
+#include "linear_advance.h"
+#include "scurve.h"
+#include "zcomp.h"
+#include "bed_mesh.h"
+#include "input_shaper.h"
 #include "heat_recover.h"
 #include "print_prep.h"
 #include "../ui/ui_home.h"
@@ -489,6 +494,11 @@ extern "C" void mc_core_init_c(void) {
     mc::mc_tcal_store_init();   // بند ۸.۱۵: ذخیره‌سازی کالیبراسیون لمس
     mc::mc_dispset_init();   // بند ۸.۲۱: تنظیمات نمایشگر
     mc::mc_sd_hw_init();     // بند ۱۲.۱: راه‌اندازی کارت SD روی SPI3
+    mc::mc_la_init();        // بند ۱۴.۱
+    mc::mc_scurve_init();    // بند ۱۴.۲
+    mc::mc_zcomp_init();     // بند ۱۴.۳ و ۱۴.۵
+    mc::mc_mesh_init();      // بند ۱۴.۳
+    mc::mc_shaper_init();    // بند ۱۴.۴
     mc::mc_ui_init();   // بند ۸.۲
     mc::g_main.add(mc::task_100ms, 100U);
     mc::g_main.add(mc::task_1s, 1000U);
@@ -525,6 +535,11 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::mc_softlimit_poll, 100U);   // بند ۵.۱۰: حدود نرم‌افزاری و متغیرهای debug
     mc::g_main.add(mc::mc_mlim_poll, 100U);   // بند ۵.۱۱
     mc::g_main.add(mc::mc_gmove_poll, 100U);  // بند ۵.۱۱
+    mc::g_main.add(mc::mc_la_poll, 100U);     // بند ۱۴.۱
+    mc::g_main.add(mc::mc_scurve_poll, 100U); // بند ۱۴.۲
+    mc::g_main.add(mc::mc_mesh_poll, 100U);   // بند ۱۴.۳
+    mc::g_main.add(mc::mc_shaper_poll, 100U); // بند ۱۴.۴
+
     mc::g_main.add(mc::mc_endstop_poll, mc::kEndstopPollMs);   // بند ۶.۱: خواندن اندستاپ‌ها هر ۱ میلی‌ثانیه
     mc::g_main.add(mc::mc_eguard_poll, mc::kEguardPollMs);   // بند ۶.۲: پردازش توقف اندستاپ
     mc::g_main.add(mc::mc_homing_poll, 100U);   // بند ۶.۳: متغیرهای debug هومینگ

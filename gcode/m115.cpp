@@ -18,6 +18,11 @@ const char* const kCaps[] = {
     "Cap:SDCARD:1",
     "Cap:EMERGENCY_PARSER:0",
     "Cap:THERMAL_PROTECTION:1",
+    "Cap:LINEAR_ADVANCE:1",
+    "Cap:S_CURVE:1",
+    "Cap:AUTOLEVEL:1",
+    "Cap:INPUT_SHAPING:1",
+    "Cap:BABYSTEPPING:1",
 };
 
 }  // namespace

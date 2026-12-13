@@ -95,6 +95,12 @@ GcodeStatus mc_gcode_m702(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m412(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m999(const GcodeCommand& cmd, bool first_call);
 
+// امکانات پیشرفته (مرحله ۱۴)
+GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_m900(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_m420(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_m593(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_m290(const GcodeCommand& cmd, bool first_call);
 
 // دستور تست این بند: M9999 (فایل m9999.cpp)
 GcodeStatus mc_gcode_m9999(const GcodeCommand& cmd, bool first_call);

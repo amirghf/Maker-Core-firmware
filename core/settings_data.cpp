@@ -1,4 +1,4 @@
-// جمع‌آوری، بررسی و اعمال تنظیمات فرمویر (بند ۷.۳) + متغیرهای دیباگ ۲۸۲ تا ۲۸۷.
+// جمع‌آوری، بررسی و اعمال تنظیمات فرمویر (بند ۷.۳ + ۳-ج سازگاری EEPROM) + متغیرهای دیباگ ۲۸۲ تا ۲۸۷.
 #include "settings_data.h"
 #include "motion_modes.h"
 #include "motion_limits.h"
@@ -7,41 +7,34 @@
 #include "probe.h"
 #include "extruder.h"
 #include "heater_ex.h"
+#include "linear_advance.h"
+#include "scurve.h"
+#include "bed_mesh.h"
+#include "input_shaper.h"
 #include "../config/mc_config.h"
 #include <cmath>
 #include <cstring>
 
 // ---------------- متغیرهای debug (Live Expressions در CubeIDE) ----------------
 extern "C" {
-volatile uint32_t mc_dbg_282_cfg_last_cmd   = 0;  // خواندنی: شماره آخرین دستور اجراشده (500 یا 501 یا 502 یا 503؛ 0 اگر هنوز هیچ‌کدام)
-volatile uint32_t mc_dbg_283_cfg_result     = 0;  // خواندنی: نتیجه آخرین دستور (0 بیکار، 1 موفق، 2 خطای EEPROM یا verify، 3 هیچ اسلات سالم نیست، 4 نسخه یا اندازه نادرست، 5 مقدار نامعتبر، 6 زمان تمام شد)
+volatile uint32_t mc_dbg_282_cfg_last_cmd   = 0;  // خواندنی: شماره آخرین دستور اجراشده
+volatile uint32_t mc_dbg_283_cfg_result     = 0;  // خواندنی: نتیجه آخرین دستور
 volatile uint32_t mc_dbg_284_cfg_save_cnt   = 0;  // خواندنی: تعداد M500 موفق
-volatile uint32_t mc_dbg_285_cfg_load_cnt   = 0;  // خواندنی: تعداد M501 موفق (که اعمال شد)
-volatile uint32_t mc_dbg_286_cfg_len        = 0;  // خواندنی: طول payload آخرین M500 یا M501 (بایت)
+volatile uint32_t mc_dbg_285_cfg_load_cnt   = 0;  // خواندنی: تعداد M501 موفق
+volatile uint32_t mc_dbg_286_cfg_len        = 0;  // خواندنی: طول payload آخرین M500 یا M501
 volatile uint32_t mc_dbg_287_cfg_store_res = 0;  // خواندنی: آخرین مقدار mc_settings_result() دیده‌شده
 }
 
 namespace mc {
 namespace {
 
-constexpr uint16_t kPayloadVersion = MC_CFG_PAYLOAD_VERSION;
+constexpr uint16_t kPayloadVersionV1 = 1U;
+constexpr uint16_t kPayloadVersionV2 = MC_CFG_PAYLOAD_VERSION;  // 2
 
-// چیدمان بایتی payload (طول کل: 86 بایت):
-// Off 0: version (uint16_t, 2 بایت)
-// Off 2: total len (uint16_t, 2 بایت)
-// Off 4: spmm X, Y, Z, E (4 * float = 16 بایت)
-// Off 20: max feed X, Y, Z, E (4 * float = 16 بایت)
-// Off 36: accel print, retract, travel (3 * float = 12 بایت)
-// Off 48: min feed (float, 4 بایت)
-// Off 52: junction deviation um (uint32_t, 4 بایت)
-// Off 56: softlimit enabled (uint8_t, 1 بایت)
-// Off 57: probe offset X, Y, Z (3 * float = 12 بایت)
-// Off 69: extruder min temp x10 (int32_t, 4 بایت)
-// Off 73: extruder cold ok (uint8_t, 1 بایت)
-// Off 74: PID Kp, Ki, Kd x100 (3 * uint32_t = 12 بایت)
-constexpr uint16_t kPayloadLen = 86U;
+constexpr uint16_t kPayloadLenV1 = 86U;
+constexpr uint16_t kPayloadLenV2 = 208U;
 
-static_assert(kPayloadLen <= kSettingsPayloadMax, "طول payload از حداکثر ظرفیت اسلات بیشتر است");
+static_assert(kPayloadLenV2 <= kSettingsPayloadMax, "طول payload از حداکثر ظرفیت اسلات بیشتر است");
 
 void put16(uint8_t* p, uint16_t v) { p[0] = static_cast<uint8_t>(v & 0xFFU); p[1] = static_cast<uint8_t>(v >> 8U); }
 void put32(uint8_t* p, uint32_t v) {
@@ -85,10 +78,12 @@ void mc_cfg_note(uint32_t cmd, uint8_t result, uint16_t len, uint8_t store_res) 
 }
 
 uint16_t mc_cfg_collect(uint8_t* out, uint16_t max_len) {
-    if ((out == nullptr) || (max_len < kPayloadLen)) { return 0U; }
+    if ((out == nullptr) || (max_len < kPayloadLenV2)) { return 0U; }
 
-    put16(&out[0], kPayloadVersion);
-    put16(&out[2], kPayloadLen);
+    std::memset(out, 0, kPayloadLenV2);
+
+    put16(&out[0], kPayloadVersionV2);
+    put16(&out[2], kPayloadLenV2);
 
     // ۱. گام بر میلی‌متر (M92)
     for (uint8_t i = 0U; i < 4U; i++) { put_float(&out[4U + (i * 4U)], mc_mode_spmm_get(i)); }
@@ -122,13 +117,46 @@ uint16_t mc_cfg_collect(uint8_t* out, uint16_t max_len) {
     put32(&out[78U], ki);
     put32(&out[82U], kd);
 
-    return kPayloadLen;
+    // ۱۰. Linear Advance (Off 86)
+    const uint32_t la_k_x1000 = static_cast<uint32_t>(lroundf(mc_la_k_get() * 1000.0f));
+    put32(&out[86U], la_k_x1000);
+
+    // ۱۱. S-curve (Off 90)
+    out[90U] = mc_scurve_enabled_get() ? 1U : 0U;
+
+    // ۱۲. Input shaping (Off 91..99)
+    out[91U] = mc_shaper_enabled_get() ? 1U : 0U;
+    put16(&out[92U], static_cast<uint16_t>(lroundf(mc_shaper_freq_get(0U) * 10.0f)));
+    put16(&out[94U], static_cast<uint16_t>(lroundf(mc_shaper_freq_get(1U) * 10.0f)));
+    put16(&out[96U], static_cast<uint16_t>(lroundf(mc_shaper_zeta_get(0U) * 1000.0f)));
+    put16(&out[98U], static_cast<uint16_t>(lroundf(mc_shaper_zeta_get(1U) * 1000.0f)));
+
+    // ۱۳. Bed Mesh (Off 100..207)
+    out[100U] = mc_mesh_valid_get() ? 1U : 0U;
+    out[101U] = mc_mesh_enabled_get() ? 1U : 0U;
+    out[102U] = mc_mesh_nx_get();
+    out[103U] = mc_mesh_ny_get();
+    put32(&out[104U], static_cast<uint32_t>(lroundf(mc_mesh_fade_get() * 1000.0f)));
+
+    uint16_t idx = 108U;
+    for (uint8_t iy = 0U; iy < kMeshMaxPointsY; iy++) {
+        for (uint8_t ix = 0U; ix < kMeshMaxPointsX; ix++) {
+            put32(&out[idx], static_cast<uint32_t>(mc_mesh_point_get_um(ix, iy)));
+            idx += 4U;
+        }
+    }
+
+    return kPayloadLenV2;
 }
 
 uint8_t mc_cfg_check(const uint8_t* in, uint16_t len) {
-    if ((in == nullptr) || (len != kPayloadLen)) { return 4U; }
-    if (get16(&in[0]) != kPayloadVersion) { return 4U; }
-    if (get16(&in[2]) != kPayloadLen) { return 4U; }
+    if (in == nullptr) { return 4U; }
+    if ((len != kPayloadLenV1) && (len != kPayloadLenV2)) { return 4U; }
+
+    const uint16_t ver = get16(&in[0]);
+    if ((len == kPayloadLenV1) && (ver != kPayloadVersionV1)) { return 4U; }
+    if ((len == kPayloadLenV2) && (ver != kPayloadVersionV2)) { return 4U; }
+    if (get16(&in[2]) != len) { return 4U; }
 
     // ۱. بررسی M92
     for (uint8_t i = 0U; i < 4U; i++) {
@@ -182,6 +210,43 @@ uint8_t mc_cfg_check(const uint8_t* in, uint16_t len) {
         return 5U;
     }
 
+    // اگر نسخه 1 است، بقیه فیلدها وجود ندارند (در apply با پیش‌فرض پر می‌شوند)
+    if (len == kPayloadLenV1) { return 0U; }
+
+    // بررسی فیلدهای v2 (بخش‌های ۱۴.۱ تا ۱۴.۵)
+    const float la_k = static_cast<float>(get32(&in[86U])) / 1000.0f;
+    if (std::isnan(la_k) || (la_k < 0.0f) || (la_k > MC_LA_K_MAX)) { return 5U; }
+
+    if (in[90U] > 1U) { return 5U; }
+    if (in[91U] > 1U) { return 5U; }
+
+    const float fx = static_cast<float>(get16(&in[92U])) / 10.0f;
+    const float fy = static_cast<float>(get16(&in[94U])) / 10.0f;
+    if (std::isnan(fx) || ((fx != 0.0f) && ((fx < MC_SHAPER_F_MIN_HZ) || (fx > MC_SHAPER_F_MAX_HZ)))) { return 5U; }
+    if (std::isnan(fy) || ((fy != 0.0f) && ((fy < MC_SHAPER_F_MIN_HZ) || (fy > MC_SHAPER_F_MAX_HZ)))) { return 5U; }
+
+    const float zx = static_cast<float>(get16(&in[96U])) / 1000.0f;
+    const float zy = static_cast<float>(get16(&in[98U])) / 1000.0f;
+    if (std::isnan(zx) || (zx < 0.0f) || (zx > 0.50f)) { return 5U; }
+    if (std::isnan(zy) || (zy < 0.0f) || (zy > 0.50f)) { return 5U; }
+
+    if (in[100U] > 1U) { return 5U; }
+    if (in[101U] > 1U) { return 5U; }
+
+    const uint8_t nx = in[102U];
+    const uint8_t ny = in[103U];
+    if ((nx < 2U) || (nx > kMeshMaxPointsX) || (ny < 2U) || (ny > kMeshMaxPointsY)) { return 5U; }
+
+    const int32_t max_um = static_cast<int32_t>(MC_ZCOMP_MAX_MM * 1000.0f);
+    uint16_t idx = 108U;
+    for (uint8_t iy = 0U; iy < kMeshMaxPointsY; iy++) {
+        for (uint8_t ix = 0U; ix < kMeshMaxPointsX; ix++) {
+            const int32_t corr = static_cast<int32_t>(get32(&in[idx]));
+            if ((corr < -max_um) || (corr > max_um)) { return 5U; }
+            idx += 4U;
+        }
+    }
+
     return 0U;
 }
 
@@ -215,6 +280,58 @@ bool mc_cfg_apply(const uint8_t* in, uint16_t len) {
 
     // ۹. PID
     mc_heater_ex_set_gains_x100(get32(&in[74U]), get32(&in[78U]), get32(&in[82U]));
+
+    if (len == kPayloadLenV1) {
+        // اعمال پیش‌فرض‌ها برای فیلدهای جدید Phase 14 هنگام بارگذاری نسخه 1
+        (void)mc_la_k_set(MC_LA_K_DEFAULT);
+        mc_scurve_enabled_set(MC_SCURVE_DEFAULT != 0);
+        mc_shaper_enabled_set(true);
+        (void)mc_shaper_set(0U, 0.0f, MC_SHAPER_ZETA_DEFAULT);
+        (void)mc_shaper_set(1U, 0.0f, MC_SHAPER_ZETA_DEFAULT);
+        mc_mesh_grid_clear();
+        mc_mesh_enabled_set(false);
+        (void)mc_mesh_fade_set(0.0f);
+        return true;
+    }
+
+    // ۱۰. Linear Advance
+    const float la_k = static_cast<float>(get32(&in[86U])) / 1000.0f;
+    (void)mc_la_k_set(la_k);
+
+    // ۱۱. S-curve
+    mc_scurve_enabled_set(in[90U] != 0U);
+
+    // ۱۲. Input shaping
+    mc_shaper_enabled_set(in[91U] != 0U);
+    const float fx = static_cast<float>(get16(&in[92U])) / 10.0f;
+    const float fy = static_cast<float>(get16(&in[94U])) / 10.0f;
+    const float zx = static_cast<float>(get16(&in[96U])) / 1000.0f;
+    const float zy = static_cast<float>(get16(&in[98U])) / 1000.0f;
+    (void)mc_shaper_set(0U, fx, zx);
+    (void)mc_shaper_set(1U, fy, zy);
+
+    // ۱۳. Bed Mesh
+    const bool valid = (in[100U] != 0U);
+    const bool enabled = (in[101U] != 0U);
+    const float fade_mm = static_cast<float>(get32(&in[104U])) / 1000.0f;
+
+    (void)mc_mesh_fade_set(fade_mm);
+
+    uint16_t idx = 108U;
+    for (uint8_t iy = 0U; iy < kMeshMaxPointsY; iy++) {
+        for (uint8_t ix = 0U; ix < kMeshMaxPointsX; ix++) {
+            const int32_t corr_um = static_cast<int32_t>(get32(&in[idx]));
+            mc_mesh_point_set_um(ix, iy, corr_um);
+            idx += 4U;
+        }
+    }
+    if (valid) {
+        mc_mesh_grid_commit_valid();
+        mc_mesh_enabled_set(enabled);
+    } else {
+        mc_mesh_grid_clear();
+        mc_mesh_enabled_set(false);
+    }
 
     return true;
 }
@@ -258,6 +375,22 @@ void mc_cfg_apply_defaults() {
         static_cast<uint32_t>((MC_HOTEND_PID_KI * 100.0f) + 0.5f),
         static_cast<uint32_t>((MC_HOTEND_PID_KD * 100.0f) + 0.5f)
     );
+
+    // ۱۰. Linear Advance
+    (void)mc_la_k_set(MC_LA_K_DEFAULT);
+
+    // ۱۱. S-curve
+    mc_scurve_enabled_set(MC_SCURVE_DEFAULT != 0);
+
+    // ۱۲. Input shaping
+    mc_shaper_enabled_set(true);
+    (void)mc_shaper_set(0U, 0.0f, MC_SHAPER_ZETA_DEFAULT);
+    (void)mc_shaper_set(1U, 0.0f, MC_SHAPER_ZETA_DEFAULT);
+
+    // ۱۳. Bed Mesh
+    mc_mesh_grid_clear();
+    mc_mesh_enabled_set(false);
+    (void)mc_mesh_fade_set(0.0f);
 }
 
 }  // namespace mc

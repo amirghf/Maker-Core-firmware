@@ -1,7 +1,12 @@
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/../core/gfx.h:8:20:constexpr uint16_t mc::mc_rgb565(uint8_t, uint8_t, uint8_t)	16	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:41:20:const char* mc::{anonymous}::code_to_text(uint32_t)	24	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:52:13:void mc::{anonymous}::draw_info_card()	80	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:79:13:void mc::{anonymous}::draw_temp_card()	136	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:151:13:void mc::{anonymous}::draw_buttons()	64	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:205:6:void mc::mc_ui_hrec_open()	8	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:218:14:mc::HrecUiResult mc::mc_ui_hrec_poll()	48	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/../hal/hal_time.h:27:13:bool mc::mc_time_elapsed_ms(uint32_t, uint32_t)	16	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:42:20:const char* mc::{anonymous}::code_to_text(uint32_t)	24	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:53:13:void mc::{anonymous}::draw_info_card()	80	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:80:13:void mc::{anonymous}::build_temp_text(char*, uint16_t, bool, int32_t, int32_t)	40	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:103:13:bool mc::{anonymous}::same_text(const char*, const char*)	24	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:112:13:void mc::{anonymous}::copy_text(char*, const char*, uint16_t)	32	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:121:13:void mc::{anonymous}::draw_temp_frame()	24	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:137:13:void mc::{anonymous}::draw_temp_values()	80	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:176:13:void mc::{anonymous}::draw_buttons()	64	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:230:6:void mc::mc_ui_hrec_open()	8	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_hrec.cpp:244:14:mc::HrecUiResult mc::mc_ui_hrec_poll()	40	static

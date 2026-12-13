@@ -1,4 +1,4 @@
-// M503: گزارش تنظیمات فعلی از RAM (بند ۷.۳).
+// M503: گزارش تنظیمات فعلی از RAM (بند ۷.۳ + مرحله ۱۴).
 #include "gcode_handlers.h"
 #include "settings_data.h"
 #include "settings_boot.h"
@@ -9,6 +9,10 @@
 #include "probe.h"
 #include "extruder.h"
 #include "heater_ex.h"
+#include "linear_advance.h"
+#include "scurve.h"
+#include "bed_mesh.h"
+#include "input_shaper.h"
 #include "host_reply.h"
 #include "text_format.h"
 
@@ -65,6 +69,7 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_float(buf, cap, n, mc_mlim_minfeed_get(), 2U);
     n = mc_fmt_text(buf, cap, n, " J");
     n = mc_fmt_float(buf, cap, n, static_cast<float>(mc_plan_jd_get()) / 1000.0f, 3U);
+    n = mc_fmt_text(buf, cap, n, mc_scurve_enabled_get() ? " C1" : " C0");
     mc_reply_line(buf);
 
     // ۵. M211
@@ -99,6 +104,32 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_float(buf, cap, n, static_cast<float>(ki) / 100.0f, 2U);
     n = mc_fmt_text(buf, cap, n, " D:");
     n = mc_fmt_float(buf, cap, n, static_cast<float>(kd) / 100.0f, 2U);
+    mc_reply_line(buf);
+
+    // ۹. M900 (Linear Advance)
+    n = 0U;
+    n = mc_fmt_text(buf, cap, n, "M900 K");
+    n = mc_fmt_float(buf, cap, n, mc_la_k_get(), 3U);
+    mc_reply_line(buf);
+
+    // ۱۰. M420 (Bed Mesh)
+    n = 0U;
+    n = mc_fmt_text(buf, cap, n, "M420 ");
+    n = mc_fmt_text(buf, cap, n, mc_mesh_enabled_get() ? "S1" : "S0");
+    n = mc_fmt_text(buf, cap, n, " Z");
+    n = mc_fmt_float(buf, cap, n, mc_mesh_fade_get(), 2U);
+    mc_reply_line(buf);
+
+    // ۱۱. M593 (Input Shaping)
+    n = 0U;
+    n = mc_fmt_text(buf, cap, n, "M593 X F");
+    n = mc_fmt_float(buf, cap, n, mc_shaper_freq_get(0U), 1U);
+    n = mc_fmt_text(buf, cap, n, " D");
+    n = mc_fmt_float(buf, cap, n, mc_shaper_zeta_get(0U), 2U);
+    n = mc_fmt_text(buf, cap, n, " Y F");
+    n = mc_fmt_float(buf, cap, n, mc_shaper_freq_get(1U), 1U);
+    n = mc_fmt_text(buf, cap, n, " D");
+    n = mc_fmt_float(buf, cap, n, mc_shaper_zeta_get(1U), 2U);
     mc_reply_line(buf);
 
     mc_cfg_note(503U, 1U, 0U, 0U);

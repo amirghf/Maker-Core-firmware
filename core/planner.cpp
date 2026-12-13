@@ -3,6 +3,7 @@
 #include "planner.h"
 #include "motion_modes.h"
 #include "step_gen.h"
+#include "scurve.h"
 #include "hal_irq.h"
 #include <math.h>
 
@@ -96,7 +97,14 @@ void build_block(const MotionBlock& mb, PlanBlock& nb) {
     e.master     = master;
     e.total      = mb.steps[master];
     e.nominal_hz = mb.cruise_hz;
-    e.accel      = mb.accel_sps2;
+    e.flags      = mb.flags;
+
+    e.accel = mb.accel_sps2;
+    if (mc_scurve_enabled_get() && ((mb.flags & 0x02U) != 0U)) {
+        const float scaled_acc = static_cast<float>(mb.accel_sps2) * MC_SCURVE_ACCEL_SCALE;
+        e.accel = static_cast<uint32_t>(lroundf(scaled_acc));
+        if (e.accel < kStepAccelMin) { e.accel = kStepAccelMin; }
+    }
     nb.rest_hz   = mb.start_hz;
 
     float d[3];
@@ -117,7 +125,7 @@ void build_block(const MotionBlock& mb, PlanBlock& nb) {
     }
     nb.rho     = nb.len_mm / static_cast<float>(e.total);
     nb.nom_mm  = static_cast<float>(mb.cruise_hz) * nb.rho;
-    nb.acc_mm  = static_cast<float>(mb.accel_sps2) * nb.rho;
+    nb.acc_mm  = static_cast<float>(e.accel) * nb.rho;
     nb.rest_mm = static_cast<float>(mb.start_hz) * nb.rho;
 }
 

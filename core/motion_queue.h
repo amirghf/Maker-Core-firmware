@@ -12,6 +12,7 @@ struct MotionBlock {
     uint32_t cruise_hz;    // نرخ cruise (گام بر ثانیه)
     uint32_t accel_sps2;   // شتاب (گام بر ثانیه‌مربع)
     uint8_t  dir_mask;     // بیت ۰ = X ... بیت ۳ = E؛ ۱ = مثبت
+    uint8_t  flags;        // بیت ۰ = LA، بیت ۱ = S-curve، بیت ۲ = Shaper (پیش‌فرض ۰)
 };
 
 // دلیل رد شدن آخرین بلوک ورودی

@@ -71,6 +71,11 @@ const GcodeEntry kTable[] = {
     { 'M', 112U, -1, mc_gcode_m112 },
     { 'M', 410U, -1, mc_gcode_m410 },
     { 'M', 999U, -1, mc_gcode_m999 },
+    { 'G', 29U,  -1, mc_gcode_g29 },
+    { 'M', 900U, -1, mc_gcode_m900 },
+    { 'M', 420U, -1, mc_gcode_m420 },
+    { 'M', 593U, -1, mc_gcode_m593 },
+    { 'M', 290U, -1, mc_gcode_m290 },
     { 'M', 9999U, -1, mc_gcode_m9999 }   // دستور تست بند ۳.۵ (موقت)
 };
 

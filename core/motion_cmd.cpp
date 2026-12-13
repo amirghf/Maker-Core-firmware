@@ -13,6 +13,8 @@
 #include "endstop_guard.h"   // بند ۶.۲
 #include "step_gen.h"        // بند ۶.۲
 #include "print_state.h"     // بند ۹.۴
+#include "zcomp.h"           // مرحله ۱۴
+#include "bed_mesh.h"        // مرحله ۱۴
 #include <math.h>
 #include <stdlib.h>
 
@@ -52,6 +54,7 @@ struct MoveStateCtx {
     uint32_t cruise_hz;
     uint32_t accel_sps2;
     uint8_t  dir_mask;
+    float    comp_target;
     uint32_t hit_seq;   // بند ۶.۲: تعداد توقف‌های اندستاپ در لحظه شروع این دستور
 };
 
@@ -204,16 +207,37 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         uint32_t max_delta = 0U;
         bool any_steps = false;
 
+        const float comp_start  = mc_zcomp_applied();
+        const float comp_target = mc_zcomp_target(target_pos[0], target_pos[1], target_pos[2]);
+        g_move.comp_target = comp_target;
+
         for (uint8_t i = 0U; i < 4U; ++i) {
             spmm[i] = mc_mode_spmm_get(i);
-            const int32_t target_s = lroundf(target_pos[i] * spmm[i]);
-            const int32_t pos_s    = lroundf(current_pos[i] * spmm[i]);
+            int32_t target_s, pos_s;
+            if (i == 2U) {
+                target_s = lroundf((target_pos[2] + comp_target) * spmm[2]);
+                pos_s    = lroundf((current_pos[2] + comp_start) * spmm[2]);
+            } else {
+                target_s = lroundf(target_pos[i] * spmm[i]);
+                pos_s    = lroundf(current_pos[i] * spmm[i]);
+            }
             delta[i] = target_s - pos_s;
 
             if (labs(delta[i]) > 100000000L) {
                 record_refuse(7U);
                 return GcodeStatus::Error;
             }
+        }
+
+        // اعمال بیبی‌استپ در انتظار (بند ۱۴.۵)
+        const int32_t bs_pending = mc_zcomp_baby_pending_steps();
+        if (bs_pending != 0) {
+            int32_t bs_apply = bs_pending;
+            const int32_t max_bs = static_cast<int32_t>(MC_BABY_MAX_STEPS_PER_MOVE);
+            if (bs_apply > max_bs)  { bs_apply = max_bs; }
+            if (bs_apply < -max_bs) { bs_apply = -max_bs; }
+            delta[2] += bs_apply;
+            mc_zcomp_baby_consume_steps(bs_apply);
         }
 
         // بند ۱۱.۳: اعمال ضریب جریان M221 روی تغییر گام‌های E
@@ -407,6 +431,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         b.cruise_hz  = g_move.cruise_hz;
         b.accel_sps2 = g_move.accel_sps2;
         b.dir_mask   = g_move.dir_mask;
+        b.flags      = 0x07U;  // LA (bit 0) + S-curve (bit 1) + Input Shaping (bit 2)
 
         bool block_has_steps = false;
         for (uint8_t i = 0U; i < 4U; ++i) {
@@ -451,6 +476,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
     for (uint8_t i = 0U; i < 4U; ++i) {
         mc_position_set(i, g_move.target_pos[i]);
     }
+    mc_zcomp_commit(g_move.comp_target);
 
     const bool has_xy_extrude = ((g_move.total_delta[0] != 0) || (g_move.total_delta[1] != 0)) && (g_move.total_delta[3] > 0);
     if (has_xy_extrude) {

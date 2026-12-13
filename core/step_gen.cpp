@@ -1,4 +1,4 @@
-// پیاده‌سازی تولیدکننده پالس STEP با وقفه تایمر برای یک یا چند محور (بند ۵.۲، ۵.۴ و ۵.۵).
+// پیاده‌سازی تولیدکننده پالس STEP با وقفه تایمر برای یک یا چند محور (بند ۵.۲، ۵.۴ و ۵.۵ + مرحله ۱۴).
 // هیچ هدر ST اینجا include نمی‌شود.
 #include "step_gen.h"
 #include "hal_step_timer.h"
@@ -8,45 +8,67 @@
 #include "planner.h"
 #include "error.h"
 #include "endstop.h"   // بند ۶.۲
+#include "linear_advance.h"  // بند ۱۴.۱
+#include "scurve.h"          // بند ۱۴.۲
+#include "input_shaper.h"    // بند ۱۴.۴
+#include "zcomp.h"           // بند ۱۴.۳ و ۱۴.۵
+#include <cmath>
+#include <cstdlib>
 
 // متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
 extern "C" {
-volatile uint32_t mc_dbg_68_sg_start       = 0;  // برای تست: نوشتنی. ۱ = اجرا را با متغیرهای زیر شروع کن (وظیفه آن را بعد از خواندن به ۰ برمی‌گرداند).
-volatile uint32_t mc_dbg_69_sg_steps       = 0;  // برای تست: نوشتنی. تعداد گام اجرا.
-volatile uint32_t mc_dbg_70_sg_rate_hz     = 0;  // برای تست: نوشتنی. نرخ شروع (گام در ثانیه).
-volatile uint32_t mc_dbg_71_sg_stop        = 0;  // برای تست: نوشتنی. ۱ = اجرا را همین حالا متوقف کن (وظیفه به ۰ برمی‌گرداند).
-volatile uint32_t mc_dbg_72_sg_new_rate    = 0;  // برای تست: نوشتنی. عدد غیرصفر = نرخ را حین اجرا به این مقدار عوض کن (وظیفه به ۰ برمی‌گرداند).
-volatile uint32_t mc_dbg_73_sg_state       = 0;  // برای تست: خواندنی. ۰ = بیکار، ۱ = در حال اجرا، ۲ = تمام شد، ۳ = متوقف شد (stop دستی یا درایور غیرفعال شد)، ۴ = kill، ۵ = شروع رد شد، ۶ = متوقف شد چون اندستاپ زده شد (بند ۶.۲).
-volatile uint32_t mc_dbg_74_sg_remaining   = 0;  // برای تست: خواندنی. گام باقی‌مانده.
-volatile uint32_t mc_dbg_75_sg_emitted     = 0;  // برای تست: خواندنی. مجموع گام‌های داده‌شده توسط این تولیدکننده از روشن‌شدن برد.
-volatile uint32_t mc_dbg_76_sg_elapsed_ms  = 0;  // برای تست: خواندنی. مدت آخرین اجرای کامل‌شده (میلی‌ثانیه، از شروع تا آخرین گام).
-volatile uint32_t mc_dbg_77_sg_isr_max_us  = 0;  // برای تست: خواندنی. طولانی‌ترین زمان اجرای وقفه (میکروثانیه، با mc_micros).
-volatile uint32_t mc_dbg_78_sg_refused     = 0;  // برای تست: خواندنی. تعداد شروع‌های ردشده و تغییر نرخ‌های ردشده.
-volatile uint32_t mc_dbg_79_sg_actual_hz   = 0;  // برای تست: خواندنی. نرخ واقعی آخرین اجرای کامل‌شده = گام‌ها × ۱۰۰۰ ÷ elapsed_ms (عدد صحیح؛ اگر elapsed صفر بود صفر).
+volatile uint32_t mc_dbg_68_sg_start       = 0;
+volatile uint32_t mc_dbg_69_sg_steps       = 0;
+volatile uint32_t mc_dbg_70_sg_rate_hz     = 0;
+volatile uint32_t mc_dbg_71_sg_stop        = 0;
+volatile uint32_t mc_dbg_72_sg_new_rate    = 0;
+volatile uint32_t mc_dbg_73_sg_state       = 0;
+volatile uint32_t mc_dbg_74_sg_remaining   = 0;
+volatile uint32_t mc_dbg_75_sg_emitted     = 0;
+volatile uint32_t mc_dbg_76_sg_elapsed_ms  = 0;
+volatile uint32_t mc_dbg_77_sg_isr_max_us  = 0;
+volatile uint32_t mc_dbg_78_sg_refused     = 0;
+volatile uint32_t mc_dbg_79_sg_actual_hz   = 0;
 
-volatile uint32_t mc_dbg_95_ac_phase       = 0;  // برای تست: خواندنی. ۰ = بیکار، ۱ = شتاب‌گیری، ۲ = سرعت ثابت، ۳ = کاهش سرعت (بند ۵.۴).
-volatile uint32_t mc_dbg_96_ac_accel_steps = 0;  // برای تست: خواندنی. تعداد گام فاز شتاب‌گیری آخرین حرکت دوزنقه‌ای.
-volatile uint32_t mc_dbg_97_ac_decel_steps = 0;  // برای تست: خواندنی. تعداد گام فاز کاهش سرعت آخرین حرکت دوزنقه‌ای.
-volatile uint32_t mc_dbg_98_ac_peak_hz     = 0;  // برای تست: خواندنی. بیشترین نرخ اعمال‌شده در آخرین حرکت دوزنقه‌ای (در شروع هر حرکت صفر می‌شود).
-volatile uint32_t mc_dbg_99_ac_cur_hz      = 0;  // برای تست: خواندنی. آخرین نرخ اعمال‌شده.
+volatile uint32_t mc_dbg_95_ac_phase       = 0;
+volatile uint32_t mc_dbg_96_ac_accel_steps = 0;
+volatile uint32_t mc_dbg_97_ac_decel_steps = 0;
+volatile uint32_t mc_dbg_98_ac_peak_hz     = 0;
+volatile uint32_t mc_dbg_99_ac_cur_hz      = 0;
 
-volatile uint32_t mc_dbg_106_mx_done_x     = 0;  // برای تست: خواندنی. پالس‌های داده‌شده به X در آخرین حرکت چندمحوره (بند ۵.۵).
-volatile uint32_t mc_dbg_107_mx_done_y     = 0;  // برای تست: خواندنی. پالس‌های داده‌شده به Y در آخرین حرکت چندمحوره.
-volatile uint32_t mc_dbg_108_mx_done_z     = 0;  // برای تست: خواندنی. پالس‌های داده‌شده به Z در آخرین حرکت چندمحوره.
-volatile uint32_t mc_dbg_109_mx_done_e     = 0;  // برای تست: خواندنی. پالس‌های داده‌شده به E در آخرین حرکت چندمحوره.
-volatile uint32_t mc_dbg_110_mx_master     = 0;  // برای تست: خواندنی. شماره محور اصلی آخرین حرکت چندمحوره (۰ = X، ۱ = Y، ۲ = Z، ۳ = E).
+volatile uint32_t mc_dbg_106_mx_done_x     = 0;
+volatile uint32_t mc_dbg_107_mx_done_y     = 0;
+volatile uint32_t mc_dbg_108_mx_done_z     = 0;
+volatile uint32_t mc_dbg_109_mx_done_e     = 0;
+volatile uint32_t mc_dbg_110_mx_master     = 0;
 
-volatile uint32_t mc_dbg_129_pl_hand_cnt   = 0;  // برای تست: خواندنی. تعداد تعویض بلوک بدون توقف تایمر در آخرین اجرای برنامه‌ریز (بند ۵.۷). در شروع هر اجرا صفر می‌شود.
-volatile uint32_t mc_dbg_130_pl_hand_hz    = 0;  // برای تست: خواندنی. نرخ تایمر در آخرین تعویض بلوک (گام بر ثانیه).
-volatile uint32_t mc_dbg_131_pl_hand_sel_hz = 0; // برای تست: خواندنی. نرخ تایمر در تعویض شماره mc_dbg_121_pl_sel آخرین اجرا (۰ = تعویض اول). اگر آن تعویض انجام نشده ۰.
-volatile uint32_t mc_dbg_132_pl_starts     = 0;  // برای تست: خواندنی. تعداد کل دفعاتی که اجرای برنامه‌ریز تایمر را از ایستاده شروع کرده است.
-volatile uint32_t mc_dbg_133_pl_load_max_us = 0; // برای تست: خواندنی. طولانی‌ترین زمان بارگذاری بلوک بعدی داخل وقفه (میکروثانیه).
-volatile uint32_t mc_dbg_134_pl_total_ms   = 0;  // برای تست: خواندنی. مدت آخرین اجرای کامل برنامه‌ریز از شروع تا آخرین گام (میلی‌ثانیه).
+volatile uint32_t mc_dbg_129_pl_hand_cnt   = 0;
+volatile uint32_t mc_dbg_130_pl_hand_hz    = 0;
+volatile uint32_t mc_dbg_131_pl_hand_sel_hz = 0;
+volatile uint32_t mc_dbg_132_pl_starts     = 0;
+volatile uint32_t mc_dbg_133_pl_load_max_us = 0;
+volatile uint32_t mc_dbg_134_pl_total_ms   = 0;
+
+extern volatile uint32_t mc_dbg_582_la_extra_acc;
+extern volatile uint32_t mc_dbg_583_la_extra_dec;
+extern volatile uint32_t mc_dbg_584_la_carry;
+extern volatile uint32_t mc_dbg_585_la_blocks;
+extern volatile uint32_t mc_dbg_586_la_clamp_cnt;
+
+extern volatile uint32_t mc_dbg_588_sc_peak_acc_x10;
+extern volatile uint32_t mc_dbg_589_sc_blocks;
+extern volatile uint32_t mc_dbg_590_sc_last_nacc;
+extern volatile uint32_t mc_dbg_591_sc_last_ndec;
+extern volatile uint32_t mc_dbg_592_sc_short_cnt;
+
+extern volatile uint32_t mc_dbg_604_is_state;
+extern volatile uint32_t mc_dbg_608_is_queue_max;
+extern volatile uint32_t mc_dbg_609_is_tail_cnt;
+extern volatile uint32_t mc_dbg_610_is_overflow;
 }
 
-// متغیرهای دیباگ از بند ۵.۱ برای خواندن تنظیمات تست
 extern "C" {
-extern volatile uint32_t mc_dbg_121_pl_sel;   // تعریف‌شده در planner.cpp (بند ۵.۷)
+extern volatile uint32_t mc_dbg_121_pl_sel;
 extern volatile uint32_t mc_dbg_56_st_arm;
 extern volatile uint32_t mc_dbg_57_st_axis;
 extern volatile uint32_t mc_dbg_59_st_dir;
@@ -61,8 +83,8 @@ uint32_t volatile g_remaining   = 0U;
 uint32_t volatile g_total_steps = 0U;
 uint32_t volatile g_start_ms    = 0U;
 
-bool     volatile g_ramp       = false;  // آیا اجرای جاری دوزنقه‌ای است؟
-uint32_t volatile g_v0_sq      = 0U;     // start_hz به توان ۲
+bool     volatile g_ramp       = false;
+uint32_t volatile g_v0_sq      = 0U;
 uint32_t volatile g_cruise_hz  = 0U;
 uint32_t volatile g_start_hz   = 0U;
 uint32_t volatile g_accel      = 0U;
@@ -70,29 +92,55 @@ uint32_t volatile g_acc_steps  = 0U;
 uint32_t volatile g_dec_steps  = 0U;
 uint32_t volatile g_cur_hz     = 0U;
 
-bool     volatile g_multi        = false;  // آیا اجرای جاری چندمحوره است؟ (بند ۵.۵)
-uint32_t volatile g_mx_steps[4]  = {0U, 0U, 0U, 0U};  // گام هر محور
-uint32_t volatile g_mx_acc[4]    = {0U, 0U, 0U, 0U};  // شمارنده Bresenham هر محور
-uint32_t volatile g_mx_emit[4]   = {0U, 0U, 0U, 0U};  // پالس‌های داده‌شده به هر محور
-uint8_t  volatile g_mx_master    = 0U;     // شماره محور اصلی
-uint32_t volatile g_mx_total     = 0U;     // گام محور اصلی
+bool     volatile g_multi        = false;
+uint32_t volatile g_mx_steps[4]  = {0U, 0U, 0U, 0U};
+uint32_t volatile g_mx_acc[4]    = {0U, 0U, 0U, 0U};
+uint32_t volatile g_mx_emit[4]   = {0U, 0U, 0U, 0U};
+uint8_t  volatile g_mx_master    = 0U;
+uint32_t volatile g_mx_total     = 0U;
 
-uint32_t volatile g_exit_sq      = 0U;     // مربع نرخ خروج بلوک جاری (در حرکت‌های قدیمی برابر مربع نرخ شروع) — بند ۵.۷
-bool     volatile g_plan         = false;  // آیا اجرای جاری از صف برنامه‌ریز بلوک می‌گیرد؟ (بند ۵.۷)
-bool     volatile g_plan_active  = false;  // آیا اجرای برنامه‌ریز در جریان است؟ (برای برنامه‌ریز)
-uint32_t volatile g_plan_done    = 0U;     // تعداد بلوک‌هایی که کامل تمام شده‌اند
-int32_t  volatile g_fold[4]      = {0, 0, 0, 0};   // جمع گام‌های علامت‌دار بلوک‌های بسته‌شده (برای موقعیت)
-bool     volatile g_cur_open     = false;  // آیا بلوک جاری هنوز در g_fold جمع نشده؟
-uint32_t volatile g_cur_dirs     = 0U;     // ماسک جهت بلوک جاری
-uint32_t volatile g_hand_hz[8]   = {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U};  // نرخ تایمر در هر تعویض بلوک
+uint32_t volatile g_exit_sq      = 0U;
+bool     volatile g_plan         = false;
+bool     volatile g_plan_active  = false;
+uint32_t volatile g_plan_done    = 0U;
+int32_t  volatile g_fold[4]      = {0, 0, 0, 0};
+bool     volatile g_cur_open     = false;
+uint32_t volatile g_cur_dirs     = 0U;
+uint32_t volatile g_hand_hz[8]   = {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U};
 uint32_t volatile g_plan_start_ms = 0U;
 
-// بند ۶.۲: توقف به‌خاطر اندستاپ
-uint8_t  volatile g_neg_mask = 0U;   // بیت i (۰ = X ، ۱ = Y ، ۲ = Z) = ۱ یعنی در اجرای جاری این محور گام دارد و جهتش منفی (سمت اندستاپ min) است
-uint32_t volatile g_eg_hits  = 0U;   // تعداد توقف‌ها به‌خاطر اندستاپ
-uint8_t  volatile g_eg_last  = 0U;   // ماسک محورهای آخرین توقف
+uint8_t  volatile g_neg_mask = 0U;
+uint32_t volatile g_eg_hits  = 0U;
+uint8_t  volatile g_eg_last  = 0U;
 
-// ماسک محورهای رو به اندستاپ را از گام و ماسک جهت می‌سازد (فقط X و Y و Z).
+// ----------------- متغیرهای حالت Linear Advance (۱۴.۱) -----------------
+bool     volatile g_la_eligible      = false;
+float    volatile g_la_a_cur         = 0.0f;
+int32_t  volatile g_la_extra_acc     = 0;
+int32_t  volatile g_la_extra_dec     = 0;
+int32_t  volatile g_la_carry         = 0;
+uint32_t volatile g_la_extra_emitted = 0U;
+
+// ----------------- متغیرهای حالت S-curve (۱۴.۲) -----------------
+bool     volatile g_sc_active = false;
+
+// ----------------- متغیرهای حالت Input Shaping (۱۴.۴) -----------------
+struct ShaperEntry {
+    uint8_t  axis;
+    bool     dir;
+    uint32_t due_us;
+};
+
+ShaperEntry volatile g_is_queue[MC_SHAPER_QUEUE_SIZE];
+uint8_t     volatile g_is_head  = 0U;
+uint8_t     volatile g_is_tail  = 0U;
+uint8_t     volatile g_is_count = 0U;
+
+uint32_t volatile g_is_acc_a1[2]     = {0U, 0U};
+uint32_t volatile g_is_acc_a2[2]     = {0U, 0U};
+bool     volatile g_is_tail_mode     = false;
+bool     volatile g_is_block_eligible = false;
+
 uint8_t make_neg_mask(uint32_t sx, uint32_t sy, uint32_t sz, uint8_t dirs) {
     uint8_t m = 0U;
     if ((sx != 0U) && ((dirs & 0x1U) == 0U)) { m = static_cast<uint8_t>(m | 0x1U); }
@@ -101,7 +149,6 @@ uint8_t make_neg_mask(uint32_t sx, uint32_t sy, uint32_t sz, uint8_t dirs) {
     return m;
 }
 
-// ماسک محورهایی که رو به اندستاپ می‌روند و اندستاپشان همین الان زده است (داخل وقفه صدا زده می‌شود؛ باید کوتاه باشد).
 uint8_t endstop_hit_now() {
     uint8_t hit = 0U;
     const uint8_t neg = g_neg_mask;
@@ -113,7 +160,6 @@ uint8_t endstop_hit_now() {
     return hit;
 }
 
-// ریشه دوم صحیح (کف) بدون float، به روش بیت‌به‌بیت.
 uint32_t isqrt_u32(uint32_t x) {
     uint32_t res = 0U;
     uint32_t bit = 1UL << 30;
@@ -132,21 +178,65 @@ uint32_t isqrt_u32(uint32_t x) {
     return res;
 }
 
-// نرخ گام بعدی را حساب می‌کند و در صورت تغییر به تایمر می‌دهد (داخل وقفه صدا زده می‌شود؛ باید کوتاه باشد).
+void clear_shaper_queue() {
+    if (g_is_count > 0U) {
+        mc_dbg_610_is_overflow += g_is_count;
+        g_is_head  = 0U;
+        g_is_tail  = 0U;
+        g_is_count = 0U;
+    }
+    g_is_acc_a1[0] = 0U; g_is_acc_a1[1] = 0U;
+    g_is_acc_a2[0] = 0U; g_is_acc_a2[1] = 0U;
+    g_is_tail_mode = false;
+    mc_dbg_604_is_state = mc_shaper_enabled_get() ? 1U : 0U;
+}
+
 void ramp_next_rate() {
-    const uint32_t k = g_total_steps - g_remaining;   // گام‌های انجام‌شده
+    const uint32_t k = g_total_steps - g_remaining;
     uint32_t rate;
     uint32_t phase;
-    if (k < g_acc_steps) {
-        rate  = isqrt_u32(g_v0_sq + 2U * g_accel * k);
-        phase = 1U;
-    } else if (g_remaining <= g_dec_steps) {
-        rate  = isqrt_u32(g_exit_sq + 2U * g_accel * (g_remaining - 1U));   // بند ۵.۷: از نرخ خروج
-        phase = 3U;
+
+    if (g_sc_active && (g_acc_steps >= MC_SCURVE_MIN_STEPS) && (g_dec_steps >= MC_SCURVE_MIN_STEPS)) {
+        if (k < g_acc_steps) {
+            const uint32_t u = (k << 15U) / g_acc_steps;
+            const uint32_t u2 = (u * u) >> 15U;
+            const uint32_t u3 = (u2 * u) >> 15U;
+            int32_t s = static_cast<int32_t>(3U * u2) - static_cast<int32_t>(2U * u3);
+            if (s < 0) { s = 0; }
+            if (s > 32768) { s = 32768; }
+            const uint32_t v_in = isqrt_u32(g_v0_sq);
+            const uint32_t v_pk = g_cruise_hz;
+            rate = v_in + static_cast<uint32_t>((static_cast<int64_t>(v_pk - v_in) * s) >> 15U);
+            phase = 1U;
+        } else if (g_remaining <= g_dec_steps) {
+            const uint32_t k_dec = g_dec_steps - g_remaining;
+            const uint32_t u = (k_dec << 15U) / g_dec_steps;
+            const uint32_t u2 = (u * u) >> 15U;
+            const uint32_t u3 = (u2 * u) >> 15U;
+            int32_t s = static_cast<int32_t>(3U * u2) - static_cast<int32_t>(2U * u3);
+            if (s < 0) { s = 0; }
+            if (s > 32768) { s = 32768; }
+            const uint32_t v_out = isqrt_u32(g_exit_sq);
+            const uint32_t v_pk = g_cruise_hz;
+            rate = v_pk - static_cast<uint32_t>((static_cast<int64_t>(v_pk - v_out) * s) >> 15U);
+            phase = 3U;
+        } else {
+            rate  = g_cruise_hz;
+            phase = 2U;
+        }
     } else {
-        rate  = g_cruise_hz;
-        phase = 2U;
+        if (k < g_acc_steps) {
+            rate  = isqrt_u32(g_v0_sq + 2U * g_accel * k);
+            phase = 1U;
+        } else if (g_remaining <= g_dec_steps) {
+            rate  = isqrt_u32(g_exit_sq + 2U * g_accel * (g_remaining - 1U));
+            phase = 3U;
+        } else {
+            rate  = g_cruise_hz;
+            phase = 2U;
+        }
     }
+
     if (rate < g_start_hz)  { rate = g_start_hz; }
     if (rate > g_cruise_hz) { rate = g_cruise_hz; }
     if (rate != g_cur_hz) {
@@ -160,7 +250,6 @@ void ramp_next_rate() {
     mc_dbg_95_ac_phase = phase;
 }
 
-// آیا درایور همه محورهای دارای گام فعال است؟ (بند ۵.۵؛ داخل وقفه صدا زده می‌شود)
 bool mx_all_enabled() {
     for (uint8_t i = 0U; i < 4U; ++i) {
         if ((g_mx_steps[i] != 0U) && !mc_stepper_is_enabled(static_cast<StepAxis>(i))) {
@@ -170,45 +259,129 @@ bool mx_all_enabled() {
     return true;
 }
 
-// در هر وقفه: محور اصلی یک پالس می‌دهد و بقیه محورها طبق Bresenham (فقط عدد صحیح، بدون تقسیم).
+void emit_axis_pulse(uint8_t axis) {
+    if ((axis <= 1U) && g_is_block_eligible && (mc_shaper_freq_get(axis) > 0.0f)) {
+        const uint32_t a1 = mc_shaper_a1_q16(axis);
+        const uint32_t a2 = mc_shaper_a2_q16(axis);
+        const bool fwd = ((g_cur_dirs >> axis) & 1U) != 0U;
+
+        g_is_acc_a1[axis] += a1;
+        if (g_is_acc_a1[axis] >= 65536U) {
+            g_is_acc_a1[axis] -= 65536U;
+            mc_stepper_pulse(static_cast<StepAxis>(axis));
+        }
+
+        g_is_acc_a2[axis] += a2;
+        if (g_is_acc_a2[axis] >= 65536U) {
+            g_is_acc_a2[axis] -= 65536U;
+            if (g_is_count >= MC_SHAPER_QUEUE_SIZE) {
+                mc_stepper_pulse(static_cast<StepAxis>(axis));
+                mc_dbg_610_is_overflow++;
+            } else {
+                const uint32_t delay_us = mc_shaper_delay_us(axis);
+                const uint32_t due_us   = mc_micros() + delay_us;
+                g_is_queue[g_is_head]   = ShaperEntry{ axis, fwd, due_us };
+                g_is_head               = static_cast<uint8_t>((g_is_head + 1U) % MC_SHAPER_QUEUE_SIZE);
+                g_is_count++;
+                if (g_is_count > mc_dbg_608_is_queue_max) {
+                    mc_dbg_608_is_queue_max = g_is_count;
+                }
+            }
+        }
+    } else {
+        mc_stepper_pulse(static_cast<StepAxis>(axis));
+    }
+}
+
 void mx_pulse_all() {
     for (uint8_t i = 0U; i < 4U; ++i) {
         if (g_mx_steps[i] == 0U) {
             continue;
         }
+
+        if ((i == 3U) && g_la_eligible) {
+            const uint32_t k = g_total_steps - g_remaining;
+            int32_t  phase_extra = 0;
+            uint32_t phase_len   = 1U;
+            uint32_t base_e      = 0U;
+
+            if (k < g_acc_steps) {
+                phase_len   = g_acc_steps;
+                base_e      = (g_acc_steps > 0U) ? static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_acc_steps) / g_total_steps) : 0U;
+                phase_extra = g_la_extra_acc;
+            } else if (g_remaining <= g_dec_steps) {
+                phase_len   = g_dec_steps;
+                base_e      = (g_dec_steps > 0U) ? static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_dec_steps) / g_total_steps) : 0U;
+                phase_extra = g_la_extra_dec;
+            } else {
+                phase_len = g_total_steps - g_acc_steps - g_dec_steps;
+                const uint32_t base_acc = (g_acc_steps > 0U) ? static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_acc_steps) / g_total_steps) : 0U;
+                const uint32_t base_dec = (g_dec_steps > 0U) ? static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_dec_steps) / g_total_steps) : 0U;
+                base_e = (g_mx_steps[3] >= (base_acc + base_dec)) ? (g_mx_steps[3] - base_acc - base_dec) : 0U;
+                phase_extra = 0;
+            }
+            if (phase_len == 0U) { phase_len = 1U; }
+
+            int32_t num = static_cast<int32_t>(base_e) + phase_extra + g_la_carry;
+            if (num < 0) {
+                g_la_carry = num;
+                num = 0;
+            } else if (num > static_cast<int32_t>(phase_len)) {
+                g_la_carry = num - static_cast<int32_t>(phase_len);
+                num = static_cast<int32_t>(phase_len);
+            } else {
+                g_la_carry = 0;
+            }
+            mc_dbg_584_la_carry = g_la_carry;
+
+            g_mx_acc[3] += static_cast<uint32_t>(num);
+            if (g_mx_acc[3] >= phase_len) {
+                g_mx_acc[3] -= phase_len;
+                emit_axis_pulse(3U);
+                g_mx_emit[3] += 1U;
+                if (phase_extra != 0) {
+                    g_la_extra_emitted += 1U;
+                    mc_la_note_extra_emitted(1);
+                }
+            }
+            continue;
+        }
+
         if (i == g_mx_master) {
-            mc_stepper_pulse(static_cast<StepAxis>(i));
+            emit_axis_pulse(i);
             g_mx_emit[i] += 1U;
             continue;
         }
         g_mx_acc[i] += g_mx_steps[i];
         if (g_mx_acc[i] >= g_mx_total) {
             g_mx_acc[i] -= g_mx_total;
-            mc_stepper_pulse(static_cast<StepAxis>(i));
+            emit_axis_pulse(i);
             g_mx_emit[i] += 1U;
         }
     }
 }
 
-// بلوک جاری را در جمع موقعیت می‌ریزد (یک‌بار برای هر بلوک؛ داخل وقفه یا داخل قفل صدا زده می‌شود) — بند ۵.۷
 void plan_fold_current() {
     if (!g_cur_open) {
         return;
     }
     for (uint8_t i = 0U; i < 4U; ++i) {
-        const int32_t e = static_cast<int32_t>(g_mx_emit[i]);
+        int32_t e = static_cast<int32_t>(g_mx_emit[i]);
+        if ((i == 3U) && g_la_eligible) {
+            e -= static_cast<int32_t>(g_la_extra_emitted);
+            if (e < 0) { e = 0; }
+        }
         g_fold[i] += (((g_cur_dirs >> i) & 1U) != 0U) ? e : -e;
     }
     g_cur_open = false;
+    g_la_extra_emitted = 0U;
 }
 
-// همه پرچم‌های اجرای برنامه‌ریز را خاموش می‌کند (پایان، توقف، kill، خطا) — بند ۵.۷
 void plan_end_flags() {
     g_plan        = false;
     g_plan_active = false;
 }
 
-// بلوک p را به‌عنوان بلوک جاری بارگذاری می‌کند: جهت‌ها، شمارنده‌ها و پروفایل (بند ۵.۷)
 void plan_apply(const PlanExec& p) {
     for (uint8_t i = 0U; i < 4U; ++i) {
         g_mx_steps[i] = p.steps[i];
@@ -219,7 +392,7 @@ void plan_apply(const PlanExec& p) {
         }
     }
     g_cur_dirs    = p.dir_mask;
-    g_neg_mask    = make_neg_mask(p.steps[0], p.steps[1], p.steps[2], p.dir_mask);   // بند ۶.۲
+    g_neg_mask    = make_neg_mask(p.steps[0], p.steps[1], p.steps[2], p.dir_mask);
     g_cur_open    = true;
     g_mx_master   = p.master;
     g_mx_total    = p.total;
@@ -232,6 +405,83 @@ void plan_apply(const PlanExec& p) {
     g_accel       = p.accel;
     g_acc_steps   = p.n_acc;
     g_dec_steps   = p.n_dec;
+
+    // ۱) پیش‌محاسبه Linear Advance (۱۴.۱)
+    g_la_eligible = ((p.flags & 0x01U) != 0U) &&
+                    ((p.steps[0] != 0U) || (p.steps[1] != 0U) || (p.steps[2] != 0U)) &&
+                    (p.steps[3] > 0U) &&
+                    (((p.dir_mask & 0x08U) != 0U)) &&
+                    (p.master != 3U) &&
+                    mc_la_enabled_get() &&
+                    (mc_la_k_get() > 0.0f);
+    g_la_extra_emitted = 0U;
+
+    if (g_la_eligible) {
+        const float k_la = mc_la_k_get();
+        const float r_la = static_cast<float>(p.steps[3]) / static_cast<float>(p.total);
+        const float v_in = sqrtf(static_cast<float>(p.entry_sq));
+        const float v_out = sqrtf(static_cast<float>(p.exit_sq));
+        float v_pk = sqrtf(static_cast<float>(p.entry_sq + (2U * p.accel * p.n_acc)));
+        if (v_pk > static_cast<float>(p.nominal_hz)) { v_pk = static_cast<float>(p.nominal_hz); }
+
+        const float a_in  = k_la * v_in * r_la;
+        const float a_pk  = k_la * v_pk * r_la;
+        const float a_out = k_la * v_out * r_la;
+
+        int32_t extra_acc = lroundf(a_pk - g_la_a_cur);
+        int32_t extra_dec = lroundf(a_out - a_pk);
+
+        const int32_t max_extra = static_cast<int32_t>(MC_LA_MAX_EXTRA_STEPS);
+        if (std::abs(extra_acc) > max_extra) {
+            extra_acc = (extra_acc > 0) ? max_extra : -max_extra;
+            mc_dbg_586_la_clamp_cnt++;
+        }
+        if (std::abs(extra_dec) > max_extra) {
+            extra_dec = (extra_dec > 0) ? max_extra : -max_extra;
+            mc_dbg_586_la_clamp_cnt++;
+        }
+
+        g_la_a_cur     = a_out;
+        g_la_extra_acc = extra_acc;
+        g_la_extra_dec = extra_dec;
+        mc_dbg_582_la_extra_acc = extra_acc;
+        mc_dbg_583_la_extra_dec = extra_dec;
+        mc_dbg_585_la_blocks++;
+    } else {
+        g_la_a_cur     = 0.0f;
+        g_la_extra_acc = 0;
+        g_la_extra_dec = 0;
+        mc_dbg_586_la_clamp_cnt++;
+        mc_dbg_582_la_extra_acc = 0;
+        mc_dbg_583_la_extra_dec = 0;
+    }
+
+    // ۲) پیش‌محاسبه S-curve (۱۴.۲)
+    const bool sc_flag = ((p.flags & 0x02U) != 0U);
+    if (sc_flag && mc_scurve_enabled_get() && (p.n_acc >= MC_SCURVE_MIN_STEPS)) {
+        g_sc_active = true;
+        mc_dbg_589_sc_blocks++;
+        mc_dbg_590_sc_last_nacc = p.n_acc;
+        mc_dbg_591_sc_last_ndec = p.n_dec;
+
+        const float v_in_hz = sqrtf(static_cast<float>(p.entry_sq));
+        const float v_pk_hz = sqrtf(static_cast<float>(p.entry_sq + (2U * p.accel * p.n_acc)));
+        const float t_acc   = (p.n_acc > 0U && p.accel > 0U) ? (static_cast<float>(p.n_acc) / (0.5f * (v_in_hz + v_pk_hz))) : 0.0f;
+        const float peak_acc_sps2 = (t_acc > 0.0f) ? (1.5f * (v_pk_hz - v_in_hz) / t_acc) : 0.0f;
+        mc_dbg_588_sc_peak_acc_x10 = static_cast<uint32_t>(lroundf(peak_acc_sps2 * 10.0f));
+    } else {
+        g_sc_active = false;
+        if (sc_flag && mc_scurve_enabled_get()) {
+            mc_dbg_592_sc_short_cnt++;
+        }
+    }
+
+    // ۳) پیش‌محاسبه Input shaping (۱۴.۴)
+    g_is_block_eligible = ((p.flags & 0x04U) != 0U) && mc_shaper_enabled_get();
+    if (g_is_block_eligible) {
+        mc_dbg_604_is_state = 2U;
+    }
+
     const uint32_t e_hz = isqrt_u32(p.entry_sq);
     const uint32_t x_hz = isqrt_u32(p.exit_sq);
     uint32_t lo = (e_hz < x_hz) ? e_hz : x_hz;
@@ -254,40 +504,81 @@ void plan_apply(const PlanExec& p) {
 void stepgen_isr_callback() {
     const uint32_t t0 = mc_micros();
 
-    // ۲) اگر در حال اجرا نیست: تایمر را متوقف کن و برگرد
+    // تخلیه پالس‌های تأخیری Input shaping که زمانشان رسیده است (۱۴.۴)
+    if (mc_shaper_enabled_get()) {
+        const uint32_t now_us = mc_micros();
+        while ((g_is_count > 0U) && (static_cast<int32_t>(now_us - g_is_queue[g_is_tail].due_us) >= 0)) {
+            const ShaperEntry entry = g_is_queue[g_is_tail];
+            g_is_tail = static_cast<uint8_t>((g_is_tail + 1U) % MC_SHAPER_QUEUE_SIZE);
+            g_is_count--;
+
+            const StepAxis axis = static_cast<StepAxis>(entry.axis);
+            const bool current_dir = ((g_cur_dirs >> entry.axis) & 1U) != 0U;
+            if (current_dir != entry.dir) {
+                mc_stepper_set_dir(axis, entry.dir);
+                mc_delay_us(1U);
+            }
+            mc_stepper_pulse(axis);
+            if (current_dir != entry.dir) {
+                mc_stepper_set_dir(axis, current_dir);
+            }
+        }
+    }
+
+    // حالت تخلیه نهایی Input shaping (Tail)
+    if (g_is_tail_mode) {
+        if (g_is_count == 0U) {
+            for (uint8_t a = 0U; a < 2U; ++a) {
+                if (g_is_acc_a1[a] >= 32768U) {
+                    mc_stepper_pulse(static_cast<StepAxis>(a));
+                    g_is_acc_a1[a] = 0U;
+                }
+                if (g_is_acc_a2[a] >= 32768U) {
+                    mc_stepper_pulse(static_cast<StepAxis>(a));
+                    g_is_acc_a2[a] = 0U;
+                }
+            }
+            mc_dbg_609_is_tail_cnt++;
+            g_is_tail_mode = false;
+            mc_dbg_604_is_state = mc_shaper_enabled_get() ? 1U : 0U;
+            mc_steptimer_stop();
+            g_running = false;
+        }
+        return;
+    }
+
     if (!g_running) {
         mc_steptimer_stop();
         return;
     }
 
-    // ۳) اگر برد kill شده است
     if (mc_is_killed()) {
         mc_steptimer_stop();
         g_running = false;
         g_ramp = false;
-        g_multi = false;               // بند ۵.۵
-        plan_fold_current();           // بند ۵.۷
+        g_multi = false;
+        plan_fold_current();
         plan_end_flags();
+        clear_shaper_queue();
         mc_dbg_95_ac_phase = 0U;
-        mc_dbg_73_sg_state = 4U;   // ۴ = kill
+        mc_dbg_73_sg_state = 4U;
         return;
     }
 
-    // ۴) اگر درایور محور (یا یکی از محورهای حرکت چندمحوره) غیرفعال است
-    const bool drivers_ok = g_multi ? mx_all_enabled() : mc_stepper_is_enabled(g_axis);   // بند ۵.۵
+    const bool drivers_ok = g_multi ? mx_all_enabled() : mc_stepper_is_enabled(g_axis);
     if (!drivers_ok) {
         mc_steptimer_stop();
         g_running = false;
         g_ramp = false;
-        g_multi = false;               // بند ۵.۵
-        plan_fold_current();           // بند ۵.۷
+        g_multi = false;
+        plan_fold_current();
         plan_end_flags();
+        clear_shaper_queue();
         mc_dbg_95_ac_phase = 0U;
-        mc_dbg_73_sg_state = 3U;   // ۳ = متوقف شد (درایور غیرفعال شد)
+        mc_dbg_73_sg_state = 3U;
         return;
     }
 
-    // ۴ب) بند ۶.۲: محوری که به سمت اندستاپ min می‌رود و اندستاپش زده شده است: قبل از پالس بعدی همه‌چیز را متوقف کن
     const uint8_t es_hit = endstop_hit_now();
     if (es_hit != 0U) {
         mc_steptimer_stop();
@@ -296,29 +587,28 @@ void stepgen_isr_callback() {
         g_multi = false;
         plan_fold_current();
         plan_end_flags();
+        clear_shaper_queue();
         g_eg_last = es_hit;
         g_eg_hits += 1U;
         mc_dbg_95_ac_phase = 0U;
-        mc_dbg_73_sg_state = 6U;   // ۶ = متوقف شد چون اندستاپ زده شد
+        mc_dbg_73_sg_state = 6U;
         mc_dbg_74_sg_remaining = g_remaining;
         return;
     }
 
-    // ۵) پالس STEP بده، گام باقی‌مانده یکی کم، پالس‌های صادرشده یکی زیاد
     if (g_multi) {
-        mx_pulse_all();                // بند ۵.۵: همه محورها طبق Bresenham
+        mx_pulse_all();
     } else {
-        mc_stepper_pulse(g_axis);
+        emit_axis_pulse(static_cast<uint8_t>(g_axis));
     }
     g_remaining -= 1U;
-    mc_dbg_75_sg_emitted += 1U;        // فقط گام‌های محور اصلی را می‌شمارد
+    mc_dbg_75_sg_emitted += 1U;
 
-    // ۶) اگر گام باقی‌مانده صفر شد
     if (g_remaining == 0U) {
         const uint32_t elapsed = mc_millis() - g_start_ms;
         PlanExec nxt;
         bool have_next = false;
-        if (g_plan) {                  // بند ۵.۷: بلوک تمام شد؛ بلوک بعدی را بدون توقف تایمر بگیر
+        if (g_plan) {
             plan_fold_current();
             g_plan_done += 1U;
             have_next = mc_plan_isr_take(nxt);
@@ -338,10 +628,19 @@ void stepgen_isr_callback() {
                 mc_dbg_133_pl_load_max_us = load_us;
             }
         } else {
+            if (g_is_count > 0U) {
+                // شروع فاز تخلیه نهایی Input shaping (Tail)
+                g_is_tail_mode = true;
+                mc_dbg_604_is_state = 3U;
+                mc_steptimer_set_rate(MC_SHAPER_TAIL_HZ);
+                g_running = true;
+                return;
+            }
+
             mc_steptimer_stop();
             g_running = false;
             g_ramp = false;
-            g_multi = false;               // بند ۵.۵
+            g_multi = false;
             if (g_plan) {
                 plan_end_flags();
                 mc_dbg_134_pl_total_ms = mc_millis() - g_plan_start_ms;
@@ -353,13 +652,12 @@ void stepgen_isr_callback() {
             } else {
                 mc_dbg_79_sg_actual_hz = 0U;
             }
-            mc_dbg_73_sg_state = 2U;   // ۲ = تمام شد
+            mc_dbg_73_sg_state = 2U;
         }
     } else if (g_ramp) {
-        ramp_next_rate();              // نرخ گام بعدی
+        ramp_next_rate();
     }
 
-    // ۷) به‌روزرسانی گام باقی‌مانده و محاسبه طولانی‌ترین زمان اجرای وقفه
     mc_dbg_74_sg_remaining = g_remaining;
     const uint32_t isr_us = mc_micros() - t0;
     if (isr_us > mc_dbg_77_sg_isr_max_us) {
@@ -410,6 +708,17 @@ void mc_stepgen_init() {
     g_eg_last       = 0U;
     for (uint8_t i = 0U; i < 4U; ++i) { g_fold[i] = 0; }
     for (uint8_t i = 0U; i < 8U; ++i) { g_hand_hz[i] = 0U; }
+
+    g_la_eligible      = false;
+    g_la_a_cur         = 0.0f;
+    g_la_extra_acc     = 0;
+    g_la_extra_dec     = 0;
+    g_la_carry         = 0;
+    g_la_extra_emitted = 0U;
+    g_sc_active        = false;
+
+    clear_shaper_queue();
+
     mc_dbg_129_pl_hand_cnt    = 0U;
     mc_dbg_130_pl_hand_hz     = 0U;
     mc_dbg_131_pl_hand_sel_hz = 0U;
@@ -422,7 +731,7 @@ void mc_stepgen_init() {
     mc_dbg_70_sg_rate_hz    = 0U;
     mc_dbg_71_sg_stop       = 0U;
     mc_dbg_72_sg_new_rate   = 0U;
-    mc_dbg_73_sg_state      = 0U;   // ۰ = بیکار
+    mc_dbg_73_sg_state      = 0U;
     mc_dbg_74_sg_remaining  = 0U;
     mc_dbg_75_sg_emitted    = 0U;
     mc_dbg_76_sg_elapsed_ms = 0U;
@@ -436,34 +745,34 @@ bool mc_stepgen_start(StepAxis axis, bool forward, uint32_t steps, uint32_t rate
     if (mc_is_killed() || !valid_axis || (steps == 0U) ||
         (rate_hz < kStepTimerMinHz) || (rate_hz > kStepTimerMaxHz) || g_running) {
         mc_dbg_78_sg_refused += 1U;
-        mc_dbg_73_sg_state = 5U;   // ۵ = شروع رد شد
+        mc_dbg_73_sg_state = 5U;
         return false;
     }
 
     if (!mc_stepper_is_enabled(axis)) {
         mc_dbg_78_sg_refused += 1U;
-        mc_dbg_73_sg_state = 5U;   // ۵ = شروع رد شد
+        mc_dbg_73_sg_state = 5U;
         return false;
     }
 
     mc_stepper_set_dir(axis, forward);
     g_neg_mask = ((!forward) && (static_cast<uint8_t>(axis) < 3U))
-                     ? static_cast<uint8_t>(1U << static_cast<uint8_t>(axis)) : 0U;   // بند ۶.۲
+                     ? static_cast<uint8_t>(1U << static_cast<uint8_t>(axis)) : 0U;
 
     g_axis        = axis;
     g_remaining   = steps;
     g_total_steps = steps;
     g_start_ms    = mc_millis();
-    g_ramp        = false;   // بند ۵.۴: اجرای ثابت‌نرخ
-    g_multi       = false;   // بند ۵.۵: اجرای یک‌محوره
-    g_plan        = false;   // بند ۵.۷
+    g_ramp        = false;
+    g_multi       = false;
+    g_plan        = false;
     g_running     = true;
-    mc_dbg_73_sg_state     = 1U;   // ۱ = در حال اجرا
+    mc_dbg_73_sg_state     = 1U;
     mc_dbg_74_sg_remaining = steps;
 
     if (!mc_steptimer_start(rate_hz)) {
         g_running = false;
-        mc_dbg_73_sg_state = 0U;   // بیکار
+        mc_dbg_73_sg_state = 0U;
         mc_dbg_78_sg_refused += 1U;
         return false;
     }
@@ -478,28 +787,27 @@ bool mc_stepgen_start_ramp(StepAxis axis, bool forward, uint32_t steps,
         (start_hz < kStepTimerMinHz) || (cruise_hz > kStepTimerMaxHz) || (start_hz > cruise_hz) ||
         (accel_sps2 < kStepAccelMin) || (accel_sps2 > kStepAccelMax) || g_running) {
         mc_dbg_78_sg_refused += 1U;
-        mc_dbg_73_sg_state = 5U;   // ۵ = شروع رد شد
+        mc_dbg_73_sg_state = 5U;
         return false;
     }
 
     if (!mc_stepper_is_enabled(axis)) {
         mc_dbg_78_sg_refused += 1U;
-        mc_dbg_73_sg_state = 5U;   // ۵ = شروع رد شد
+        mc_dbg_73_sg_state = 5U;
         return false;
     }
 
-    // تعداد گام شتاب‌گیری: (cruise^2 - start^2) / (2 * accel). بیشترین مقدار cruise^2 = 400,000,000 و در uint32 جا می‌شود.
     const uint32_t n_acc = ((cruise_hz * cruise_hz) - (start_hz * start_hz)) / (2U * accel_sps2);
     uint32_t acc_steps = n_acc;
     uint32_t dec_steps = n_acc;
-    if ((2U * n_acc) > steps) {            // حرکت مثلثی: به cruise_hz نمی‌رسد
+    if ((2U * n_acc) > steps) {
         acc_steps = steps / 2U;
         dec_steps = steps - acc_steps;
     }
 
     mc_stepper_set_dir(axis, forward);
     g_neg_mask = ((!forward) && (static_cast<uint8_t>(axis) < 3U))
-                     ? static_cast<uint8_t>(1U << static_cast<uint8_t>(axis)) : 0U;   // بند ۶.۲
+                     ? static_cast<uint8_t>(1U << static_cast<uint8_t>(axis)) : 0U;
 
     g_axis        = axis;
     g_remaining   = steps;
@@ -508,14 +816,14 @@ bool mc_stepgen_start_ramp(StepAxis axis, bool forward, uint32_t steps,
     g_cruise_hz   = cruise_hz;
     g_accel       = accel_sps2;
     g_v0_sq       = start_hz * start_hz;
-    g_exit_sq     = g_v0_sq;   // بند ۵.۷: حرکت قدیمی متقارن است
+    g_exit_sq     = g_v0_sq;
     g_acc_steps   = acc_steps;
     g_dec_steps   = dec_steps;
     g_cur_hz      = start_hz;
     g_start_ms    = mc_millis();
     g_ramp        = true;
-    g_multi       = false;   // بند ۵.۵: اجرای یک‌محوره
-    g_plan        = false;   // بند ۵.۷
+    g_multi       = false;
+    g_plan        = false;
     g_running     = true;
 
     mc_dbg_96_ac_accel_steps = acc_steps;
@@ -523,14 +831,14 @@ bool mc_stepgen_start_ramp(StepAxis axis, bool forward, uint32_t steps,
     mc_dbg_98_ac_peak_hz     = start_hz;
     mc_dbg_99_ac_cur_hz      = start_hz;
     mc_dbg_95_ac_phase       = (acc_steps > 0U) ? 1U : 2U;
-    mc_dbg_73_sg_state       = 1U;   // ۱ = در حال اجرا
+    mc_dbg_73_sg_state       = 1U;
     mc_dbg_74_sg_remaining   = steps;
 
     if (!mc_steptimer_start(start_hz)) {
         g_running = false;
         g_ramp = false;
         mc_dbg_95_ac_phase = 0U;
-        mc_dbg_73_sg_state = 0U;   // بیکار
+        mc_dbg_73_sg_state = 0U;
         mc_dbg_78_sg_refused += 1U;
         return false;
     }
@@ -540,7 +848,6 @@ bool mc_stepgen_start_ramp(StepAxis axis, bool forward, uint32_t steps,
 
 bool mc_stepgen_start_multi(const uint32_t* steps, uint8_t dir_mask,
                             uint32_t start_hz, uint32_t cruise_hz, uint32_t accel_sps2) {
-    // پیدا کردن محور اصلی (بیشترین گام؛ در تساوی کوچک‌ترین شماره)
     uint8_t master = 0U;
     for (uint8_t i = 1U; i < 4U; ++i) {
         if (steps[i] > steps[master]) {
@@ -553,32 +860,29 @@ bool mc_stepgen_start_multi(const uint32_t* steps, uint8_t dir_mask,
         (start_hz < kStepTimerMinHz) || (cruise_hz > kStepTimerMaxHz) || (start_hz > cruise_hz) ||
         (accel_sps2 < kStepAccelMin) || (accel_sps2 > kStepAccelMax) || g_running) {
         mc_dbg_78_sg_refused += 1U;
-        mc_dbg_73_sg_state = 5U;   // ۵ = شروع رد شد
+        mc_dbg_73_sg_state = 5U;
         return false;
     }
 
-    // درایور همه محورهای دارای گام باید فعال باشد
     for (uint8_t i = 0U; i < 4U; ++i) {
         if ((steps[i] != 0U) && !mc_stepper_is_enabled(static_cast<StepAxis>(i))) {
             mc_dbg_78_sg_refused += 1U;
-            mc_dbg_73_sg_state = 5U;   // ۵ = شروع رد شد
+            mc_dbg_73_sg_state = 5U;
             return false;
         }
     }
 
-    // تعداد گام شتاب‌گیری (برای محور اصلی): همان فرمول بند ۵.۴
     const uint32_t n_acc = ((cruise_hz * cruise_hz) - (start_hz * start_hz)) / (2U * accel_sps2);
     uint32_t acc_steps = n_acc;
     uint32_t dec_steps = n_acc;
-    if ((2U * n_acc) > total) {            // حرکت مثلثی
+    if ((2U * n_acc) > total) {
         acc_steps = total / 2U;
         dec_steps = total - acc_steps;
     }
 
-    // جهت و حالت اولیه هر محور
     for (uint8_t i = 0U; i < 4U; ++i) {
         g_mx_steps[i] = steps[i];
-        g_mx_acc[i]   = total / 2U;        // شروع از نیمه تا خطای مسیر کمتر شود
+        g_mx_acc[i]   = total / 2U;
         g_mx_emit[i]  = 0U;
         if (steps[i] != 0U) {
             mc_stepper_set_dir(static_cast<StepAxis>(i), ((dir_mask >> i) & 1U) != 0U);
@@ -586,7 +890,7 @@ bool mc_stepgen_start_multi(const uint32_t* steps, uint8_t dir_mask,
     }
     g_mx_master = master;
     g_mx_total  = total;
-    g_neg_mask  = make_neg_mask(steps[0], steps[1], steps[2], dir_mask);   // بند ۶.۲
+    g_neg_mask  = make_neg_mask(steps[0], steps[1], steps[2], dir_mask);
 
     g_axis        = static_cast<StepAxis>(master);
     g_remaining   = total;
@@ -595,15 +899,15 @@ bool mc_stepgen_start_multi(const uint32_t* steps, uint8_t dir_mask,
     g_cruise_hz   = cruise_hz;
     g_accel       = accel_sps2;
     g_v0_sq       = start_hz * start_hz;
-    g_exit_sq     = g_v0_sq;   // بند ۵.۷: حرکت قدیمی متقارن است
+    g_exit_sq     = g_v0_sq;
     g_acc_steps   = acc_steps;
     g_dec_steps   = dec_steps;
     g_cur_hz      = start_hz;
     g_start_ms    = mc_millis();
     g_ramp        = true;
     g_multi       = true;
-    g_plan        = false;   // بند ۵.۷
-    g_cur_open    = false;   // بند ۵.۷: موقعیت این حرکت را axis_move از روی g_mx_emit می‌گیرد
+    g_plan        = false;
+    g_cur_open    = false;
     g_running     = true;
 
     mc_dbg_110_mx_master     = master;
@@ -612,7 +916,7 @@ bool mc_stepgen_start_multi(const uint32_t* steps, uint8_t dir_mask,
     mc_dbg_98_ac_peak_hz     = start_hz;
     mc_dbg_99_ac_cur_hz      = start_hz;
     mc_dbg_95_ac_phase       = (acc_steps > 0U) ? 1U : 2U;
-    mc_dbg_73_sg_state       = 1U;   // ۱ = در حال اجرا
+    mc_dbg_73_sg_state       = 1U;
     mc_dbg_74_sg_remaining   = total;
 
     if (!mc_steptimer_start(start_hz)) {
@@ -620,7 +924,7 @@ bool mc_stepgen_start_multi(const uint32_t* steps, uint8_t dir_mask,
         g_ramp = false;
         g_multi = false;
         mc_dbg_95_ac_phase = 0U;
-        mc_dbg_73_sg_state = 0U;   // بیکار
+        mc_dbg_73_sg_state = 0U;
         mc_dbg_78_sg_refused += 1U;
         return false;
     }
@@ -633,13 +937,17 @@ uint32_t mc_stepgen_axis_emitted(StepAxis axis) {
     if (idx >= 4U) {
         return 0U;
     }
+    if (idx == 3U && g_la_eligible) {
+        const int32_t net = static_cast<int32_t>(g_mx_emit[3]) - static_cast<int32_t>(g_la_extra_emitted);
+        return (net > 0) ? static_cast<uint32_t>(net) : 0U;
+    }
     return g_mx_emit[idx];
 }
 
 bool mc_stepgen_plan_start() {
     if (mc_is_killed() || g_running) {
         mc_dbg_78_sg_refused += 1U;
-        mc_dbg_73_sg_state = 5U;   // ۵ = شروع رد شد
+        mc_dbg_73_sg_state = 5U;
         return false;
     }
     PlanExec first;
@@ -664,7 +972,7 @@ bool mc_stepgen_plan_start() {
     mc_dbg_130_pl_hand_hz     = 0U;
     mc_dbg_131_pl_hand_sel_hz = 0U;
     g_running        = true;
-    mc_dbg_73_sg_state = 1U;   // ۱ = در حال اجرا
+    mc_dbg_73_sg_state = 1U;
     if (!mc_steptimer_start(g_cur_hz)) {
         g_running = false;
         g_ramp = false;
@@ -672,6 +980,7 @@ bool mc_stepgen_plan_start() {
         const uint32_t irq = mc_irq_save();
         plan_fold_current();
         plan_end_flags();
+        clear_shaper_queue();
         mc_irq_restore(irq);
         mc_dbg_95_ac_phase = 0U;
         mc_dbg_73_sg_state = 0U;
@@ -702,7 +1011,11 @@ int32_t mc_stepgen_plan_delta(StepAxis axis) {
     const uint32_t irq = mc_irq_save();
     int32_t d = g_fold[i];
     if (g_cur_open) {
-        const int32_t e = static_cast<int32_t>(g_mx_emit[i]);
+        int32_t e = static_cast<int32_t>(g_mx_emit[i]);
+        if (i == 3U && g_la_eligible) {
+            e -= static_cast<int32_t>(g_la_extra_emitted);
+            if (e < 0) { e = 0; }
+        }
         d += (((g_cur_dirs >> i) & 1U) != 0U) ? e : -e;
     }
     mc_irq_restore(irq);
@@ -722,17 +1035,18 @@ int32_t mc_stepgen_plan_take_delta(StepAxis axis) {
 }
 
 void mc_stepgen_stop() {
-    if (g_running) {
-        const uint32_t irq = mc_irq_save();   // بند ۵.۷: توقف و بستن بلوک جاری یک‌جا انجام شود
+    if (g_running || g_is_tail_mode) {
+        const uint32_t irq = mc_irq_save();
         mc_steptimer_stop();
         g_running = false;
-        g_ramp = false;              // بند ۵.۴
-        g_multi = false;             // بند ۵.۵
-        plan_fold_current();         // بند ۵.۷
+        g_ramp = false;
+        g_multi = false;
+        plan_fold_current();
         plan_end_flags();
+        clear_shaper_queue();
         mc_irq_restore(irq);
-        mc_dbg_95_ac_phase = 0U;     // بند ۵.۴
-        mc_dbg_73_sg_state = 3U;   // ۳ = متوقف شد
+        mc_dbg_95_ac_phase = 0U;
+        mc_dbg_73_sg_state = 3U;
     }
 }
 
@@ -745,7 +1059,7 @@ bool mc_stepgen_set_rate(uint32_t rate_hz) {
 }
 
 bool mc_stepgen_busy() {
-    return g_running;
+    return g_running || g_is_tail_mode;
 }
 
 uint32_t mc_stepgen_remaining() {
@@ -761,14 +1075,14 @@ uint8_t mc_stepgen_endstop_last_mask() {
 }
 
 void mc_stepgen_poll() {
-    mc_dbg_106_mx_done_x = g_mx_emit[0];   // بند ۵.۵
+    mc_dbg_106_mx_done_x = g_mx_emit[0];
     mc_dbg_107_mx_done_y = g_mx_emit[1];
     mc_dbg_108_mx_done_z = g_mx_emit[2];
     mc_dbg_109_mx_done_e = g_mx_emit[3];
     mc_dbg_110_mx_master = g_mx_master;
     {
         const uint32_t sel = mc_dbg_121_pl_sel;
-        mc_dbg_131_pl_hand_sel_hz = (sel < 8U) ? g_hand_hz[sel] : 0U;   // بند ۵.۷
+        mc_dbg_131_pl_hand_sel_hz = (sel < 8U) ? g_hand_hz[sel] : 0U;
     }
 
     if (mc_is_killed()) {
@@ -790,10 +1104,10 @@ void mc_stepgen_poll() {
         mc_dbg_68_sg_start = 0U;
         if (mc_dbg_56_st_arm != 1U) {
             mc_dbg_78_sg_refused += 1U;
-            mc_dbg_73_sg_state = 5U;   // ۵ = شروع رد شد
+            mc_dbg_73_sg_state = 5U;
         } else if (mc_dbg_57_st_axis > 3U) {
             mc_dbg_78_sg_refused += 1U;
-            mc_dbg_73_sg_state = 5U;   // ۵ = شروع رد شد
+            mc_dbg_73_sg_state = 5U;
         } else {
             const StepAxis axis = static_cast<StepAxis>(mc_dbg_57_st_axis);
             const bool fwd = (mc_dbg_59_st_dir != 0U);

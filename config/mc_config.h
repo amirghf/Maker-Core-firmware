@@ -172,7 +172,7 @@
 #define MC_SETTINGS_STEP_TIMEOUT_MS      500     // حداکثر زمان هر مرحله (خواندن یا نوشتن یک اسلات) به میلی‌ثانیه
 
 // ===================== ۱۲. تنظیمات و ذخیره‌سازی M500 تا M503 (بند ۷.۳) =====================
-#define MC_CFG_PAYLOAD_VERSION           1       // نسخه قالب داده تنظیمات (اگر چیدمان مقدارها عوض شد زیاد شود)
+#define MC_CFG_PAYLOAD_VERSION           2       // نسخه قالب داده تنظیمات (اگر چیدمان مقدارها عوض شد زیاد شود)
 #define MC_CFG_CMD_TIMEOUT_MS            3000    // حداکثر زمان انتظار M500 و M501 برای تمام‌شدن کار، به میلی‌ثانیه
 #define MC_CFG_BOOT_TIMEOUT_MS           3000    // حداکثر زمان خواندن خودکار تنظیمات هنگام بوت (میلی‌ثانیه)؛ بعد از آن پیش‌فرض‌ها می‌مانند (بند ۷.۴)
 #define MC_CFG_BOOT_POLL_MS              10      // دوره وظیفه خواندن خودکار تنظیمات هنگام بوت (میلی‌ثانیه) (بند ۷.۴)
@@ -365,6 +365,43 @@
 
 #define MC_PREPRINT_CHECK_ENABLE        1   // 1 = فعال‌بودن بررسی و تنظیمات اولیه قبل از چاپ از SD/OTG
 #define MC_PREPRINT_AUTO_HOME           1   // 1 = اجرای خودکار G28 قبل از چاپ اگر محورها هوم نشده باشند
+
+// ===================== ۳۲. امکانات پیشرفته (بند ۱۴.۱ تا ۱۴.۵) =====================
+// ۱۴.۱ Linear Advance
+#define MC_LA_K_DEFAULT                 0.0f    // ثانیه؛ مقدار پیش‌فرض K (خاموش)
+#define MC_LA_K_MAX                     2.0f    // ثانیه؛ بالاترین K مجاز
+#define MC_LA_MAX_EXTRA_STEPS           400U    // گام E؛ سقف extra هر فاز هر بلوک
+
+// ۱۴.۲ S-curve
+#define MC_SCURVE_DEFAULT               0       // 0 خاموش، 1 روشن؛ پیش‌فرض
+#define MC_SCURVE_ACCEL_SCALE           0.5f    // ضریب کاهش شتاب مؤثر وقتی S-curve روشن است
+#define MC_SCURVE_MIN_STEPS             16U     // گام؛ کمتر از این، همان بلوک دوزنقه‌ای اجرا می‌شود
+
+// ۱۴.۳ تراز بستر (مش)
+#define MC_MESH_POINTS_X                3       // تعداد نقاط مش X (۲ تا ۵)
+#define MC_MESH_POINTS_Y                3       // تعداد نقاط مش Y (۲ تا ۵)
+#define MC_MESH_MARGIN_MM               20.0f   // حاشیه از لبه ناحیه امن پراب (میلی‌متر)
+#define MC_MESH_Z_CLEARANCE_MM          5.0f    // ارتفاع Z برای حرکت بین نقاط و پایان G29 (میلی‌متر)
+#define MC_MESH_SEG_MM                  5.0f    // حداکثر طول هر قطعه XY با جبران فعال (میلی‌متر)
+#define MC_MESH_REENABLE_AFTER_G28      0       // 1 = فعال‌شدن مجدد خودکار مش بعد از G28
+#define MC_ZCOMP_MAX_MM                 1.5f    // بیشترین قدر مطلق جبران کل Z (میلی‌متر)
+#define MC_ZCOMP_MIN_PHYS_Z_MM          0.0f    // پایین‌ترین Z فیزیکی مجاز (میلی‌متر)
+
+// ۱۴.۴ Input shaping
+#define MC_SHAPER_QUEUE_SIZE            64U     // توان ۲؛ تعداد جای پالس تأخیری در بافر
+#define MC_SHAPER_TAIL_HZ               1000U   // نرخ تایمر هنگام تخلیه بافر پس از آخرین بلوک (هرتز)
+#define MC_SHAPER_ZETA_DEFAULT          0.10f   // ضریب میرایی پیش‌فرض
+#define MC_SHAPER_F_MIN_HZ              5.0f    // حداقل فرکانس مجاز (هرتز)
+#define MC_SHAPER_F_MAX_HZ              200.0f  // حداکثر فرکانس مجاز (هرتز)
+
+// ۱۴.۵ بیبی‌استپ و آفست Z زنده
+#define MC_BABY_MAX_TOTAL_MM            1.0f    // حداکثر قدر مطلق baby (میلی‌متر)
+#define MC_BABY_MAX_STEPS_PER_MOVE      40U     // گام Z؛ سقف baby در یک حرکت
+#define MC_BABY_IDLE_FEED_MM_MIN        60.0f   // فید حرکت Z در حالت بیکار (میلی‌متر بر دقیقه)
+#define MC_BABY_RESET_ON_HOME           0       // 1 = صفر شدن baby بعد از G28
+#define MC_BABY_RESET_ON_PRINT_START    1       // 1 = صفر شدن baby در شروع چاپ
+#define MC_UI_BABY_STEP_MM              0.02f   // مقدار تغییر baby با دکمه‌های Z صفحه حرکت UI (میلی‌متر)
+
 
 
 
