@@ -36,6 +36,8 @@ volatile uint32_t mc_dbg_501_speed_factor_pct = MC_SPEED_FACTOR_DEFAULT_PCT; // 
 volatile uint32_t mc_dbg_502_flow_factor_pct  = MC_FLOW_FACTOR_DEFAULT_PCT;  // خواندنی: ضریب جریان فعلی M221، درصد (بند ۱۱.۳)
 extern volatile uint32_t mc_dbg_80_mv_arm;
 extern volatile uint32_t mc_dbg_112_mq_run;
+extern volatile uint32_t mc_dbg_602_ml_seg_cnt;
+volatile int32_t mc_dbg_630_ml_mid_corr_um = 0;  // خواندنی: جبران Z در پایان قطعه وسط آخرین حرکت تکه‌شده (میکرومتر)
 }
 
 namespace mc {
@@ -55,6 +57,12 @@ struct MoveStateCtx {
     uint32_t accel_sps2;
     uint8_t  dir_mask;
     float    comp_target;
+    bool     mesh_split;   // این حرکت به‌خاطر مش تکه شده است
+    int32_t  z_prev_abs;   // گام مطلق Z در پایان قطعه قبلی
+    int32_t  bs_steps;     // گام بیبی‌استپ همین حرکت
+    float    comp_start;   // جبران در شروع حرکت
+    float    last_frac;    // کسر طی‌شده تا آخرین قطعه واردشده به صف
+    float    last_comp;    // جبران آخرین قطعه واردشده به صف
     uint32_t hit_seq;   // بند ۶.۲: تعداد توقف‌های اندستاپ در لحظه شروع این دستور
 };
 
@@ -67,6 +75,19 @@ void record_refuse(uint32_t result_code) {
 
 int32_t to_um(float mm) {
     return lroundf(mm * 1000.0f);
+}
+
+// وقتی حرکت وسط کار قطع شد، موقعیت منطقی را از روی گام‌های واردشده به صف برمی‌گرداند
+void restore_partial_position() {
+    for (uint8_t i = 0U; i < 4U; ++i) {
+        const float added_mm = static_cast<float>(g_move.queued_steps[i]) / g_move.spmm[i];
+        mc_position_set(i, g_move.start_pos[i] + added_mm);
+    }
+    if (g_move.mesh_split) {
+        // Z منطقی نباید جبران مش را در خودش داشته باشد
+        mc_position_set(2U, g_move.start_pos[2] + ((g_move.target_pos[2] - g_move.start_pos[2]) * g_move.last_frac));
+        mc_zcomp_commit(g_move.last_comp);
+    }
 }
 
 }  // namespace
@@ -93,6 +114,7 @@ bool mc_motion_flow_factor_set(uint32_t pct) {
 
 void mc_gmove_init() {
     g_move = MoveStateCtx{};
+    mc_dbg_630_ml_mid_corr_um = 0;
     mc_dbg_164_gm_result   = 0U;
     mc_dbg_165_gm_accepted = 0U;
     mc_dbg_166_gm_refused  = 0U;
@@ -230,6 +252,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         }
 
         // اعمال بیبی‌استپ در انتظار (بند ۱۴.۵)
+        int32_t bs_steps = 0;
         const int32_t bs_pending = mc_zcomp_baby_pending_steps();
         if (bs_pending != 0) {
             int32_t bs_apply = bs_pending;
@@ -238,6 +261,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             if (bs_apply < -max_bs) { bs_apply = -max_bs; }
             delta[2] += bs_apply;
             mc_zcomp_baby_consume_steps(bs_apply);
+            bs_steps = bs_apply;
         }
 
         // بند ۱۱.۳: اعمال ضریب جریان M221 روی تغییر گام‌های E
@@ -379,7 +403,20 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         }
 
         // Segmentation into blocks
-        const uint32_t num_blocks = (max_delta + kAxisMoveMaxSteps - 1U) / kAxisMoveMaxSteps;
+        uint32_t num_blocks = (max_delta + kAxisMoveMaxSteps - 1U) / kAxisMoveMaxSteps;
+
+        const float move_dx   = target_pos[0] - current_pos[0];
+        const float move_dy   = target_pos[1] - current_pos[1];
+        const float xy_len_mm = sqrtf((move_dx * move_dx) + (move_dy * move_dy));
+        const bool  mesh_split = mc_mesh_enabled_get()
+                                 && ((delta[0] != 0) || (delta[1] != 0))
+                                 && (xy_len_mm > MC_MESH_SEG_MM);
+        if (mesh_split) {
+            const uint32_t n_seg = static_cast<uint32_t>(ceilf(xy_len_mm / MC_MESH_SEG_MM));
+            if (n_seg > num_blocks) {
+                num_blocks = n_seg;
+            }
+        }
 
         g_move.max_delta       = max_delta;
         g_move.num_blocks      = num_blocks;
@@ -388,6 +425,12 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         g_move.cruise_hz       = cruise_hz;
         g_move.accel_sps2      = accel_sps2;
         g_move.dir_mask        = dir_mask;
+        g_move.mesh_split = mesh_split;
+        g_move.bs_steps   = bs_steps;
+        g_move.comp_start = comp_start;
+        g_move.last_comp  = comp_start;
+        g_move.last_frac  = 0.0f;
+        g_move.z_prev_abs = static_cast<int32_t>(lroundf((current_pos[2] + comp_start) * spmm[2]));
 
         for (uint8_t i = 0U; i < 4U; ++i) {
             g_move.total_delta[i]  = delta[i];
@@ -416,10 +459,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         }
 
         if (mc_is_killed() || (mc_dbg_80_mv_arm != 1U)) {
-            for (uint8_t i = 0U; i < 4U; ++i) {
-                const float added_mm = static_cast<float>(g_move.queued_steps[i]) / g_move.spmm[i];
-                mc_position_set(i, g_move.start_pos[i] + added_mm);
-            }
+            restore_partial_position();
             record_refuse(6U);
             return GcodeStatus::Error;
         }
@@ -443,16 +483,45 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
+        float   seg_frac    = 0.0f;
+        float   seg_comp    = 0.0f;
+        int32_t seg_z_abs   = 0;
+        int32_t seg_z_delta = 0;
+
+        if (g_move.mesh_split) {
+            const bool last = ((k + 1U) == n);
+            seg_frac = static_cast<float>(k + 1U) / static_cast<float>(n);
+
+            float seg_pos[3];
+            for (uint8_t i = 0U; i < 3U; ++i) {
+                seg_pos[i] = last ? g_move.target_pos[i]
+                                  : (g_move.start_pos[i] + ((g_move.target_pos[i] - g_move.start_pos[i]) * seg_frac));
+            }
+            seg_comp = last ? g_move.comp_target : mc_zcomp_target(seg_pos[0], seg_pos[1], seg_pos[2]);
+
+            const int32_t bs_cum = static_cast<int32_t>(
+                (static_cast<int64_t>(g_move.bs_steps) * static_cast<int64_t>(k + 1U)) / static_cast<int64_t>(n));
+            seg_z_abs   = static_cast<int32_t>(lroundf((seg_pos[2] + seg_comp) * g_move.spmm[2])) + bs_cum;
+            seg_z_delta = seg_z_abs - g_move.z_prev_abs;
+
+            b.steps[2] = static_cast<uint32_t>(labs(seg_z_delta));
+            // جهت Z ممکن است در هر قطعه فرق کند
+            b.dir_mask = static_cast<uint8_t>(b.dir_mask & ~(1U << 2));
+            if (seg_z_delta > 0) {
+                b.dir_mask = static_cast<uint8_t>(b.dir_mask | (1U << 2));
+            }
+            if (b.steps[2] != 0U) {
+                block_has_steps = true;
+            }
+        }
+
         if (!block_has_steps) {
             g_move.current_block_k++;
             continue;
         }
 
         if (!mc_mq_push(b)) {
-            for (uint8_t i = 0U; i < 4U; ++i) {
-                const float added_mm = static_cast<float>(g_move.queued_steps[i]) / g_move.spmm[i];
-                mc_position_set(i, g_move.start_pos[i] + added_mm);
-            }
+            restore_partial_position();
             record_refuse(6U);
             return GcodeStatus::Error;
         }
@@ -463,8 +532,20 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
 
         for (uint8_t i = 0U; i < 4U; ++i) {
             if (b.steps[i] != 0U) {
-                g_move.queued_steps[i] += (g_move.total_delta[i] >= 0) ? static_cast<int32_t>(b.steps[i])
-                                                                       : -static_cast<int32_t>(b.steps[i]);
+                const bool positive = (g_move.mesh_split && (i == 2U)) ? (seg_z_delta > 0)
+                                                                      : (g_move.total_delta[i] >= 0);
+                g_move.queued_steps[i] += positive ? static_cast<int32_t>(b.steps[i])
+                                                   : -static_cast<int32_t>(b.steps[i]);
+            }
+        }
+
+        if (g_move.mesh_split) {
+            g_move.z_prev_abs = seg_z_abs;
+            g_move.last_frac  = seg_frac;
+            g_move.last_comp  = seg_comp;
+            mc_dbg_602_ml_seg_cnt += 1U;
+            if ((k + 1U) == ((n + 1U) / 2U)) {
+                mc_dbg_630_ml_mid_corr_um = to_um(seg_comp);
             }
         }
     }

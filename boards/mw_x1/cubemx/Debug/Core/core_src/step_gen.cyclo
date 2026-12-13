@@ -3,29 +3,29 @@ K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core 
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:156:9:uint8_t mc::{anonymous}::endstop_hit_now()	5
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:167:10:uint32_t mc::{anonymous}::isqrt_u32(uint32_t)	4
 K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:185:6:void mc::{anonymous}::clear_shaper_queue()	3
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:198:6:void mc::{anonymous}::ramp_next_rate()	17
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:257:6:bool mc::{anonymous}::mx_all_enabled()	5
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:266:6:void mc::{anonymous}::emit_axis_pulse(uint8_t)	9
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:300:6:void mc::{anonymous}::mx_pulse_all()	19
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:375:6:void mc::{anonymous}::plan_fold_current()	7
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:390:6:void mc::{anonymous}::plan_end_flags()	1
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:395:6:void mc::{anonymous}::plan_apply(const mc::PlanExec&)	36
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:516:6:void mc::{anonymous}::stepgen_isr_callback()	30
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:684:6:void mc::mc_stepgen_init()	4
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:761:6:bool mc::mc_stepgen_start(StepAxis, bool, uint32_t, uint32_t)	12
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:801:6:bool mc::mc_stepgen_start_ramp(StepAxis, bool, uint32_t, uint32_t, uint32_t, uint32_t)	17
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:867:6:bool mc::mc_stepgen_start_multi(const uint32_t*, uint8_t, uint32_t, uint32_t, uint32_t)	21
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:953:10:uint32_t mc::mc_stepgen_axis_emitted(StepAxis)	5
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:964:6:bool mc::mc_stepgen_plan_start()	11
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1011:6:bool mc::mc_stepgen_plan_active()	1
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1015:10:uint32_t mc::mc_stepgen_plan_done()	1
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1019:10:uint32_t mc::mc_stepgen_block_total()	1
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1023:9:int32_t mc::mc_stepgen_plan_delta(StepAxis)	7
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1041:9:int32_t mc::mc_stepgen_plan_take_delta(StepAxis)	4
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1053:6:void mc::mc_stepgen_stop()	4
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1069:6:bool mc::mc_stepgen_set_rate(uint32_t)	4
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1077:6:bool mc::mc_stepgen_busy()	3
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1081:10:uint32_t mc::mc_stepgen_remaining()	1
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1085:10:uint32_t mc::mc_stepgen_endstop_hits()	1
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1089:9:uint8_t mc::mc_stepgen_endstop_last_mask()	1
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1093:6:void mc::mc_stepgen_poll()	8
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:198:6:void mc::{anonymous}::ramp_next_rate()	19
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:262:6:bool mc::{anonymous}::mx_all_enabled()	5
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:271:6:void mc::{anonymous}::emit_axis_pulse(uint8_t)	9
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:305:6:void mc::{anonymous}::mx_pulse_all()	19
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:380:6:void mc::{anonymous}::plan_fold_current()	7
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:395:6:void mc::{anonymous}::plan_end_flags()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:400:6:void mc::{anonymous}::plan_apply(const mc::PlanExec&)	36
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:521:6:void mc::{anonymous}::stepgen_isr_callback()	30
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:689:6:void mc::mc_stepgen_init()	4
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:766:6:bool mc::mc_stepgen_start(StepAxis, bool, uint32_t, uint32_t)	12
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:806:6:bool mc::mc_stepgen_start_ramp(StepAxis, bool, uint32_t, uint32_t, uint32_t, uint32_t)	17
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:872:6:bool mc::mc_stepgen_start_multi(const uint32_t*, uint8_t, uint32_t, uint32_t, uint32_t)	21
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:958:10:uint32_t mc::mc_stepgen_axis_emitted(StepAxis)	5
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:969:6:bool mc::mc_stepgen_plan_start()	11
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1016:6:bool mc::mc_stepgen_plan_active()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1020:10:uint32_t mc::mc_stepgen_plan_done()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1024:10:uint32_t mc::mc_stepgen_block_total()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1028:9:int32_t mc::mc_stepgen_plan_delta(StepAxis)	7
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1046:9:int32_t mc::mc_stepgen_plan_take_delta(StepAxis)	4
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1058:6:void mc::mc_stepgen_stop()	4
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1074:6:bool mc::mc_stepgen_set_rate(uint32_t)	4
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1082:6:bool mc::mc_stepgen_busy()	3
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1086:10:uint32_t mc::mc_stepgen_remaining()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1090:10:uint32_t mc::mc_stepgen_endstop_hits()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1094:9:uint8_t mc::mc_stepgen_endstop_last_mask()	1
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/step_gen.cpp:1098:6:void mc::mc_stepgen_poll()	8
