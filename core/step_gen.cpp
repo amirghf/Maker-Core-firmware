@@ -201,6 +201,10 @@ void ramp_next_rate() {
     uint32_t phase;
 
     if (g_sc_active && (g_acc_steps >= MC_SCURVE_MIN_STEPS) && (g_dec_steps >= MC_SCURVE_MIN_STEPS)) {
+        // سرعت اوج واقعی: در بلوک کوتاه (مثلثی) کمتر از سرعت درخواستی است
+        uint32_t v_peak = isqrt_u32(g_v0_sq + 2U * g_accel * g_acc_steps);
+        if (v_peak > g_cruise_hz) { v_peak = g_cruise_hz; }
+
         if (k < g_acc_steps) {
             const uint32_t u = (k << 15U) / g_acc_steps;
             const uint32_t u2 = (u * u) >> 15U;
@@ -209,7 +213,7 @@ void ramp_next_rate() {
             if (s < 0) { s = 0; }
             if (s > 32768) { s = 32768; }
             const uint32_t v_in = isqrt_u32(g_v0_sq);
-            const uint32_t v_pk = g_cruise_hz;
+            const uint32_t v_pk = v_peak;
             rate = v_in + static_cast<uint32_t>((static_cast<int64_t>(v_pk - v_in) * s) >> 15U);
             phase = 1U;
         } else if (g_remaining <= g_dec_steps) {
@@ -221,11 +225,12 @@ void ramp_next_rate() {
             if (s < 0) { s = 0; }
             if (s > 32768) { s = 32768; }
             const uint32_t v_out = isqrt_u32(g_exit_sq);
-            const uint32_t v_pk = g_cruise_hz;
+            uint32_t v_pk = isqrt_u32(g_exit_sq + 2U * g_accel * g_dec_steps);
+            if (v_pk > g_cruise_hz) { v_pk = g_cruise_hz; }
             rate = v_pk - static_cast<uint32_t>((static_cast<int64_t>(v_pk - v_out) * s) >> 15U);
             phase = 3U;
         } else {
-            rate  = g_cruise_hz;
+            rate  = v_peak;
             phase = 2U;
         }
     } else {

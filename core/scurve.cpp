@@ -3,7 +3,7 @@
 
 extern "C" {
 volatile uint32_t mc_dbg_587_sc_enable        = MC_SCURVE_DEFAULT; // خواندنی: 1 = S-curve روشن
-volatile uint32_t mc_dbg_588_sc_peak_acc_x10 = 0; // خواندنی: بیشینه شتاب اندازه‌گیری‌شده آخرین بلوک S-curve (mm/s² * 10)
+volatile uint32_t mc_dbg_588_sc_peak_acc_x10 = 0; // خواندنی: شتاب اوج محاسبه‌شده (گام بر مجذور ثانیه ضرب‌در 10)
 volatile uint32_t mc_dbg_589_sc_blocks       = 0; // خواندنی: تعداد بلوک‌هایی که با S-curve اجرا شدند
 volatile uint32_t mc_dbg_590_sc_last_nacc    = 0; // خواندنی: n_acc آخرین بلوک S-curve
 volatile uint32_t mc_dbg_591_sc_last_ndec    = 0; // خواندنی: n_dec آخرین بلوک S-curve
