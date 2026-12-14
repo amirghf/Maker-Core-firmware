@@ -1,10 +1,10 @@
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:30:16:int16_t mc::{anonymous}::isqrt(int32_t)	24	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:40:13:void mc::{anonymous}::draw_disc(int16_t, int16_t, int16_t, uint16_t)	32	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:51:13:void mc::{anonymous}::draw_thick_line(int16_t, int16_t, int16_t, int16_t, int16_t, uint16_t)	48	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:78:13:void mc::{anonymous}::draw_top_bar()	24	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:87:13:void mc::{anonymous}::draw_info_card()	32	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:131:13:void mc::{anonymous}::draw_icon_part1()	56	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:181:13:void mc::{anonymous}::draw_icon_part2()	24	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:207:13:void mc::{anonymous}::draw_back_button()	32	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:226:6:void mc::mc_ui_about_open()	8	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:237:13:mc::AboutResult mc::mc_ui_about_poll()	32	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:31:16:int16_t mc::{anonymous}::isqrt(int32_t)	24	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:41:13:void mc::{anonymous}::draw_disc(int16_t, int16_t, int16_t, uint16_t)	32	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:52:13:void mc::{anonymous}::draw_thick_line(int16_t, int16_t, int16_t, int16_t, int16_t, uint16_t)	48	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:79:13:void mc::{anonymous}::draw_top_bar()	24	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:88:13:void mc::{anonymous}::draw_info_card()	48	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:132:13:void mc::{anonymous}::draw_icon_part1()	56	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:182:13:void mc::{anonymous}::draw_icon_part2()	24	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:208:13:void mc::{anonymous}::draw_back_button()	32	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:227:6:void mc::mc_ui_about_open()	8	static
+K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/ui/ui_about.cpp:238:13:mc::AboutResult mc::mc_ui_about_poll()	32	static
