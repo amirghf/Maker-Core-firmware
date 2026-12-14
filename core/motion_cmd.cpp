@@ -401,7 +401,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             (void)mc_mode_feed_set(f_pending);  // فید فقط وقتی اعمال می‌شود که دستور پذیرفته شده باشد (بند ۵.۱۱)
         }
 
-        // Segmentation into blocks
+        // قطعه‌بندی به بلوک‌ها
         uint32_t num_blocks = (max_delta + kAxisMoveMaxSteps - 1U) / kAxisMoveMaxSteps;
 
         const float move_dx   = target_pos[0] - current_pos[0];
@@ -448,7 +448,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         return GcodeStatus::Error;
     }
 
-    // Phase 2: Queueing blocks
+    // فاز ۲: وارد کردن بلوک‌ها به صف
     while ((g_move.current_block_k < g_move.num_blocks) && (mc_plan_count() < (kPlanQueueSize - 1U))) {
         // بند ۶.۲: اگر بعد از شروع این دستور اندستاپی باعث توقف شده، بقیه بلوک‌ها وارد صف نشوند
         if (mc_stepgen_endstop_hits() != g_move.hit_seq) {

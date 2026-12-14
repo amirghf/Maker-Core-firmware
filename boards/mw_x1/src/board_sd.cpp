@@ -280,7 +280,7 @@ void mc_sd_hw_poll() {
             if (r1 == 0x01U) {
                 g_state = SdState::Init_CMD8;
             } else if (mc_time_elapsed_ms(g_init_timer, MC_SD_INIT_TIMEOUT_MS)) {
-                mc_dbg_509_sd_err   = 1U;  // CMD0 failed
+                mc_dbg_509_sd_err   = 1U;  // CMD0 ناموفق بود
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }
@@ -300,7 +300,7 @@ void mc_sd_hw_poll() {
                 g_is_v2 = false;
                 g_state = SdState::Init_ACMD41;
             } else if (mc_time_elapsed_ms(g_init_timer, MC_SD_INIT_TIMEOUT_MS)) {
-                mc_dbg_509_sd_err   = 2U;  // CMD8 error
+                mc_dbg_509_sd_err   = 2U;  // خطای CMD8
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }
@@ -319,13 +319,13 @@ void mc_sd_hw_poll() {
                     g_state = SdState::Init_CMD58;
                 } else {
                     g_sdhc              = false;
-                    mc_dbg_507_sd_type  = 1U;  // SDSC
+                    mc_dbg_507_sd_type  = 1U;  // کارت استاندارد SDSC
                     (void)sd_send_cmd(16U, 512U, 0x01U);
                     sd_cs_deselect();
                     g_state = SdState::Init_CMD9;
                 }
             } else if (mc_time_elapsed_ms(g_init_timer, MC_SD_INIT_TIMEOUT_MS)) {
-                mc_dbg_509_sd_err   = 3U;  // ACMD41 timeout
+                mc_dbg_509_sd_err   = 3U;  // اتمام مهلت ACMD41
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }
@@ -341,16 +341,16 @@ void mc_sd_hw_poll() {
             if (r1 == 0x00U) {
                 if ((ocr[0] & 0x40U) != 0U) {
                     g_sdhc              = true;
-                    mc_dbg_507_sd_type  = 2U;  // SDHC/SDXC
+                    mc_dbg_507_sd_type  = 2U;  // کارت SDHC/SDXC
                 } else {
                     g_sdhc              = false;
-                    mc_dbg_507_sd_type  = 1U;  // SDSC
+                    mc_dbg_507_sd_type  = 1U;  // کارت SDSC
                     (void)sd_send_cmd(16U, 512U, 0x01U);
                     sd_cs_deselect();
                 }
                 g_state = SdState::Init_CMD9;
             } else {
-                mc_dbg_509_sd_err   = 4U;  // CMD58 error
+                mc_dbg_509_sd_err   = 4U;  // خطای CMD58
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }
@@ -399,13 +399,13 @@ void mc_sd_hw_poll() {
                     mc_log(LogLevel::Info, "SD card ready");
                 } else {
                     sd_cs_deselect();
-                    mc_dbg_509_sd_err   = 5U;  // CMD9 token error
+                    mc_dbg_509_sd_err   = 5U;  // خطای توکن CMD9
                     g_state             = SdState::Error;
                     mc_dbg_506_sd_state = 3U;
                 }
             } else {
                 sd_cs_deselect();
-                mc_dbg_509_sd_err   = 5U;  // CMD9 error
+                mc_dbg_509_sd_err   = 5U;  // خطای CMD9
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }

@@ -147,15 +147,15 @@ static void draw_bltouch_badge() {
         st_text = "BUSY";
         bg_col  = kYellowBusy;
         fg_col  = kScreenBg;
-    } else if (pin_code == 1U) { // Deployed
+    } else if (pin_code == 1U) { // سوزن باز شده
         st_text = "DEPLOYED";
         bg_col  = kYellowBusy;
         fg_col  = kScreenBg;
-    } else if (pin_code == 2U) { // Stowed
+    } else if (pin_code == 2U) { // سوزن جمع شده
         st_text = "STOWED";
         bg_col  = kColorGreen;
         fg_col  = kScreenBg;
-    } else { // Unknown
+    } else { // نامشخص
         st_text = "UNKNOWN";
         bg_col  = kCardBg;
         fg_col  = kLabelGray;
@@ -538,19 +538,19 @@ SensorsResult mc_ui_sensors_poll() {
     const uint8_t cycle = g_sen_live_cycle;
     g_sen_live_cycle = static_cast<uint8_t>((g_sen_live_cycle + 1U) % 5U);
 
-    if (cycle <= 2U) { // Endstops X, Y, Z
+    if (cycle <= 2U) { // لیمیت‌سوئیچ‌های X, Y, Z
         const uint8_t axis = cycle;
         const bool hit = read_endstop_hit(axis);
         if (hit != g_cached_endstop_hit[axis]) {
             draw_endstop_card(axis);
         }
-    } else if (cycle == 3U) { // BLTouch badge
+    } else if (cycle == 3U) { // نشان وضعیت BLTouch
         const bool busy = read_bltouch_busy();
         const uint8_t pin_code = read_bltouch_pin_code();
         if ((busy != g_cached_bltouch_busy) || (pin_code != g_cached_bltouch_pin)) {
             draw_bltouch_badge();
         }
-    } else if (cycle == 4U) { // Filament row
+    } else if (cycle == 4U) { // ردیف سنسور فیلامنت
         const bool empty = read_filament_empty();
         if (empty != g_cached_fil_empty) {
             draw_filament_row();

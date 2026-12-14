@@ -281,7 +281,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
         mc_zcomp_release();
 
         g_point_idx = 0U;
-        mc_dbg_593_ml_state    = 1U;  // 1 = probing
+        mc_dbg_593_ml_state    = 1U;  // 1 = در حال پراب‌زنی
         mc_dbg_594_ml_result   = 0U;
         mc_dbg_595_ml_idx      = 0U;
         mc_dbg_597_ml_pts_done = 0U;
@@ -421,8 +421,8 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
         mc_mesh_grid_commit_valid();
         mc_mesh_enabled_set(true);
 
-        mc_dbg_593_ml_state  = 2U;  // 2 = finished
-        mc_dbg_594_ml_result = 1U;  // 1 = success
+        mc_dbg_593_ml_state  = 2U;  // 2 = پایان یافته
+        mc_dbg_594_ml_result = 1U;  // 1 = موفق
 
         g_state = G29State::Idle;
 

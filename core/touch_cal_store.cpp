@@ -53,8 +53,8 @@ void mc_tcal_store_poll() {
     if (g_state != 1U) { return; }   // فقط وقتی کار در جریان است
 
     if (mc_time_elapsed_ms(g_t_start, MC_TOUCH_CAL_STORE_TIMEOUT_MS)) {
-        g_result = 2U;   // EEPROM timeout / error
-        g_state  = 3U;   // Error
+        g_result = 2U;   // خطای EEPROM / اتمام مهلت
+        g_state  = 3U;   // خطا
         g_job    = Job::None;
         return;
     }
@@ -103,7 +103,7 @@ void mc_tcal_store_poll() {
                 }
 
                 g_result = 1U;   // موفق
-                g_state  = 2U;   // Done
+                g_state  = 2U;   // پایان کار
                 g_job    = Job::None;
                 return;
             }
@@ -159,7 +159,7 @@ void mc_tcal_store_poll() {
                     return;
                 }
                 g_result = 1U;   // موفق
-                g_state  = 2U;   // Done
+                g_state  = 2U;   // پایان کار
                 g_job    = Job::None;
                 return;
             }
@@ -187,7 +187,7 @@ void mc_tcal_store_poll() {
             }
             if (ee_st == EepromState::Done) {
                 g_result = 1U;   // موفق
-                g_state  = 2U;   // Done
+                g_state  = 2U;   // پایان کار
                 g_job    = Job::None;
                 return;
             }

@@ -144,11 +144,11 @@ struct OptionRect {
 };
 
 static const OptionRect kOptionRects[5] = {
-    {   8U, 236U, 110U, 56U, kScreenBg },  // 0: START
-    { 126U, 236U, 110U, 56U, kScreenBg },  // 1: PAUSE
-    { 244U, 236U, 110U, 56U, kScreenBg },  // 2: STOP
-    { 362U, 236U, 110U, 56U, kScreenBg },  // 3: RESET
-    { 432U,   4U,  40U, 28U, kTopBarBg }   // 4: MENU
+    {   8U, 236U, 110U, 56U, kScreenBg },  // ۰: شروع
+    { 126U, 236U, 110U, 56U, kScreenBg },  // ۱: مکث
+    { 244U, 236U, 110U, 56U, kScreenBg },  // ۲: توقف
+    { 362U, 236U, 110U, 56U, kScreenBg },  // ۳: ریست
+    { 432U,   4U,  40U, 28U, kTopBarBg }   // ۴: منو
 };
 
 static void draw_option_highlight(uint8_t opt_idx, uint16_t color) {
@@ -179,31 +179,31 @@ struct FieldSpec {
 constexpr uint8_t kFieldCount = 25U;
 
 static const FieldSpec kFields[kFieldCount] = {
-    {  10U,   6U,  0U, 0U, kTopBarBg },  //  0: SD Icon
-    {  46U,   6U,  0U, 0U, kTopBarBg },  //  1: USB Icon
-    {  54U,  68U,  5U, 2U, kCardBg },    //  2: Extruder Status
-    {  16U,  90U,  5U, 2U, kCardBg },    //  3: Extruder Current Temp
-    {  90U,  90U,  3U, 2U, kCardBg },    //  4: Extruder Target Temp
-    {  16U, 110U,  0U, 0U, kCardBg },    //  5: Extruder Progress Bar
-    { 211U,  68U,  5U, 2U, kCardBg },    //  6: Fan Status
-    { 235U,  84U,  4U, 3U, kCardBg },    //  7: Fan Percent (راست‌چین)
-    { 173U, 110U,  0U, 0U, kCardBg },    //  8: Fan Progress Bar
-    { 368U,  68U,  5U, 2U, kCardBg },    //  9: Bed Status
-    { 330U,  90U,  5U, 2U, kCardBg },    // 10: Bed Current Temp
-    { 404U,  90U,  3U, 2U, kCardBg },    // 11: Bed Target Temp
-    { 330U, 110U,  0U, 0U, kCardBg },    // 12: Bed Progress Bar
-    {  40U, 140U,  3U, 2U, kCardBg },    // 13: Axis X Cell
-    { 158U, 140U,  3U, 2U, kCardBg },    // 14: Axis Y Cell
-    { 276U, 140U,  3U, 2U, kCardBg },    // 15: Axis Z Cell
-    { 394U, 140U,  3U, 2U, kCardBg },    // 16: Axis E Cell
-    {  16U, 166U,  8U, 2U, kCardBg },    // 17: Axis X Position
-    { 134U, 166U,  8U, 2U, kCardBg },    // 18: Axis Y Position
-    { 252U, 166U,  8U, 2U, kCardBg },    // 19: Axis Z Position
-    { 370U, 166U,  8U, 2U, kCardBg },    // 20: Axis E Position
-    { 126U, 204U, 10U, 2U, kCardBg },    // 21: Printer Status Text
-    { 366U, 204U,  7U, 2U, kCardBg },    // 22: Input Source Text
-    {   8U, 302U,  0U, 0U, kScreenBg },  // 23: Print Progress Bar
-    { 416U, 299U,  4U, 2U, kScreenBg }   // 24: Print Progress Percent
+    {  10U,   6U,  0U, 0U, kTopBarBg },  //  ۰: آیکون SD
+    {  46U,   6U,  0U, 0U, kTopBarBg },  //  ۱: آیکون USB
+    {  54U,  68U,  5U, 2U, kCardBg },    //  ۲: وضعیت اکسترودر
+    {  16U,  90U,  5U, 2U, kCardBg },    //  ۳: دمای فعلی اکسترودر
+    {  90U,  90U,  3U, 2U, kCardBg },    //  ۴: دمای هدف اکسترودر
+    {  16U, 110U,  0U, 0U, kCardBg },    //  ۵: نوار پیشرفت اکسترودر
+    { 211U,  68U,  5U, 2U, kCardBg },    //  ۶: وضعیت فن
+    { 235U,  84U,  4U, 3U, kCardBg },    //  ۷: درصد فن (راست‌چین)
+    { 173U, 110U,  0U, 0U, kCardBg },    //  ۸: نوار پیشرفت فن
+    { 368U,  68U,  5U, 2U, kCardBg },    //  ۹: وضعیت بستر
+    { 330U,  90U,  5U, 2U, kCardBg },    // ۱۰: دمای فعلی بستر
+    { 404U,  90U,  3U, 2U, kCardBg },    // ۱۱: دمای هدف بستر
+    { 330U, 110U,  0U, 0U, kCardBg },    // ۱۲: نوار پیشرفت بستر
+    {  40U, 140U,  3U, 2U, kCardBg },    // ۱۳: سلول محور X
+    { 158U, 140U,  3U, 2U, kCardBg },    // ۱۴: سلول محور Y
+    { 276U, 140U,  3U, 2U, kCardBg },    // ۱۵: سلول محور Z
+    { 394U, 140U,  3U, 2U, kCardBg },    // ۱۶: سلول محور E
+    {  16U, 166U,  8U, 2U, kCardBg },    // ۱۷: موقعیت محور X
+    { 134U, 166U,  8U, 2U, kCardBg },    // ۱۸: موقعیت محور Y
+    { 252U, 166U,  8U, 2U, kCardBg },    // ۱۹: موقعیت محور Z
+    { 370U, 166U,  8U, 2U, kCardBg },    // ۲۰: موقعیت محور E
+    { 126U, 204U, 10U, 2U, kCardBg },    // ۲۱: متن وضعیت پرینتر
+    { 366U, 204U,  7U, 2U, kCardBg },    // ۲۲: متن منبع ورودی
+    {   8U, 302U,  0U, 0U, kScreenBg },  // ۲۳: نوار پیشرفت چاپ
+    { 416U, 299U,  4U, 2U, kScreenBg }   // ۲۴: درصد پیشرفت چاپ
 };
 
 struct FieldCache {
@@ -329,28 +329,28 @@ static void home_run_action(uint8_t idx) {
         return;
     }
 
-    if (idx == 0U) { // START
+    if (idx == 0U) { // دکمه شروع
         const PctlResult res = mc_pctl_start(PctlFrom::Screen);
         if (res == PctlResult::Ok) {
             home_note_ok(0U);
         } else {
             home_note_refuse(pctl_res_to_home_reason(res, 0U));
         }
-    } else if (idx == 1U) { // PAUSE
+    } else if (idx == 1U) { // دکمه مکث
         const PctlResult res = mc_pctl_pause(PctlFrom::Screen);
         if (res == PctlResult::Ok) {
             home_note_ok(1U);
         } else {
             home_note_refuse(pctl_res_to_home_reason(res, 1U));
         }
-    } else if (idx == 2U) { // STOP
+    } else if (idx == 2U) { // دکمه توقف
         const PctlResult res = mc_pctl_stop(PctlFrom::Screen);
         if (res == PctlResult::Ok) {
             home_note_ok(2U);
         } else {
             home_note_refuse(pctl_res_to_home_reason(res, 2U));
         }
-    } else if (idx == 3U) { // RESET
+    } else if (idx == 3U) { // دکمه ریست
         if (mc_dbg_414_home_reset_dry != 0U) {
             home_note_ok(3U);
             mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);

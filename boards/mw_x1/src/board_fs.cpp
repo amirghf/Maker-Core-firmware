@@ -228,7 +228,7 @@ void mc_fs_dir_close() {
 bool mc_fs_test_write(FsVolume v) {
     const char* vpath = get_volume_path(v);
     if ((vpath == nullptr) || !mc_fs_is_mounted(v)) {
-        mc_dbg_519_fs_write_res = 2U;  // open failed
+        mc_dbg_519_fs_write_res = 2U;  // باز کردن ناموفق بود
         return false;
     }
     char filepath[32];
@@ -249,7 +249,7 @@ bool mc_fs_test_write(FsVolume v) {
 
     FRESULT res = f_open(&g_file_obj, filepath, FA_CREATE_ALWAYS | FA_WRITE | FA_READ);
     if (res != FR_OK) {
-        mc_dbg_519_fs_write_res = 2U;  // open failed
+        mc_dbg_519_fs_write_res = 2U;  // باز کردن ناموفق بود
         return false;
     }
     const char test_data[16] = "MakerCore SD OK";
@@ -257,7 +257,7 @@ bool mc_fs_test_write(FsVolume v) {
     res = f_write(&g_file_obj, test_data, 16U, &bw);
     if ((res != FR_OK) || (bw != 16U)) {
         (void)f_close(&g_file_obj);
-        mc_dbg_519_fs_write_res = 3U;  // write failed
+        mc_dbg_519_fs_write_res = 3U;  // نوشتن ناموفق بود
         return false;
     }
     (void)f_lseek(&g_file_obj, 0U);
@@ -266,16 +266,16 @@ bool mc_fs_test_write(FsVolume v) {
     res = f_read(&g_file_obj, read_buf, 16U, &br);
     (void)f_close(&g_file_obj);
     if ((res != FR_OK) || (br != 16U)) {
-        mc_dbg_519_fs_write_res = 3U;  // read failed
+        mc_dbg_519_fs_write_res = 3U;  // خواندن ناموفق بود
         return false;
     }
     for (int i = 0; i < 16; ++i) {
         if (read_buf[i] != test_data[i]) {
-            mc_dbg_519_fs_write_res = 4U;  // compare failed
+            mc_dbg_519_fs_write_res = 4U;  // مقایسه ناموفق بود
             return false;
         }
     }
-    mc_dbg_519_fs_write_res = 1U;  // success
+    mc_dbg_519_fs_write_res = 1U;  // موفق
     return true;
 }
 

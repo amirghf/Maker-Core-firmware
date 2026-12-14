@@ -159,7 +159,7 @@ static void draw_bed_item(uint8_t item_idx) {
         tgt_temp_x10 = mc_heater_bed_target_x10();
     }
 
-    if (item_idx == 0U) { // HEAT Preset 1
+    if (item_idx == 0U) { // دکمه پیش‌تنظیم گرمایش ۱
         constexpr uint16_t bx = 8U;
         constexpr uint16_t by = 130U;
         constexpr uint16_t bw = 150U;
@@ -188,7 +188,7 @@ static void draw_bed_item(uint8_t item_idx) {
         mc_gfx_text(tx, ty, text_buf, fg_col, bg_col, 2U);
 
         g_cached_heat1_active = is_active;
-    } else if (item_idx == 1U) { // HEAT Preset 2
+    } else if (item_idx == 1U) { // دکمه پیش‌تنظیم گرمایش ۲
         constexpr uint16_t bx = 166U;
         constexpr uint16_t by = 130U;
         constexpr uint16_t bw = 150U;
@@ -217,7 +217,7 @@ static void draw_bed_item(uint8_t item_idx) {
         mc_gfx_text(tx, ty, text_buf, fg_col, bg_col, 2U);
 
         g_cached_heat2_active = is_active;
-    } else if (item_idx == 2U) { // COOL
+    } else if (item_idx == 2U) { // دکمه خنک‌سازی
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 130U;
         constexpr uint16_t bw = 148U;
@@ -238,7 +238,7 @@ static void draw_bed_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "COOL", fg_col, bg_col, 2U);
-    } else if (item_idx == 3U) { // BACK Button
+    } else if (item_idx == 3U) { // دکمه بازگشت
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
         constexpr uint16_t bw = 148U;

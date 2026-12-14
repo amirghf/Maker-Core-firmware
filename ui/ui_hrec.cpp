@@ -174,7 +174,7 @@ static void draw_temp_values() {
 }
 
 static void draw_buttons() {
-    // 0: CONTINUE button
+    // ۰: دکمه ادامه
     {
         constexpr uint16_t bx = 50U;
         constexpr uint16_t by = 236U;
@@ -199,7 +199,7 @@ static void draw_buttons() {
         mc_gfx_text(tx, ty, "CONTINUE", fg_col, bg_col, 2U);
     }
 
-    // 1: RESET button
+    // ۱: دکمه ریست
     {
         constexpr uint16_t bx = 270U;
         constexpr uint16_t by = 236U;

@@ -60,7 +60,7 @@ PctlResult mc_pctl_start(PctlFrom from) {
     }
     if (mc_hrec_state() == HrecState::WaitUser) {
         mc_hrec_continue();
-        mc_dbg_548_pctl_last_act  = 3U; // 3 = resume
+        mc_dbg_548_pctl_last_act  = 3U; // 3 = ادامه چاپ
         mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
         mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
         return PctlResult::Ok;
@@ -81,7 +81,7 @@ PctlResult mc_pctl_start(PctlFrom from) {
         mc_hrec_reset_count();
         if (mc_sdprint_start()) {
             mc_prep_apply();
-            mc_dbg_548_pctl_last_act  = 1U; // 1 = start
+            mc_dbg_548_pctl_last_act  = 1U; // 1 = شروع
             mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
             mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
             return PctlResult::Ok;
@@ -90,7 +90,7 @@ PctlResult mc_pctl_start(PctlFrom from) {
         }
     } else if (state == SdPrintState::Paused) {
         if (mc_sdprint_start()) {
-            mc_dbg_548_pctl_last_act  = 3U; // 3 = resume
+            mc_dbg_548_pctl_last_act  = 3U; // 3 = ادامه چاپ
             mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
             mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
             return PctlResult::Ok;
@@ -111,7 +111,7 @@ PctlResult mc_pctl_pause(PctlFrom from) {
 
     if (mc_sdprint_state() == SdPrintState::Printing) {
         if (mc_sdprint_pause()) {
-            mc_dbg_548_pctl_last_act  = 2U; // 2 = pause
+            mc_dbg_548_pctl_last_act  = 2U; // 2 = توقف موقت (مکث)
             mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
             mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
             return PctlResult::Ok;
@@ -131,7 +131,7 @@ PctlResult mc_pctl_stop(PctlFrom from) {
     if (host_active && !mc_is_killed()) {
         mc_host_stop_latch(pending_ok);
     }
-    mc_dbg_548_pctl_last_act  = 4U; // 4 = stop
+    mc_dbg_548_pctl_last_act  = 4U; // 4 = توقف کامل
     mc_dbg_549_pctl_last_from = static_cast<uint32_t>(from);
     mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
     return PctlResult::Ok;

@@ -179,7 +179,7 @@ static void draw_ex_item(uint8_t item_idx) {
     if (item_idx >= 8U) { return; }
     const bool focused = (item_idx == g_ex_sel);
 
-    if (item_idx == 0U) { // HEAT
+    if (item_idx == 0U) { // دکمه گرمایش
         constexpr uint16_t bx = 190U;
         constexpr uint16_t by = 118U;
         constexpr uint16_t bw = 146U;
@@ -214,7 +214,7 @@ static void draw_ex_item(uint8_t item_idx) {
         mc_gfx_text(tx, ty, text_buf, fg_col, bg_col, 2U);
 
         g_cached_heat_active = is_active;
-    } else if (item_idx == 1U) { // COOL
+    } else if (item_idx == 1U) { // دکمه خنک‌سازی
         constexpr uint16_t bx = 344U;
         constexpr uint16_t by = 118U;
         constexpr uint16_t bw = 120U;
@@ -235,7 +235,7 @@ static void draw_ex_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "COOL", fg_col, bg_col, 2U);
-    } else if (item_idx == 2U) { // FEED Minus
+    } else if (item_idx == 2U) { // دکمه منهای تغذیه فیلامنت
         constexpr uint16_t bx = 190U;
         constexpr uint16_t by = 164U;
         constexpr uint16_t bw = 70U;
@@ -255,7 +255,7 @@ static void draw_ex_item(uint8_t item_idx) {
         const uint16_t cx = static_cast<uint16_t>(bx + (bw - 16U) / 2U);
         const uint16_t cy = static_cast<uint16_t>(by + (bh - 3U) / 2U);
         mc_gfx_fill_rect(cx, cy, 16U, 3U, fg_col);
-    } else if (item_idx == 3U) { // FEED Plus
+    } else if (item_idx == 3U) { // دکمه بعلاوه تغذیه فیلامنت
         constexpr uint16_t bx = 268U;
         constexpr uint16_t by = 164U;
         constexpr uint16_t bw = 70U;
@@ -279,7 +279,7 @@ static void draw_ex_item(uint8_t item_idx) {
         const uint16_t cx_v = static_cast<uint16_t>(bx + (bw - 3U) / 2U);
         const uint16_t cy_v = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_fill_rect(cx_v, cy_v, 3U, 16U, fg_col);
-    } else if (item_idx == 4U) { // FEED Chips
+    } else if (item_idx == 4U) { // چیپ‌های گام تغذیه فیلامنت
         static const uint16_t kChipX[3] = { 346U, 386U, 426U };
         static const uint32_t kChipSteps[3] = {
             MC_UI_EX_FEED_STEP_1_MM,
@@ -317,7 +317,7 @@ static void draw_ex_item(uint8_t item_idx) {
                 mc_gfx_text(tx, ty, chip_str, kLabelGray, kCardBg, 2U);
             }
         }
-    } else if (item_idx == 5U) { // HOT RULE Card
+    } else if (item_idx == 5U) { // کارت وضعیت اکستروژن داغ
         constexpr uint16_t bx = 8U;
         constexpr uint16_t by = 206U;
         constexpr uint16_t bw = 226U;
@@ -355,7 +355,7 @@ static void draw_ex_item(uint8_t item_idx) {
         draw_dot(dot_cx, 226U, st_color);
 
         g_cached_rule_on = rule_on;
-    } else if (item_idx == 6U) { // FAN Card
+    } else if (item_idx == 6U) { // کارت وضعیت فن
         constexpr uint16_t bx = 246U;
         constexpr uint16_t by = 206U;
         constexpr uint16_t bw = 226U;
@@ -391,7 +391,7 @@ static void draw_ex_item(uint8_t item_idx) {
         draw_dot(dot_cx, 226U, st_color);
 
         g_cached_fan_on = fan_on;
-    } else if (item_idx == 7U) { // BACK Button
+    } else if (item_idx == 7U) { // دکمه بازگشت
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
         constexpr uint16_t bw = 148U;

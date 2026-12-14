@@ -138,13 +138,13 @@ static void draw_move_item(uint8_t item_idx) {
             const uint16_t cx_v = static_cast<uint16_t>(bx + (bw - 3U) / 2U);
             const uint16_t cy_v = static_cast<uint16_t>(by + (bh - 16U) / 2U);
             mc_gfx_fill_rect(cx_v, cy_v, 3U, 16U, fg_col);
-        } else { // "HOME"
+        } else { // دکمه هوم محور
             const uint16_t tw = mc_gfx_text_width("HOME", 2U);
             const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
             const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
             mc_gfx_text(tx, ty, "HOME", fg_col, bg_col, 2U);
         }
-    } else if (item_idx == 9U) { // STEP
+    } else if (item_idx == 9U) { // ردیف گام
         const uint16_t bg_row = focused ? kSelBg : kScreenBg;
         mc_gfx_fill_rect(8U, 194U, 464U, 36U, bg_row);
 
@@ -181,7 +181,7 @@ static void draw_move_item(uint8_t item_idx) {
                 mc_gfx_text(tx, ty, kChipTexts[c], kLabelGray, kCardBg, 2U);
             }
         }
-    } else if (item_idx == 10U) { // HOME ALL
+    } else if (item_idx == 10U) { // دکمه هوم همه محورها
         constexpr uint16_t bx = 8U;
         constexpr uint16_t by = 244U;
         constexpr uint16_t bw = 150U;
@@ -202,7 +202,7 @@ static void draw_move_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "HOME ALL", fg_col, bg_col, 2U);
-    } else if (item_idx == 11U) { // MOTORS OFF
+    } else if (item_idx == 11U) { // دکمه خاموش کردن موتورها
         constexpr uint16_t bx = 166U;
         constexpr uint16_t by = 244U;
         constexpr uint16_t bw = 150U;
@@ -223,7 +223,7 @@ static void draw_move_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "MOTORS OFF", fg_col, bg_col, 2U);
-    } else if (item_idx == 12U) { // BACK
+    } else if (item_idx == 12U) { // دکمه بازگشت
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 244U;
         constexpr uint16_t bw = 148U;

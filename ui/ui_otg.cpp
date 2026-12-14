@@ -157,7 +157,7 @@ static void draw_fake_otg_item(uint8_t item_idx) {
             const uint16_t hw = static_cast<uint16_t>(2U * i + 1U);
             mc_gfx_hline(hx, hy, hw, tri_col);
         }
-    } else if (item_idx == 1U) { // DOWN
+    } else if (item_idx == 1U) { // دکمه پایین
         constexpr uint16_t bx = 396U;
         constexpr uint16_t by = 180U;
         constexpr uint16_t bw = 76U;
@@ -179,7 +179,7 @@ static void draw_fake_otg_item(uint8_t item_idx) {
             const uint16_t hw = static_cast<uint16_t>(2U * width_idx + 1U);
             mc_gfx_hline(hx, hy, hw, tri_col);
         }
-    } else if (item_idx == 2U) { // BACK
+    } else if (item_idx == 2U) { // دکمه بازگشت
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
         constexpr uint16_t bw = 148U;

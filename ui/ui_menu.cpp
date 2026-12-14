@@ -31,15 +31,15 @@ constexpr uint16_t kSelBg = mc_rgb565(24, 38, 64);
 
 // لیست ۹ آیتم منو با ترتیب و اندیس دقیق (بند ۸.۷: آیتم اندیس ۲ برابر HOT BED است)
 static const MenuItemSpec kMenuItems[9] = {
-    { "MOVE",     mc_rgb565(80, 220, 120) },    // 0: MOVE
-    { "EXTRUDER", kAccNozzle },                // 1: EXTRUDER
-    { "HOT BED",  kAccBed },                   // 2: HOT BED (بند ۸.۷)
-    { "SENSORS",  mc_rgb565(170, 120, 255) },  // 3: SENSORS
-    { "SD CARD",  mc_rgb565(0, 200, 100) },    // 4: SD CARD
-    { "USB OTG",  kYellowBusy },               // 5: USB OTG
-    { "DISPLAY",  mc_rgb565(255, 90, 160) },   // 6: DISPLAY (بند ۸.۲۱)
-    { "ABOUT",    kAccFan },                   // 7: ABOUT (بند ۸.۱۸)
-    { "BACK",     kLabelGray }                 // 8: BACK
+    { "MOVE",     mc_rgb565(80, 220, 120) },    // ۰: حرکت
+    { "EXTRUDER", kAccNozzle },                // ۱: اکسترودر
+    { "HOT BED",  kAccBed },                   // ۲: بستر داغ (بند ۸.۷)
+    { "SENSORS",  mc_rgb565(170, 120, 255) },  // ۳: سنسورها
+    { "SD CARD",  mc_rgb565(0, 200, 100) },    // ۴: کارت SD
+    { "USB OTG",  kYellowBusy },               // ۵: فلش USB
+    { "DISPLAY",  mc_rgb565(255, 90, 160) },   // ۶: تنظیمات نمایشگر (بند ۸.۲۱)
+    { "ABOUT",    kAccFan },                   // ۷: درباره منو (بند ۸.۱۸)
+    { "BACK",     kLabelGray }                 // ۸: بازگشت
 };
 
 static uint8_t g_menu_sel   = 0U;   // اندیس آیتم انتخاب‌شده (۰ تا ۸)

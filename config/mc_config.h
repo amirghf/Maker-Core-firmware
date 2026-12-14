@@ -39,44 +39,44 @@
 
 // --- پراب (بند ۶.۵ و ۶.۶) ---
 // ---------------------------------------------------------------------------
-// BLTouch position relative to the nozzle (same idea as NOZZLE_TO_PROBE_OFFSET in Marlin).
-// Default values below; M851 changes them at run time and M500 saves them.
-// Real offset on this machine: X = -30 mm, Y = +39 mm, Z = -1.95 mm.
+// موقعیت BLTouch نسبت به نازل (مشابه مفهوم NOZZLE_TO_PROBE_OFFSET در مارلین).
+// مقادیر پیش‌فرض زیر؛ M851 آن‌ها را در زمان اجرا تغییر می‌دهد و M500 ذخیره می‌کند.
+// آفست واقعی روی این دستگاه: X = -30 میلی‌متر، Y = +39 میلی‌متر، Z = -1.95 میلی‌متر.
 //
-//   probe position = nozzle position + offset        (X and Y)
+//   موقعیت پراب = موقعیت نازل + آفست        (X و Y)
 //
-// Axis directions on THIS machine:  X+ = LEFT,  Y+ = FRONT (toward the user),  Z+ = UP.
+// جهت محورها روی این دستگاه:  X+ = چپ،  Y+ = جلو (به سمت کاربر)،  Z+ = بالا.
 //
-// Top view, as seen when standing in FRONT of the machine:
+// نمای از بالا هنگام ایستادن در جلوی دستگاه:
 //
-//                   BACK  (Y-)
+//                   عقب  (Y-)
 //          +------------------------------+
 //          |                              |
 //          |     [1]              [2]     |
 //          |                              |
-//   LEFT   |              N               |   RIGHT
+//   چپ     |              N               |   راست
 //   (X+)   |                              |   (X-)
 //          |                              |
 //          |     [3]              [4]     |
 //          |                              |
 //          +------------------------------+
-//                   FRONT (Y+)
+//                   جلو (Y+)
 //
-//   N = nozzle (reference point).
-//   [1] X offset +, Y offset - : probe is LEFT  and BEHIND   the nozzle
-//   [2] X offset -, Y offset - : probe is RIGHT and BEHIND   the nozzle
-//   [3] X offset +, Y offset + : probe is LEFT  and IN FRONT of the nozzle
-//   [4] X offset -, Y offset + : probe is RIGHT and IN FRONT of the nozzle   <-- this machine (-30, +39)
+//   N = نازل (نقطه مرجع).
+//   [1] آفست X +، آفست Y - : پراب در سمت چپ و پشت نازل قرار دارد
+//   [2] آفست X -، آفست Y - : پراب در سمت راست و پشت نازل قرار دارد
+//   [3] آفست X +، آفست Y + : پراب در سمت چپ و جلوی نازل قرار دارد
+//   [4] آفست X -، آفست Y + : پراب در سمت راست و جلوی نازل قرار دارد   <-- این دستگاه (-30، +39)
 //
-// Z offset:
-//   Height of the probe trigger point relative to the nozzle tip.
-//   Negative = the probe tip is BELOW the nozzle tip (normal for a BLTouch).
-//   So when the probe triggers, the nozzle is |Z offset| ABOVE the bed.
-//   Example: Z = -1.95 -> nozzle is 1.95 mm above the bed at trigger time,
-//   and after G28 the firmware sets Z = +1.95.
-//   Set it with the paper method, then M851 Z.. and M500.
+// آفست Z:
+//   ارتفاع نقطه تریگر پراب نسبت به نوک نازل.
+//   منفی = نوک پراب پایین‌تر از نوک نازل قرار دارد (حالت عادی BLTouch).
+//   بنابراین هنگام تریگر پراب، نازل به اندازه |Z offset| بالای بستر قرار دارد.
+//   مثال: Z = -1.95 -> نازل در زمان تریگر 1.95 میلی‌متر بالای بستر است،
+//   و بعد از G28 فرمویر Z = +1.95 را تنظیم می‌کند.
+//   تنظیم با روش کاغذ، سپس M851 Z.. و M500.
 //
-// Mesh point count (X and Y) is in section 32 (MC_MESH_POINTS_X, MC_MESH_POINTS_Y).
+// تعداد نقاط مش (X و Y) در بخش ۳۲ است (MC_MESH_POINTS_X, MC_MESH_POINTS_Y).
 // ---------------------------------------------------------------------------
 #define MC_PROBE_OFFSET_X_MM       -30.0f
 #define MC_PROBE_OFFSET_Y_MM        39.0f

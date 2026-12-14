@@ -166,7 +166,7 @@ static void draw_not_det_msg(bool show) {
 static void draw_buttons() {
     const bool can_resume = mc_filchg_can_resume();
 
-    // 0: CONTINUE button
+    // ۰: دکمه ادامه
     {
         constexpr uint16_t bx = 20U;
         constexpr uint16_t by = 236U;
@@ -191,7 +191,7 @@ static void draw_buttons() {
         mc_gfx_text(tx, ty, "CONTINUE", fg_col, bg_col, 2U);
     }
 
-    // 1: STOP button
+    // ۱: دکمه توقف
     {
         constexpr uint16_t bx = 250U;
         constexpr uint16_t by = 236U;

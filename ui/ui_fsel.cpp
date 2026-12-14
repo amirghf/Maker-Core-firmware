@@ -345,7 +345,7 @@ static void draw_file_list_area() {
 }
 
 static void draw_fsel_buttons() {
-    // UP Button (0)
+    // دکمه بالا (۰)
     {
         constexpr uint16_t bx = 396U;
         constexpr uint16_t by = 112U;
@@ -365,7 +365,7 @@ static void draw_fsel_buttons() {
         }
     }
 
-    // DOWN Button (1)
+    // دکمه پایین (۱)
     {
         constexpr uint16_t bx = 396U;
         constexpr uint16_t by = 180U;
@@ -386,7 +386,7 @@ static void draw_fsel_buttons() {
         }
     }
 
-    // BACK Button (2)
+    // دکمه بازگشت (۲)
     {
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
