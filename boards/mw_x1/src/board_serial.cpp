@@ -1,36 +1,36 @@
-// ارتباط USB مجازی (CDC) برای برد MW-X1.
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// Virtual USB (CDC) serial communication implementation for MW-X1 board.
+// Only boards folder is allowed to include ST headers.
 #include "hal_serial.h"
 #include "hal_time.h"
 #include "pins.h"
-#include "board_info.h"                    // پوشه boards/mw_x1 در مسیر include است
-#include "../../../config/mc_version.h"    // پوشه config در مسیر include نیست؛ مسیر نسبی از همین فایل
-#include "usbd_cdc_if.h"                   // CDC_Transmit_FS و هدرهای USB
+#include "board_info.h"                    // boards/mw_x1 folder is in include path
+#include "../../../config/mc_version.h"    // config folder is not in include path; relative path from this file
+#include "usbd_cdc_if.h"                   // CDC_Transmit_FS and USB headers
 
 extern "C" {
-extern USBD_HandleTypeDef hUsbDeviceFS;    // در usb_device.c تعریف شده
+extern USBD_HandleTypeDef hUsbDeviceFS;    // Defined in usb_device.c
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
-volatile int      mc_dbg_usb_connected = 0;  // 1 = پورت توسط کامپیوتر باز است
-volatile uint32_t mc_dbg_usb_rx_total  = 0;  // کل بایت‌های دریافتی
-volatile uint32_t mc_dbg_usb_rx_dropped = 0; // بایت‌هایی که جا نداشتند و دور ریخته شدند
+// Debug variables; visible in CubeIDE Live Expressions.
+volatile int      mc_dbg_usb_connected = 0;  // 1 = Port opened by PC
+volatile uint32_t mc_dbg_usb_rx_total  = 0;  // Total bytes received
+volatile uint32_t mc_dbg_usb_rx_dropped = 0; // Bytes dropped due to buffer full
 }
 
 namespace mc {
 namespace {
 
-constexpr uint16_t kRxSize      = 256;  // باید توان ۲ باشد
-constexpr uint16_t kTxChunk     = 64;   // حداکثر اندازه هر بخش ارسال
-constexpr uint32_t kTxTimeoutMs = 50;   // حداکثر انتظار برای تمام شدن ارسال قبلی
+constexpr uint16_t kRxSize      = 256;  // Must be a power of 2
+constexpr uint16_t kTxChunk     = 64;   // Max chunk size for transmission
+constexpr uint32_t kTxTimeoutMs = 50;   // Max wait time for previous transmission to finish
 
 uint8_t           g_rx[kRxSize];
-volatile uint16_t g_rx_head = 0;        // فقط وقفه می‌نویسد
-volatile uint16_t g_rx_tail = 0;        // فقط حلقه اصلی می‌خواند
-volatile uint8_t  g_dtr     = 0;        // وضعیت DTR
-uint8_t           g_tx[kTxChunk];       // بافر ارسال (تا تمام شدن ارسال نباید عوض شود)
+volatile uint16_t g_rx_head = 0;        // Written only by interrupt
+volatile uint16_t g_rx_tail = 0;        // Read only by main loop
+volatile uint8_t  g_dtr     = 0;        // DTR state
+uint8_t           g_tx[kTxChunk];       // Transmit buffer (must not change until transmission finishes)
 bool              g_was_connected = false;
 
-// آیا USB کاملاً تنظیم شده؟ (قبل از این نباید به CDC_Transmit_FS دست زد)
+// Is USB fully configured? (Do not access CDC_Transmit_FS before this)
 inline bool usb_configured() {
     return hUsbDeviceFS.dev_state == USBD_STATE_CONFIGURED;
 }
@@ -59,7 +59,7 @@ bool mc_serial_write(const uint8_t* data, uint16_t len) {
         if (!mc_serial_connected()) { return false; }
         USBD_CDC_HandleTypeDef* hcdc = static_cast<USBD_CDC_HandleTypeDef*>(hUsbDeviceFS.pClassData);
         if (hcdc == nullptr) { return false; }
-        // صبر تا ارسال قبلی تمام شود (بافر g_tx در حال استفاده است)
+        // Wait until previous transmit completes (g_tx buffer is in use)
         const uint32_t t0 = mc_millis();
         while (hcdc->TxState != 0U) {
             if (mc_time_elapsed_ms(t0, kTxTimeoutMs)) { return false; }
@@ -86,9 +86,9 @@ void mc_serial_poll() {
     const bool now = mc_serial_connected();
     mc_dbg_usb_connected = now ? 1 : 0;
 
-    // تازه وصل شده: پیام شروع را می‌فرستیم
+    // Just connected: send startup message
     if (now && !g_was_connected) {
-        // سلام استاندارد مثل Marlin: میزبان‌هایی مثل Pronterface و OctoPrint آن را می‌شناسند (بند ۳.۸)
+        // Standard greeting like Marlin: recognized by hosts like Pronterface and OctoPrint (step 3.8)
         mc_serial_print("start\r\n");
         mc_serial_print(MC_FIRMWARE_NAME " " MC_VERSION_STRING " | " MC_BOARD_NAME "\r\n");
     }
@@ -96,22 +96,22 @@ void mc_serial_poll() {
 
     uint8_t b = 0;
     if (!now) {
-        // کسی گوش نمی‌دهد؛ داده‌های دریافتی قدیمی را دور می‌ریزیم
+        // Nobody listening; discard stale received data
         while (mc_serial_read(b)) { }
         return;
     }
 
-    // بایت‌های دریافتی را اینجا برنمی‌داریم؛ خواندنشان کار core/line_reader است.
+    // Received bytes are not removed here; reading them is handled by core/line_reader.
 }
 
 }  // namespace mc
 
 extern "C" void mc_serial_rx_c(const uint8_t* data, uint32_t len) {
-    // این تابع داخل وقفه USB است؛ باید خیلی کوتاه بماند.
+    // This function is inside USB interrupt; must stay very short.
     for (uint32_t i = 0; i < len; ++i) {
         const uint16_t next = static_cast<uint16_t>((mc::g_rx_head + 1U) & (mc::kRxSize - 1U));
         if (next == mc::g_rx_tail) {
-            mc_dbg_usb_rx_dropped = mc_dbg_usb_rx_dropped + 1U;  // صف پر است
+            mc_dbg_usb_rx_dropped = mc_dbg_usb_rx_dropped + 1U;  // Queue full
             continue;
         }
         mc::g_rx[mc::g_rx_head] = data[i];

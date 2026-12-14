@@ -1,4 +1,4 @@
-// پیاده‌سازی خروجی‌های استپر برای برد MW-X1 (بند ۵.۱). فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// Stepper output implementation for MW-X1 board (step 5.1). Only boards folder is allowed to include ST headers.
 #include "hal_stepper.h"
 #include "hal_gpio.h"
 #include "stm32f4xx_hal.h"
@@ -13,7 +13,7 @@ struct AxisPins {
     PinId en;
 };
 
-// ترتیب X، Y، Z، E پایه جدول PinId در board_gpio.cpp است.
+// Order X, Y, Z, E is based on PinId table in board_gpio.cpp.
 const AxisPins kAxisPins[4] = {
     { PinId::XStep,  PinId::XDir,  PinId::XEn },
     { PinId::YStep,  PinId::YDir,  PinId::YEn },
@@ -21,7 +21,7 @@ const AxisPins kAxisPins[4] = {
     { PinId::EStep,  PinId::EDir,  PinId::EEn }
 };
 
-// جهت هر موتور از ماکروهای MC_X_DIR_INVERT تا MC_E_DIR_INVERT در config/mc_config.h خوانده می‌شود. ترتیب: X، Y، Z، E
+// Direction of each motor is read from MC_X_DIR_INVERT to MC_E_DIR_INVERT macros in config/mc_config.h. Order: X, Y, Z, E
 const bool kDirInvert[4] = { MC_X_DIR_INVERT != 0, MC_Y_DIR_INVERT != 0, MC_Z_DIR_INVERT != 0, MC_E_DIR_INVERT != 0 };
 
 inline bool valid_axis(StepAxis axis) {
@@ -50,7 +50,7 @@ void delay_us(uint32_t us) {
 void mc_stepper_enable(StepAxis axis, bool on) {
     if (!valid_axis(axis)) { return; }
     const uint8_t idx = static_cast<uint8_t>(axis);
-    // A4988: EN پین روی LOW یعنی درایور فعال
+    // A4988: EN pin LOW means driver is enabled
     mc_gpio_write(kAxisPins[idx].en, !on);
 }
 

@@ -1,5 +1,5 @@
-// پیاده‌سازی بیزر برای برد MW-X1 (بیزر Active ، سطح فعال HIGH روی PC5).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است (HAL_Delay از pins.h می‌آید).
+// Buzzer implementation for MW-X1 board (Active buzzer, HIGH active level on PC5).
+// Only boards folder is allowed to include ST headers (HAL_Delay comes from pins.h).
 #include "hal_buzzer.h"
 #include "hal_gpio.h"
 #include "pins.h"
@@ -7,12 +7,12 @@
 namespace mc {
 namespace {
 
-// بیزر را روشن (true) یا خاموش (false) می‌کند.
+// Turns the buzzer ON (true) or OFF (false).
 inline void buzzer_set(bool on) {
     mc_gpio_write(PinId::Buzzer, on);
 }
 
-// یک بوق: ms_on میلی‌ثانیه روشن، بعد ms_off میلی‌ثانیه خاموش.
+// A single beep: ms_on milliseconds ON, then ms_off milliseconds OFF.
 void pulse(uint32_t ms_on, uint32_t ms_off) {
     buzzer_set(true);
     HAL_Delay(ms_on);
@@ -20,22 +20,22 @@ void pulse(uint32_t ms_on, uint32_t ms_off) {
     HAL_Delay(ms_off);
 }
 
-// چند بوق پشت سر هم.
+// Multiple consecutive beeps.
 void repeat(uint8_t count, uint32_t ms_on, uint32_t ms_off) {
     for (uint8_t i = 0; i < count; ++i) {
         pulse(ms_on, ms_off);
     }
 }
 
-// صبر می‌کند تا کلید رها شود (کلیدها هنگام فشردن LOW می‌شوند).
+// Waits for key release (keys go LOW when pressed).
 void wait_release(PinId key) {
     while (!mc_gpio_read(key)) {
         HAL_Delay(10);
     }
-    HAL_Delay(30);  // ضدلرزش بعد از رها شدن
+    HAL_Delay(30);  // Debounce after release
 }
 
-// آیا کلید واقعاً فشرده است؟ (فشردن = LOW). ۳۰ میلی‌ثانیه صبر می‌کنیم تا لرزش تمام شود.
+// Is key actually pressed? (Pressed = LOW). Wait 30ms to clear bounce.
 bool key_pressed(PinId key) {
     if (mc_gpio_read(key)) { return false; }
     HAL_Delay(30);
@@ -88,7 +88,7 @@ void mc_buzzer_play(Sound sound) {
         case Sound::Warning: mc_buzzer_beep(600);   break;
         case Sound::Error:   repeat(3, 150, 150);   break;
     }
-    buzzer_set(false);  // ایمنی: همیشه آخرش خاموش
+    buzzer_set(false);  // Safety: always OFF at the end
 }
 
 }  // namespace mc

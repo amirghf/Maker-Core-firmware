@@ -1,26 +1,26 @@
-// پیاده‌سازی ADC برای برد MW-X1 (ADC1: اکسترودر PC1 = کانال 11 ، بستر PC0 = کانال 10).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// ADC implementation for MW-X1 board (ADC1: Extruder PC1 = Channel 11, Bed PC0 = Channel 10).
+// Only boards folder is allowed to include ST headers.
 #include "hal_adc.h"
 #include "hal_time.h"
-#include "pins.h"   // stm32f4xx_hal.h را هم می‌آورد
-#include "adc.h"    // hadc1 که CubeMX ساخته
+#include "pins.h"   // Also includes stm32f4xx_hal.h
+#include "adc.h"    // CubeMX generated hadc1
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile int      mc_adc_selftest_ok = 0;       // 1 = سلف‌تست پاس شد
-volatile uint16_t mc_dbg_adc_ext_raw = 0xFFFF;  // مقدار خام اکسترودر (۰ تا ۴۰۹۵)
-volatile uint16_t mc_dbg_adc_bed_raw = 0xFFFF;  // مقدار خام بستر (۰ تا ۴۰۹۵)
+volatile int      mc_adc_selftest_ok = 0;       // 1 = Self-test passed
+volatile uint16_t mc_dbg_adc_ext_raw = 0xFFFF;  // Raw extruder value (0 to 4095)
+volatile uint16_t mc_dbg_adc_bed_raw = 0xFFFF;  // Raw bed value (0 to 4095)
 }
 
 namespace mc {
 namespace {
 
-// ترتیب دقیقاً مثل enum class AdcChannel
+// Order matches enum class AdcChannel exactly
 constexpr uint32_t kChannels[] = { ADC_CHANNEL_11, ADC_CHANNEL_10 };
 
 bool g_pins_ready = false;
 
-// هر دو پین سنسور دما باید حالت آنالوگ باشند (بدون پول‌آپ داخلی).
+// Both temperature sensor pins must be in analog mode (no internal pull-up).
 void ensure_pins() {
     if (g_pins_ready) { return; }
     GPIO_InitTypeDef init = {};

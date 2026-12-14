@@ -1,16 +1,16 @@
-// پارامترهای ترمیستور برد MW-X1 (بند ۴.۲).
-// این فایل هدر ST ندارد و فقط عددهای برد را می‌دهد.
+// Thermistor parameters for MW-X1 board (step 4.2).
+// This file has no ST headers and only provides board numerical parameters.
 #include "hal_thermistor.h"
 
 namespace mc {
 namespace {
 
-// ترتیب دقیقاً مثل enum class AdcChannel (اکسترودر، بستر).
-// مقدارهای موقت: پول‌آپ ۴.۷ کیلواهم (از روی اندازه‌گیری ترمیستور با مولتی‌متر و عدد ADC به دست آمد)،
-// ترمیستور NTC 100K در ۲۵ درجه، بتا ۳۹۵۰ (حدس رایج؛ سازنده معلوم نیست). در بند ۴.۴ با دماسنج مرجع اصلاح می‌شوند.
+// Order matches enum class AdcChannel exactly (Extruder, Bed).
+// Temporary values: 4.7k pull-up (derived from multimeter thermistor measurement and ADC value),
+// 100K NTC thermistor at 25C, Beta 3950 (common assumption; vendor unknown). Will be calibrated with reference thermometer in step 4.4.
 constexpr ThermistorParams kParams[] = {
-    { 4700.0f, 100000.0f, 25.0f, 3950.0f },   // اکسترودر
-    { 4700.0f, 100000.0f, 25.0f, 3950.0f }    // بستر
+    { 4700.0f, 100000.0f, 25.0f, 3950.0f },   // Extruder
+    { 4700.0f, 100000.0f, 25.0f, 3950.0f }    // Bed
 };
 
 }  // namespace

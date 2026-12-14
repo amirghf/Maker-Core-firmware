@@ -1,27 +1,27 @@
-// پیاده‌سازی درایور کارت SD روی SPI3 برای برد MW-X1 (بند ۱۲.۱).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// SD card driver implementation on SPI3 for MW-X1 board (step 12.1).
+// Only boards folder is allowed to include ST headers.
 #include "hal_sd.h"
 #include "hal_gpio.h"
 #include "hal_time.h"
 #include "pins.h"
-#include "spi.h"   // hspi3 که CubeMX ساخته
+#include "spi.h"   // CubeMX generated hspi3
 #include "../config/mc_config.h"
 #include "log.h"
 #include "integer.h"  // FatFs types BYTE, DWORD, etc.
 #include "diskio.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند (بند ۱۲.۱).
+// Debug variables; visible in CubeIDE Live Expressions (step 12.1).
 extern "C" {
-volatile uint32_t mc_dbg_505_sd_det_raw     = 0;  // خواندنی: سطح خام PD12 (0 یا 1)
-volatile uint32_t mc_dbg_506_sd_state       = 0;  // خواندنی: 0 کارت نیست، 1 در حال راه‌اندازی، 2 آماده، 3 خطا
-volatile uint32_t mc_dbg_507_sd_type        = 0;  // خواندنی: 0 هیچ، 1 SDSC، 2 SDHC یا SDXC
-volatile uint32_t mc_dbg_508_sd_sectors     = 0;  // خواندنی: تعداد سکتورها
-volatile uint32_t mc_dbg_509_sd_err         = 0;  // خواندنی: کد آخرین خطا (0 هیچ، 1 CMD0، 2 CMD8، 3 ACMD41، 4 CMD58، 5 CMD9، 6 خواندن، 7 نوشتن، 8 تایم‌اوت)
-volatile uint32_t mc_dbg_510_sd_req         = 0;  // نوشتنی: 1 = راه‌اندازی دوباره، 2 = خواندن سکتور آزمایشی
-volatile uint32_t mc_dbg_511_sd_test_sector = 0;  // نوشتنی: شماره سکتور آزمایشی
-volatile uint32_t mc_dbg_512_sd_test_b510   = 0;  // خواندنی: دو بایت آخر سکتور خوانده‌شده (بایت 510 و 511 به‌صورت 16 بیتی)
-volatile uint32_t mc_dbg_513_sd_read_cnt   = 0;  // خواندنی: تعداد خواندن‌های موفق
-volatile uint32_t mc_dbg_514_sd_read_fail   = 0;  // خواندنی: تعداد خواندن‌های ناموفق
+volatile uint32_t mc_dbg_505_sd_det_raw     = 0;  // Readable: Raw PD12 level (0 or 1)
+volatile uint32_t mc_dbg_506_sd_state       = 0;  // Readable: 0 No card, 1 Initializing, 2 Ready, 3 Error
+volatile uint32_t mc_dbg_507_sd_type        = 0;  // Readable: 0 None, 1 SDSC, 2 SDHC or SDXC
+volatile uint32_t mc_dbg_508_sd_sectors     = 0;  // Readable: Sector count
+volatile uint32_t mc_dbg_509_sd_err         = 0;  // Readable: Last error code (0 None, 1 CMD0, 2 CMD8, 3 ACMD41, 4 CMD58, 5 CMD9, 6 Read, 7 Write, 8 Timeout)
+volatile uint32_t mc_dbg_510_sd_req         = 0;  // Writable: 1 = Reinitialize, 2 = Read test sector
+volatile uint32_t mc_dbg_511_sd_test_sector = 0;  // Writable: Test sector number
+volatile uint32_t mc_dbg_512_sd_test_b510   = 0;  // Readable: Last two bytes of read sector (bytes 510 and 511 as 16-bit)
+volatile uint32_t mc_dbg_513_sd_read_cnt   = 0;  // Readable: Successful read count
+volatile uint32_t mc_dbg_514_sd_read_fail   = 0;  // Readable: Failed read count
 }
 
 namespace mc {
@@ -59,7 +59,7 @@ void sd_cs_select() {
 
 void sd_cs_deselect() {
     mc_gpio_write(PinId::SdCs, true);
-    (void)sd_spi_txrx(0xFFU);  // بایت اضافی 0xFF برای آزاد شدن MISO
+    (void)sd_spi_txrx(0xFFU);  // Extra 0xFF byte to release MISO
 }
 
 uint8_t sd_send_cmd(uint8_t cmd, uint32_t arg, uint8_t crc) {
@@ -234,7 +234,7 @@ void mc_sd_hw_poll() {
         g_last_debounce_ms = mc_millis();
     }
 
-    // دیباگ: درخواست تست خواندن یا راه‌اندازی مجدد
+    // Debug: Test read request or reinitialization
     if (mc_dbg_510_sd_req == 1U) {
         mc_dbg_510_sd_req = 0U;
         if (g_card_debounced) {
@@ -255,7 +255,7 @@ void mc_sd_hw_poll() {
         mc_dbg_510_sd_req = 0U;
     }
 
-    // ماشین حالت راه‌اندازی بدون انتظار طولانی (هر دور poll یک مرحله)
+    // Non-blocking initialization state machine (one step per poll loop)
     switch (g_state) {
         case SdState::NotPresent:
         case SdState::Ready:
@@ -280,7 +280,7 @@ void mc_sd_hw_poll() {
             if (r1 == 0x01U) {
                 g_state = SdState::Init_CMD8;
             } else if (mc_time_elapsed_ms(g_init_timer, MC_SD_INIT_TIMEOUT_MS)) {
-                mc_dbg_509_sd_err   = 1U;  // CMD0 ناموفق بود
+                mc_dbg_509_sd_err   = 1U;  // CMD0 failed
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }
@@ -300,7 +300,7 @@ void mc_sd_hw_poll() {
                 g_is_v2 = false;
                 g_state = SdState::Init_ACMD41;
             } else if (mc_time_elapsed_ms(g_init_timer, MC_SD_INIT_TIMEOUT_MS)) {
-                mc_dbg_509_sd_err   = 2U;  // خطای CMD8
+                mc_dbg_509_sd_err   = 2U;  // CMD8 error
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }
@@ -319,13 +319,13 @@ void mc_sd_hw_poll() {
                     g_state = SdState::Init_CMD58;
                 } else {
                     g_sdhc              = false;
-                    mc_dbg_507_sd_type  = 1U;  // کارت استاندارد SDSC
+                    mc_dbg_507_sd_type  = 1U;  // Standard SDSC card
                     (void)sd_send_cmd(16U, 512U, 0x01U);
                     sd_cs_deselect();
                     g_state = SdState::Init_CMD9;
                 }
             } else if (mc_time_elapsed_ms(g_init_timer, MC_SD_INIT_TIMEOUT_MS)) {
-                mc_dbg_509_sd_err   = 3U;  // اتمام مهلت ACMD41
+                mc_dbg_509_sd_err   = 3U;  // ACMD41 timeout
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }
@@ -341,16 +341,16 @@ void mc_sd_hw_poll() {
             if (r1 == 0x00U) {
                 if ((ocr[0] & 0x40U) != 0U) {
                     g_sdhc              = true;
-                    mc_dbg_507_sd_type  = 2U;  // کارت SDHC/SDXC
+                    mc_dbg_507_sd_type  = 2U;  // SDHC/SDXC card
                 } else {
                     g_sdhc              = false;
-                    mc_dbg_507_sd_type  = 1U;  // کارت SDSC
+                    mc_dbg_507_sd_type  = 1U;  // SDSC card
                     (void)sd_send_cmd(16U, 512U, 0x01U);
                     sd_cs_deselect();
                 }
                 g_state = SdState::Init_CMD9;
             } else {
-                mc_dbg_509_sd_err   = 4U;  // خطای CMD58
+                mc_dbg_509_sd_err   = 4U;  // CMD58 error
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }
@@ -389,23 +389,23 @@ void mc_sd_hw_poll() {
                         mc_dbg_508_sd_sectors = ((c_size + 1U) * mult * block_len) / 512U;
                     }
 
-                    // تغییر سرعت SPI به MC_SD_FAST_PRESCALER (8 = SPI_BAUDRATEPRESCALER_8)
+                    // Change SPI speed to MC_SD_FAST_PRESCALER (8 = SPI_BAUDRATEPRESCALER_8)
                     hspi3.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
                     (void)HAL_SPI_Init(&hspi3);
 
                     g_state             = SdState::Ready;
-                    mc_dbg_506_sd_state = 2U;  // آماده
+                    mc_dbg_506_sd_state = 2U;  // Ready
                     mc_dbg_509_sd_err   = 0U;
                     mc_log(LogLevel::Info, "SD card ready");
                 } else {
                     sd_cs_deselect();
-                    mc_dbg_509_sd_err   = 5U;  // خطای توکن CMD9
+                    mc_dbg_509_sd_err   = 5U;  // CMD9 token error
                     g_state             = SdState::Error;
                     mc_dbg_506_sd_state = 3U;
                 }
             } else {
                 sd_cs_deselect();
-                mc_dbg_509_sd_err   = 5U;  // خطای CMD9
+                mc_dbg_509_sd_err   = 5U;  // CMD9 error
                 g_state             = SdState::Error;
                 mc_dbg_506_sd_state = 3U;
             }
@@ -416,7 +416,7 @@ void mc_sd_hw_poll() {
 
 }  // namespace mc
 
-// توابع پل برای lfatfs / user_diskio.c
+// Bridge functions for lfatfs / user_diskio.c
 extern "C" {
 
 DSTATUS mc_sd_c_status(BYTE pdrv) {

@@ -1,34 +1,34 @@
-// پیاده‌سازی لمس برای برد MW-X1: تراشه ADS7843E روی SPI1 که با نمایشگر مشترک است.
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// Touch implementation for MW-X1 board: ADS7843E chip on SPI1 shared with display.
+// Only boards folder is allowed to include ST headers.
 #include "hal_touch.h"
 #include "hal_gpio.h"
-#include "pins.h"   // stm32f4xx_hal.h را هم می‌آورد
-#include "spi.h"    // hspi1 که CubeMX ساخته
+#include "pins.h"   // Also includes stm32f4xx_hal.h
+#include "spi.h"    // CubeMX generated hspi1
 
-// متغیر دیباگ؛ در CubeIDE با Live Expressions دیده می‌شود (بند ۸.۱۵).
+// Debug variable; visible in CubeIDE Live Expressions (step 8.15).
 extern "C" {
-volatile uint32_t mc_dbg_374_touch_spi_fail = 0;   // تعداد ارسال‌های SPI لمس که خطا دادند
+volatile uint32_t mc_dbg_374_touch_spi_fail = 0;   // Number of Touch SPI transmissions that failed
 }
 
 namespace mc {
 namespace {
 
-constexpr uint32_t kTouchPrescaler = SPI_BAUDRATEPRESCALER_64;  // حدود ۱.۳ مگاهرتز (حداکثر تراشه ۲ مگاهرتز)
+constexpr uint32_t kTouchPrescaler = SPI_BAUDRATEPRESCALER_64;  // Approx 1.3 MHz (chip max 2 MHz)
 constexpr uint32_t kSpiTimeoutMs   = 20U;
-constexpr uint8_t  kCmdX           = 0xD0U;   // دستور خواندن محور X (۱۲ بیت)
-constexpr uint8_t  kCmdY           = 0x90U;   // دستور خواندن محور Y (۱۲ بیت)
-constexpr uint8_t  kSamples        = 7U;      // تعداد نمونه برای هر محور
+constexpr uint8_t  kCmdX           = 0xD0U;   // Read X axis command (12-bit)
+constexpr uint8_t  kCmdY           = 0x90U;   // Read Y axis command (12-bit)
+constexpr uint8_t  kSamples        = 7U;      // Sample count for each axis
 
 bool g_inited = false;
 
-// سرعت SPI1 را عوض می‌کند (فقط بیت‌های BR در CR1).
+// Changes SPI1 speed (BR bits in CR1 only).
 void set_spi_speed(uint32_t prescaler) {
     __HAL_SPI_DISABLE(&hspi1);
     MODIFY_REG(hspi1.Instance->CR1, SPI_CR1_BR, prescaler);
     __HAL_SPI_ENABLE(&hspi1);
 }
 
-// یک تبدیل ۱۲ بیتی برای یک محور.
+// A 12-bit conversion for one axis.
 bool read_channel(uint8_t cmd, uint16_t* out) {
     const uint8_t tx[3] = { cmd, 0U, 0U };
     uint8_t rx[3] = { 0U, 0U, 0U };
@@ -42,7 +42,7 @@ bool read_channel(uint8_t cmd, uint16_t* out) {
     return true;
 }
 
-// چند نمونه می‌گیرد، مرتب می‌کند و میانگین سه مقدار وسط را برمی‌گرداند (حذف نویز).
+// Takes multiple samples, sorts them, and returns average of middle three values (noise filtering).
 bool read_axis(uint8_t cmd, uint16_t* out) {
     uint16_t v[kSamples];
     for (uint8_t i = 0U; i < kSamples; i = static_cast<uint8_t>(i + 1U)) {
@@ -66,21 +66,21 @@ bool read_axis(uint8_t cmd, uint16_t* out) {
 
 bool mc_touch_init() {
     mc_gpio_set_mode(PinId::TouchCs, PinMode::Output);
-    mc_gpio_write(PinId::TouchCs, true);                 // لمس انتخاب نشود
+    mc_gpio_write(PinId::TouchCs, true);                 // Touch unselected
     mc_gpio_set_mode(PinId::TouchIrq, PinMode::InputPullUp);
     g_inited = true;
     return true;
 }
 
 bool mc_touch_pressed() {
-    return !mc_gpio_read(PinId::TouchIrq);   // PEN فعال LOW است
+    return !mc_gpio_read(PinId::TouchIrq);   // PEN is active LOW
 }
 
 bool mc_touch_read_raw(uint16_t* x, uint16_t* y) {
     if ((!g_inited) || (x == nullptr) || (y == nullptr)) { return false; }
     if (!mc_touch_pressed()) { return false; }
 
-    // سرعت فعلی SPI (سرعت نمایشگر) را نگه می‌داریم و بعد از خواندن برمی‌گردانیم.
+    // Save current SPI speed (display speed) and restore it after reading.
     const uint32_t old_speed = hspi1.Instance->CR1 & SPI_CR1_BR;
     set_spi_speed(kTouchPrescaler);
     mc_gpio_write(PinId::TouchCs, false);
@@ -93,7 +93,7 @@ bool mc_touch_read_raw(uint16_t* x, uint16_t* y) {
     set_spi_speed(old_speed);
 
     if (!ok) { return false; }
-    if (!mc_touch_pressed()) { return false; }   // وسط خواندن انگشت برداشته شد
+    if (!mc_touch_pressed()) { return false; }   // Finger released mid-read
     *x = rx;
     *y = ry;
     return true;

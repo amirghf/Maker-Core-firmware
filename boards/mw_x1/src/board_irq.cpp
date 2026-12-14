@@ -1,4 +1,4 @@
-// پیاده‌سازی hal_irq.h برای برد MW-X1 (بند ۵.۷). فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// hal_irq.h implementation for MW-X1 board (step 5.7). Only boards folder is allowed to include ST headers.
 #include "hal_irq.h"
 #include "stm32f4xx_hal.h"
 

@@ -1,5 +1,5 @@
-// پیاده‌سازی hal_step_timer.h با TIM2 برای برد MW-X1 (بند ۵.۲).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// hal_step_timer.h implementation with TIM2 for MW-X1 board (step 5.2).
+// Only boards folder is allowed to include ST headers.
 #include "hal_step_timer.h"
 #include "tim.h"
 #include "stm32f4xx_hal.h"
@@ -7,7 +7,7 @@
 namespace mc {
 namespace {
 
-constexpr uint32_t kTimerClkHz = 1000000U;   // کلاک شمارش ۱ مگاهرتز (Prescaler=83 در CubeMX)
+constexpr uint32_t kTimerClkHz = 1000000U;   // 1 MHz counter clock (Prescaler=83 in CubeMX)
 
 StepTimerFn volatile g_cb      = nullptr;
 bool        volatile g_running = false;

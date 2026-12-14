@@ -1,16 +1,16 @@
-// پیاده‌سازی SPI برای برد MW-X1 (SPI2: فلش W25Q64 و وای‌فای روی یک باس).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// SPI implementation for MW-X1 board (SPI2: W25Q64 Flash and Wi-Fi on a single bus).
+// Only boards folder is allowed to include ST headers.
 #include "hal_spi.h"
 #include "hal_gpio.h"
-#include "pins.h"   // stm32f4xx_hal.h را هم می‌آورد
-#include "spi.h"    // hspi2 که CubeMX ساخته
+#include "pins.h"   // Also includes stm32f4xx_hal.h
+#include "spi.h"    // CubeMX generated hspi2
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile int     mc_spi_selftest_ok = 0;  // 1 = سلف‌تست پاس شد
-volatile uint8_t mc_dbg_flash_mfr   = 0;  // سازنده فلش (W25Q64: باید 0xEF باشد)
-volatile uint8_t mc_dbg_flash_type  = 0;  // نوع فلش (W25Q64: 0x40)
-volatile uint8_t mc_dbg_flash_cap   = 0;  // ظرفیت فلش (W25Q64: 0x17)
+volatile int     mc_spi_selftest_ok = 0;  // 1 = Self-test passed
+volatile uint8_t mc_dbg_flash_mfr   = 0;  // Flash manufacturer (W25Q64: should be 0xEF)
+volatile uint8_t mc_dbg_flash_type  = 0;  // Flash type (W25Q64: 0x40)
+volatile uint8_t mc_dbg_flash_cap   = 0;  // Flash capacity (W25Q64: 0x17)
 }
 
 namespace mc {
@@ -22,13 +22,13 @@ bool mc_spi_transfer(SpiBus bus, const uint8_t* tx, uint8_t* rx, uint16_t len, u
 }
 
 bool mc_spi_selftest() {
-    // وای‌فای و فلش هر دو را قبل از کار «انتخاب‌نشده» (CS = HIGH) می‌کنیم.
+    // Unselect both Wi-Fi and Flash before operation (CS = HIGH).
     mc_gpio_set_mode(PinId::WifiCs, PinMode::Output);
     mc_gpio_write(PinId::WifiCs, true);
     mc_gpio_set_mode(PinId::FlashCs, PinMode::Output);
     mc_gpio_write(PinId::FlashCs, true);
 
-    // دستور 0x9F = خواندن شناسه JEDEC. سه بایت جواب: سازنده، نوع، ظرفیت.
+    // Command 0x9F = Read JEDEC ID. 3-byte response: Manufacturer, Type, Capacity.
     const uint8_t tx[4] = { 0x9F, 0xFF, 0xFF, 0xFF };
     uint8_t rx[4] = { 0, 0, 0, 0 };
 

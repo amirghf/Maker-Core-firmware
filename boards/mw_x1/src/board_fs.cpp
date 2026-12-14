@@ -1,5 +1,5 @@
-// پیاده‌سازی لایه سیستم‌فایل FatFs برای برد MW-X1 (بند ۱۲.۲، ۱۲.۴).
-// فقط پوشه boards مجاز به include کردن هدرهای ST و FatFs است.
+// FatFs file system layer implementation for MW-X1 board (step 12.2, 12.4).
+// Only boards folder is allowed to include ST and FatFs headers.
 #include "hal_fs.h"
 #include "hal_sd.h"
 #include "hal_time.h"
@@ -9,24 +9,24 @@
 #include "log.h"
 #include "usb_host.h"
 
-extern "C" ApplicationTypeDef Appli_state;  // وضعیت میزبان USB (تعریف در usb_host.c)
+extern "C" ApplicationTypeDef Appli_state;  // USB Host state (defined in usb_host.c)
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند (بند ۱۲.۲ و ۱۲.۴).
+// Debug variables; visible in CubeIDE Live Expressions (step 12.2 and 12.4).
 extern "C" {
-volatile uint32_t mc_dbg_515_fs_mount_res = 0;  // خواندنی: FRESULT آخرین مانت (0 = OK)
-volatile uint32_t mc_dbg_516_fs_mounted   = 0;  // خواندنی: 1 = SD مانت است
-volatile uint32_t mc_dbg_517_fs_file_cnt  = 0;  // خواندنی: تعداد ورودی‌های آخرین فهرست
-volatile uint32_t mc_dbg_518_fs_req       = 0;  // نوشتنی: 1 مانت SD، 2 آزادسازی SD، 3 فهرست‌گیری، 4 تست نوشتن؛ خودکار 0 می‌شود
-volatile uint32_t mc_dbg_519_fs_write_res = 0;  // خواندنی: نتیجه تست نوشتن (0 هنوز نشده، 1 موفق، 2 باز نشد، 3 نوشتن ناموفق، 4 مقایسه ناموفق)
-volatile uint32_t mc_dbg_520_fs_free_mb   = 0;  // خواندنی: فضای خالی SD به مگابایت
-volatile uint32_t mc_dbg_521_fs_fail_b510 = 0;  // خواندنی: بایت‌های 510 و 511 سکتور 0 در آخرین مانت ناموفق (0xAA55 یعنی سکتور شبیه کارت فرمت‌شده است؛ 0xFFFFFFFF یعنی خواندن سکتور 0 ناموفق بود) (بند ۱۲.۲)
-volatile uint32_t mc_dbg_522_fs_fail_cnt  = 0;  // خواندنی: تعداد مانت‌های ناموفق پشت‌سرهم (با مانت موفق یا جدا شدن کارت یا M21 صفر می‌شود) (بند ۱۲.۲)
-volatile uint32_t mc_dbg_556_usbfs_app_state  = 0;  // خواندنی: 0 بیکار، 1 وصل شده، 2 آماده، 3 جدا شده
-volatile uint32_t mc_dbg_557_usbfs_mounted    = 0;  // خواندنی: 1 = فلش مانت است
-volatile uint32_t mc_dbg_558_usbfs_mount_res  = 0;  // خواندنی: FRESULT آخرین مانت فلش
-volatile uint32_t mc_dbg_559_usbfs_mount_cnt  = 0;  // خواندنی: تعداد مانت‌های موفق
-volatile uint32_t mc_dbg_560_usbfs_remove_cnt = 0;  // خواندنی: تعداد ان‌مانت به‌خاطر جدا شدن
-volatile uint32_t mc_dbg_561_usbfs_fail_cnt   = 0;  // خواندنی: تعداد مانت‌های ناموفق پشت‌سرهم
+volatile uint32_t mc_dbg_515_fs_mount_res = 0;  // Readable: FRESULT of last mount (0 = OK)
+volatile uint32_t mc_dbg_516_fs_mounted   = 0;  // Readable: 1 = SD is mounted
+volatile uint32_t mc_dbg_517_fs_file_cnt  = 0;  // Readable: Entry count of last listing
+volatile uint32_t mc_dbg_518_fs_req       = 0;  // Writable: 1 mount SD, 2 release SD, 3 list directory, 4 write test; auto resets to 0
+volatile uint32_t mc_dbg_519_fs_write_res = 0;  // Readable: Result of write test (0 not done yet, 1 success, 2 open failed, 3 write failed, 4 compare failed)
+volatile uint32_t mc_dbg_520_fs_free_mb   = 0;  // Readable: SD free space in MB
+volatile uint32_t mc_dbg_521_fs_fail_b510 = 0;  // Readable: Bytes 510 and 511 of sector 0 on last failed mount (0xAA55 means formatted card sector; 0xFFFFFFFF means sector 0 read failed) (step 12.2)
+volatile uint32_t mc_dbg_522_fs_fail_cnt  = 0;  // Readable: Consecutive failed mount count (reset to 0 on successful mount, card removal, or M21) (step 12.2)
+volatile uint32_t mc_dbg_556_usbfs_app_state  = 0;  // Readable: 0 Idle, 1 Connected, 2 Ready, 3 Disconnected
+volatile uint32_t mc_dbg_557_usbfs_mounted    = 0;  // Readable: 1 = USB flash mounted
+volatile uint32_t mc_dbg_558_usbfs_mount_res  = 0;  // Readable: FRESULT of last USB mount
+volatile uint32_t mc_dbg_559_usbfs_mount_cnt  = 0;  // Readable: Count of successful mounts
+volatile uint32_t mc_dbg_560_usbfs_remove_cnt = 0;  // Readable: Count of unmounts due to disconnection
+volatile uint32_t mc_dbg_561_usbfs_fail_cnt   = 0;  // Readable: Consecutive failed mount count
 }
 
 namespace mc {
@@ -40,11 +40,11 @@ FIL   g_print_file;
 bool  g_sd_mounted      = false;
 bool  g_usb_mounted     = false;
 bool  g_dir_open        = false;
-bool  g_user_released   = false;  // پرچم آزادسازی دستی کارت با M22 (بند ۱۲.۲)
-bool  g_print_file_open = false;  // پرچم باز بودن فایل چاپ (بند ۱۲.۳)
+bool  g_user_released   = false;  // Flag for manual card release with M22 (step 12.2)
+bool  g_print_file_open = false;  // Flag indicating print file is open (step 12.3)
 
-FsVolume g_print_vol = FsVolume::Sd;  // فایل چاپ باز روی کدام درایو است
-FsVolume g_dir_vol   = FsVolume::Sd;  // فهرست باز روی کدام درایو است
+FsVolume g_print_vol = FsVolume::Sd;  // Drive on which print file is open
+FsVolume g_dir_vol   = FsVolume::Sd;  // Drive on which directory is open
 uint8_t  g_usb_fail_cnt       = 0U;
 uint32_t g_usb_retry_start_ms = 0U;
 
@@ -69,7 +69,7 @@ void mc_fs_mount_reset_retry() {
 
 bool mc_fs_mount(FsVolume v) {
     if (v == FsVolume::Sd) {
-        g_user_released = false;  // مانت صریح (M21 یا دیباگ) پرچم آزادسازی دستی را پاک می‌کند
+        g_user_released = false;  // Explicit mount (M21 or debug) clears manual release flag
         if (!mc_sd_hw_ready()) {
             mc_dbg_515_fs_mount_res = static_cast<uint32_t>(FR_NOT_READY);
             return false;
@@ -148,7 +148,7 @@ void mc_fs_unmount(FsVolume v) {
 
 void mc_fs_user_release(FsVolume v) {
     if (v == FsVolume::Sd) {
-        g_user_released = true;  // علامت‌گذاری آزادسازی توسط کاربر (M22)
+        g_user_released = true;  // Mark user release (M22)
     }
     mc_fs_unmount(v);
 }
@@ -183,7 +183,7 @@ bool mc_fs_dir_open(FsVolume v) {
     if (res == FR_OK) {
         g_dir_open = true;
         g_dir_vol  = v;
-        mc_dbg_517_fs_file_cnt = 0U;  // شروع فهرست‌گیری: صفر کردن شمارنده
+        mc_dbg_517_fs_file_cnt = 0U;  // Start listing: reset counter
         return true;
     }
     g_dir_open = false;
@@ -214,7 +214,7 @@ bool mc_fs_dir_next(char* name, uint16_t cap, uint32_t* size, bool* is_dir) {
         *is_dir = ((fno.fattrib & AM_DIR) != 0U);
     }
 
-    mc_dbg_517_fs_file_cnt = mc_dbg_517_fs_file_cnt + 1U;  // افزایش شمارنده ورودی‌ها
+    mc_dbg_517_fs_file_cnt = mc_dbg_517_fs_file_cnt + 1U;  // Increment entry counter
     return true;
 }
 
@@ -228,7 +228,7 @@ void mc_fs_dir_close() {
 bool mc_fs_test_write(FsVolume v) {
     const char* vpath = get_volume_path(v);
     if ((vpath == nullptr) || !mc_fs_is_mounted(v)) {
-        mc_dbg_519_fs_write_res = 2U;  // باز کردن ناموفق بود
+        mc_dbg_519_fs_write_res = 2U;  // Open failed
         return false;
     }
     char filepath[32];
@@ -249,7 +249,7 @@ bool mc_fs_test_write(FsVolume v) {
 
     FRESULT res = f_open(&g_file_obj, filepath, FA_CREATE_ALWAYS | FA_WRITE | FA_READ);
     if (res != FR_OK) {
-        mc_dbg_519_fs_write_res = 2U;  // باز کردن ناموفق بود
+        mc_dbg_519_fs_write_res = 2U;  // Open failed
         return false;
     }
     const char test_data[16] = "MakerCore SD OK";
@@ -257,7 +257,7 @@ bool mc_fs_test_write(FsVolume v) {
     res = f_write(&g_file_obj, test_data, 16U, &bw);
     if ((res != FR_OK) || (bw != 16U)) {
         (void)f_close(&g_file_obj);
-        mc_dbg_519_fs_write_res = 3U;  // نوشتن ناموفق بود
+        mc_dbg_519_fs_write_res = 3U;  // Write failed
         return false;
     }
     (void)f_lseek(&g_file_obj, 0U);
@@ -266,16 +266,16 @@ bool mc_fs_test_write(FsVolume v) {
     res = f_read(&g_file_obj, read_buf, 16U, &br);
     (void)f_close(&g_file_obj);
     if ((res != FR_OK) || (br != 16U)) {
-        mc_dbg_519_fs_write_res = 3U;  // خواندن ناموفق بود
+        mc_dbg_519_fs_write_res = 3U;  // Read failed
         return false;
     }
     for (int i = 0; i < 16; ++i) {
         if (read_buf[i] != test_data[i]) {
-            mc_dbg_519_fs_write_res = 4U;  // مقایسه ناموفق بود
+            mc_dbg_519_fs_write_res = 4U;  // Compare failed
             return false;
         }
     }
-    mc_dbg_519_fs_write_res = 1U;  // موفق
+    mc_dbg_519_fs_write_res = 1U;  // Success
     return true;
 }
 
@@ -358,7 +358,7 @@ void mc_fs_file_close() {
 }
 
 void mc_fs_poll() {
-    // مانت و ان‌مانت خودکار بر اساس وضعیت کارت SD (اگر M22 زده شده باشد مانت خودکار انجام نمی‌شود)
+    // Auto mount/unmount based on SD card state (not auto-mounted if M22 was executed)
     if (mc_sd_hw_ready()) {
         if (!g_sd_mounted && !g_user_released && !g_mount_gave_up) {
             if (!g_mount_wait || mc_time_elapsed_ms(g_mount_retry_start_ms, MC_SD_MOUNT_RETRY_MS)) {
@@ -384,7 +384,7 @@ void mc_fs_poll() {
         }
     }
 
-    // مانت و ان‌مانت خودکار فلش USB (بند ۱۲.۴)
+    // Auto mount/unmount of USB flash (step 12.4)
     mc_dbg_556_usbfs_app_state = static_cast<uint32_t>(Appli_state);
     if (Appli_state == APPLICATION_READY) {
         if (!g_usb_mounted && (g_usb_fail_cnt < MC_USB_MOUNT_MAX_RETRY) &&
@@ -403,7 +403,7 @@ void mc_fs_poll() {
         }
     }
 
-    // درخواست‌های دیباگ
+    // Debug requests
     if (mc_dbg_518_fs_req == 1U) {
         mc_dbg_518_fs_req = 0U;
         mc_fs_mount_reset_retry();
@@ -418,7 +418,7 @@ void mc_fs_poll() {
             uint32_t size = 0U;
             bool is_dir = false;
             while (mc_fs_dir_next(name, sizeof(name), &size, &is_dir)) {
-                // mc_fs_dir_next به طور خودکار mc_dbg_517_fs_file_cnt را یکی زیاد می‌کند
+                // mc_fs_dir_next automatically increments mc_dbg_517_fs_file_cnt
             }
         }
     } else if (mc_dbg_518_fs_req == 4U) {

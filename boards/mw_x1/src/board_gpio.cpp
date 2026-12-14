@@ -1,13 +1,13 @@
-// پیاده‌سازی GPIO برای برد MW-X1. فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// GPIO implementation for MW-X1 board. Only boards folder is allowed to include ST headers.
 #include "hal_gpio.h"
 #include "pins.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile int mc_gpio_selftest_ok = 0;  // 1 = تست خودکار پاس شد
-volatile int mc_dbg_key_start = -1;    // سطح پین START (آزاد = 1، فشرده = 0)
-volatile int mc_dbg_key_stop  = -1;    // سطح پین STOP  (آزاد = 1، فشرده = 0)
-volatile int mc_dbg_enc_btn   = -1;    // سطح دکمه انکودر (آزاد = 1، فشرده = 0)
+volatile int mc_gpio_selftest_ok = 0;  // 1 = Auto test passed
+volatile int mc_dbg_key_start = -1;    // START pin level (released = 1, pressed = 0)
+volatile int mc_dbg_key_stop  = -1;    // STOP pin level (released = 1, pressed = 0)
+volatile int mc_dbg_enc_btn   = -1;    // Encoder button level (released = 1, pressed = 0)
 }
 
 namespace mc {
@@ -18,7 +18,7 @@ struct PinDef {
     uint16_t      pin;
 };
 
-// ترتیب دقیقاً مثل enum class PinId در hal_gpio.h
+// Order matches enum class PinId in hal_gpio.h exactly
 const PinDef kPins[] = {
     { MC_X_STEP_PORT, MC_X_STEP_PIN }, { MC_X_DIR_PORT, MC_X_DIR_PIN }, { MC_X_EN_PORT, MC_X_EN_PIN },
     { MC_Y_STEP_PORT, MC_Y_STEP_PIN }, { MC_Y_DIR_PORT, MC_Y_DIR_PIN }, { MC_Y_EN_PORT, MC_Y_EN_PIN },
@@ -50,7 +50,7 @@ inline const PinDef& def(PinId p) {
     return kPins[static_cast<unsigned>(p)];
 }
 
-// آیا پین الان در حالت خروجی است؟ (MODER برابر 01)
+// Is pin currently in output mode? (MODER equals 01)
 inline bool is_output(const PinDef& d) {
     const unsigned index = static_cast<unsigned>(__builtin_ctz(d.pin));
     return ((d.port->MODER >> (index * 2U)) & 0x3U) == 0x1U;
@@ -70,14 +70,14 @@ void mc_gpio_set_mode(PinId pin, PinMode mode) {
         case PinMode::InputPullUp:   init.Mode = GPIO_MODE_INPUT;     init.Pull = GPIO_PULLUP;   break;
         case PinMode::InputPullDown: init.Mode = GPIO_MODE_INPUT;     init.Pull = GPIO_PULLDOWN; break;
     }
-    // HAL_GPIO_Init مقدار ODR را تغییر نمی‌دهد، پس سطح قبلی حفظ می‌شود.
+    // HAL_GPIO_Init does not change ODR value, so previous level is preserved.
     HAL_GPIO_Init(d.port, &init);
 }
 
 void mc_gpio_write(PinId pin, bool high) {
     if (!valid(pin)) { return; }
     const PinDef& d = def(pin);
-    if (!is_output(d)) { return; }  // ایمنی: روی ورودی چیزی نمی‌نویسیم
+    if (!is_output(d)) { return; }  // Safety: do not write to input
     HAL_GPIO_WritePin(d.port, d.pin, high ? GPIO_PIN_SET : GPIO_PIN_RESET);
 }
 
@@ -95,27 +95,27 @@ void mc_gpio_toggle(PinId pin) {
 }
 
 bool mc_gpio_selftest() {
-    // ۱) هر ردیف جدول باید پورت معتبر و دقیقاً یک بیت پین داشته باشد
+    // 1) Each table row must have a valid port and exactly one pin bit
     for (unsigned i = 0; i < kPinCount; ++i) {
         const PinDef& d = kPins[i];
         if (d.port == nullptr) { return false; }
         if (d.pin == 0U || (d.pin & (d.pin - 1U)) != 0U) { return false; }
     }
-    // ۲) هیچ دو پینی نباید یک پورت و پین مشترک داشته باشند
+    // 2) No two pins can share the same port and pin
     for (unsigned i = 0; i < kPinCount; ++i) {
         for (unsigned j = i + 1U; j < kPinCount; ++j) {
             if (kPins[i].port == kPins[j].port && kPins[i].pin == kPins[j].pin) { return false; }
         }
     }
-    // ۳) نوشتن و خواندن روی یک خروجی بی‌خطر (بک‌لایت LCD؛ آخرش دوباره خاموش)
+    // 3) Read and write on a safe output (LCD backlight; turned OFF again at the end)
     mc_gpio_write(PinId::LcdBlk, true);
     if (!mc_gpio_read(PinId::LcdBlk)) { mc_gpio_write(PinId::LcdBlk, false); return false; }
     mc_gpio_write(PinId::LcdBlk, false);
     if (mc_gpio_read(PinId::LcdBlk)) { return false; }
-    // ۴) محافظ: نوشتن روی پین ورودی (کلید START) نباید حالت آن را عوض کند
+    // 4) Guard: Writing to an input pin (START key) must not change its mode
     mc_gpio_write(PinId::KeyStart, false);
     if (is_output(def(PinId::KeyStart))) { return false; }
-    // ۵) شماره نامعتبر نباید خطا بدهد
+    // 5) Invalid index must not cause error
     if (mc_gpio_read(PinId::Count)) { return false; }
     return true;
 }

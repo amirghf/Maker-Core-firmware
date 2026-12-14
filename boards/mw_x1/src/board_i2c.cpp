@@ -1,14 +1,14 @@
-// پیاده‌سازی I2C برای برد MW-X1 (I2C1 روی PB6 و PB7، EEPROM در آدرس 0x50).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// I2C implementation for MW-X1 board (I2C1 on PB6 and PB7, EEPROM at address 0x50).
+// Only boards folder is allowed to include ST headers.
 #include "hal_i2c.h"
-#include "pins.h"   // stm32f4xx_hal.h را هم می‌آورد
-#include "i2c.h"    // hi2c1 که CubeMX ساخته
+#include "pins.h"   // Also includes stm32f4xx_hal.h
+#include "i2c.h"    // CubeMX generated hi2c1
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile int mc_i2c_selftest_ok    = 0;  // 1 = سلف‌تست پاس شد
-volatile int mc_dbg_i2c_eeprom_ack = 0;  // 1 = EEPROM در آدرس 0x50 جواب داد
-volatile int mc_dbg_i2c_absent_ack = 0;  // باید 0 باشد (آدرس 0x30 دستگاهی ندارد)
+volatile int mc_i2c_selftest_ok    = 0;  // 1 = Self-test passed
+volatile int mc_dbg_i2c_eeprom_ack = 0;  // 1 = EEPROM responded at address 0x50
+volatile int mc_dbg_i2c_absent_ack = 0;  // Should be 0 (no device at address 0x30)
 }
 
 namespace mc {

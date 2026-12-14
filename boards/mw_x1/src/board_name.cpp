@@ -1,4 +1,4 @@
-// نام برد MW-X1 برای هسته (هسته به board_info.h دسترسی ندارد).
+// MW-X1 board name for core (core does not have access to board_info.h).
 #include "hal_board.h"
 #include "board_info.h"
 

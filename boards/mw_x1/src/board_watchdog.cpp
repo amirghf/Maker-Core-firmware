@@ -1,13 +1,13 @@
-// پیاده‌سازی Watchdog برای برد MW-X1 با IWDG (ساعت LSI حدود ۳۲ کیلوهرتز).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// Watchdog implementation for MW-X1 board with IWDG (LSI clock approx 32 kHz).
+// Only boards folder is allowed to include ST headers.
 #include "hal_watchdog.h"
-#include "pins.h"   // stm32f4xx_hal.h را هم می‌آورد
+#include "pins.h"   // Also includes stm32f4xx_hal.h
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile int      mc_dbg_wdt_active     = 0;  // 1 = Watchdog روشن است
-volatile int      mc_dbg_wdt_was_reset  = 0;  // 1 = آخرین ریست توسط Watchdog بود
-volatile uint32_t mc_dbg_wdt_timeout_ms = 0;  // زمان تایم‌اوت درخواستی
+volatile int      mc_dbg_wdt_active     = 0;  // 1 = Watchdog is active
+volatile int      mc_dbg_wdt_was_reset  = 0;  // 1 = Last reset was caused by Watchdog
+volatile uint32_t mc_dbg_wdt_timeout_ms = 0;  // Requested timeout in milliseconds
 }
 
 namespace mc {
@@ -16,9 +16,9 @@ namespace {
 bool g_active    = false;
 bool g_was_reset = false;
 
-// پیش‌تقسیم‌کننده ۶۴: ساعت LSI حدود ۳۲ کیلوهرتز می‌شود حدود ۵۰۰ هرتز (هر شمارش حدود ۲ میلی‌ثانیه).
-// توجه: LSI در این چیپ تلورانس زیادی دارد، پس زمان واقعی می‌تواند حدود نصف تا یک‌ونیم برابر باشد.
-constexpr uint32_t kPrescalerValue = 4U;   // مقدار رجیستر PR برای تقسیم بر ۶۴
+// Prescaler 64: LSI clock approx 32 kHz becomes approx 500 Hz (each tick approx 2 ms).
+// Note: LSI on this chip has wide tolerance, so actual time can vary approx 0.5x to 1.5x.
+constexpr uint32_t kPrescalerValue = 4U;   // PR register value for divide by 64
 constexpr uint32_t kMsPerTick      = 2U;
 constexpr uint32_t kMinTimeoutMs   = 100U;
 constexpr uint32_t kMaxTimeoutMs   = 8000U;
@@ -28,29 +28,29 @@ constexpr uint32_t kMaxTimeoutMs   = 8000U;
 void mc_watchdog_start(uint32_t timeout_ms) {
     if (g_active) { return; }
 
-    // علت ریست قبلی را بخوان و پرچم‌ها را پاک کن
+    // Read previous reset reason and clear flags
     g_was_reset = ((RCC->CSR & RCC_CSR_IWDGRSTF) != 0U);
     RCC->CSR |= RCC_CSR_RMVF;
     mc_dbg_wdt_was_reset = g_was_reset ? 1 : 0;
 
-    // هنگام توقف CPU توسط دیباگر (بریک‌پوینت)، Watchdog هم بایستد
+    // Freeze Watchdog when CPU is stopped by debugger (breakpoint)
     DBGMCU->APB1FZ |= DBGMCU_APB1_FZ_DBG_IWDG_STOP;
 
     if (timeout_ms < kMinTimeoutMs) { timeout_ms = kMinTimeoutMs; }
     if (timeout_ms > kMaxTimeoutMs) { timeout_ms = kMaxTimeoutMs; }
     mc_dbg_wdt_timeout_ms = timeout_ms;
-    const uint32_t reload = timeout_ms / kMsPerTick;   // حداکثر ۴۰۰۰ ، کمتر از ۴۰۹۵ مجاز
+    const uint32_t reload = timeout_ms / kMsPerTick;   // Max 4000, under allowed 4095
 
-    IWDG->KR = 0xCCCCU;            // شروع Watchdog (LSI هم خودکار روشن می‌شود)
-    IWDG->KR = 0x5555U;            // اجازه نوشتن روی PR و RLR
+    IWDG->KR = 0xCCCCU;            // Start Watchdog (LSI also automatically turns ON)
+    IWDG->KR = 0x5555U;            // Enable write access to PR and RLR
     IWDG->PR = kPrescalerValue;
     IWDG->RLR = reload;
 
-    // صبر کن تا مقدارها اعمال شوند (حداکثر ۱۰۰ میلی‌ثانیه)
+    // Wait for values to be updated (max 100 ms)
     const uint32_t t0 = HAL_GetTick();
     while ((IWDG->SR != 0U) && ((HAL_GetTick() - t0) < 100U)) {
     }
-    IWDG->KR = 0xAAAAU;            // شمارنده را با مقدار جدید پر کن
+    IWDG->KR = 0xAAAAU;            // Reload counter with new value
 
     g_active = true;
     mc_dbg_wdt_active = 1;

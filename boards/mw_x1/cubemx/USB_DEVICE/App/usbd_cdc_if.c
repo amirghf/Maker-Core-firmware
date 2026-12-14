@@ -230,7 +230,7 @@ static int8_t CDC_Control_FS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
 
     case CDC_SET_CONTROL_LINE_STATE:
     {
-      // کامپیوتر وضعیت DTR را اینجا می‌فرستد. pbuf در این درخواست به ساختار USBD_SetupReqTypedef اشاره می‌کند.
+      // PC sends DTR status here. pbuf in this request points to USBD_SetupReqTypedef structure.
       const USBD_SetupReqTypedef *req = (const USBD_SetupReqTypedef *)pbuf;
       mc_serial_dtr_c((req->wValue & 0x0001U) != 0U);
     }
@@ -266,7 +266,7 @@ static int8_t CDC_Control_FS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
 static int8_t CDC_Receive_FS(uint8_t* Buf, uint32_t *Len)
 {
   /* USER CODE BEGIN 6 */
-  mc_serial_rx_c(Buf, *Len);   // داده دریافتی را به صف ما بده
+  mc_serial_rx_c(Buf, *Len);   // Pass received data to our queue
   USBD_CDC_SetRxBuffer(&hUsbDeviceFS, &Buf[0]);
   USBD_CDC_ReceivePacket(&hUsbDeviceFS);
   return (USBD_OK);

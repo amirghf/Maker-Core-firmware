@@ -61,7 +61,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-volatile int mc_boot_safe_ok = 0;  // 1 = حالت امن تأیید شد
+volatile int mc_boot_safe_ok = 0;  // 1 = Safe state confirmed
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -101,7 +101,7 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-  mc_board_safe_state_c();  // اولین قدم: خروجی‌ها خاموش
+  mc_board_safe_state_c();  // Step 1: Turn off outputs
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -119,25 +119,25 @@ int main(void)
   MX_USB_HOST_Init();
   MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
-  mc_board_safe_state_c();  // دوباره، چون MX_TIM پین هیتر را AF کرده بود
+  mc_board_safe_state_c();  // Again, because MX_TIM set heater pin to AF
   mc_boot_safe_ok = mc_board_safe_state_check_c();
-  const int mc_selftest_ok = mc_gpio_selftest_c();   // نتیجه در mc_gpio_selftest_ok هم هست
-  mc_boot_safe_ok = mc_board_safe_state_check_c();   // بعد از تست دوباره حالت امن را چک می‌کنیم
-  mc_time_init_c();                                  // راه‌اندازی زمان‌پایه (TIM6)
-  const int mc_time_ok = mc_time_selftest_c();       // نتیجه در mc_time_selftest_ok هم هست
-  mc_i2c_selftest_c();   // نتیجه در mc_i2c_selftest_ok
-  mc_spi_selftest_c();   // نتیجه در mc_spi_selftest_ok
-  mc_adc_selftest_c();   // نتیجه در mc_adc_selftest_ok
-  mc_ring_selftest_c();  // نتیجه در mc_ring_selftest_ok
-  mc_sched_selftest_c();  // نتیجه در mc_sched_selftest_ok
-  mc_core_init_c();       // ثبت وظیفه‌های هسته
-  // کد صوتی راه‌اندازی: همه سالم = بوق Boot ، مشکل در هر کدام = بوق Error
+  const int mc_selftest_ok = mc_gpio_selftest_c();   // Result is also in mc_gpio_selftest_ok
+  mc_boot_safe_ok = mc_board_safe_state_check_c();   // Re-check safe state after self-test
+  mc_time_init_c();                                  // Initialize time base (TIM6)
+  const int mc_time_ok = mc_time_selftest_c();       // Result is also in mc_time_selftest_ok
+  mc_i2c_selftest_c();   // Result in mc_i2c_selftest_ok
+  mc_spi_selftest_c();   // Result in mc_spi_selftest_ok
+  mc_adc_selftest_c();   // Result in mc_adc_selftest_ok
+  mc_ring_selftest_c();  // Result in mc_ring_selftest_ok
+  mc_sched_selftest_c();  // Result in mc_sched_selftest_ok
+  mc_core_init_c();       // Register core tasks
+  // Startup sound code: All healthy = Boot sound, Any failure = Error sound
   if ((mc_boot_safe_ok == 1) && (mc_selftest_ok == 1) && (mc_time_ok == 1)) {
     mc_buzzer_play_c(MC_SOUND_BOOT);
   } else {
     mc_buzzer_play_c(MC_SOUND_ERROR);
   }
-  mc_watchdog_start_c(3000U);  // Watchdog با تایم‌اوت ۳ ثانیه؛ تغذیه‌اش در زمان‌بند هسته انجام می‌شود
+  mc_watchdog_start_c(3000U);  // Watchdog with 3s timeout; refreshed in core scheduler
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -149,10 +149,10 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     mc_gpio_debug_poll_c();
-    mc_time_debug_poll_c();    // به‌روزرسانی متغیرهای دیباگ زمان
-    mc_serial_poll_c();        // پیام شروع و echo ارتباط USB
-    mc_adc_debug_poll_c();     // به‌روزرسانی متغیرهای دیباگ ADC
-    mc_core_loop_c();          // اجرای زمان‌بند هسته
+    mc_time_debug_poll_c();    // Update time debug variables
+    mc_serial_poll_c();        // Startup message and USB communication echo
+    mc_adc_debug_poll_c();     // Update ADC debug variables
+    mc_core_loop_c();          // Run core scheduler
   }
   /* USER CODE END 3 */
 }
@@ -203,8 +203,8 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-// وقفه تایمرها: زمان‌پایه (TIM6) هر ۱۰۰ میکروثانیه اینجا می‌آید.
-// این تابع باید خیلی کوتاه باشد؛ هیچ‌وقت HAL_Delay یا کار سنگین اینجا نگذار.
+// Timer interrupt: Timebase (TIM6) enters here every 100 microseconds.
+// This function must be very brief; never place HAL_Delay or heavy work here.
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   if (htim->Instance == TIM6)

@@ -1,13 +1,13 @@
-// زمان‌پایه برد MW-X1 بر پایه TIM6 (شمارش ۱ مگاهرتز، وقفه هر ۱۰۰ میکروثانیه).
-// تنظیم تایمر در CubeMX است (Prescaler=83 ، Period=99 ، کلاک تایمر ۸۴ مگاهرتز).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// Timebase for MW-X1 board based on TIM6 (1 MHz count, interrupt every 100 microseconds).
+// Timer setup is in CubeMX (Prescaler=83, Period=99, timer clock 84 MHz).
+// Only boards folder is allowed to include ST headers.
 #include "hal_time.h"
-#include "pins.h"   // stm32f4xx_hal.h را هم می‌آورد
-#include "tim.h"    // htim6 که CubeMX ساخته
+#include "pins.h"   // Also includes stm32f4xx_hal.h
+#include "tim.h"    // CubeMX generated htim6
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile int      mc_time_selftest_ok = 0;  // 1 = سلف‌تست زمان پاس شد
+volatile int      mc_time_selftest_ok = 0;  // 1 = Time self-test passed
 volatile uint32_t mc_dbg_millis = 0;
 volatile uint32_t mc_dbg_micros = 0;
 volatile uint32_t mc_dbg_ticks  = 0;
@@ -16,9 +16,9 @@ volatile uint32_t mc_dbg_ticks  = 0;
 namespace mc {
 namespace {
 
-constexpr uint32_t kTickUs = 100;  // هر تیک ۱۰۰ میکروثانیه
-volatile uint32_t g_ticks = 0;     // فقط وقفه TIM6 این را زیاد می‌کند
-TickHook volatile g_tick_hook = nullptr;   // هوک وقفه (بند ۴.۳)
+constexpr uint32_t kTickUs = 100;  // Each tick is 100 microseconds
+volatile uint32_t g_ticks = 0;     // Incremented only by TIM6 interrupt
+TickHook volatile g_tick_hook = nullptr;   // Interrupt hook (step 4.3)
 
 }  // namespace
 
@@ -42,14 +42,14 @@ uint32_t mc_micros() {
     uint32_t t2;
     uint32_t cnt;
     uint32_t sr;
-    // ترتیب خواندن مهم است: تیک، شمارنده، پرچم، دوباره تیک. اگر وقفه وسط کار آمد، دوباره می‌خوانیم.
+    // Order of read is important: ticks, counter, flag, ticks again. If interrupt occurs mid-read, re-read.
     do {
         t1  = g_ticks;
         cnt = TIM6->CNT;
         sr  = TIM6->SR;
         t2  = g_ticks;
     } while (t1 != t2);
-    // اگر شمارنده دور زده ولی وقفه هنوز سرویس نشده (پرچم UIF روشن و شمارنده کوچک)، یک تیک اضافه می‌کنیم
+    // If counter wrapped but interrupt not serviced yet (UIF flag set and small counter), add one tick
     if (((sr & TIM_SR_UIF) != 0U) && (cnt < (kTickUs / 2U))) {
         t1 = t1 + 1U;
     }
@@ -57,7 +57,7 @@ uint32_t mc_micros() {
 }
 
 bool mc_time_selftest() {
-    // ۱) mc_micros هرگز نباید به عقب برود
+    // 1) mc_micros must never go backwards
     uint32_t prev = mc_micros();
     for (uint32_t i = 0; i < 2000U; ++i) {
         const uint32_t now = mc_micros();
@@ -65,13 +65,13 @@ bool mc_time_selftest() {
         prev = now;
     }
 
-    // ۲) حدود ۱۰۰ میلی‌ثانیه صبر می‌کنیم (با mc_millis، نه HAL_Delay) و سه ساعت را مقایسه می‌کنیم
+    // 2) Wait approx 100ms (with mc_millis, not HAL_Delay) and compare the three clocks
     const uint32_t ms0 = mc_millis();
     const uint32_t us0 = mc_micros();
     const uint32_t tk0 = mc_time_ticks();
     uint32_t guard = 0;
     while ((mc_millis() - ms0) < 100U) {
-        // اگر SysTick کار نکند نباید برد برای همیشه گیر کند
+        // If SysTick is not working, board must not hang forever
         guard = guard + 1U;
         if (guard > 5000000U) { return false; }
     }
@@ -79,11 +79,11 @@ bool mc_time_selftest() {
     const uint32_t d_us = mc_micros() - us0;
     const uint32_t d_tk = mc_time_ticks() - tk0;
 
-    // ۳) micros باید با millis جور باشد (mc_millis دقت ±۱ میلی‌ثانیه دارد، پس ±۲۵۰۰ میکروثانیه تحمل)
+    // 3) micros must match millis (mc_millis precision is ±1ms, so ±2500us tolerance)
     const int32_t err_us = static_cast<int32_t>(d_us) - static_cast<int32_t>(d_ms * 1000U);
     if ((err_us > 2500) || (err_us < -2500)) { return false; }
 
-    // ۴) تعداد تیک‌ها باید با micros جور باشد (تحمل ۳ تیک)
+    // 4) Tick count must match micros (tolerance 3 ticks)
     const int32_t err_tk = static_cast<int32_t>(d_tk * kTickUs) - static_cast<int32_t>(d_us);
     if ((err_tk > 300) || (err_tk < -300)) { return false; }
 
@@ -106,10 +106,10 @@ extern "C" int mc_time_selftest_c(void) {
 }
 
 extern "C" void mc_time_tick_c(void) {
-    mc::g_ticks = mc::g_ticks + 1U;  // خیلی کوتاه بماند؛ این تابع داخل وقفه است
+    mc::g_ticks = mc::g_ticks + 1U;  // Keep very short; inside interrupt
     mc::TickHook hook = mc::g_tick_hook;
     if (hook != nullptr) {
-        hook();   // بند ۴.۳: PWM نرم‌افزاری
+        hook();   // step 4.3: Software PWM
     }
 }
 

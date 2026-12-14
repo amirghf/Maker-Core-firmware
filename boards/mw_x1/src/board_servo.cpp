@@ -1,15 +1,15 @@
-// پیاده‌سازی hal_servo.h با TIM1 کانال 1 روی پین PA8 برای برد MW-X1 (بند ۶.۵).
-// TIM1 در CubeMX: شمارش ۱ میکروثانیه‌ای (Prescaler = 167) و دوره ۲۰ میلی‌ثانیه (Period = 19999).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// hal_servo.h implementation with TIM1 channel 1 on pin PA8 for MW-X1 board (step 6.5).
+// TIM1 in CubeMX: 1 microsecond count (Prescaler = 167) and 20 millisecond period (Period = 19999).
+// Only boards folder is allowed to include ST headers.
 #include "hal_servo.h"
 #include "tim.h"
 #include "pins.h"
 #include "stm32f4xx_hal.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند. شماره‌ها دائمی‌اند.
+// Debug variables; visible in CubeIDE Live Expressions. Numbers are permanent.
 extern "C" {
-volatile uint32_t mc_dbg_232_servo_ccr      = 0;  // خواندنی: مقدار CCR1 تایمر TIM1 (عرض پالس به میکروثانیه؛ ۰ = بدون پالس)
-volatile uint32_t mc_dbg_233_servo_pin_mode = 0;  // خواندنی: حالت پین PA8 (۱ = خروجی GPIO و حالت امن، ۲ = AF تایمر و در حال پالس)
+volatile uint32_t mc_dbg_232_servo_ccr      = 0;  // Readable: CCR1 value of TIM1 timer (pulse width in microseconds; 0 = no pulse)
+volatile uint32_t mc_dbg_233_servo_pin_mode = 0;  // Readable: PA8 pin mode (1 = GPIO output and safe state, 2 = Timer AF and pulsing)
 }
 
 namespace mc {
@@ -18,7 +18,7 @@ namespace {
 volatile bool     g_active   = false;
 volatile uint32_t g_pulse_us = 0U;
 
-// پین سروو را به تایمر وصل می‌کند.
+// Connects servo pin to timer.
 void pin_to_timer() {
     GPIO_InitTypeDef init = {};
     init.Pin       = MC_BLTOUCH_SERVO_PIN;
@@ -29,7 +29,7 @@ void pin_to_timer() {
     HAL_GPIO_Init(MC_BLTOUCH_SERVO_PORT, &init);
 }
 
-// پین سروو را خروجی GPIO با سطح LOW می‌کند (همان حالت ایمن board_safe_state.cpp).
+// Sets servo pin to GPIO output LOW (same safe state as board_safe_state.cpp).
 void pin_to_safe_low() {
     HAL_GPIO_WritePin(MC_BLTOUCH_SERVO_PORT, MC_BLTOUCH_SERVO_PIN, GPIO_PIN_RESET);
     GPIO_InitTypeDef init = {};

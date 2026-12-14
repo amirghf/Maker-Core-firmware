@@ -1,14 +1,14 @@
-// پیاده‌سازی فلش W25Q64 برای برد MW-X1 روی SPI2 (مشترک با وای‌فای).
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// W25Q64 Flash implementation for MW-X1 board on SPI2 (shared with Wi-Fi).
+// Only boards folder is allowed to include ST headers.
 #include "hal_flash.h"
 #include "hal_gpio.h"
-#include "pins.h"   // stm32f4xx_hal.h را هم می‌آورد
-#include "spi.h"    // hspi2 که CubeMX ساخته
+#include "pins.h"   // Also includes stm32f4xx_hal.h
+#include "spi.h"    // CubeMX generated hspi2
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_flash_id       = 0;   // شناسه فلش (W25Q64 باید 0xEF4017 باشد)
-volatile uint32_t mc_dbg_flash_spi_fail = 0;   // تعداد ارسال‌های SPI فلش که خطا دادند
+volatile uint32_t mc_dbg_flash_id       = 0;   // Flash ID (W25Q64 should be 0xEF4017)
+volatile uint32_t mc_dbg_flash_spi_fail = 0;   // Number of Flash SPI transmissions that failed
 }
 
 namespace mc {
@@ -21,10 +21,10 @@ constexpr uint8_t  kCmdPageProgram  = 0x02U;
 constexpr uint8_t  kCmdSectorErase  = 0x20U;
 constexpr uint8_t  kCmdJedecId      = 0x9FU;
 
-constexpr uint32_t kCapacity         = 8UL * 1024UL * 1024UL;   // ۸ مگابایت
+constexpr uint32_t kCapacity         = 8UL * 1024UL * 1024UL;   // 8 MB
 constexpr uint32_t kSpiTimeoutMs     = 100U;
-constexpr uint32_t kProgramTimeoutMs = 50U;     // نوشتن یک صفحه (حداکثر حدود ۳ میلی‌ثانیه)
-constexpr uint32_t kEraseTimeoutMs   = 1000U;   // پاک‌کردن سکتور (حداکثر حدود ۴۰۰ میلی‌ثانیه)
+constexpr uint32_t kProgramTimeoutMs = 50U;     // Page program (max approx 3ms)
+constexpr uint32_t kEraseTimeoutMs   = 1000U;   // Sector erase (max approx 400ms)
 
 bool g_ready = false;
 
@@ -47,7 +47,7 @@ bool rx_bytes(uint8_t* data, uint16_t len) {
     return true;
 }
 
-// دستور و آدرس ۳ بایتی را در b (۴ بایت) می‌گذارد.
+// Places command and 3-byte address into b (4 bytes).
 void make_cmd(uint8_t* b, uint8_t cmd, uint32_t addr) {
     b[0] = cmd;
     b[1] = static_cast<uint8_t>(addr >> 16);
@@ -55,7 +55,7 @@ void make_cmd(uint8_t* b, uint8_t cmd, uint32_t addr) {
     b[3] = static_cast<uint8_t>(addr);
 }
 
-// رجیستر وضعیت ۱ را می‌خواند.
+// Reads Status Register 1.
 bool read_status(uint8_t* st) {
     const uint8_t cmd = kCmdReadStatus;
     select_flash();
@@ -64,7 +64,7 @@ bool read_status(uint8_t* st) {
     return ok;
 }
 
-// منتظر می‌ماند تا فلش بیکار شود (بیت BUSY پاک شود). false = خطا یا تمام شدن زمان.
+// Waits for Flash to become idle (BUSY bit cleared). false = error or timeout.
 bool wait_ready(uint32_t timeout_ms) {
     const uint32_t start = HAL_GetTick();
     for (;;) {
@@ -87,7 +87,7 @@ bool write_enable() {
 
 bool mc_flash_init() {
     g_ready = false;
-    // وای‌فای و فلش هر دو «انتخاب‌نشده» (CS = HIGH) باشند.
+    // Both Wi-Fi and Flash should be unselected (CS = HIGH).
     mc_gpio_set_mode(PinId::WifiCs, PinMode::Output);
     mc_gpio_write(PinId::WifiCs, true);
     mc_gpio_set_mode(PinId::FlashCs, PinMode::Output);
@@ -149,7 +149,7 @@ bool mc_flash_write(uint32_t addr, const uint8_t* data, uint32_t len) {
     uint32_t done = 0U;
     while (done < len) {
         const uint32_t cur = addr + done;
-        const uint32_t room = kFlashPageSize - (cur & (kFlashPageSize - 1U));   // جای باقی‌مانده در این صفحه
+        const uint32_t room = kFlashPageSize - (cur & (kFlashPageSize - 1U));   // Remaining space in this page
         uint32_t n = len - done;
         if (n > room) { n = room; }
 

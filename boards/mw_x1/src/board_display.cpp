@@ -1,14 +1,14 @@
-// پیاده‌سازی نمایشگر برای برد MW-X1: نمایشگر MKS TS35 V2 با تراشه ST7796S روی SPI1.
-// فقط پوشه boards مجاز به include کردن هدرهای ST است.
+// Display implementation for MW-X1 board: MKS TS35 V2 display with ST7796S chip on SPI1.
+// Only boards folder is allowed to include ST headers.
 #include "hal_display.h"
 #include "hal_gpio.h"
-#include "pins.h"   // stm32f4xx_hal.h را هم می‌آورد
-#include "spi.h"    // hspi1 که CubeMX ساخته
+#include "pins.h"   // Also includes stm32f4xx_hal.h
+#include "spi.h"    // CubeMX generated hspi1
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile int      mc_dbg_tft_init_ok   = -1;  // -1 = هنوز امتحان نشده، 1 = راه‌اندازی موفق، 0 = ارسال ناموفق
-volatile uint32_t mc_dbg_tft_spi_fail  = 0;   // تعداد ارسال‌های SPI که خطا دادند
+volatile int      mc_dbg_tft_init_ok   = -1;  // -1 = Not tested yet, 1 = Initialization succeeded, 0 = Transmit failed
+volatile uint32_t mc_dbg_tft_spi_fail  = 0;   // Number of SPI transmissions that failed
 }
 
 namespace mc {
@@ -17,13 +17,13 @@ namespace {
 constexpr uint16_t kWidth        = 480U;
 constexpr uint16_t kHeight       = 320U;
 constexpr uint32_t kSpiTimeoutMs = 50U;
-constexpr uint8_t  kMadctl       = 0x28U;  // افقی، ترتیب رنگ BGR (روی این برد تأیید شده)
-constexpr uint16_t kChunkPixels  = 128U;   // تعداد پیکسل در هر بسته ارسال
-constexpr uint32_t kSpiPrescaler = SPI_BAUDRATEPRESCALER_4;   // سرعت SPI نمایشگر (۲۱ مگاهرتز). اگر نویز دیده شد به SPI_BAUDRATEPRESCALER_8 تغییر می‌کند.
+constexpr uint8_t  kMadctl       = 0x28U;  // Landscape orientation, BGR color order (confirmed on this board)
+constexpr uint16_t kChunkPixels  = 128U;   // Number of pixels in each transmit packet
+constexpr uint32_t kSpiPrescaler = SPI_BAUDRATEPRESCALER_4;   // Display SPI speed (21 MHz). Change to SPI_BAUDRATEPRESCALER_8 if noise occurs.
 
 bool g_ready = false;
 
-// یک بسته را روی SPI1 می‌فرستد. CS و RS را فراخواننده تنظیم می‌کند.
+// Transmits a packet over SPI1. Caller configures CS and RS.
 bool spi_send(const uint8_t* data, uint16_t len) {
     if (HAL_SPI_Transmit(&hspi1, const_cast<uint8_t*>(data), len, kSpiTimeoutMs) != HAL_OK) {
         mc_dbg_tft_spi_fail = mc_dbg_tft_spi_fail + 1U;
@@ -32,7 +32,7 @@ bool spi_send(const uint8_t* data, uint16_t len) {
     return true;
 }
 
-// سرعت SPI1 را تنظیم می‌کند (فقط بیت‌های BR در CR1).
+// Configures SPI1 speed (BR bits in CR1 only).
 void set_spi_speed(uint32_t prescaler) {
     __HAL_SPI_DISABLE(&hspi1);
     MODIFY_REG(hspi1.Instance->CR1, SPI_CR1_BR, prescaler);
@@ -40,52 +40,52 @@ void set_spi_speed(uint32_t prescaler) {
     __HAL_SPI_ENABLE(&hspi1);
 }
 
-// یک دستور و (اختیاری) داده‌هایش را می‌فرستد.
+// Transmits a command and (optionally) its data.
 void write_cmd(uint8_t cmd, const uint8_t* data, uint16_t len) {
     mc_gpio_write(PinId::LcdCs, false);
-    mc_gpio_write(PinId::LcdRs, false);   // RS پایین = دستور
+    mc_gpio_write(PinId::LcdRs, false);   // RS LOW = Command
     (void)spi_send(&cmd, 1U);
     if ((len > 0U) && (data != nullptr)) {
-        mc_gpio_write(PinId::LcdRs, true); // RS بالا = داده
+        mc_gpio_write(PinId::LcdRs, true); // RS HIGH = Data
         (void)spi_send(data, len);
     }
     mc_gpio_write(PinId::LcdCs, true);
 }
 
-// یک مرحله از دنباله راه‌اندازی.
+// A step in the initialization sequence.
 struct InitStep {
     uint8_t cmd;
     uint8_t len;
     uint8_t data[14];
-    uint8_t delay_ms;   // مکث بعد از این مرحله
+    uint8_t delay_ms;   // Delay after this step
 };
 
-// دنباله راه‌اندازی ST7796S
+// ST7796S initialization sequence
 constexpr InitStep kInit[] = {
-    { 0x01U, 0U, {0}, 150U },                                   // ریست نرم‌افزاری
-    { 0x11U, 0U, {0}, 150U },                                   // خروج از خواب
-    { 0xF0U, 1U, { 0xC3U }, 0U },                               // باز کردن دستورهای بخش ۲ (بخش اول)
-    { 0xF0U, 1U, { 0x96U }, 0U },                               // باز کردن دستورهای بخش ۲ (بخش دوم)
-    { 0x36U, 1U, { kMadctl }, 0U },                             // جهت نمایش
-    { 0x3AU, 1U, { 0x55U }, 0U },                               // فرمت پیکسل RGB565
-    { 0xB4U, 1U, { 0x01U }, 0U },                               // وارونگی ستونی
-    { 0xB6U, 3U, { 0x80U, 0x02U, 0x3BU }, 0U },                 // کنترل نمایش
+    { 0x01U, 0U, {0}, 150U },                                   // Software reset
+    { 0x11U, 0U, {0}, 150U },                                   // Sleep out
+    { 0xF0U, 1U, { 0xC3U }, 0U },                               // Command section 2 unlock (part 1)
+    { 0xF0U, 1U, { 0x96U }, 0U },                               // Command section 2 unlock (part 2)
+    { 0x36U, 1U, { kMadctl }, 0U },                             // Display direction
+    { 0x3AU, 1U, { 0x55U }, 0U },                               // RGB565 pixel format
+    { 0xB4U, 1U, { 0x01U }, 0U },                               // Column inversion
+    { 0xB6U, 3U, { 0x80U, 0x02U, 0x3BU }, 0U },                 // Display control
     { 0xE8U, 8U, { 0x40U, 0x8AU, 0x00U, 0x00U, 0x29U, 0x19U, 0xA5U, 0x33U }, 0U },
-    { 0xC1U, 1U, { 0x06U }, 0U },                               // کنترل توان
+    { 0xC1U, 1U, { 0x06U }, 0U },                               // Power control
     { 0xC2U, 1U, { 0xA7U }, 0U },
     { 0xC5U, 1U, { 0x18U }, 120U },                             // VCOM
     { 0xE0U, 14U, { 0xF0U, 0x09U, 0x0BU, 0x06U, 0x04U, 0x15U, 0x2FU,
-                    0x54U, 0x42U, 0x3CU, 0x17U, 0x14U, 0x18U, 0x1BU }, 0U },  // گامای مثبت
+                    0x54U, 0x42U, 0x3CU, 0x17U, 0x14U, 0x18U, 0x1BU }, 0U },  // Positive gamma
     { 0xE1U, 14U, { 0xE0U, 0x09U, 0x0BU, 0x06U, 0x04U, 0x03U, 0x2BU,
-                    0x43U, 0x42U, 0x3BU, 0x16U, 0x14U, 0x17U, 0x1BU }, 120U }, // گامای منفی
-    { 0xF0U, 1U, { 0x3CU }, 0U },                               // بستن دستورهای بخش ۲ (بخش اول)
-    { 0xF0U, 1U, { 0x69U }, 120U },                             // بستن دستورهای بخش ۲ (بخش دوم)
-    { 0x20U, 0U, {0}, 0U },                                     // inversion خاموش (رنگ‌ها روی نمایشگر واقعی همین‌طور درست شدند)
-    { 0x29U, 0U, {0}, 50U }                                     // روشن کردن نمایش
+                    0x43U, 0x42U, 0x3BU, 0x16U, 0x14U, 0x17U, 0x1BU }, 120U }, // Negative gamma
+    { 0xF0U, 1U, { 0x3CU }, 0U },                               // Command section 2 lock (part 1)
+    { 0xF0U, 1U, { 0x69U }, 120U },                             // Command section 2 lock (part 2)
+    { 0x20U, 0U, {0}, 0U },                                     // Inversion OFF (colors corrected this way on actual display)
+    { 0x29U, 0U, {0}, 50U }                                     // Display ON
 };
 
-// پنجره نوشتن را مشخص می‌کند و دستور شروع نوشتن پیکسل را می‌فرستد.
-// بعد از آن CS پایین و RS بالا می‌ماند تا فراخواننده داده پیکسل بفرستد.
+// Sets the writing window and sends pixel write start command.
+// After that CS stays LOW and RS stays HIGH so caller can send pixel data.
 void begin_pixels(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
     const uint8_t col[4] = {
         static_cast<uint8_t>(x0 >> 8), static_cast<uint8_t>(x0 & 0xFFU),
@@ -95,8 +95,8 @@ void begin_pixels(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
         static_cast<uint8_t>(y0 >> 8), static_cast<uint8_t>(y0 & 0xFFU),
         static_cast<uint8_t>(y1 >> 8), static_cast<uint8_t>(y1 & 0xFFU)
     };
-    write_cmd(0x2AU, col, 4U);   // محدوده ستون
-    write_cmd(0x2BU, row, 4U);   // محدوده سطر
+    write_cmd(0x2AU, col, 4U);   // Column range
+    write_cmd(0x2BU, row, 4U);   // Row range
 
     const uint8_t ramwr = 0x2CU;
     mc_gpio_write(PinId::LcdCs, false);
@@ -111,7 +111,7 @@ bool mc_display_init() {
     g_ready = false;
     const uint32_t fail_before = mc_dbg_tft_spi_fail;
 
-    // پین‌ها را خروجی می‌کنیم و در حالت امن می‌گذاریم: CS ها HIGH و بک‌لایت خاموش.
+    // Make pins output and set safe state: CS pins HIGH and backlight OFF.
     mc_gpio_set_mode(PinId::LcdCs,   PinMode::Output);
     mc_gpio_set_mode(PinId::LcdRs,   PinMode::Output);
     mc_gpio_set_mode(PinId::LcdRes,  PinMode::Output);
@@ -119,10 +119,10 @@ bool mc_display_init() {
     mc_gpio_set_mode(PinId::TouchCs, PinMode::Output);
     mc_gpio_write(PinId::LcdBlk,  false);
     mc_gpio_write(PinId::LcdCs,   true);
-    mc_gpio_write(PinId::TouchCs, true);   // لمس روی همین SPI است؛ انتخاب نشود
+    mc_gpio_write(PinId::TouchCs, true);   // Touch is on same SPI; do not select
     mc_gpio_write(PinId::LcdRs,   true);
 
-    // ریست سخت‌افزاری
+    // Hardware reset
     mc_gpio_write(PinId::LcdRes, true);
     HAL_Delay(5U);
     mc_gpio_write(PinId::LcdRes, false);
@@ -161,7 +161,7 @@ void mc_display_fill_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16
     if ((static_cast<uint32_t>(x) + w) > kWidth)  { w = static_cast<uint16_t>(kWidth - x); }
     if ((static_cast<uint32_t>(y) + h) > kHeight) { h = static_cast<uint16_t>(kHeight - y); }
 
-    // یک بسته پر از همین رنگ (بایت بالا اول)
+    // A packet full of the same color (high byte first)
     uint8_t buf[kChunkPixels * 2U];
     for (uint16_t i = 0U; i < kChunkPixels; i = static_cast<uint16_t>(i + 1U)) {
         buf[2U * i]      = static_cast<uint8_t>(color >> 8);
