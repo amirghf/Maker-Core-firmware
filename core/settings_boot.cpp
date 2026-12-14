@@ -1,4 +1,4 @@
-// خواندن خودکار تنظیمات هنگام بوت از EEPROM (بند ۷.۴) + متغیرهای دیباگ ۲۸۸ تا ۲۹۲.
+// Automatic settings boot load from EEPROM (step 7.4) + debug variables 288 to 292.
 #include "settings_boot.h"
 #include "settings_store.h"
 #include "settings_data.h"
@@ -7,13 +7,13 @@
 #include "hal_time.h"
 #include "alert.h"
 
-// ---------------- متغیرهای debug (Live Expressions در CubeIDE) ----------------
+// ---------------- Debug variables (Live Expressions in CubeIDE) ----------------
 extern "C" {
-volatile uint32_t mc_dbg_288_boot_state     = 0;  // خواندنی: وضعیت ماژول بوت (0 شروع‌نشده، 1 در جریان، 2 تمام)
-volatile uint32_t mc_dbg_289_boot_outcome   = 0;  // خواندنی: نتیجه بوت (0 هنوز تمام نشده، 1 تنظیمات ذخیره‌شده اعمال شد، 2 هیچ اسلات سالم نیست و پیش‌فرض ماند، 3 داده نامعتبر و پیش‌فرض ماند، 4 خطای EEPROM یا زمان و پیش‌فرض ماند)
-volatile uint32_t mc_dbg_290_boot_store_res = 0;  // خواندنی: آخرین مقدار mc_settings_result() دیده‌شده در بوت
-volatile uint32_t mc_dbg_291_boot_check     = 0;  // خواندنی: نتیجه mc_cfg_check در بوت (0 معتبر، 4 اندازه یا نسخه نادرست، 5 مقدار نامعتبر؛ 0 اگر چک انجام نشد)
-volatile uint32_t mc_dbg_292_boot_len       = 0;  // خواندنی: طول داده خوانده‌شده در بوت (بایت؛ 0 اگر چیزی خوانده نشد)
+volatile uint32_t mc_dbg_288_boot_state     = 0;  // Read-only: Boot module state (0 not started, 1 in progress, 2 done)
+volatile uint32_t mc_dbg_289_boot_outcome   = 0;  // Read-only: Boot outcome (0 not finished, 1 saved settings applied, 2 no valid slot/kept defaults, 3 invalid data/kept defaults, 4 EEPROM/timeout error/kept defaults)
+volatile uint32_t mc_dbg_290_boot_store_res = 0;  // Read-only: Last mc_settings_result() value seen during boot
+volatile uint32_t mc_dbg_291_boot_check     = 0;  // Read-only: Result of mc_cfg_check during boot (0 valid, 4 wrong size/version, 5 invalid value; 0 if check not run)
+volatile uint32_t mc_dbg_292_boot_len       = 0;  // Read-only: Length of data read during boot (bytes; 0 if nothing read)
 }
 
 namespace mc {
@@ -63,7 +63,7 @@ void mc_cfg_boot_poll() {
 
     const SettingsState st = mc_settings_state();
     if (st == SettingsState::Idle) {
-        // اگر هنوز شروع نشده یا درخواست قبلی رد شده، دوباره درخواست بده
+        // If not started yet or previous request rejected, request again
         (void)mc_settings_load_start(g_buf, static_cast<uint16_t>(sizeof(g_buf)));
         return;
     }
@@ -77,7 +77,7 @@ void mc_cfg_boot_poll() {
         const uint8_t chk = mc_cfg_check(g_buf, loaded_len);
         if (chk == 0U) {
             if (mc_mq_busy()) {
-                return;   // صبر کن تا صف حرکت خالی شود
+                return;   // Wait until motion queue is empty
             }
             (void)mc_cfg_apply(g_buf, loaded_len);
             mc_log(LogLevel::Info, "Settings loaded from EEPROM");

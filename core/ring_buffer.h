@@ -1,7 +1,7 @@
 #pragma once
-// بافر حلقوی ثابت‌اندازه، بدون حافظه پویا.
-// فقط برای یک نویسنده و یک خواننده امن است (مثلاً وقفه می‌نویسد و حلقه اصلی می‌خواند).
-// ظرفیت واقعی = N منهای ۱ (یک خانه برای تشخیص پر و خالی خالی می‌ماند).
+// Fixed-size ring buffer, no dynamic memory.
+// Safe for single-writer, single-reader only (e.g., interrupt writes and main loop reads).
+// Actual capacity = N minus 1 (one slot left empty to distinguish full from empty).
 #include <stdint.h>
 
 namespace mc {
@@ -12,18 +12,18 @@ class RingBuffer {
     static_assert((N & (N - 1U)) == 0U, "N باید توان ۲ باشد");
 
 public:
-    // یک عنصر اضافه می‌کند. false = بافر پر است (عنصر اضافه نشد).
+    // Pushes an element. false = buffer is full (element not added).
     bool push(const T& value) {
         const uint16_t h    = head_;
         const uint16_t next = static_cast<uint16_t>((h + 1U) & (N - 1U));
         if (next == tail_) { return false; }
         buf_[h] = value;
-        __atomic_thread_fence(__ATOMIC_RELEASE);  // اول داده نوشته شود، بعد اندیس عوض شود
+        __atomic_thread_fence(__ATOMIC_RELEASE);  // Data written first, then index updated
         head_ = next;
         return true;
     }
 
-    // یک عنصر برمی‌دارد. false = بافر خالی است.
+    // Pops an element. false = buffer is empty.
     bool pop(T& out) {
         const uint16_t t = tail_;
         if (t == head_) { return false; }
@@ -34,7 +34,7 @@ public:
         return true;
     }
 
-    // عنصر بعدی را بدون برداشتن نشان می‌دهد. false = خالی.
+    // Peeks at next element without removing. false = empty.
     bool peek(T& out) const {
         const uint16_t t = tail_;
         if (t == head_) { return false; }
@@ -43,7 +43,7 @@ public:
         return true;
     }
 
-    // فقط از سمت خواننده (حلقه اصلی) صدا زده شود.
+    // Should only be called from reader side (main loop).
     void clear() { tail_ = head_; }
 
     uint16_t size() const {
@@ -55,8 +55,8 @@ public:
 
 private:
     T buf_[N] = {};
-    volatile uint16_t head_ = 0;  // جای نوشتن بعدی
-    volatile uint16_t tail_ = 0;  // جای خواندن بعدی
+    volatile uint16_t head_ = 0;  // Next write position
+    volatile uint16_t tail_ = 0;  // Next read position
 };
 
 }  // namespace mc

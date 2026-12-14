@@ -1,14 +1,14 @@
 #pragma once
-// سلف‌تست‌های هسته. این هدر از main.c (زبان C) هم include می‌شود.
+// Core self-tests. This header is also included from main.c (C language).
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// تست بافر حلقوی. 1 = سالم. نتیجه را در mc_ring_selftest_ok هم می‌گذارد.
+// Ring buffer test. 1 = healthy. Also sets result in mc_ring_selftest_ok.
 int mc_ring_selftest_c(void);
 
-// تست زمان‌بند (حدود ۱۰۰ میلی‌ثانیه طول می‌کشد). 1 = سالم. نتیجه را در mc_sched_selftest_ok هم می‌گذارد.
+// Scheduler test (takes about 100 ms). 1 = healthy. Also sets result in mc_sched_selftest_ok.
 int mc_sched_selftest_c(void);
 
 #ifdef __cplusplus

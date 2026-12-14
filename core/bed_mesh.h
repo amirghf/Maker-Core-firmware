@@ -1,5 +1,5 @@
 #pragma once
-// ماژول تراز بستر مش (بند ۱۴.۳). هیچ هدر ST اینجا include نمی‌شود.
+// Mesh bed leveling module (step 14.3). No ST headers are included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 

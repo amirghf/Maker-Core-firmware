@@ -1,27 +1,27 @@
 #pragma once
-// صف دستورها: دستورهای تجزیه‌شده (GcodeCommand) به ترتیب دریافت در آن نگه داشته می‌شوند
-// تا بعداً (بند ۳.۵) توزیع‌کننده یکی‌یکی آن‌ها را بردارد. حافظه ثابت است.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Command queue: parsed commands (GcodeCommand) are kept in receipt order
+// so dispatcher can process them one by one later (step 3.5). Memory is static.
+// No ST headers are included here.
 #include <stdint.h>
 #include "gcode_parser.h"
 
 namespace mc {
 
-constexpr uint16_t kCmdQueueSize = 8;   // باید توان ۲ باشد. ظرفیت واقعی یکی کمتر است (۷ دستور).
+constexpr uint16_t kCmdQueueSize = 8;   // Must be a power of 2. Actual capacity is 1 less (7 commands).
 
-// دستور را (کپی کامل) به انتهای صف اضافه می‌کند. false = صف پر است و چیزی اضافه نشد.
+// Adds command (full copy) to tail of queue. Returns false = queue full and nothing added.
 bool mc_cmdq_push(const GcodeCommand& cmd);
-// قدیمی‌ترین دستور را برمی‌دارد و در out می‌گذارد. false = صف خالی است.
+// Pops oldest command into out. Returns false = queue empty.
 bool mc_cmdq_pop(GcodeCommand& out);
-// آیا صف پر است؟ (دستور جدید جا ندارد)
+// Is queue full? (no space for new command)
 bool mc_cmdq_full();
-// آیا صف خالی است؟
+// Is queue empty?
 bool mc_cmdq_empty();
-// همه دستورها را از صف پاک می‌کند.
+// Clears all commands from queue.
 void mc_cmdq_clear();
-// تعداد دستورهای داخل صف.
+// Number of commands in queue.
 uint16_t mc_cmdq_count();
-// ظرفیت واقعی صف (۷).
+// Actual queue capacity (7).
 uint16_t mc_cmdq_capacity();
 
 }  // namespace mc

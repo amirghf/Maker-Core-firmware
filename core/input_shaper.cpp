@@ -1,16 +1,16 @@
-// پیاده‌سازی ماژول Input shaping (بند ۱۴.۴) + متغیرهای دیباگ ۶۰۴ تا ۶۱۱.
+// Input shaping module implementation (step 14.4) + debug variables 604 to 611.
 #include "input_shaper.h"
 #include <cmath>
 
 extern "C" {
-volatile uint32_t mc_dbg_604_is_state      = 0;  // 0 خاموش، 1 روشن و بیکار، 2 در حال اجرا، 3 در حال تخلیه (tail)
-volatile uint32_t mc_dbg_605_is_x_hz_x10   = 0;  // فرکانس X (هرتز * 10)
-volatile uint32_t mc_dbg_606_is_y_hz_x10   = 0;  // فرکانس Y (هرتز * 10)
-volatile uint32_t mc_dbg_607_is_delay_us_x = 0;  // تأخیر delta X (میکروثانیه)
-volatile uint32_t mc_dbg_608_is_queue_max  = 0;  // بیشترین پالس تأخیری همزمان در بافر
-volatile uint32_t mc_dbg_609_is_tail_cnt   = 0;  // تعداد دفعات تخلیه tail
-volatile uint32_t mc_dbg_610_is_overflow   = 0;  // تعداد overflow بافر (به‌علاوه پالس‌های پاک‌شده هنگام توقف)
-volatile uint32_t mc_dbg_611_is_enable     = 1;  // 1 = عادی (پیش‌فرض)، 0 = تست
+volatile uint32_t mc_dbg_604_is_state      = 0;  // 0 off, 1 on and idle, 2 executing, 3 draining (tail)
+volatile uint32_t mc_dbg_605_is_x_hz_x10   = 0;  // X frequency (Hz * 10)
+volatile uint32_t mc_dbg_606_is_y_hz_x10   = 0;  // Y frequency (Hz * 10)
+volatile uint32_t mc_dbg_607_is_delay_us_x = 0;  // Delta X delay (microseconds)
+volatile uint32_t mc_dbg_608_is_queue_max  = 0;  // Max concurrent delayed pulses in buffer
+volatile uint32_t mc_dbg_609_is_tail_cnt   = 0;  // Tail drain count
+volatile uint32_t mc_dbg_610_is_overflow   = 0;  // Buffer overflow count (plus cleared pulses on stop)
+volatile uint32_t mc_dbg_611_is_enable     = 1;  // 1 = normal (default), 0 = test
 }
 
 namespace mc {
@@ -104,7 +104,7 @@ void mc_shaper_poll() {
     mc_dbg_607_is_delay_us_x = g_delay_us[0];
 }
 
-// توابع كمكی داخلی برای وقفه step_gen
+// Internal helper functions for step_gen interrupt
 uint32_t mc_shaper_delay_us(uint8_t axis) {
     if (axis > 1U) { return 0U; }
     return g_delay_us[axis];

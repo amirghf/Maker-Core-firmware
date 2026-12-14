@@ -1,6 +1,6 @@
 #pragma once
-// رابط هشدارها و پیام‌های سیستم (بند ۱۰.۱۳).
-// هیچ هدر ST اینجا include نمی‌شود.
+// System alert and message interface (step 10.13).
+// No ST headers are included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
@@ -8,14 +8,14 @@
 extern "C" {
 #endif
 
-// متغیرهای دیباگ (بند ۱۰.۱۳)
-extern volatile uint32_t mc_dbg_481_alert_force;      // نوشتنی: 0 = بی‌اثر. 1 = Info، 2 = Warning، 3 = Error نمونه
-extern volatile uint32_t mc_dbg_482_alert_raise_cnt;  // خواندنی: تعداد دفعاتی که mc_alert_raise صدا زده شد
-extern volatile uint32_t mc_dbg_483_alert_last_level; // خواندنی: سطح آخرین هشدار: 0 = هیچ، 1 = Info، 2 = Warning، 3 = Error
-extern volatile uint32_t mc_dbg_484_alert_kill_screen;// خواندنی: 1 = صفحه kill نشان داده شد، 2 = با OK ساکت شد
-extern volatile uint32_t mc_dbg_493_alert_repeat_drop_cnt; // خواندنی: تعداد هشدارهای تکراری که محدودکننده دور ریخت (بند ۱۰.۱۳)
-extern volatile uint32_t mc_dbg_496_alert_last_id;         // خواندنی: شماره AlertId آخرین هشدار (0 = هیچ) (بند ۱۰.۱۳)
-extern volatile uint32_t mc_dbg_497_alert_id_force;        // نوشتنی: 1 تا 16 = همان هشدار را نشان بده. 0 = بی‌اثر (بند ۱۰.۱۳)
+// Debug variables (step 10.13)
+extern volatile uint32_t mc_dbg_481_alert_force;      // Writable: 0 = no effect, 1 = Info, 2 = Warning, 3 = Error sample
+extern volatile uint32_t mc_dbg_482_alert_raise_cnt;  // Read-only: Number of times mc_alert_raise was called
+extern volatile uint32_t mc_dbg_483_alert_last_level; // Read-only: Last alert level: 0 = None, 1 = Info, 2 = Warning, 3 = Error
+extern volatile uint32_t mc_dbg_484_alert_kill_screen;// Read-only: 1 = kill screen shown, 2 = silenced with OK
+extern volatile uint32_t mc_dbg_493_alert_repeat_drop_cnt; // Read-only: Number of duplicate alerts dropped by rate limiter (step 10.13)
+extern volatile uint32_t mc_dbg_496_alert_last_id;         // Read-only: AlertId of last alert (0 = None) (step 10.13)
+extern volatile uint32_t mc_dbg_497_alert_id_force;        // Writable: 1 to 16 = show that alert, 0 = no effect (step 10.13)
 
 #ifdef __cplusplus
 }
@@ -28,7 +28,7 @@ enum class AlertLevel : uint8_t {
     Error   = 3
 };
 
-// شناسه‌های هشدار سیستم (بند ۱۰.۱۳)
+// System alert IDs (step 10.13)
 enum class AlertId : uint8_t {
     None                = 0,
     HomingFailed        = 1,
@@ -49,21 +49,20 @@ enum class AlertId : uint8_t {
     FilamentNotFound    = 16
 };
 
-// راه‌اندازی ماژول هشدار
+// Initialize alert module
 void mc_alert_init();
 
-// وظیفه زمان‌بند (پایش متغیر تست دیباگ و پرچم‌های ISR)
+// Scheduler task (polls debug test variables and ISR flags)
 void mc_alert_poll();
 
-// ثبت و نمایش هشدار سیستم (بازر + پیام روی نمایشگر + اعلان سریال)
+// Raise and display system alert (buzzer + on-screen message + serial notification)
 void mc_alert_raise(AlertLevel level, const char* text, const char* detail);
 
-// ثبت هشدار با شناسه و محدودکننده تکرار (بند ۱۰.۱۳)
+// Raise alert by ID with rate limiting (step 10.13)
 void mc_alert_raise_id(AlertId id, const char* detail = nullptr, uint32_t code = 0U);
 
-// پرچم هشدار اکستروژن سرد برای پایش از زمان‌بند ایمن از ISR (بند ۱۰.۱۳)
+// Cold extrusion alert flag for polling from scheduler safely from ISR (step 10.13)
 void mc_alert_cold_extrude_trigger();
 
 }  // namespace mc
 #endif
-

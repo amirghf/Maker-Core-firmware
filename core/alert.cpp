@@ -1,4 +1,4 @@
-// رابط هشدارها و پیام‌های سیستم (بند ۱۰.۱۳).
+// System alert and message interface (step 10.13).
 #include "alert.h"
 #include "hal_buzzer.h"
 #include "hal_time.h"
@@ -141,7 +141,7 @@ void mc_alert_raise(AlertLevel level, const char* text, const char* detail) {
     if (level == AlertLevel::Warning) { ui_type = MsgType::Warning; }
     else if (level == AlertLevel::Error) { ui_type = MsgType::Error; }
 
-    // ۱) بازر غیرمسدودکننده
+    // 1) Non-blocking buzzer
     if (mc_ui_msg_enabled(ui_type)) {
         if (level == AlertLevel::Error) {
             mc_buzzer_click(MC_ALERT_BEEP_MS * 2U);
@@ -150,10 +150,10 @@ void mc_alert_raise(AlertLevel level, const char* text, const char* detail) {
         }
     }
 
-    // ۲) پیام روی نمایشگر
+    // 2) On-screen message
     mc_ui_msg_show(ui_type, text, detail);
 
-    // ۳) پاسخ/اعلان سریال به هاست
+    // 3) Serial response/notification to host
     if (level == AlertLevel::Error) {
         mc_reply_error(text);
     } else if (level == AlertLevel::Warning) {
@@ -178,4 +178,3 @@ void mc_alert_raise(AlertLevel level, const char* text, const char* detail) {
 }
 
 }  // namespace mc
-

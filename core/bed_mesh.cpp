@@ -6,19 +6,19 @@
 #include <cstring>
 
 extern "C" {
-volatile uint32_t mc_dbg_593_ml_state    = 0;  // 0 بیکار، 1 در حال اندازه‌گیری، 2 تمام شد، 3 خطا
-volatile uint32_t mc_dbg_594_ml_result   = 0;  // نتیجه آخرین G29
-volatile uint32_t mc_dbg_595_ml_idx      = 0;  // شماره نقطه جاری G29
-volatile uint32_t mc_dbg_596_ml_enabled  = 0;  // 1 = مش فعال
-volatile uint32_t mc_dbg_597_ml_pts_done = 0;  // تعداد نقاط اندازه‌گیری‌شده
-volatile int32_t  mc_dbg_598_ml_zmin_um  = 0;  // کمینه مقدار جدول (میکرومتر)
-volatile int32_t  mc_dbg_599_ml_zmax_um  = 0;  // بیشینه مقدار جدول (میکرومتر)
-volatile uint32_t mc_dbg_601_ml_fade_um  = 0;  // ارتفاع fade (میکرومتر)
-volatile uint32_t mc_dbg_602_ml_seg_cnt  = 0;  // تعداد قطعه‌های ساخته‌شده
-volatile int32_t  mc_dbg_619_ml_sx_min_um = 0;  // px_min به میکرومتر
-volatile int32_t  mc_dbg_620_ml_sx_max_um = 0;  // px_max به میکرومتر
-volatile int32_t  mc_dbg_621_ml_sy_min_um = 0;  // py_min به میکرومتر
-volatile int32_t  mc_dbg_622_ml_sy_max_um = 0;  // py_max به میکرومتر
+volatile uint32_t mc_dbg_593_ml_state    = 0;  // 0 idle, 1 probing, 2 completed, 3 error
+volatile uint32_t mc_dbg_594_ml_result   = 0;  // Result of last G29
+volatile uint32_t mc_dbg_595_ml_idx      = 0;  // Current G29 point index
+volatile uint32_t mc_dbg_596_ml_enabled  = 0;  // 1 = mesh enabled
+volatile uint32_t mc_dbg_597_ml_pts_done = 0;  // Number of probed points
+volatile int32_t  mc_dbg_598_ml_zmin_um  = 0;  // Minimum mesh grid value (micrometer)
+volatile int32_t  mc_dbg_599_ml_zmax_um  = 0;  // Maximum mesh grid value (micrometer)
+volatile uint32_t mc_dbg_601_ml_fade_um  = 0;  // Fade height (micrometer)
+volatile uint32_t mc_dbg_602_ml_seg_cnt  = 0;  // Number of generated segments
+volatile int32_t  mc_dbg_619_ml_sx_min_um = 0;  // px_min in micrometers
+volatile int32_t  mc_dbg_620_ml_sx_max_um = 0;  // px_max in micrometers
+volatile int32_t  mc_dbg_621_ml_sy_min_um = 0;  // py_min in micrometers
+volatile int32_t  mc_dbg_622_ml_sy_max_um = 0;  // py_max in micrometers
 }
 
 namespace mc {

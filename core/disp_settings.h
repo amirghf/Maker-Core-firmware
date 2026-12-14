@@ -1,37 +1,37 @@
 #pragma once
-// ذخیره و بارگذاری تنظیمات نمایشگر (زمان خاموشی و زمان خروج خودکار از منو) روی EEPROM (بند ۸.۲۱).
-// این رکورد مربوط به رابط کاربری است، نه تنظیمات چاپ؛
-// بنابراین M500 و M502 و بازگشت به کارخانه آن را نمی‌خوانند، نمی‌نویسند و پاک نمی‌کنند.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Saving and loading display settings (screen sleep time and auto menu exit time) on EEPROM (step 8.21).
+// This record belongs to the UI, not print settings;
+// therefore M500, M502, and factory reset do not read, write, or erase it.
+// No ST headers are included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
 namespace mc {
 
-constexpr uint16_t kDispSetAddr = MC_DISPSET_ADDR;   // آدرس رکورد در EEPROM
+constexpr uint16_t kDispSetAddr = MC_DISPSET_ADDR;   // Record address in EEPROM
 
-// مقدار پیش‌فرض را از ماکروها می‌گذارد. به EEPROM دست نمی‌زند.
+// Sets default values from macros. Does not touch EEPROM.
 void mc_dispset_init();
-// ماشین حالت غیرمسدودکننده؛ هر دور فقط یک قدم (از زمان‌بند صدا زده می‌شود).
+// Non-blocking state machine; only one step per cycle (called from scheduler).
 void mc_dispset_poll();
 
-// مقدارهای فعلی در RAM (ثانیه). 0 = هیچ‌وقت.
+// Current values in RAM (seconds). 0 = never.
 uint32_t mc_dispset_screen_off_s();
 uint32_t mc_dispset_menu_exit_s();
 
-// مقدارها را فقط در RAM عوض می‌کند. اگر یکی از دو مقدار بیشتر از MC_UI_DISP_MAX_S باشد false برمی‌گرداند و چیزی عوض نمی‌شود.
+// Changes values in RAM only. Returns false and changes nothing if either value exceeds MC_UI_DISP_MAX_S.
 bool mc_dispset_set_values(uint32_t screen_off_s, uint32_t menu_exit_s);
 
-// خواندن رکورد از EEPROM و اعمال آن (اگر رکورد سالم بود).
+// Reads record from EEPROM and applies it (if record is valid).
 bool mc_dispset_load_start();
-// ذخیره مقدارهای فعلی در EEPROM (با verify).
+// Saves current values to EEPROM (with verification).
 bool mc_dispset_save_start();
-// رکورد را نامعتبر می‌کند (صفر نوشتن)؛ مقدارهای RAM عوض نمی‌شوند.
+// Invalidates record (writing zero); RAM values remain unchanged.
 bool mc_dispset_clear_start();
 
-// وضعیت: 0 بیکار، 1 در جریان، 2 موفق تمام شد، 3 خطا
+// State: 0 idle, 1 in progress, 2 completed successfully, 3 error
 uint8_t mc_dispset_state();
-// کد نتیجه: 0 هنوز کاری نشده، 1 موفق، 2 EEPROM جواب نداد یا زمان تمام شد، 3 رکورد معتبر نیست (یا هنوز ذخیره نشده)، 4 verify ناموفق
+// Result code: 0 no operation done yet, 1 success, 2 EEPROM timeout/unresponsive, 3 record invalid (or not saved yet), 4 verify failed
 uint8_t mc_dispset_result();
 
 }  // namespace mc

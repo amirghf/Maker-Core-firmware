@@ -1,33 +1,33 @@
-// کنترل هیتر بستر (بند ۴.۵). هیچ هدر ST اینجا include نمی‌شود.
+// Heated bed control (step 4.5). No ST header is included here.
 #include "heater_bed.h"
 #include "thermistor.h"
 #include "output_pwm.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE via Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_06_hbed_arm             = 0;    // برای تست: فقط وقتی ۱ باشد کنترل بستر کار می‌کند
-volatile int32_t  mc_dbg_04_hbed_target_x10      = 0;    // برای تست: دمای هدف ×۱۰ (600 = 60.0 درجه)؛ صفر یا منفی = خاموش
-volatile int32_t  mc_dbg_hbed_target_applied_x10 = 0;    // هدفی که واقعاً اعمال می‌شود (بعد از سقف موقت)؛ ۰ وقتی خاموش است
-volatile uint32_t mc_dbg_hbed_hyst_x10           = 20;   // برای تست: هیسترزیس ×۱۰ (20 = 2.0 درجه)
-volatile uint32_t mc_dbg_15_hbed_state           = 0;    // وضعیت: 0=Off 1=SensorBad 2=Heating 3=Holding
-volatile uint32_t mc_dbg_16_hbed_power           = 0;    // توان محاسبه‌شده (۰ یا ۲۵۵)
-volatile int32_t  mc_dbg_34_gc_bed_target_x10    = 0;    // هدف بستر که با M140 یا M190 گذاشته شده (×۱۰)؛ ۰ = خاموش
+volatile uint32_t mc_dbg_06_hbed_arm             = 0;    // For testing: bed control works only when 1
+volatile int32_t  mc_dbg_04_hbed_target_x10      = 0;    // For testing: target temp x10 (600 = 60.0 deg); zero or negative = off
+volatile int32_t  mc_dbg_hbed_target_applied_x10 = 0;    // Actually applied target (after cap); 0 when off
+volatile uint32_t mc_dbg_hbed_hyst_x10           = 20;   // For testing: hysteresis x10 (20 = 2.0 deg)
+volatile uint32_t mc_dbg_15_hbed_state           = 0;    // State: 0=Off 1=SensorBad 2=Heating 3=Holding
+volatile uint32_t mc_dbg_16_hbed_power           = 0;    // Calculated power (0 or 255)
+volatile int32_t  mc_dbg_34_gc_bed_target_x10    = 0;    // Bed target set via M140 or M190 (x10); 0 = off
 }
 
 namespace mc {
 namespace {
 
-bool g_heating = false;   // حالت حافظه‌دار هیسترزیس: true = هیتر روشن
-int32_t g_gcode_target_x10 = 0;   // هدف G-code (×۱۰)
+bool g_heating = false;   // Hysteresis latch state: true = heater on
+int32_t g_gcode_target_x10 = 0;   // G-code target (x10)
 
-// هدف مؤثر: در حالت تست از debug، وگرنه از G-code. بعد سقف. صفر یعنی خاموش.
+// Effective target: in test mode from debug, otherwise from G-code. Then capped. Zero means off.
 int32_t effective_target_x10() {
     int32_t t = (mc_dbg_06_hbed_arm == 1U) ? mc_dbg_04_hbed_target_x10 : g_gcode_target_x10;
     if (t > kHeaterBedTargetCapX10) { t = kHeaterBedTargetCapX10; }
     return (t > 0) ? t : 0;
 }
 
-// توان صفر، پاک‌کردن حافظه هیسترزیس و ثبت وضعیت
+// Zero power, clear hysteresis latch and record state
 void set_off(HeaterBedState st) {
     g_heating = false;
     mc_output_set(OutputId::HeaterBed, 0);
@@ -41,7 +41,7 @@ void mc_heater_bed_poll() {
     const int32_t target = effective_target_x10();
     mc_dbg_34_gc_bed_target_x10 = g_gcode_target_x10;
 
-    // مسلح نیست یا هدف صفر: خاموش
+    // Not armed or zero target: off
     if (target <= 0) {
         mc_dbg_hbed_target_applied_x10 = 0;
         set_off(HeaterBedState::Off);
@@ -51,7 +51,7 @@ void mc_heater_bed_poll() {
 
     int32_t t_x10 = 0;
     if (!mc_temp_get_x10(AdcChannel::TempBed, &t_x10)) {
-        set_off(HeaterBedState::SensorBad);   // سنسور سالم نیست: هیتر خاموش
+        set_off(HeaterBedState::SensorBad);   // Sensor invalid: heater off
         return;
     }
 
@@ -62,7 +62,7 @@ void mc_heater_bed_poll() {
         g_heating = false;
     } else if (t_x10 <= (target - hyst)) {
         g_heating = true;
-    }   // بین دو حد: حالت قبلی حفظ می‌شود
+    }   // Between limits: previous state maintained
 
     const uint8_t power = g_heating ? static_cast<uint8_t>(255U) : static_cast<uint8_t>(0U);
     mc_output_set(OutputId::HeaterBed, power);

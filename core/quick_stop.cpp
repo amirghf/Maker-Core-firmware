@@ -1,5 +1,5 @@
-// STOP: حرکت‌ها و صف قطع می‌شود، هیتر اکسترودر و بستر و فن خاموش می‌شوند و موتورها غیرفعال می‌شوند (بند ۸.۱۶.۵ و ۱۰.۱۴).
-// هیچ هدر ST اینجا include نمی‌شود.
+// STOP: Moves and queues are aborted, extruder and bed heaters and fan are turned off, and motors are disabled (steps 8.16.5 and 10.14).
+// No ST headers included here.
 #include "quick_stop.h"
 #include "step_gen.h"
 #include "axis_move.h"
@@ -20,11 +20,11 @@
 #include "heater_bed.h"
 #include "output_pwm.h"
 #include "stepper_out.h"
-#include "endstop_guard.h"  // بند ۱۰.۱۴
+#include "endstop_guard.h"  // step 10.14
 #include "../gcode/gcode_dispatch.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_489_qstop_sync_cnt = 0U; // خواندنی: تعداد دفعاتی که بعد از توقف سریع موقعیت منطقی از گام‌های واقعی دوباره ساخته شد (بند ۱۰.۱۴)
+volatile uint32_t mc_dbg_489_qstop_sync_cnt = 0U; // Read-only: Number of times logical position was rebuilt from real steps after quick stop (step 10.14)
 }
 
 namespace mc {
@@ -32,23 +32,23 @@ namespace mc {
 void mc_quick_stop() {
     if (mc_is_killed()) { return; }
 
-    // ۱) متوقف‌کردن تولیدکننده پالس و حرکت جاری
+    // 1) Stop step generator and current move
     mc_stepgen_stop();
     mc_axis_move_abort();
 
-    // ۲) پاک‌کردن صف‌های حرکت و برنامه‌ریز
+    // 2) Clear motion and planner queues
     mc_mq_clear();
     mc_plan_clear();
 
-    // بند ۱۰.۱۴: بازسازی موقعیت منطقی از گام‌های واقعی موتورها (مثل Marlin بعد از quickstop)
+    // step 10.14: Rebuild logical position from real motor steps (like Marlin after quickstop)
     mc_eguard_resync();
     mc_dbg_489_qstop_sync_cnt = mc_dbg_489_qstop_sync_cnt + 1U;
 
-    // ۳) پاک‌کردن صف دستورها و رها کردن دستور در حال اجرا
+    // 3) Clear command queue and abort executing command
     mc_cmdq_clear();
     mc_dispatch_abort();
 
-    // ۴) بازگرداندن وضعیت ماژول‌های دستورات طولانی به حالت اولیه/بیکار
+    // 4) Reset long-running command module states to initial/idle
     mc_homing_init();
     mc_probe_init();
     mc_temp_wait_abort();
@@ -59,7 +59,7 @@ void mc_quick_stop() {
     mc_filrun_abort();
     mc_sdprint_abort();
 
-    // ۵) خاموش‌کردن هیترها و فن و غیرفعال‌کردن موتورها
+    // 5) Turn off heaters and fan, and disable motors
     (void)mc_heater_ex_set_target_x10(0);
     (void)mc_heater_bed_set_target_x10(0);
     mc_fan_set(0);

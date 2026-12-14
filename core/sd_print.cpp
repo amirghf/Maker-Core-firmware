@@ -1,5 +1,5 @@
-// پیاده‌سازی اجرای فایل از کارت SD / سیستم‌فایل (بند ۱۲.۳، ۱۲.۵، ۱۲.۶، ۱۲.۷).
-// هیچ هدر ST یا ff.h اینجا include نمی‌شود.
+// Implementation of file execution from SD card / file system (steps 12.3, 12.5, 12.6, 12.7).
+// No ST or ff.h headers included here.
 #include "sd_print.h"
 #include "hal_fs.h"
 #include "hal_time.h"
@@ -15,26 +15,26 @@
 #include "../config/mc_config.h"
 #include <stdio.h>
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; viewed with Live Expressions in CubeIDE.
 extern "C" {
-volatile uint32_t mc_dbg_523_sdp_state      = 0U;  // خواندنی: 0 Idle، 1 Selected، 2 Printing، 3 Paused، 4 Done، 5 Aborted
-volatile uint32_t mc_dbg_524_sdp_pos        = 0U;  // خواندنی: بایت‌های تجزیه‌شده فایل تا الان
-volatile uint32_t mc_dbg_525_sdp_size       = 0U;  // خواندنی: اندازه فایل انتخاب‌شده (بایت)
-volatile uint32_t mc_dbg_526_sdp_lines      = 0U;  // خواندنی: تعداد خط‌هایی که از شروع این چاپ در صف گذاشته شدند
-volatile uint32_t mc_dbg_527_sdp_err_cnt    = 0U;  // خواندنی: تعداد دستورهای فایل که با Error تمام شدند
-volatile uint32_t mc_dbg_528_sdp_skip_cnt   = 0U;  // خواندنی: تعداد خط‌های ردشده
-volatile uint32_t mc_dbg_529_sdp_req        = 0U;  // نوشتنی: 1 = شروع/ادامه، 2 = مکث، 3 = STOP
-volatile uint32_t mc_dbg_530_sdp_pause_cnt  = 0U;  // خواندنی: تعداد مکث‌های پذیرفته‌شده
-volatile uint32_t mc_dbg_531_sdp_resume_cnt = 0U;  // خواندنی: تعداد ادامه‌های پذیرفته‌شده
-volatile uint32_t mc_dbg_532_sdp_stop_cnt   = 0U;  // خواندنی: تعداد توقف‌ها با M524 یا درخواست debug 3
-volatile uint32_t mc_dbg_533_sdp_pct        = 0U;  // خواندنی: درصد پیشرفت (0 تا 100)
-volatile uint32_t mc_dbg_534_sdp_pct_src    = 0U;  // خواندنی: 0 = خودکار، 1 = از M73
-volatile uint32_t mc_dbg_535_sdp_elapsed_s  = 0U;  // خواندنی: زمان چاپ سپری‌شده به ثانیه
-volatile uint32_t mc_dbg_536_sdp_remain_min = 0U;  // خواندنی: زمان باقی‌مانده به دقیقه
-volatile uint32_t mc_dbg_537_sdp_lost_cnt   = 0U;  // خواندنی: تعداد توقف‌های ایمن به‌خاطر از دست رفتن کارت یا خطای خواندن
-volatile uint32_t mc_dbg_538_sdp_fake_lost  = 0U;  // نوشتنی: 1 = شبیه‌سازی از دست رفتن کارت
-volatile uint32_t mc_dbg_546_sdp_exec_pos   = 0U;  // خواندنی: بایت‌های فایل که دستورشان کامل اجرا شده
-volatile uint32_t mc_dbg_547_sdp_inflight   = 0U;  // خواندنی: تعداد خط‌های فایل که در صف هستند
+volatile uint32_t mc_dbg_523_sdp_state      = 0U;  // Read-only: 0 Idle, 1 Selected, 2 Printing, 3 Paused, 4 Done, 5 Aborted
+volatile uint32_t mc_dbg_524_sdp_pos        = 0U;  // Read-only: Bytes parsed from file so far
+volatile uint32_t mc_dbg_525_sdp_size       = 0U;  // Read-only: Selected file size (bytes)
+volatile uint32_t mc_dbg_526_sdp_lines      = 0U;  // Read-only: Number of lines queued since print start
+volatile uint32_t mc_dbg_527_sdp_err_cnt    = 0U;  // Read-only: Number of file commands completed with Error
+volatile uint32_t mc_dbg_528_sdp_skip_cnt   = 0U;  // Read-only: Number of skipped lines
+volatile uint32_t mc_dbg_529_sdp_req        = 0U;  // Write-only: 1 = start/resume, 2 = pause, 3 = STOP
+volatile uint32_t mc_dbg_530_sdp_pause_cnt  = 0U;  // Read-only: Number of accepted pauses
+volatile uint32_t mc_dbg_531_sdp_resume_cnt = 0U;  // Read-only: Number of accepted resumes
+volatile uint32_t mc_dbg_532_sdp_stop_cnt   = 0U;  // Read-only: Number of stops via M524 or debug request 3
+volatile uint32_t mc_dbg_533_sdp_pct        = 0U;  // Read-only: Progress percentage (0 to 100)
+volatile uint32_t mc_dbg_534_sdp_pct_src    = 0U;  // Read-only: 0 = auto, 1 = from M73
+volatile uint32_t mc_dbg_535_sdp_elapsed_s  = 0U;  // Read-only: Elapsed print time in seconds
+volatile uint32_t mc_dbg_536_sdp_remain_min = 0U;  // Read-only: Remaining time in minutes
+volatile uint32_t mc_dbg_537_sdp_lost_cnt   = 0U;  // Read-only: Number of safe stops due to card loss or read error
+volatile uint32_t mc_dbg_538_sdp_fake_lost  = 0U;  // Write-only: 1 = simulate card loss
+volatile uint32_t mc_dbg_546_sdp_exec_pos   = 0U;  // Read-only: File bytes whose commands have fully executed
+volatile uint32_t mc_dbg_547_sdp_inflight   = 0U;  // Read-only: Number of file lines in queue
 }
 
 namespace mc {
@@ -365,7 +365,7 @@ void mc_sdprint_poll() {
     (void)mc_dbg_547_sdp_inflight;
     const uint32_t now = mc_millis();
 
-    // ۱) درخواست‌های دیباگ
+    // 1) Debug requests
     if (mc_dbg_529_sdp_req == 1U) {
         mc_dbg_529_sdp_req = 0U;
         (void)mc_sdprint_start();
@@ -380,7 +380,7 @@ void mc_sdprint_poll() {
         mc_dbg_529_sdp_req = 0U;
     }
 
-    // ۲) بررسی از دست رفتن کارت (بند ۱۲.۷)
+    // 2) Check for card loss (step 12.7)
     if ((g_state == SdPrintState::Printing) || (g_state == SdPrintState::Paused)) {
         const bool fake_lost = (mc_dbg_538_sdp_fake_lost == 1U);
         if (fake_lost) { mc_dbg_538_sdp_fake_lost = 0U; }
@@ -403,7 +403,7 @@ void mc_sdprint_poll() {
         }
     }
 
-    // ۳) زمان‌سنجی
+    // 3) Timing
     if (g_state == SdPrintState::Printing) {
         if (g_last_time_ms > 0U) {
             g_elapsed_ms += (now - g_last_time_ms);
@@ -416,7 +416,7 @@ void mc_sdprint_poll() {
     mc_dbg_536_sdp_remain_min = mc_sdprint_remaining_min();
     mc_dbg_533_sdp_pct        = mc_sdprint_percent();
 
-    // ۴) گزارش خودکار M27
+    // 4) Auto M27 report
     if ((g_m27_interval_s > 0U) && mc_time_elapsed_ms(g_m27_last_ms, static_cast<uint32_t>(g_m27_interval_s) * 1000U)) {
         g_m27_last_ms = now;
         char msg[80];
@@ -430,7 +430,7 @@ void mc_sdprint_poll() {
         mc_reply_line(msg);
     }
 
-    // ۵) خواندن و تجزیه فایل (فقط در حالت Printing)
+    // 5) Read and parse file (Printing state only)
     if (g_state != SdPrintState::Printing) {
         return;
     }
@@ -539,7 +539,7 @@ void mc_sdprint_poll() {
                         g_has_pending = true;
                     }
                 } else if (r == GcodeResult::Empty) {
-                    // خط خالی یا کامنت
+                    // Empty line or comment
                 } else {
                     mc_dbg_528_sdp_skip_cnt = mc_dbg_528_sdp_skip_cnt + 1U;
                     mc_log(LogLevel::Warn, "SD print line parse error");

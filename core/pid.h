@@ -1,35 +1,35 @@
 #pragma once
-// کنترل‌کننده PID عمومی (بند ۴.۴). بدون سخت‌افزار. هیچ هدر ST اینجا include نمی‌شود.
-// دما بر حسب سلسیوس (float). خروجی توان ۰ تا ۲۵۵ (هم‌مقیاس با output_pwm).
+// Generic PID controller (step 4.4). Hardware independent. No ST header is included here.
+// Temperature in Celsius (float). Output power 0 to 255 (same scale as output_pwm).
 #include <stdint.h>
 
 namespace mc {
 
 struct PidGains {
-    float kp;   // تناسبی: توان به ازای هر درجه خطا
-    float ki;   // انتگرال: توان به ازای هر (درجه × ثانیه)
-    float kd;   // مشتق: توان به ازای هر (درجه بر ثانیه)
+    float kp;   // Proportional: power per degree error
+    float ki;   // Integral: power per (degree * second)
+    float kd;   // Derivative: power per (degree / second)
 };
 
 enum class PidRegion : uint8_t {
-    Active = 0,   // PID کار می‌کند
-    FullOn = 1,   // خیلی پایین‌تر از هدف: توان کامل
-    CutOff = 2    // خیلی بالاتر از هدف: توان صفر
+    Active = 0,   // PID active
+    FullOn = 1,   // Far below target: full power
+    CutOff = 2    // Far above target: zero power
 };
 
-constexpr float   kPidOutMax           = 255.0f;   // بیشترین توان
-constexpr float   kPidFunctionalRangeC = 15.0f;    // خارج از این فاصله از هدف، PID کار نمی‌کند (توان کامل یا صفر)
-constexpr uint8_t kPidDerivSamples     = 10;       // مشتق روی ۱۰ نمونه قبل (۱ ثانیه) حساب می‌شود
+constexpr float   kPidOutMax           = 255.0f;   // Max power
+constexpr float   kPidFunctionalRangeC = 15.0f;    // Outside this range from target, PID does not run (full on or zero)
+constexpr uint8_t kPidDerivSamples     = 10;       // Derivative calculated over 10 previous samples (1 s)
 
 class Pid {
 public:
-    // حافظه داخلی (انتگرال و تاریخچه دما) را پاک می‌کند.
+    // Clears internal state (integral and temp history).
     void reset();
-    // یک گام محاسبه. خروجی ۰ تا ۲۵۵. region می‌تواند nullptr باشد.
+    // Single calculation step. Output 0 to 255. region can be nullptr.
     float update(const PidGains& g, float target_c, float temp_c, float dt_s, PidRegion* region);
-    // مقدار فعلی جمله انتگرال (برای debug)
+    // Current value of integral term (for debug)
     float integral() const { return integral_; }
-    // آخرین مشتق دما بر حسب درجه بر ثانیه (برای debug)
+    // Last temp derivative in deg/s (for debug)
     float derivative() const { return deriv_; }
 
 private:

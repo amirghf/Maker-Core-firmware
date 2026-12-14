@@ -1,31 +1,31 @@
-// تنظیم خودکار PID هیتر اکسترودر با روش رله (بند ۴.۹). هیچ هدر ST اینجا include نمی‌شود.
+// Extruder heater PID autotune via relay method (step 4.9). No ST header is included here.
 #include "pid_autotune.h"
 #include "../config/mc_config.h"
 #include "hal_time.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE via Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_42_at_state      = 0;   // حالت: 0=Idle 1=Heating 2=RelayLow 3=RelayHigh 4=Done 5=Failed
-volatile uint32_t mc_dbg_43_at_cycle      = 0;   // تعداد چرخه‌های کامل‌شده
-volatile uint32_t mc_dbg_44_at_bias       = 0;   // bias فعلی (۰ تا ۲۵۵)
-volatile uint32_t mc_dbg_45_at_period_x10 = 0;   // دوره آخرین چرخه ×۱۰ (50 = 5.0 ثانیه)
-volatile uint32_t mc_dbg_46_at_amp_x100   = 0;   // دامنه آخرین چرخه ×۱۰۰ درجه (250 = 2.50 درجه)
-volatile uint32_t mc_dbg_47_at_kp_x100    = 0;   // Kp آخرین چرخه ×۱۰۰
-volatile uint32_t mc_dbg_48_at_ki_x100    = 0;   // Ki آخرین چرخه ×۱۰۰
-volatile uint32_t mc_dbg_49_at_kd_x100    = 0;   // Kd آخرین چرخه ×۱۰۰
-volatile uint32_t mc_dbg_50_at_fail       = 0;   // دلیل شکست: 0=ندارد 1=OverTemp 2=Timeout 3=Sensor 4=GainsInvalid
-volatile uint32_t mc_dbg_51_at_power      = 0;   // توانی که تنظیم‌کننده به هیتر می‌دهد (۰ تا ۲۵۵)
-volatile uint32_t mc_dbg_52_at_timeout_s  = 0;   // برای تست: زمان کل تنظیم به ثانیه؛ ۰ = پیش‌فرض (1200)، حداکثر 3600
+volatile uint32_t mc_dbg_42_at_state      = 0;   // State: 0=Idle 1=Heating 2=RelayLow 3=RelayHigh 4=Done 5=Failed
+volatile uint32_t mc_dbg_43_at_cycle      = 0;   // Completed cycles count
+volatile uint32_t mc_dbg_44_at_bias       = 0;   // Current bias (0 to 255)
+volatile uint32_t mc_dbg_45_at_period_x10 = 0;   // Period of last cycle x10 (50 = 5.0 s)
+volatile uint32_t mc_dbg_46_at_amp_x100   = 0;   // Amplitude of last cycle x100 deg (250 = 2.50 deg)
+volatile uint32_t mc_dbg_47_at_kp_x100    = 0;   // Last cycle Kp x100
+volatile uint32_t mc_dbg_48_at_ki_x100    = 0;   // Last cycle Ki x100
+volatile uint32_t mc_dbg_49_at_kd_x100    = 0;   // Last cycle Kd x100
+volatile uint32_t mc_dbg_50_at_fail       = 0;   // Fail reason: 0=None 1=OverTemp 2=Timeout 3=Sensor 4=GainsInvalid
+volatile uint32_t mc_dbg_51_at_power      = 0;   // Power supplied by autotuner to heater (0 to 255)
+volatile uint32_t mc_dbg_52_at_timeout_s  = 0;   // For testing: total autotune timeout in seconds; 0 = default (1200), max 3600
 }
 
 namespace mc {
 namespace {
 
 constexpr float    kPi              = 3.14159265f;
-constexpr uint32_t kTimeoutDefaultS = MC_AUTOTUNE_TIMEOUT_S;    // زمان کل پیش‌فرض (از config/mc_config.h)
-constexpr uint32_t kMinPhaseMs      = 3000U;    // کمترین مدت هر فاز رله
-constexpr int32_t  kHystX10         = 10;       // هیسترزیس رله ±۱ درجه
-constexpr int32_t  kOverTempX10     = 200;      // بیشتر از ۲۰ درجه بالای هدف = شکست
+constexpr uint32_t kTimeoutDefaultS = MC_AUTOTUNE_TIMEOUT_S;    // Default total timeout (from config/mc_config.h)
+constexpr uint32_t kMinPhaseMs      = 3000U;    // Minimum duration of each relay phase
+constexpr int32_t  kHystX10         = 10;       // Relay hysteresis +-1 deg
+constexpr int32_t  kOverTempX10     = 200;      // More than 20 deg above target = failure
 constexpr float    kBiasStart       = 128.0f;
 constexpr float    kBiasMin         = 20.0f;
 constexpr float    kBiasMax         = 235.0f;
@@ -38,8 +38,8 @@ int32_t        g_target_x10   = 0;
 uint8_t        g_cycles_total = 0U;
 uint8_t        g_cycle        = 0U;
 uint32_t       g_start_ms     = 0U;
-uint32_t       g_phase_ms     = 0U;    // شروع فاز فعلی
-uint32_t       g_low_ms       = 0U;    // مدت فاز RelayLow در چرخه جاری
+uint32_t       g_phase_ms     = 0U;    // Start of current phase
+uint32_t       g_low_ms       = 0U;    // Duration of RelayLow phase in current cycle
 int32_t        g_max_x10      = 0;
 int32_t        g_min_x10      = 0;
 float          g_bias         = kBiasStart;
@@ -60,7 +60,7 @@ uint32_t to_x100(float v) {
     return static_cast<uint32_t>((v * 100.0f) + 0.5f);
 }
 
-// d و سطح‌های توان را از bias می‌سازد
+// Constructs d and power levels from bias
 void update_levels() {
     g_d = (g_bias > 127.5f) ? (255.0f - g_bias) : g_bias;
     g_power_high = static_cast<uint8_t>(g_bias + g_d + 0.5f);
@@ -84,14 +84,14 @@ void start_low_phase(uint32_t now, int32_t t_x10) {
     g_min_x10  = t_x10;
 }
 
-// یک چرخه کامل شد: ضرایب را حساب کن و bias را برای چرخه بعد اصلاح کن
+// A cycle completed: calculate gains and adjust bias for next cycle
 void finish_cycle(uint32_t low_ms, uint32_t high_ms) {
     g_cycle = static_cast<uint8_t>(g_cycle + 1U);
     mc_dbg_43_at_cycle = g_cycle;
 
     const float total_ms = static_cast<float>(low_ms) + static_cast<float>(high_ms);
     const float pu_s     = total_ms / 1000.0f;
-    const float amp_c    = static_cast<float>(g_max_x10 - g_min_x10) / 20.0f;   // نصف اختلاف قله و دره (×۱۰ به درجه)
+    const float amp_c    = static_cast<float>(g_max_x10 - g_min_x10) / 20.0f;   // Half of peak-to-trough difference (x10 to deg)
     mc_dbg_45_at_period_x10 = static_cast<uint32_t>((pu_s * 10.0f) + 0.5f);
     mc_dbg_46_at_amp_x100   = to_x100(amp_c);
 
@@ -105,7 +105,7 @@ void finish_cycle(uint32_t low_ms, uint32_t high_ms) {
         ki = 1.2f * ku / pu_s;
         kd = 0.075f * ku * pu_s;
         ok = (kp >= kKpMin) && (kp <= kKpMax) && (ki > 0.0f) && (kd > 0.0f)
-             && (ki < 1000000.0f) && (kd < 1000000.0f);   // مقایسه با NaN همیشه false است
+             && (ki < 1000000.0f) && (kd < 1000000.0f);   // Comparison with NaN is always false
     }
     if (!ok) {
         (void)fail(AutotuneFail::GainsInvalid);
@@ -118,7 +118,7 @@ void finish_cycle(uint32_t low_ms, uint32_t high_ms) {
     mc_dbg_48_at_ki_x100 = to_x100(ki);
     mc_dbg_49_at_kd_x100 = to_x100(kd);
 
-    // اصلاح bias: اگر فاز بالا طولانی‌تر بود، توان متوسط کم است و bias باید بالا برود
+    // Bias correction: if high phase was longer, average power is low and bias must increase
     const float imbalance = (static_cast<float>(high_ms) - static_cast<float>(low_ms)) / total_ms;
     g_bias += g_d * imbalance;
     if (g_bias < kBiasMin) { g_bias = kBiasMin; }
@@ -195,7 +195,7 @@ uint8_t mc_autotune_step(bool have_temp, int32_t t_x10) {
         g_power = g_power_high;
         if (mc_time_elapsed_ms(g_phase_ms, kMinPhaseMs) && (t_x10 >= (g_target_x10 + kHystX10))) {
             const uint32_t high_ms = now - g_phase_ms;
-            finish_cycle(g_low_ms, high_ms);          // ممکن است Done یا Failed شود
+            finish_cycle(g_low_ms, high_ms);          // May become Done or Failed
             if (g_state == AutotuneState::RelayHigh) {
                 start_low_phase(now, t_x10);
                 g_power = g_power_low;
@@ -208,7 +208,7 @@ uint8_t mc_autotune_step(bool have_temp, int32_t t_x10) {
         break;
     }
 
-    if (!mc_autotune_active()) { g_power = 0U; }   // Done یا Failed: هیتر خاموش
+    if (!mc_autotune_active()) { g_power = 0U; }   // Done or Failed: heater off
     mc_dbg_51_at_power = g_power;
     return g_power;
 }

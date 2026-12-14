@@ -1,5 +1,5 @@
 #pragma once
-// بازیابی و ادامه از خطاهای قابل ادامه گرمایش (بند ۱۳.۴). هیچ هدر ST اینجا include نمی‌شود.
+// Recovery and resumption from recoverable heating errors (step 13.4). No ST header is included here.
 #include <stdint.h>
 #include "error.h"
 

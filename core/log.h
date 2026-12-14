@@ -1,11 +1,11 @@
 #pragma once
-// سیستم لاگ. هیچ هدر ST اینجا include نمی‌شود.
-// فقط از وظیفه‌های حلقه اصلی صدا زده شود (نه از وقفه، نه از mc_kill).
+// Logging system. No ST header is included here.
+// Call only from main loop tasks (not from interrupt, not from mc_kill).
 #include <stdint.h>
 
 namespace mc {
 
-// سطح لاگ. عدد کمتر یعنی مهم‌تر.
+// Log level. Lower number means higher priority.
 enum class LogLevel : uint8_t {
     Error = 0,
     Warn  = 1,
@@ -13,18 +13,18 @@ enum class LogLevel : uint8_t {
     Debug = 3
 };
 
-// یک خط لاگ در صف می‌گذارد. اگر سطح آن از سطح فعلی بالاتر (کم‌اهمیت‌تر) باشد، نادیده گرفته می‌شود.
-// متن بیش از حدِ جا بریده می‌شود. اگر صف پر باشد خط دور ریخته و شمرده می‌شود.
+// Pushes a log line to queue. Ignored if level is higher (lower priority) than current level.
+// Text exceeding space is clipped. If queue is full, line is dropped and counted.
 void mc_log(LogLevel level, const char* text);
 
-// مثل mc_log ولی در انتها « = عدد » هم اضافه می‌کند.
+// Same as mc_log but appends " = number" at end.
 void mc_log_value(LogLevel level, const char* text, uint32_t value);
 
-// سطح فعلی لاگ را تنظیم یا می‌خواند. پیش‌فرض Info است.
+// Sets or gets current log level. Default is Info.
 void mc_log_set_level(LogLevel level);
 LogLevel mc_log_get_level();
 
-// یک خط از صف را برای کامپیوتر می‌فرستد (فقط اگر پورت باز باشد). به‌صورت یک وظیفه صدا زده شود.
+// Sends one line from queue to host (only if port is open). Call as a task.
 void mc_log_flush();
 
 }  // namespace mc

@@ -1,49 +1,49 @@
 #pragma once
-// درایور BLTouch (بند ۶.۵). سروو را از طریق hal_servo.h فرمان می‌دهد و منتظر نمی‌ماند (بدون حلقه طولانی).
-// سیگنال پراب روی ورودی Z-min می‌آید. در این بند فقط سطح خام آن نمایش داده می‌شود.
-// هیچ هدر ST اینجا include نمی‌شود.
+// BLTouch driver (step 6.5). Controls servo via hal_servo.h non-blocking (no long loop).
+// Probe signal arrives on Z-min input. In this step only its raw level is displayed.
+// No ST headers are included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
 namespace mc {
 
-// فرمان‌های BLTouch. ترتیب باید با جدول kCmds در bltouch.cpp یکی باشد.
+// BLTouch commands. Order must match kCmds table in bltouch.cpp.
 enum class BltouchCmd : uint8_t {
-    Deploy       = 0,   // بیرون آوردن پین (زاویه ۱۰)
-    Stow         = 1,   // جمع کردن پین (زاویه ۹۰)
-    SelfTest     = 2,   // تست خود پراب (زاویه ۱۲۰)
-    AlarmRelease = 3    // آزاد کردن آلارم (زاویه ۱۶۰)
+    Deploy       = 0,   // Deploy pin (angle 10)
+    Stow         = 1,   // Stow pin (angle 90)
+    SelfTest     = 2,   // Probe self-test (angle 120)
+    AlarmRelease = 3    // Alarm release (angle 160)
 };
 
-// وضعیت پین بعد از آخرین فرمان کامل‌شده.
+// Pin state after last completed command.
 enum class BltouchPin : uint8_t {
-    Unknown  = 0,   // نامعلوم (بعد از روشن‌شدن، حین فرمان، بعد از SelfTest یا AlarmRelease)
-    Deployed = 1,   // بیرون
-    Stowed   = 2    // جمع
+    Unknown  = 0,   // Unknown (after power-on, during command, after SelfTest or AlarmRelease)
+    Deployed = 1,   // Deployed
+    Stowed   = 2    // Stowed
 };
 
-constexpr uint32_t kBltouchPeriodMs         = 10U;     // دوره وظیفه زمان‌بند
-constexpr uint32_t kBltouchHoldMs           = MC_BLTOUCH_HOLD_MS;    // مدت ارسال پالس برای هر فرمان
-constexpr uint32_t kBltouchSettleMs         = MC_BLTOUCH_SETTLE_MS;  // صبر بعد از Deploy و Stow
-constexpr uint32_t kBltouchSelfTestSettleMs = MC_BLTOUCH_SELFTEST_MS; // صبر بعد از SelfTest
-constexpr uint32_t kBltouchAlarmSettleMs    = MC_BLTOUCH_ALARM_MS;   // صبر بعد از AlarmRelease
+constexpr uint32_t kBltouchPeriodMs         = 10U;     // Scheduler task period
+constexpr uint32_t kBltouchHoldMs           = MC_BLTOUCH_HOLD_MS;    // Pulse transmission duration for each command
+constexpr uint32_t kBltouchSettleMs         = MC_BLTOUCH_SETTLE_MS;  // Settle time after Deploy and Stow
+constexpr uint32_t kBltouchSelfTestSettleMs = MC_BLTOUCH_SELFTEST_MS; // Settle time after SelfTest
+constexpr uint32_t kBltouchAlarmSettleMs    = MC_BLTOUCH_ALARM_MS;   // Settle time after AlarmRelease
 
-// یک‌بار هنگام راه‌اندازی. به سخت‌افزار دست نمی‌زند.
+// Called once at initialization. Does not touch hardware.
 void mc_bltouch_init();
-// وظیفه زمان‌بند (هر kBltouchPeriodMs): مرحله پالس و صبر را جلو می‌برد و متغیرهای debug را به‌روز می‌کند.
+// Scheduler task (every kBltouchPeriodMs): advances pulse and settle phases and updates debug variables.
 void mc_bltouch_poll();
 
-// فرمان را شروع می‌کند. false = رد شد (مشغول، حالت kill، فرمان نامعتبر یا خطای سروو) و شمارنده رد شدن بالا می‌رود.
+// Starts command. Returns false = refused (busy, killed state, invalid command, or servo error) and increments refusal counter.
 bool mc_bltouch_start(BltouchCmd cmd);
-// آیا فرمانی (پالس یا صبر) در جریان است؟
+// Is a command (pulse or settle) currently in progress?
 bool mc_bltouch_busy();
-// وضعیت پین بعد از آخرین فرمان کامل‌شده.
+// Pin state after last completed command.
 BltouchPin mc_bltouch_pin_state();
-// سطح خام پین سیگنال پراب (HIGH = true). همان خواندن خام Z-min است و وارونه نمی‌شود.
+// Raw level of probe signal pin (HIGH = true). Same as raw Z-min read and not inverted.
 bool mc_bltouch_probe_raw();
-// زاویه (۱۰ یا ۹۰ یا ۱۲۰ یا ۱۶۰) را به فرمان تبدیل می‌کند. false = زاویه مجاز نیست و out تغییر نمی‌کند.
+// Converts angle (10, 90, 120, or 160) to command. Returns false = angle not allowed and out is unchanged.
 bool mc_bltouch_cmd_from_angle(uint32_t angle, BltouchCmd& out);
-// یک دستور G-code رد شد (پارامتر نامعتبر)؛ فقط شمارنده را بالا می‌برد.
+// A G-code command was refused (invalid parameter); increments refusal counter only.
 void mc_bltouch_note_refused();
 
 }  // namespace mc

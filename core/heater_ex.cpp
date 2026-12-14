@@ -1,4 +1,4 @@
-// کنترل PID هیتر اکسترودر (بند ۴.۴ و ۴.۹). هیچ هدر ST اینجا include نمی‌شود.
+// Extruder heater PID control (step 4.4 and 4.9). No ST header is included here.
 #include "heater_ex.h"
 #include "../config/mc_config.h"
 #include "pid.h"
@@ -6,31 +6,31 @@
 #include "thermistor.h"
 #include "output_pwm.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE via Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_03_hex_arm           = 0;      // برای تست: فقط وقتی ۱ باشد PID هیتر اکسترودر کار می‌کند
-volatile int32_t  mc_dbg_01_hex_target_x10    = 0;      // برای تست: دمای هدف ×۱۰ (2000 = 200.0 درجه)؛ صفر یا منفی = خاموش
-volatile uint32_t mc_dbg_39_hex_kp_x100       = static_cast<uint32_t>((MC_HOTEND_PID_KP * 100.0f) + 0.5f);   // Kp ×۱۰۰ (از config/mc_config.h)؛ M303 با U1 این را عوض می‌کند
-volatile uint32_t mc_dbg_40_hex_ki_x100       = static_cast<uint32_t>((MC_HOTEND_PID_KI * 100.0f) + 0.5f);   // Ki ×۱۰۰ (از config/mc_config.h)؛ M303 با U1 این را عوض می‌کند
-volatile uint32_t mc_dbg_41_hex_kd_x100       = static_cast<uint32_t>((MC_HOTEND_PID_KD * 100.0f) + 0.5f);  // Kd ×۱۰۰ (از config/mc_config.h)؛ M303 با U1 این را عوض می‌کند
-volatile uint32_t mc_dbg_13_hex_state         = 0;      // وضعیت: 0=Off 1=SensorBad 2=FullOn 3=Active(PID) 4=CutOff 5=Tuning
-volatile uint32_t mc_dbg_14_hex_power         = 0;      // توان محاسبه‌شده توسط PID (۰ تا ۲۵۵)
-volatile int32_t  mc_dbg_hex_target_applied_x10 = 0;    // هدفی که واقعاً اعمال می‌شود (بعد از سقف موقت)؛ ۰ وقتی خاموش است
-volatile int32_t  mc_dbg_hex_i_x10            = 0;      // جمله انتگرال ×۱۰
-volatile int32_t  mc_dbg_hex_d_x100           = 0;      // مشتق دما ×۱۰۰ (درجه بر ثانیه)
-volatile int32_t  mc_dbg_hex_d_min_x100       = 0;      // کمترین (منفی‌ترین) مشتق دیده‌شده از آخرین مسلح‌شدن
-volatile uint32_t mc_dbg_hex_power_max        = 0;      // بیشترین توان دیده‌شده از آخرین مسلح‌شدن
-volatile int32_t  mc_dbg_33_gc_ex_target_x10 = 0;      // هدف اکسترودر که با M104 یا M109 گذاشته شده (×۱۰)؛ ۰ = خاموش
+volatile uint32_t mc_dbg_03_hex_arm           = 0;      // For testing: extruder heater PID works only when 1
+volatile int32_t  mc_dbg_01_hex_target_x10    = 0;      // For testing: target temp x10 (2000 = 200.0 deg); zero or negative = off
+volatile uint32_t mc_dbg_39_hex_kp_x100       = static_cast<uint32_t>((MC_HOTEND_PID_KP * 100.0f) + 0.5f);   // Kp x100 (from config/mc_config.h); modified by M303 with U1
+volatile uint32_t mc_dbg_40_hex_ki_x100       = static_cast<uint32_t>((MC_HOTEND_PID_KI * 100.0f) + 0.5f);   // Ki x100 (from config/mc_config.h); modified by M303 with U1
+volatile uint32_t mc_dbg_41_hex_kd_x100       = static_cast<uint32_t>((MC_HOTEND_PID_KD * 100.0f) + 0.5f);  // Kd x100 (from config/mc_config.h); modified by M303 with U1
+volatile uint32_t mc_dbg_13_hex_state         = 0;      // State: 0=Off 1=SensorBad 2=FullOn 3=Active(PID) 4=CutOff 5=Tuning
+volatile uint32_t mc_dbg_14_hex_power         = 0;      // Power calculated by PID (0 to 255)
+volatile int32_t  mc_dbg_hex_target_applied_x10 = 0;    // Actually applied target (after cap); 0 when off
+volatile int32_t  mc_dbg_hex_i_x10            = 0;      // Integral term x10
+volatile int32_t  mc_dbg_hex_d_x100           = 0;      // Temp derivative x100 (deg/s)
+volatile int32_t  mc_dbg_hex_d_min_x100       = 0;      // Min (most negative) derivative seen since last arm
+volatile uint32_t mc_dbg_hex_power_max        = 0;      // Max power seen since last arm
+volatile int32_t  mc_dbg_33_gc_ex_target_x10 = 0;      // Extruder target set via M104 or M109 (x10); 0 = off
 }
 
 namespace mc {
 namespace {
 
 Pid g_pid;
-constexpr float kPidDtS = 0.1f;   // برابر دوره وظیفه (۱۰۰ میلی‌ثانیه)
-int32_t g_gcode_target_x10 = 0;   // هدف G-code (×۱۰)
+constexpr float kPidDtS = 0.1f;   // Equal to task period (100 ms)
+int32_t g_gcode_target_x10 = 0;   // G-code target (x10)
 
-// هدف مؤثر: وسط تنظیم خودکار (M303) هدف تنظیم‌کننده، در حالت تست از debug، وگرنه از G-code. بعد سقف. صفر یعنی خاموش.
+// Effective target: during autotune (M303) autotune target, in test mode from debug, otherwise from G-code. Then capped. Zero means off.
 int32_t effective_target_x10() {
     int32_t t = 0;
     if (mc_autotune_active()) {
@@ -42,7 +42,7 @@ int32_t effective_target_x10() {
     return (t > 0) ? t : 0;
 }
 
-// توان صفر، پاک‌کردن PID و ثبت وضعیت
+// Zero power, reset PID and record state
 void set_off(HeaterExState st) {
     g_pid.reset();
     mc_output_set(OutputId::HeaterEx, 0);
@@ -57,8 +57,8 @@ void set_off(HeaterExState st) {
 void mc_heater_ex_poll() {
     mc_dbg_33_gc_ex_target_x10 = g_gcode_target_x10;
 
-    // تنظیم خودکار PID (M303، بند ۴.۹): توان را تنظیم‌کننده می‌گذارد و PID عادی کار نمی‌کند.
-    // حفاظت‌های ۴.۶ و ۴.۷ همچنان فعال‌اند (هدف تنظیم از mc_heater_ex_target_x10 دیده می‌شود).
+    // PID autotune (M303, step 4.9): power is set by autotuner and normal PID does not run.
+    // Step 4.6 and 4.7 protections remain active (autotune target is visible via mc_heater_ex_target_x10).
     if (mc_autotune_active()) {
         int32_t ta = 0;
         const bool ok_a = mc_temp_get_x10(AdcChannel::TempExtruder, &ta);
@@ -73,7 +73,7 @@ void mc_heater_ex_poll() {
 
     const int32_t target = effective_target_x10();
 
-    // هدف صفر: خاموش. شمارنده‌های «بیشینه» هم پاک می‌شوند تا هر بار روشن‌شدن از نو شروع شود.
+    // Zero target: off. Max counters cleared so each power-on starts fresh.
     if (target <= 0) {
         mc_dbg_hex_target_applied_x10 = 0;
         mc_dbg_hex_d_min_x100 = 0;
@@ -85,7 +85,7 @@ void mc_heater_ex_poll() {
 
     int32_t t_x10 = 0;
     if (!mc_temp_get_x10(AdcChannel::TempExtruder, &t_x10)) {
-        set_off(HeaterExState::SensorBad);   // سنسور سالم نیست: هیتر خاموش
+        set_off(HeaterExState::SensorBad);   // Sensor invalid: heater off
         return;
     }
 

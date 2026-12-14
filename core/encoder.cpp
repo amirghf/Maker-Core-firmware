@@ -1,5 +1,5 @@
-// ماژول انکودر چرخشی و دکمه (بند ۸.۸).
-// فقط از هدرهای hal استفاده می‌کند. هیچ هدر ST اینجا include نمی‌شود.
+// Rotary encoder and button module (step 8.8).
+// Uses hal headers only. No ST headers are included here.
 #include "encoder.h"
 #include "../hal/hal_gpio.h"
 #include "../hal/hal_buzzer.h"
@@ -7,38 +7,38 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile int32_t  mc_dbg_313_enc_pos       = 0;  // خواندنی: جمع کل کلیک‌های چرخش از روشن‌شدن (با علامت)
-volatile uint32_t mc_dbg_314_enc_btn       = 0;  // خواندنی: ۱ = دکمه انکودر الان فشرده است
-volatile uint32_t mc_dbg_315_enc_press_cnt = 0;  // خواندنی: تعداد فشردن‌های دکمه
-volatile uint32_t mc_dbg_316_enc_beep_cnt  = 0;  // خواندنی: تعداد بوق‌های درخواست‌شده توسط انکودر
-volatile uint32_t mc_dbg_317_enc_beep_en   = 1;  // نوشتنی: ۰ = بوق انکودر خاموش (پیش‌فرض ۱)
+volatile int32_t  mc_dbg_313_enc_pos       = 0;  // Read-only: total rotation clicks accumulator since power-on (signed)
+volatile uint32_t mc_dbg_314_enc_btn       = 0;  // Read-only: 1 = encoder button currently pressed
+volatile uint32_t mc_dbg_315_enc_press_cnt = 0;  // Read-only: button press count
+volatile uint32_t mc_dbg_316_enc_beep_cnt  = 0;  // Read-only: encoder-requested beep count
+volatile uint32_t mc_dbg_317_enc_beep_en   = 1;  // Writable: 0 = encoder beep disabled (default 1)
 }
 
 namespace mc {
 namespace {
 
-// وضعیت قبلی ۲ سیگنال انکودر (۲ بیت: A بالا، B پایین)
+// Previous state of 2 encoder signals (2 bits: A high, B low)
 static uint8_t g_prev_ab = 0U;
 
-// انباشت‌گر گام‌های کوادراتور برای محاسبه کلیک
+// Quadrature step accumulator for click calculation
 static int8_t  g_step_acc = 0;
 
-// کلیک‌های چرخش جمع‌شده برای مصرف‌کننده (با take_clicks صفر می‌شود)
+// Accumulated rotation clicks for consumer (cleared by take_clicks)
 static int32_t g_pending_clicks = 0;
 
-// پرچم فشردن دکمه برای مصرف‌کننده (با take_press صفر می‌شود)
+// Button press flag for consumer (cleared by take_press)
 static bool g_pressed_flag = false;
 
-// شمارنده فعالیت انکودر (مصرف نمی‌شود) (بند ۸.۱۹)
+// Encoder activity counter (not consumed) (step 8.19)
 static uint32_t g_activity_cnt = 0U;
 
-// وضعیت دکمه برای ضدلرزش
+// Button state for debouncing
 static bool     g_btn_raw_state       = false;
 static bool     g_btn_debounced_state = false;
 static uint32_t g_btn_last_change_ms  = 0U;
 
-// جدول تغییر حالت کوادراتور (اندیس = (prev_ab << 2) | curr_ab)
-// 0 = بدون تغییر یا پرش دوتایی نامعتبر، +1 = چرخش ساعتگرد، -1 = چرخش پادساعتگرد
+// Quadrature state transition table (index = (prev_ab << 2) | curr_ab)
+// 0 = no change or invalid double-transition, +1 = clockwise, -1 = counter-clockwise
 static const int8_t kQuadTable[16] = {
      0,  1, -1,  0,
     -1,  0,  0,  1,
@@ -49,7 +49,7 @@ static const int8_t kQuadTable[16] = {
 }  // namespace
 
 void mc_encoder_init() {
-    // تنظیم حالت پین‌های انکودر (با پول‌آپ)
+    // Set encoder pin modes (with pull-up)
     mc_gpio_set_mode(PinId::EncA, PinMode::InputPullUp);
     mc_gpio_set_mode(PinId::EncB, PinMode::InputPullUp);
     mc_gpio_set_mode(PinId::EncBtn, PinMode::InputPullUp);
@@ -76,9 +76,9 @@ void mc_encoder_init() {
 }
 
 void mc_encoder_poll() {
-    (void)mc_dbg_317_enc_beep_en;  // خواندن متغیر نوشتنی جهت جلوگیری از حذف لینکر
+    (void)mc_dbg_317_enc_beep_en;  // Read writable variable to prevent linker optimization
 
-    // ۱. خواندن سیگنال‌های چرخشی A و B
+    // 1. Read rotation signals A and B
     const bool a = mc_gpio_read(PinId::EncA);
     const bool b = mc_gpio_read(PinId::EncB);
     const uint8_t curr_ab = static_cast<uint8_t>((a ? 2U : 0U) | (b ? 1U : 0U));
@@ -108,7 +108,7 @@ void mc_encoder_poll() {
         }
     }
 
-    // ۲. خواندن دکمه انکودر با ضدلرزش (فشردن = LOW)
+    // 2. Read encoder button with debouncing (pressed = LOW)
     const bool raw_pressed = !mc_gpio_read(PinId::EncBtn);
     const uint32_t now_ms = mc_millis();
 
@@ -121,7 +121,7 @@ void mc_encoder_poll() {
         if (g_btn_debounced_state != g_btn_raw_state) {
             g_btn_debounced_state = g_btn_raw_state;
             if (g_btn_debounced_state) {
-                // لبه بالارونده فشردن دکمه
+                // Rising edge of button press
                 g_pressed_flag = true;
                 g_activity_cnt = g_activity_cnt + 1U;
                 mc_dbg_315_enc_press_cnt = mc_dbg_315_enc_press_cnt + 1U;
@@ -136,7 +136,7 @@ void mc_encoder_poll() {
 
     mc_dbg_314_enc_btn = g_btn_debounced_state ? 1U : 0U;
 
-    // ۳. مدیریت زمان خاموشی غیرمسدودکننده بیزر
+    // 3. Manage non-blocking buzzer off-time
     mc_buzzer_click_poll();
 }
 

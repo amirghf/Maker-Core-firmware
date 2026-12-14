@@ -1,33 +1,33 @@
 #pragma once
-// واکنش خودکار به اتمام فیلامنت (دستور M600 خودکار - بند ۹.۴).
-// هیچ هدر ST اینجا include نمی‌شود.
+// Automatic response to filament runout (automatic M600 command - step 9.4).
+// No ST header is included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// متغیرهای دیباگ واکنش به اتمام فیلامنت (بند ۹.۴)
-extern volatile uint32_t mc_dbg_458_frun_last;     // خواندنی: آخرین تصمیم (0 هیچ، 1 M600 در صف، 2 رد - چاپ نیست، 3 رد - تعویض/بارگذاری فعال، 4 رد - killed، 5 صف پر بود و دوباره تلاش می‌شود)
-extern volatile uint32_t mc_dbg_459_frun_trig_cnt; // خواندنی: تعداد M600هایی که با اتمام فیلامنت در صف گذاشته شدند
-extern volatile uint32_t mc_dbg_460_frun_ign_cnt;  // خواندنی: تعداد رویدادهای ردشده
-extern volatile uint32_t mc_dbg_463_frun_caused;   // خواندنی: 1 = M600 جاری یا منتظر شروع، توسط اتمام فیلامنت ایجاد شده
+// Filament runout response debug variables (step 9.4)
+extern volatile uint32_t mc_dbg_458_frun_last;     // Read-only: last decision (0 none, 1 M600 queued, 2 refused - not printing, 3 refused - change/load active, 4 refused - killed, 5 queue full, will retry)
+extern volatile uint32_t mc_dbg_459_frun_trig_cnt; // Read-only: count of M600s queued by filament runout
+extern volatile uint32_t mc_dbg_460_frun_ign_cnt;  // Read-only: count of ignored events
+extern volatile uint32_t mc_dbg_463_frun_caused;   // Read-only: 1 = current or pending M600 was caused by filament runout
 
 #ifdef __cplusplus
 }
 
 namespace mc {
 
-// راه‌اندازی ماژول واکنش به اتمام فیلامنت
+// Initialize filament runout module
 void mc_filrun_init();
 
-// وظیفه زمان‌بند (هر ۱۰۰ میلی‌ثانیه): رویدادهای اتمام فیلامنت را پایش می‌کند
+// Scheduler task (every 100 ms): monitors filament runout events
 void mc_filrun_poll();
 
-// آیا M600 جاری یا منتظر شروع، توسط اتمام فیلامنت ایجاد شده است؟
+// Was current or pending M600 caused by filament runout?
 bool mc_filrun_caused();
 
-// لغو پرچم‌ها (برای quick stop)
+// Abort flags (for quick stop)
 void mc_filrun_abort();
 
 }  // namespace mc

@@ -1,5 +1,5 @@
-// کلیدهای فیزیکی START و STOP (بند ۱۲.۱۰).
-// هیچ هدر ST اینجا include نمی‌شود.
+// Physical START and STOP keys (step 12.10).
+// No ST header is included here.
 #include "keys.h"
 #include "print_ctrl.h"
 #include "../hal/hal_gpio.h"
@@ -7,10 +7,10 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_551_key_start_cnt = 0U; // خواندنی: تعداد فشردن‌های پذیرفته‌شده کلید START
-volatile uint32_t mc_dbg_552_key_stop_cnt  = 0U; // خواندنی: تعداد فشردن‌های پذیرفته‌شده کلید STOP
-volatile uint32_t mc_dbg_553_key_start_lvl = 1U; // خواندنی: سطح خام پین START (0 = فشرده)
-volatile uint32_t mc_dbg_554_key_stop_lvl  = 1U; // خواندنی: سطح خام پین STOP (0 = فشرده)
+volatile uint32_t mc_dbg_551_key_start_cnt = 0U; // Read-only: accepted START key press count
+volatile uint32_t mc_dbg_552_key_stop_cnt  = 0U; // Read-only: accepted STOP key press count
+volatile uint32_t mc_dbg_553_key_start_lvl = 1U; // Read-only: raw START pin level (0 = pressed)
+volatile uint32_t mc_dbg_554_key_stop_lvl  = 1U; // Read-only: raw STOP pin level (0 = pressed)
 }
 
 namespace mc {
@@ -33,7 +33,7 @@ static bool     g_stop_boot_held   = true;
 
 void mc_keys_init() {
     mc_gpio_set_mode(PinId::KeyStart, PinMode::InputPullUp);
-    mc_gpio_set_mode(PinId::KeyStop, PinMode::InputPullUp); // کلید STOP (در MW-X1 برد پایین‌کش دارد؛ پول‌آپ داخلی فعال شود)
+    mc_gpio_set_mode(PinId::KeyStop, PinMode::InputPullUp); // STOP key (MW-X1 board has pull-down; enable internal pull-up)
 
     g_boot_ms      = mc_millis();
     g_activity_seq = 0U;
@@ -69,7 +69,7 @@ void mc_keys_poll() {
     mc_dbg_553_key_start_lvl = start_raw ? 0U : 1U;
     mc_dbg_554_key_stop_lvl  = stop_raw ? 0U : 1U;
 
-    // ۱. ضدلرزش START
+    // 1. START debounce
     if (start_raw != g_start_raw_state) {
         g_start_raw_state = start_raw;
         g_start_chg_ms    = now;
@@ -86,7 +86,7 @@ void mc_keys_poll() {
         }
     }
 
-    // ۲. ضدلرزش STOP
+    // 2. STOP debounce
     if (stop_raw != g_stop_raw_state) {
         g_stop_raw_state = stop_raw;
         g_stop_chg_ms    = now;
@@ -103,7 +103,7 @@ void mc_keys_poll() {
         }
     }
 
-    // ۳. اجرای اثر لبه‌های فشرده‌شده (STOP برنده است)
+    // 3. Execute edge press effects (STOP takes priority)
     if (stop_trig) {
         g_activity_seq++;
         mc_dbg_552_key_stop_cnt++;

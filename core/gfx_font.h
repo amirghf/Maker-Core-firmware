@@ -1,6 +1,6 @@
 #pragma once
-// فونت ۵×۷ برای کاراکترهای ASCII از ۳۲ (فاصله) تا ۱۲۶ (~).
-// هر کاراکتر ۵ بایت دارد؛ هر بایت یک ستون است و بیت ۰ بالاترین پیکسل ستون است.
+// 5x7 font for ASCII characters from 32 (space) to 126 (~).
+// Each character has 5 bytes; each byte is a column and bit 0 is the top pixel of the column.
 #include <stdint.h>
 
 namespace mc {

@@ -1,5 +1,5 @@
 #pragma once
-// توقف چاپ کامپیوتر با STOP (بند 13.3).
+// Host print stop with STOP (step 13.3).
 #include <stdint.h>
 #include "gcode_parser.h"
 
@@ -15,6 +15,6 @@ namespace mc {
 void mc_host_stop_note_cmd(const GcodeCommand& cmd);
 bool mc_host_stop_is_active();
 void mc_host_stop_latch(uint32_t pending_ok);
-bool mc_host_stop_filter(const GcodeCommand& cmd);  // true = دستور اجرا نشود
+bool mc_host_stop_filter(const GcodeCommand& cmd);  // true = command should not execute
 void mc_host_stop_poll();
 }  // namespace mc

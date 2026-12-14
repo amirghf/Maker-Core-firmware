@@ -1,6 +1,6 @@
 #pragma once
-// بررسی اندستاپ حین چاپ (بند ۱۰.۸): اگر دستگاه در حال چاپ باشد و یکی از اندستاپ‌ها فعال شود، چاپ متوقف می‌شود.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Endstop check during print (step 10.8): If machine is printing and an endstop is triggered, print stops.
+// No ST headers are included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
@@ -8,23 +8,23 @@
 extern "C" {
 #endif
 
-// متغیرهای دیباگ (بند ۱۰.۸)
-extern volatile uint32_t mc_dbg_475_esp_enable;    // نوشتنی: 1 = فعال، 0 = غیرفعال (پیش‌فرض از MC_ENDSTOP_PRINT_CHECK_DEFAULT)
-extern volatile uint32_t mc_dbg_476_esp_trip_cnt;  // خواندنی: تعداد توقف‌ها به‌خاطر اندستاپ حین چاپ
-extern volatile uint32_t mc_dbg_477_esp_last_mask; // خواندنی: ماسک اندستاپ آخرین توقف (بیت 0=X، 1=Y، 2=Z)
-extern volatile uint32_t mc_dbg_488_esp_latched;   // خواندنی: 1 = توقف داده شده و تا رها شدن اندستاپ یا پایان حالت چاپ دوباره داده نمی‌شود (بند ۱۰.۸)
+// Debug variables (step 10.8)
+extern volatile uint32_t mc_dbg_475_esp_enable;    // Writable: 1 = enabled, 0 = disabled (default from MC_ENDSTOP_PRINT_CHECK_DEFAULT)
+extern volatile uint32_t mc_dbg_476_esp_trip_cnt;  // Read-only: Count of stops caused by endstop during print
+extern volatile uint32_t mc_dbg_477_esp_last_mask; // Read-only: Endstop mask of last stop (bit 0=X, 1=Y, 2=Z)
+extern volatile uint32_t mc_dbg_488_esp_latched;   // Read-only: 1 = stop triggered and won't re-trigger until endstop is released or print mode ends (step 10.8)
 
 #ifdef __cplusplus
 }
 
 namespace mc {
 
-constexpr uint32_t kEndstopPrintPollMs = 10U; // دوره بررسی زمان‌بند (میلی‌ثانیه)
+constexpr uint32_t kEndstopPrintPollMs = 10U; // Scheduler poll period (milliseconds)
 
-// یک‌بار هنگام راه‌اندازی.
+// Called once at initialization.
 void mc_endstop_print_init();
 
-// وظیفه زمان‌بند (هر 10 میلی‌ثانیه): اندستاپ‌ها را حین چاپ پایش می‌کند.
+// Scheduler task (every 10 ms): polls endstops during print.
 void mc_endstop_print_poll();
 
 }  // namespace mc

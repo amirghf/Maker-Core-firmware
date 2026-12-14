@@ -1,4 +1,4 @@
-// تعویض فیلامنت M600 (بند ۹.۱). هیچ هدر ST اینجا include نمی‌شود.
+// M600 filament change (step 9.1). No ST header is included here.
 #include "filament_change.h"
 #include "../config/mc_config.h"
 #include "machine_state.h"
@@ -23,18 +23,18 @@
 
 extern "C" {
 volatile uint32_t mc_dbg_434_fchg_state          = 0;  // 0 Idle, 1 Heating, 2 Retract, 3 Park, 4 Unload, 5 WaitUser, 6 Reheat, 7 Load, 8 Purge, 9 Return
-volatile uint32_t mc_dbg_435_fchg_result         = 0;  // 0 هنوز نشده، 1 موفق، 2 قطع‌شده، 3 خطا
-volatile uint32_t mc_dbg_436_fchg_reason         = 0;  // 0 هیچ، 1 killed، 2 arm نیست، 3 هدف دما کم/صفر، 4 پارامتر نامعتبر، 5 حرکت رد شد، 6 گرم‌شدن ناموفق، 7 M600 فعال است، 8 هیتر در حالت تست
-volatile uint32_t mc_dbg_437_fchg_resume_src     = 0;  // 0 هیچ، 1 دکمه نمایشگر، 2 کلید START، 3 M108
-volatile uint32_t mc_dbg_438_fchg_resume_cnt     = 0;  // تعداد «ادامه»های پذیرفته‌شده
-volatile uint32_t mc_dbg_439_fchg_resume_refused = 0;  // تعداد «ادامه»های ردشده به‌خاطر سنسور فیلامنت
-volatile uint32_t mc_dbg_440_fchg_run_cnt        = 0;  // تعداد M600های شروع‌شده
-volatile uint32_t mc_dbg_441_fchg_cooled         = 0;  // 1 = هیتر در انتظار خاموش شده
-volatile uint32_t mc_dbg_442_fchg_wait_s         = 0;  // ثانیه‌های سپری‌شده در انتظار
-volatile uint32_t mc_dbg_443_fchg_beep_cnt       = 0;  // تعداد بوق‌های یادآوری
-volatile uint32_t mc_dbg_444_fchg_start_key      = 0;  // وضعیت کلید START (1 = فشرده، 0 = رها)
-volatile uint32_t mc_dbg_445_fchg_ignore_sensor  = 0;  // 1 = نادیده‌گرفتن سنسور فیلامنت (پیش‌فرض 0)
-volatile uint32_t mc_dbg_446_fchg_tmo_s          = 0;  // مدت نگه‌داشتن هیتر در انتظار (0 = از کانفیگ)
+volatile uint32_t mc_dbg_435_fchg_result         = 0;  // 0 pending, 1 success, 2 aborted, 3 error
+volatile uint32_t mc_dbg_436_fchg_reason         = 0;  // 0 none, 1 killed, 2 not armed, 3 target temp too low/zero, 4 invalid parameter, 5 move refused, 6 heating failed, 7 M600 active, 8 heater in test mode
+volatile uint32_t mc_dbg_437_fchg_resume_src     = 0;  // 0 none, 1 display button, 2 START key, 3 M108
+volatile uint32_t mc_dbg_438_fchg_resume_cnt     = 0;  // Accepted resume count
+volatile uint32_t mc_dbg_439_fchg_resume_refused = 0;  // Refused resume count due to filament sensor
+volatile uint32_t mc_dbg_440_fchg_run_cnt        = 0;  // Started M600 count
+volatile uint32_t mc_dbg_441_fchg_cooled         = 0;  // 1 = heater turned off during wait
+volatile uint32_t mc_dbg_442_fchg_wait_s         = 0;  // Seconds spent waiting
+volatile uint32_t mc_dbg_443_fchg_beep_cnt       = 0;  // Reminder beep count
+volatile uint32_t mc_dbg_444_fchg_start_key      = 0;  // START key state (1 = pressed, 0 = released)
+volatile uint32_t mc_dbg_445_fchg_ignore_sensor  = 0;  // 1 = ignore filament sensor (default 0)
+volatile uint32_t mc_dbg_446_fchg_tmo_s          = 0;  // Heater hold timeout in seconds (0 = from config)
 
 extern volatile uint32_t mc_dbg_80_mv_arm;
 }
@@ -215,24 +215,24 @@ GcodeStatus mc_filchg_run(const GcodeCommand& cmd, bool first_call) {
 
     if (first_call) {
         mc_zcomp_release();
-        // ۱) بررسی kill
+        // 1) Check kill
         if (mc_is_killed()) {
             return filchg_fail(1U, "M600 refused: killed");
         }
-        // ۲) بررسی arm
+        // 2) Check arm
         if (mc_dbg_80_mv_arm != 1U) {
             return filchg_fail(2U, "M600 refused: motion not armed");
         }
-        // ۳) M600 دیگری فعال است
+        // 3) Another M600 is active
         if (mc_filchg_active()) {
             return filchg_fail(7U, "M600 refused: already active");
         }
-        // ۴) هیتر در حالت تست دیباگ
+        // 4) Heater in debug test mode
         if (mc_heater_ex_test_mode()) {
             return filchg_fail(8U, "M600 refused: heater test mode");
         }
 
-        // ۵) پارامترها
+        // 5) Parameters
         float retract_val = MC_FILCHG_RETRACT_MM;
         float unload_val  = MC_FILCHG_UNLOAD_MM;
         float load_val    = MC_FILCHG_LOAD_MM;
@@ -294,7 +294,7 @@ GcodeStatus mc_filchg_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
-        // ۶) هدف دما کافی باشد
+        // 6) Target temp must be sufficient
         const int32_t target_x10 = mc_heater_ex_target_x10();
         if (target_x10 < (MC_EXTRUDE_MIN_TEMP_C * 10)) {
             mc_reply_line("echo:M600: set hotend temp first (M104/M109)");
@@ -302,7 +302,7 @@ GcodeStatus mc_filchg_run(const GcodeCommand& cmd, bool first_call) {
             return filchg_fail(3U, "M600 target temp too low or zero");
         }
 
-        // ذخیره وضعیت
+        // Save state
         g_saved_target_x10 = target_x10;
         g_saved_x    = mc_position_get(kAxisX);
         g_saved_y    = mc_position_get(kAxisY);
@@ -486,7 +486,7 @@ GcodeStatus mc_filchg_run(const GcodeCommand& cmd, bool first_call) {
         }
 
         case FilChgPhase::WaitUser: {
-            // ۱) خواندن و debounce کلید START (فعال LOW)
+            // 1) Read and debounce START key (active LOW)
             const bool raw_key = (mc_gpio_read(PinId::KeyStart) == false);
             if (raw_key != g_last_key_raw) {
                 g_last_key_raw = raw_key;
@@ -505,7 +505,7 @@ GcodeStatus mc_filchg_run(const GcodeCommand& cmd, bool first_call) {
                 }
             }
 
-            // ۲) بوق دوره‌ای
+            // 2) Periodic beep
             const uint32_t beep_period = MC_FILCHG_BEEP_PERIOD_S;
             if ((beep_period > 0U) && mc_time_elapsed_ms(g_last_beep_ms, beep_period * 1000U)) {
                 g_last_beep_ms = mc_millis();
@@ -513,7 +513,7 @@ GcodeStatus mc_filchg_run(const GcodeCommand& cmd, bool first_call) {
                 mc_dbg_443_fchg_beep_cnt = mc_dbg_443_fchg_beep_cnt + 1U;
             }
 
-            // ۳) خاموش شدن هیتر هنگام timeout
+            // 3) Heater turn off on timeout
             uint32_t tmo = mc_dbg_446_fchg_tmo_s;
             if (tmo == 0U) { tmo = MC_FILCHG_HEATER_HOLD_S; }
             if ((tmo > 0U) && (mc_dbg_441_fchg_cooled == 0U)) {
@@ -525,7 +525,7 @@ GcodeStatus mc_filchg_run(const GcodeCommand& cmd, bool first_call) {
                 }
             }
 
-            // ۴) بررسی درخواست ادامه
+            // 4) Check resume request
             if (g_resume_requested) {
                 g_resume_requested = false;
                 const uint8_t src = g_resume_src;

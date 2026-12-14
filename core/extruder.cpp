@@ -1,26 +1,26 @@
-// اکسترودر (بند ۵.۹): فقط تصمیم «مجاز بودن اکستروژن» و حداقل دما. به سخت‌افزار دست نمی‌زند.
+// Extruder (step 5.9): Extrusion permission decision and minimum temperature only. Does not touch hardware.
 #include "extruder.h"
 #include "thermistor.h"
 #include "hal_adc.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE with Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_145_ex_min_t10   = 0;   // خواندنی: حداقل دمای اکستروژن ×۱۰ (پیش‌فرض 1700)
-volatile uint32_t mc_dbg_146_ex_allowed   = 0;   // خواندنی: ۱ = اکستروژن الان مجاز است، ۰ = ممنوع
-volatile uint32_t mc_dbg_147_ex_cold_ok   = 0;   // خواندنی: ۱ = اکستروژن سرد مجاز است (M302 P1)
-volatile uint32_t mc_dbg_148_ex_fake_en   = 0;   // نوشتنی: ۱ = به‌جای دمای واقعی، دمای ساختگی mc_dbg_149 استفاده شود (فقط برای همین بررسی؛ به هیتر و حفاظت‌ها ربطی ندارد)
-volatile uint32_t mc_dbg_149_ex_fake_t10  = 0;   // نوشتنی: دمای ساختگی ×۱۰ (مثلاً 2000 = 200 درجه)
-volatile uint32_t mc_dbg_150_ex_refused   = 0;   // خواندنی: تعداد بلوک‌های ردشده به‌خاطر اکستروژن سرد
-volatile uint32_t mc_dbg_151_ex_temp_t10  = 0;   // خواندنی: دمایی که بررسی همین الان از آن استفاده می‌کند ×۱۰ (واقعی یا ساختگی)؛ ۰ اگر سنسور سالم نیست
+volatile uint32_t mc_dbg_145_ex_min_t10   = 0;   // Read-only: minimum extrusion temperature x10 (default 1700)
+volatile uint32_t mc_dbg_146_ex_allowed   = 0;   // Read-only: 1 = extrusion currently allowed, 0 = forbidden
+volatile uint32_t mc_dbg_147_ex_cold_ok   = 0;   // Read-only: 1 = cold extrusion allowed (M302 P1)
+volatile uint32_t mc_dbg_148_ex_fake_en   = 0;   // Writable: 1 = use fake temperature mc_dbg_149 instead of real temperature (affects this check only; not related to heater or protections)
+volatile uint32_t mc_dbg_149_ex_fake_t10  = 0;   // Writable: fake temperature x10 (e.g. 2000 = 200 deg C)
+volatile uint32_t mc_dbg_150_ex_refused   = 0;   // Read-only: count of blocks refused due to cold extrusion
+volatile uint32_t mc_dbg_151_ex_temp_t10  = 0;   // Read-only: temperature used by current check x10 (real or fake); 0 if sensor is unhealthy
 }
 
 namespace mc {
 namespace {
 
-int32_t g_min_temp_x10 = kExDefaultMinTempX10;   // حداقل دمای اکستروژن ×۱۰
-bool    g_cold_ok      = false;                  // M302 P1 ← true
+int32_t g_min_temp_x10 = kExDefaultMinTempX10;   // Minimum extrusion temperature x10
+bool    g_cold_ok      = false;                  // M302 P1 -> true
 
-// دمای مورد استفاده بررسی. false اگر دمای معتبر نداریم.
+// Temperature used for check. Returns false if no valid temperature available.
 bool read_temp(int32_t* t_x10) {
     if (mc_dbg_148_ex_fake_en == 1U) {
         *t_x10 = static_cast<int32_t>(mc_dbg_149_ex_fake_t10);
@@ -52,7 +52,7 @@ void mc_extruder_poll() {
 bool mc_extruder_allowed() {
     if ((MC_CHECK_COLD_EXTRUDE == 0) || g_cold_ok) { return true; }
     int32_t t = 0;
-    if (!read_temp(&t)) { return false; }   // سنسور سالم نیست
+    if (!read_temp(&t)) { return false; }   // Sensor is unhealthy
     return t >= g_min_temp_x10;
 }
 

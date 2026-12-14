@@ -1,4 +1,4 @@
-// بررسی اندستاپ حین چاپ (بند ۱۰.۸).
+// Endstop check during print (step 10.8).
 #include "endstop_print.h"
 #include "endstop.h"
 #include "print_state.h"
@@ -18,7 +18,7 @@ volatile uint32_t mc_dbg_488_esp_latched   = 0U;
 namespace mc {
 namespace {
 
-bool g_latched = false; // قفل یک‌بار برای جلوگیری از تکرار توقف و هشدار تا زمان رها شدن اندستاپ (بند ۱۰.۸)
+bool g_latched = false; // One-time latch to prevent repeated stops and alerts until endstop is released (step 10.8)
 
 }  // namespace
 
@@ -60,14 +60,14 @@ void mc_endstop_print_poll() {
         return;
     }
 
-    // فقط اولین بار با تغییر از غیرفعال به فعال: توقف یک‌باره و قفل
+    // Only on first transition from inactive to active: one-time stop and latch
     g_latched = true;
     mc_dbg_488_esp_latched = 1U;
 
     mc_quick_stop();
     mc_dbg_476_esp_trip_cnt  = mc_dbg_476_esp_trip_cnt + 1U;
     mc_dbg_477_esp_last_mask = mask;
-    // بند ۱۰.۱۳: استفاده از mc_alert_raise برای اعلام خطا
+    // Step 10.13: Use mc_alert_raise to report error
     mc_alert_raise(AlertLevel::Error, "ENDSTOP TRIGGERED DURING PRINT", "CODE 14 - ENDSTOP DURING PRINT");
 }
 

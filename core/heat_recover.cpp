@@ -1,4 +1,4 @@
-// بازیابی و ادامه از خطاهای قابل ادامه گرمایش (بند ۱۳.۴). هیچ هدر ST اینجا include نمی‌شود.
+// Recovery and resumption from recoverable heating errors (step 13.4). No ST header is included here.
 #include "heat_recover.h"
 #include "../config/mc_config.h"
 #include "machine_state.h"
@@ -25,12 +25,12 @@
 #include <math.h>
 
 extern "C" {
-volatile uint32_t mc_dbg_571_hrec_state      = 0U; // خواندنی: 0 تا 5 مطابق HrecState
-volatile uint32_t mc_dbg_572_hrec_code       = 0U; // خواندنی: کد آخرین خطای قابل ادامه
-volatile uint32_t mc_dbg_573_hrec_count      = 0U; // خواندنی: تعداد ادامه‌ها
-volatile uint32_t mc_dbg_574_hrec_host       = 0U; // خواندنی: 1 = منشأ چاپ کامپیوتر
-volatile uint32_t mc_dbg_575_hrec_resume_cnt = 0U; // خواندنی: تعداد ادامه‌های کامل‌شده
-volatile uint32_t mc_dbg_576_hrec_req        = 0U; // نوشتنی: 1 = CONTINUE، 2 = RESET؛ خودش صفر می‌شود
+volatile uint32_t mc_dbg_571_hrec_state      = 0U; // Read-only: 0 to 5 according to HrecState
+volatile uint32_t mc_dbg_572_hrec_code       = 0U; // Read-only: code of last recoverable error
+volatile uint32_t mc_dbg_573_hrec_count      = 0U; // Read-only: continue count
+volatile uint32_t mc_dbg_574_hrec_host       = 0U; // Read-only: 1 = host print source
+volatile uint32_t mc_dbg_575_hrec_resume_cnt = 0U; // Read-only: completed resume count
+volatile uint32_t mc_dbg_576_hrec_req        = 0U; // Read-write: 1 = CONTINUE, 2 = RESET; auto-clears
 }
 
 namespace mc {

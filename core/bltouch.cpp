@@ -1,20 +1,20 @@
-// درایور BLTouch (بند ۶.۵). جزئیات در bltouch.h.
+// BLTouch driver (step 6.5). Details in bltouch.h.
 #include "bltouch.h"
 #include "hal_servo.h"
 #include "hal_time.h"
 #include "endstop.h"
 #include "error.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند. شماره‌ها دائمی‌اند.
+// Debug variables; visible in CubeIDE with Live Expressions. Numbers are permanent.
 extern "C" {
-volatile uint32_t mc_dbg_226_bl_busy       = 0;  // خواندنی: ۱ = فرمانی (پالس یا صبر) در جریان است
-volatile uint32_t mc_dbg_227_bl_last_angle = 0;  // خواندنی: زاویه آخرین فرمان پذیرفته‌شده (۱۰ و ۹۰ و ۱۲۰ و ۱۶۰). قبل از اولین فرمان ۰
-volatile uint32_t mc_dbg_228_bl_pulse_us   = 0;  // خواندنی: عرض پالسی که همین الان روی پین فرمان BLTouch داده می‌شود (۰ = بدون پالس)
-volatile uint32_t mc_dbg_229_bl_cmd_count  = 0;  // خواندنی: تعداد فرمان‌های پذیرفته‌شده از روشن‌شدن
-volatile uint32_t mc_dbg_230_bl_refused    = 0;  // خواندنی: تعداد فرمان‌های ردشده (مشغول، kill، خطای سروو، پارامتر نامعتبر M280)
-volatile uint32_t mc_dbg_231_bl_pin_state  = 0;  // خواندنی: وضعیت پین (۰ = نامعلوم، ۱ = بیرون، ۲ = جمع)
-volatile uint32_t mc_dbg_234_bl_probe_raw  = 0;  // خواندنی: سطح خام پین سیگنال پراب (۱ = HIGH)
-volatile uint32_t mc_dbg_235_bl_phase      = 0;  // خواندنی: مرحله فعلی (۰ = بیکار، ۱ = ارسال پالس، ۲ = صبر)
+volatile uint32_t mc_dbg_226_bl_busy       = 0;  // Read-only: 1 = command (pulse or settle) in progress
+volatile uint32_t mc_dbg_227_bl_last_angle = 0;  // Read-only: Angle of last accepted command (10, 90, 120, 160). 0 before first command
+volatile uint32_t mc_dbg_228_bl_pulse_us   = 0;  // Read-only: Pulse width currently output on BLTouch control pin (0 = no pulse)
+volatile uint32_t mc_dbg_229_bl_cmd_count  = 0;  // Read-only: Number of accepted commands since power-on
+volatile uint32_t mc_dbg_230_bl_refused    = 0;  // Read-only: Number of refused commands (busy, kill, servo error, invalid M280 parameter)
+volatile uint32_t mc_dbg_231_bl_pin_state  = 0;  // Read-only: Pin state (0 = unknown, 1 = deployed, 2 = stowed)
+volatile uint32_t mc_dbg_234_bl_probe_raw  = 0;  // Read-only: Raw level of probe signal pin (1 = HIGH)
+volatile uint32_t mc_dbg_235_bl_phase      = 0;  // Read-only: Current phase (0 = idle, 1 = pulse, 2 = settle)
 }
 
 namespace mc {
@@ -29,7 +29,7 @@ struct CmdInfo {
     BltouchPin result;
 };
 
-// ترتیب باید با BltouchCmd یکی باشد. عرض پالس‌ها طبق مشخصات عمومی BLTouch است.
+// Order must match BltouchCmd. Pulse widths follow general BLTouch specifications.
 constexpr CmdInfo kCmds[] = {
     { 10U,  650U,  kBltouchSettleMs,         BltouchPin::Deployed },
     { 90U,  1475U, kBltouchSettleMs,         BltouchPin::Stowed },
@@ -78,7 +78,7 @@ bool mc_bltouch_start(BltouchCmd cmd) {
     g_cmd            = idx;
     g_phase          = Phase::Pulse;
     g_phase_start_ms = mc_millis();
-    g_pin            = BltouchPin::Unknown;   // تا پایان فرمان نامعلوم
+    g_pin            = BltouchPin::Unknown;   // Unknown until command finishes
     g_count          = g_count + 1U;
     mc_dbg_227_bl_last_angle = kCmds[idx].angle;
     refresh_debug();

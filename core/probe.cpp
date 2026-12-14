@@ -1,4 +1,4 @@
-// کاوش با پراب BLTouch و آفست پراب (بند ۶.۶). جزئیات در probe.h.
+// Probing with BLTouch probe and probe offset (step 6.6). Details in probe.h.
 #include "probe.h"
 #include "bed_mesh.h"
 #include "../config/mc_config.h"
@@ -23,25 +23,25 @@
 #include <math.h>
 #include <stdlib.h>
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند. شماره‌ها دائمی‌اند.
+// Debug variables; visible in CubeIDE via Live Expressions. Numbers are permanent.
 extern "C" {
-volatile uint32_t mc_dbg_236_pr_state        = 0;  // خواندنی: وضعیت G30 (0 بیکار، 1 در حال کار، 2 تمام شد، 3 خطا)
-volatile uint32_t mc_dbg_237_pr_stage        = 0;  // خواندنی: مرحله (0 هیچ، 1 WaitIdle، 2 Deploy، 3 Approach، 4 Return، 5 Stow، 6 AlarmRelease، 7 StowAgain، 8 PreRelease، 9 PreStow)
-volatile uint32_t mc_dbg_238_pr_result       = 0;  // خواندنی: نتیجه آخرین G30 (0 هیچ، 1 موفق، 2 kill یا arm نیست، 3 فعال‌شدن درایور Z ناموفق، 4 سیگنال قبل از Deploy بالا بود، 5 سیگنال بعد از Deploy بالا بود، 6 پراب نخورد، 7 صف رد کرد، 8 BLTouch فرمان را نپذیرفت یا Deployed نشد، 9 توقف غیرمنتظره، 10 سیگنال بعد از Stow بالا بود، 11 پارامتر نامعتبر)
-volatile uint32_t mc_dbg_239_pr_runs         = 0;  // خواندنی: تعداد G30 هایی که موفق تمام شدند
-volatile uint32_t mc_dbg_240_pr_cap_mm       = 0;  // نوشتنی: سقف مسافت پایین‌رفتن (میلی‌متر). 0 = پیش‌فرض (kProbeMaxMm)
-volatile int32_t  mc_dbg_241_pr_start_um     = 0;  // خواندنی: موقعیت Z در شروع آخرین G30 (میکرومتر)
-volatile int32_t  mc_dbg_242_pr_trigger_um   = 0;  // خواندنی: موقعیت Z در لحظه برخورد پراب در آخرین G30 (میکرومتر)
-volatile uint32_t mc_dbg_243_pr_travel_um    = 0;  // خواندنی: مسافت پایین‌رفتن تا برخورد (میکرومتر)
-volatile int32_t  mc_dbg_244_pr_off_x_um     = 0;  // خواندنی: آفست X (میکرومتر)
-volatile int32_t  mc_dbg_245_pr_off_y_um     = 0;  // خواندنی: آفست Y (میکرومتر)
-volatile int32_t  mc_dbg_246_pr_off_z_um     = 0;  // خواندنی: آفست Z (میکرومتر)
-volatile uint32_t mc_dbg_247_pr_post_stow_hi = 0;  // خواندنی: 1 یعنی در آخرین G30 بعد از اولین Stow سیگنال پراب هنوز بالا بود
-volatile uint32_t mc_dbg_248_pr_refused      = 0;  // خواندنی: شمارنده دستورهای رد شده
-volatile uint32_t mc_dbg_448_pr_prerel_cnt   = 0;  // خواندنی: تعداد دفعاتی که قبل از G30، توالی AlarmRelease و Stow شروع شد (از روشن شدن) (بند ۶.۶)
-volatile uint32_t mc_dbg_478_psafe_refused_cnt = 0; // خواندنی: تعداد G28 Z یا G30 ردشده به‌خاطر نقطه ناامن پراب (بند ۱۰.۹)
-volatile int32_t  mc_dbg_479_psafe_last_x_um   = 0; // خواندنی: X نقطه پراب در آخرین رد شدن (میکرومتر) (بند ۱۰.۹)
-volatile int32_t  mc_dbg_480_psafe_last_y_um   = 0; // خواندنی: Y نقطه پراب در آخرین رد شدن (میکرومتر) (بند ۱۰.۹)
+volatile uint32_t mc_dbg_236_pr_state        = 0;  // Read-only: G30 state (0 Idle, 1 Working, 2 Done, 3 Error)
+volatile uint32_t mc_dbg_237_pr_stage        = 0;  // Read-only: stage (0 None, 1 WaitIdle, 2 Deploy, 3 Approach, 4 Return, 5 Stow, 6 AlarmRelease, 7 StowAgain, 8 PreRelease, 9 PreStow)
+volatile uint32_t mc_dbg_238_pr_result       = 0;  // Read-only: last G30 result (0 none, 1 success, 2 kill or not armed, 3 Z driver enable failed, 4 signal high before Deploy, 5 signal high after Deploy, 6 no probe hit, 7 queue refused, 8 BLTouch command rejected or not deployed, 9 unexpected stop, 10 signal high after Stow, 11 invalid parameter)
+volatile uint32_t mc_dbg_239_pr_runs         = 0;  // Read-only: count of G30s completed successfully
+volatile uint32_t mc_dbg_240_pr_cap_mm       = 0;  // Read-write: downward search distance cap (mm). 0 = default (kProbeMaxMm)
+volatile int32_t  mc_dbg_241_pr_start_um     = 0;  // Read-only: Z position at start of last G30 (micrometers)
+volatile int32_t  mc_dbg_242_pr_trigger_um   = 0;  // Read-only: Z position at probe trigger moment in last G30 (micrometers)
+volatile uint32_t mc_dbg_243_pr_travel_um    = 0;  // Read-only: downward distance traveled to trigger (micrometers)
+volatile int32_t  mc_dbg_244_pr_off_x_um     = 0;  // Read-only: X offset (micrometers)
+volatile int32_t  mc_dbg_245_pr_off_y_um     = 0;  // Read-only: Y offset (micrometers)
+volatile int32_t  mc_dbg_246_pr_off_z_um     = 0;  // Read-only: Z offset (micrometers)
+volatile uint32_t mc_dbg_247_pr_post_stow_hi = 0;  // Read-only: 1 means probe signal was still HIGH after first Stow in last G30
+volatile uint32_t mc_dbg_248_pr_refused      = 0;  // Read-only: refused commands counter
+volatile uint32_t mc_dbg_448_pr_prerel_cnt   = 0;  // Read-only: number of times AlarmRelease and Stow sequence started before G30 (since power-on) (step 6.6)
+volatile uint32_t mc_dbg_478_psafe_refused_cnt = 0; // Read-only: count of G28 Z or G30 refused due to unsafe probe point (step 10.9)
+volatile int32_t  mc_dbg_479_psafe_last_x_um   = 0; // Read-only: probe X point at last refusal (micrometers) (step 10.9)
+volatile int32_t  mc_dbg_480_psafe_last_y_um   = 0; // Read-only: probe Y point at last refusal (micrometers) (step 10.9)
 
 extern volatile uint32_t mc_dbg_80_mv_arm;
 extern volatile uint32_t mc_dbg_112_mq_run;
@@ -59,8 +59,8 @@ enum class Stage : uint8_t {
     Stow         = 5,
     AlarmRelease = 6,
     StowAgain    = 7,
-    PreRelease   = 8,   // ریست آلارم قبل از Deploy در G30 (بند ۶.۷ و ۶.۶)
-    PreStow      = 9    // جمع کردن پین بعد از PreRelease و قبل از Deploy در G30 (بند ۶.۷ و ۶.۶)
+    PreRelease   = 8,   // Alarm reset before Deploy in G30 (step 6.7 and 6.6)
+    PreStow      = 9    // Stow pin after PreRelease and before Deploy in G30 (step 6.7 and 6.6)
 };
 
 constexpr uint32_t kStateIdle  = 0U;
@@ -287,7 +287,7 @@ GcodeStatus mc_probe_run(const GcodeCommand& cmd, bool first_call) {
             if (mc_is_killed() || (mc_dbg_80_mv_arm != 1U)) {
                 return fail_g30(kResNotArmed, "G30: kill or arm off", false);
             }
-            // بند ۱۰.۹ و ۱۰.۱۳: بررسی نقطه امن پراب و اعلام هشدار
+            // Step 10.9 and 10.13: check probe safe point and raise warning
             {
                 const float cur_x = mc_position_get(0U);
                 const float cur_y = mc_position_get(1U);

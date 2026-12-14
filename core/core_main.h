@@ -1,13 +1,13 @@
 #pragma once
-// حلقه اصلی هسته MakerCore. این هدر از main.c (زبان C) هم include می‌شود.
+// MakerCore core main loop. This header is also included from main.c (C language).
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// وظیفه‌های هسته را ثبت می‌کند. یک‌بار بعد از راه‌اندازی زمان‌پایه صدا زده شود.
+// Registers core tasks. Called once after timebase initialization.
 void mc_core_init_c(void);
-// هر دور حلقه اصلی main.c صدا زده شود.
+// Called on every iteration of main.c main loop.
 void mc_core_loop_c(void);
 
 #ifdef __cplusplus

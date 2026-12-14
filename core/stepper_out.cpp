@@ -1,4 +1,4 @@
-// خروجی‌های استپر در هسته (بند ۵.۱). هیچ هدر ST اینجا include نمی‌شود.
+// Core stepper outputs (step 5.1). No ST headers included here.
 #include "stepper_out.h"
 #include "../config/mc_config.h"
 #include "step_gen.h"
@@ -6,20 +6,20 @@
 #include "error.h"
 #include "homing.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; viewed with Live Expressions in CubeIDE.
 extern "C" {
-volatile uint32_t mc_dbg_56_st_arm        = 0;  // برای تست: نوشتنی. ۱ = تست استپر مجاز است. ۰ = همه چیز غیرفعال.
-volatile uint32_t mc_dbg_57_st_axis       = 0;  // برای تست: نوشتنی. محور تست: ۰ = X، ۱ = Y، ۲ = Z، ۳ = E.
-volatile uint32_t mc_dbg_58_st_enable     = 0;  // برای تست: نوشتنی. ۱ = درایور محور انتخابی فعال باشد، ۰ = غیرفعال.
-volatile uint32_t mc_dbg_59_st_dir        = 0;  // برای تست: نوشتنی. جهت منطقی: ۰ = منفی، ۱ = مثبت.
-volatile uint32_t mc_dbg_60_st_pulses     = 0;  // برای تست: نوشتنی. تعداد پالسی که باید داده شود؛ با هر پالس یکی کم می‌شود تا صفر.
-volatile uint32_t mc_dbg_61_st_per_poll   = 4;  // برای تست: نوشتنی. تعداد پالس در هر وظیفه ۱۰ میلی‌ثانیه‌ای. مقدار اولیه ۴. بازه مجاز ۱ تا ۲۰.
-volatile uint32_t mc_dbg_62_st_en_pins    = 0;  // برای تست: خواندنی. ماسک بیتی درایورهای فعال از روی سطح واقعی پین EN: بیت۰ X، بیت۱ Y، بیت۲ Z، بیت۳ E.
-volatile uint32_t mc_dbg_63_st_dir_pins   = 0;  // برای تست: خواندنی. ماسک بیتی جهت منطقی چهار محور.
-volatile uint32_t mc_dbg_64_st_emitted    = 0;  // برای تست: خواندنی. مجموع پالس‌های داده‌شده از روشن‌شدن برد.
-volatile uint32_t mc_dbg_65_st_step_high  = 0;  // برای تست: خواندنی. ماسک بیتی پین‌های STEP که الان HIGH هستند (باید همیشه ۰ باشد).
-volatile uint32_t mc_dbg_66_st_refused    = 0;  // برای تست: خواندنی. تعداد درخواست‌های ردشده.
-volatile uint32_t mc_dbg_67_st_idle_off   = 0;  // برای تست: خواندنی. تعداد دفعاتی که درایور به‌خاطر بیکاری خودکار غیرفعال شد.
+volatile uint32_t mc_dbg_56_st_arm        = 0;  // For testing: Write-only. 1 = stepper test enabled. 0 = all disabled.
+volatile uint32_t mc_dbg_57_st_axis       = 0;  // For testing: Write-only. Test axis: 0 = X, 1 = Y, 2 = Z, 3 = E.
+volatile uint32_t mc_dbg_58_st_enable     = 0;  // For testing: Write-only. 1 = enable selected axis driver, 0 = disable.
+volatile uint32_t mc_dbg_59_st_dir        = 0;  // For testing: Write-only. Logical direction: 0 = negative, 1 = positive.
+volatile uint32_t mc_dbg_60_st_pulses     = 0;  // For testing: Write-only. Number of pulses to send; decrements with each pulse to zero.
+volatile uint32_t mc_dbg_61_st_per_poll   = 4;  // For testing: Write-only. Pulses per 10 ms task. Initial value 4. Allowed range 1 to 20.
+volatile uint32_t mc_dbg_62_st_en_pins    = 0;  // For testing: Read-only. Bitmask of active drivers from actual EN pin levels: bit0 X, bit1 Y, bit2 Z, bit3 E.
+volatile uint32_t mc_dbg_63_st_dir_pins   = 0;  // For testing: Read-only. Bitmask of logical directions for four axes.
+volatile uint32_t mc_dbg_64_st_emitted    = 0;  // For testing: Read-only. Total pulses emitted since power-on.
+volatile uint32_t mc_dbg_65_st_step_high  = 0;  // For testing: Read-only. Bitmask of STEP pins currently HIGH (should always be 0).
+volatile uint32_t mc_dbg_66_st_refused    = 0;  // For testing: Read-only. Number of rejected requests.
+volatile uint32_t mc_dbg_67_st_idle_off   = 0;  // For testing: Read-only. Number of automatic idle driver disables.
 }
 
 namespace mc {
@@ -28,7 +28,7 @@ namespace {
 constexpr uint32_t kPollMs       = 10U;
 constexpr uint32_t kPerPollMin   = 1U;
 constexpr uint32_t kPerPollMax   = 20U;
-constexpr uint32_t kTestIdleMs   = MC_STEPPER_IDLE_DISABLE_MS;   // خاموشی خودکار درایورها (از config/mc_config.h)
+constexpr uint32_t kTestIdleMs   = MC_STEPPER_IDLE_DISABLE_MS;   // Automatic driver disable timeout (from config/mc_config.h)
 
 uint32_t g_last_activity_ms = 0U;
 bool     g_prev_arm_was_one = false;
@@ -74,17 +74,17 @@ void mc_motor_disable_all() {
 }
 
 void mc_stepper_out_poll() {
-    // ۱) اگر برد kill شده است فوراً برگرد
+    // 1) Return immediately if board is killed
     if (mc_is_killed()) { return; }
 
-    // ۳) اصلاح mc_dbg_61_st_per_poll بین ۱ و ۲۰
+    // 3) Clamp mc_dbg_61_st_per_poll between 1 and 20
     if (mc_dbg_61_st_per_poll < kPerPollMin) {
         mc_dbg_61_st_per_poll = kPerPollMin;
     } else if (mc_dbg_61_st_per_poll > kPerPollMax) {
         mc_dbg_61_st_per_poll = kPerPollMax;
     }
 
-    // ۴) اگر arm صفر است
+    // 4) If arm is 0
     if (mc_dbg_56_st_arm == 0U) {
         if (g_prev_arm_was_one) {
             mc_motor_disable_all();
@@ -99,7 +99,7 @@ void mc_stepper_out_poll() {
         goto update_debug;
     }
 
-    // ۵) اگر شماره محور نامعتبر است (بزرگ‌تر از ۳)
+    // 5) If axis index is invalid (> 3)
     if (mc_dbg_57_st_axis > 3U) {
         mc_dbg_57_st_axis = 0U;
         mc_dbg_66_st_refused = mc_dbg_66_st_refused + 1U;
@@ -112,7 +112,7 @@ void mc_stepper_out_poll() {
     {
         const StepAxis axis = static_cast<StepAxis>(mc_dbg_57_st_axis);
 
-        // ۶) اعمال mc_dbg_58_st_enable روی محور انتخابی
+        // 6) Apply mc_dbg_58_st_enable to selected axis
         if (mc_dbg_58_st_enable == 1U) {
             if (!mc_stepper_is_enabled(axis)) {
                 mc_stepper_enable(axis, true);
@@ -122,7 +122,7 @@ void mc_stepper_out_poll() {
             mc_stepper_enable(axis, false);
         }
 
-        // ۷) اگر پالس درخواست شده است
+        // 7) If pulses requested
         if (mc_dbg_60_st_pulses > 0U) {
             if (mc_stepgen_busy()) {
                 mc_dbg_60_st_pulses = 0U;
@@ -144,7 +144,7 @@ void mc_stepper_out_poll() {
             }
         }
 
-        // ۸) بیکاری خودکار
+        // 8) Automatic idle
         if ((mc_dbg_56_st_arm == 1U) && mc_stepper_is_enabled(axis) &&
             (mc_dbg_60_st_pulses == 0U) && !mc_stepgen_busy() &&
             mc_time_elapsed_ms(g_last_activity_ms, kTestIdleMs)) {
@@ -157,7 +157,7 @@ void mc_stepper_out_poll() {
     g_prev_arm_was_one = true;
 
 update_debug:
-    // ۹) به‌روزرسانی متغیرهای خواندنی دیباگ از روی سطح واقعی پین‌ها
+    // 9) Update read-only debug variables from actual pin levels
     {
         uint32_t en_pins   = 0U;
         uint32_t dir_pins  = 0U;

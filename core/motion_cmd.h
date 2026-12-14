@@ -1,27 +1,27 @@
 #pragma once
-// اجرای دستورهای حرکت G0 و G1 (بند ۵.۱۱).
-// هیچ هدر ST اینجا include نمی‌شود.
+// Execution of G0 and G1 motion commands (step 5.11).
+// No ST header is included here.
 #include <stdint.h>
 #include "gcode_handlers.h"
 
 namespace mc {
 
-// یک‌بار هنگام راه‌اندازی.
+// Call once at startup.
 void mc_gmove_init();
-// وظیفه زمان‌بند (هر ۱۰۰ میلی‌ثانیه): متغیرهای debug را به‌روز می‌کند.
+// Scheduler task (every 100 ms): updates debug variables.
 void mc_gmove_poll();
 
-// اجرای یک حرکت G0 یا G1.
+// Execute a G0 or G1 move.
 GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call);
 
-// شمارنده debug: دستور M17/M18/M84 ردشده
+// Debug counter: refused M17/M18/M84 command
 void mc_gmove_note_mt_refused();
 
-// ضریب سرعت M220 (درصد، ۱۰ تا ۵۰۰) (بند ۱۱.۳)
+// M220 speed factor (percent, 10 to 500) (step 11.3)
 uint32_t mc_motion_speed_factor_get();
 bool mc_motion_speed_factor_set(uint32_t pct);
 
-// ضریب جریان M221 (درصد، ۱۰ تا ۲۰۰) (بند ۱۱.۳)
+// M221 flow factor (percent, 10 to 200) (step 11.3)
 uint32_t mc_motion_flow_factor_get();
 bool mc_motion_flow_factor_set(uint32_t pct);
 

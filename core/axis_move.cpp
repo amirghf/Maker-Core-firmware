@@ -1,4 +1,4 @@
-// حرکت یک یا چند محور با سرعت ثابت یا دوزنقه‌ای (بند ۵.۳، ۵.۴، ۵.۵ و ۵.۷). هیچ هدر ST اینجا include نمی‌شود.
+// Single or multi-axis movement with constant or trapezoidal speed (steps 5.3, 5.4, 5.5, and 5.7). No ST headers included here.
 #include "axis_move.h"
 #include "step_gen.h"
 #include "stepper_out.h"
@@ -7,31 +7,31 @@
 #include "error.h"
 #include "../config/mc_config.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE with Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_80_mv_arm        = 0;  // برای تست: نوشتنی. ۱ = حرکت مجاز است. ۰ = همه چیز غیرفعال؛ با صفر شدن، حرکت قطع و موتورها آزاد می‌شوند. مقدار اولیه بعد از بوت از MC_MOTION_ARM_AT_BOOT می‌آید.
-volatile uint32_t mc_dbg_81_mv_axis       = 0;  // برای تست: نوشتنی. محور: ۰ = X، ۱ = Y، ۲ = Z، ۳ = E.
-volatile uint32_t mc_dbg_82_mv_dir        = 0;  // برای تست: نوشتنی. جهت: ۱ = مثبت (forward)، ۰ = منفی.
-volatile uint32_t mc_dbg_83_mv_steps      = 0;  // برای تست: نوشتنی. تعداد گام حرکت.
-volatile uint32_t mc_dbg_84_mv_rate_hz    = 0;  // برای تست: نوشتنی. نرخ (گام در ثانیه).
-volatile uint32_t mc_dbg_85_mv_start      = 0;  // برای تست: نوشتنی. با ۱ شدن، حرکت شروع می‌شود و خودش صفر می‌شود.
-volatile uint32_t mc_dbg_86_mv_abort      = 0;  // برای تست: نوشتنی. با ۱ شدن، حرکت قطع می‌شود و خودش صفر می‌شود.
-volatile uint32_t mc_dbg_87_mv_state      = 0;  // برای تست: خواندنی. ۰ بیکار، ۱ در حال حرکت، ۲ تمام شد، ۳ قطع شد، ۴ رد شد.
-volatile int32_t  mc_dbg_88_mv_pos_steps  = 0;  // برای تست: خواندنی. موقعیت محور انتخاب‌شده بر حسب گام (با علامت).
-volatile uint32_t mc_dbg_89_mv_refused    = 0;  // برای تست: خواندنی. تعداد درخواست‌های ردشده.
-volatile uint32_t mc_dbg_90_mv_reason     = 0;  // برای تست: خواندنی. دلیل آخرین رد شدن (۱ kill، ۲ محور، ۳ گام صفر، ۴ گام زیاد، ۵ نرخ، ۶ مشغول، ۷ arm، ۸ شروع نشد، ۹ شتاب).
-volatile uint32_t mc_dbg_91_mv_done_steps = 0;  // برای تست: خواندنی. گام‌های انجام‌شده در آخرین حرکت (تمام یا قطع‌شده).
+volatile uint32_t mc_dbg_80_mv_arm        = 0;  // For testing: writable. 1 = motion allowed. 0 = all disabled; when zeroed, motion stops and motors disengage. Initial value after boot comes from MC_MOTION_ARM_AT_BOOT.
+volatile uint32_t mc_dbg_81_mv_axis       = 0;  // For testing: writable. Axis: 0 = X, 1 = Y, 2 = Z, 3 = E.
+volatile uint32_t mc_dbg_82_mv_dir        = 0;  // For testing: writable. Direction: 1 = positive (forward), 0 = negative.
+volatile uint32_t mc_dbg_83_mv_steps      = 0;  // For testing: writable. Number of move steps.
+volatile uint32_t mc_dbg_84_mv_rate_hz    = 0;  // For testing: writable. Rate (steps per second).
+volatile uint32_t mc_dbg_85_mv_start      = 0;  // For testing: writable. Setting to 1 starts motion and self-clears to 0.
+volatile uint32_t mc_dbg_86_mv_abort      = 0;  // For testing: writable. Setting to 1 aborts motion and self-clears to 0.
+volatile uint32_t mc_dbg_87_mv_state      = 0;  // For testing: read-only. 0 idle, 1 moving, 2 done, 3 aborted, 4 refused.
+volatile int32_t  mc_dbg_88_mv_pos_steps  = 0;  // For testing: read-only. Position of selected axis in steps (signed).
+volatile uint32_t mc_dbg_89_mv_refused    = 0;  // For testing: read-only. Number of refused requests.
+volatile uint32_t mc_dbg_90_mv_reason     = 0;  // For testing: read-only. Reason for last refusal (1 killed, 2 axis, 3 zero steps, 4 too many steps, 5 rate, 6 busy, 7 arm, 8 start failed, 9 accel).
+volatile uint32_t mc_dbg_91_mv_done_steps = 0;  // For testing: read-only. Steps completed in last motion (completed or aborted).
 
-volatile uint32_t mc_dbg_92_ac_start_hz = 0;  // برای تست: نوشتنی. نرخ شروع و پایان حرکت دوزنقه‌ای (گام بر ثانیه) — بند ۵.۴.
-volatile uint32_t mc_dbg_93_ac_accel    = 0;  // برای تست: نوشتنی. شتاب (گام بر ثانیه‌مربع).
-volatile uint32_t mc_dbg_94_ac_go       = 0;  // برای تست: نوشتنی. با ۱ شدن حرکت دوزنقه‌ای شروع می‌شود و خودش صفر می‌شود. نرخ سرعت ثابت از mc_dbg_84_mv_rate_hz خوانده می‌شود.
+volatile uint32_t mc_dbg_92_ac_start_hz = 0;  // For testing: writable. Start and end rate for trapezoidal motion (steps per second) -- step 5.4.
+volatile uint32_t mc_dbg_93_ac_accel    = 0;  // For testing: writable. Acceleration (steps per second squared).
+volatile uint32_t mc_dbg_94_ac_go       = 0;  // For testing: writable. Setting to 1 starts trapezoidal motion and self-clears to 0. Constant speed rate is read from mc_dbg_84_mv_rate_hz.
 
-volatile uint32_t mc_dbg_100_mx_steps_x = 0;  // برای تست: نوشتنی. گام X در حرکت چندمحوره (بند ۵.۵).
-volatile uint32_t mc_dbg_101_mx_steps_y = 0;  // برای تست: نوشتنی. گام Y در حرکت چندمحوره.
-volatile uint32_t mc_dbg_102_mx_steps_z = 0;  // برای تست: نوشتنی. گام Z در حرکت چندمحوره.
-volatile uint32_t mc_dbg_103_mx_steps_e = 0;  // برای تست: نوشتنی. گام E در حرکت چندمحوره.
-volatile uint32_t mc_dbg_104_mx_dirs    = 0;  // برای تست: نوشتنی. ماسک جهت: بیت ۰ = X، بیت ۱ = Y، بیت ۲ = Z، بیت ۳ = E؛ ۱ = مثبت. (مثلاً ۳ یعنی X و Y مثبت، Z و E منفی)
-volatile uint32_t mc_dbg_105_mx_go      = 0;  // برای تست: نوشتنی. با ۱ شدن حرکت چندمحوره شروع می‌شود و خودش صفر می‌شود. نرخ محور اصلی از mc_dbg_84_mv_rate_hz، نرخ شروع از mc_dbg_92_ac_start_hz و شتاب از mc_dbg_93_ac_accel خوانده می‌شود.
+volatile uint32_t mc_dbg_100_mx_steps_x = 0;  // For testing: writable. X steps in multi-axis motion (step 5.5).
+volatile uint32_t mc_dbg_101_mx_steps_y = 0;  // For testing: writable. Y steps in multi-axis motion.
+volatile uint32_t mc_dbg_102_mx_steps_z = 0;  // For testing: writable. Z steps in multi-axis motion.
+volatile uint32_t mc_dbg_103_mx_steps_e = 0;  // For testing: writable. E steps in multi-axis motion.
+volatile uint32_t mc_dbg_104_mx_dirs    = 0;  // For testing: writable. Direction mask: bit 0 = X, bit 1 = Y, bit 2 = Z, bit 3 = E; 1 = positive. (e.g. 3 means X and Y positive, Z and E negative)
+volatile uint32_t mc_dbg_105_mx_go      = 0;  // For testing: writable. Setting to 1 starts multi-axis motion and self-clears to 0. Primary axis rate is read from mc_dbg_84_mv_rate_hz, start rate from mc_dbg_92_ac_start_hz, and acceleration from mc_dbg_93_ac_accel.
 }
 
 namespace mc {
@@ -44,11 +44,11 @@ uint32_t  g_total      = 0U;
 int32_t   g_pos[4]     = {0, 0, 0, 0};
 bool      g_prev_armed = false;
 
-bool      g_multi_move = false;   // آیا حرکت جاری چندمحوره است؟ (بند ۵.۵)
-uint8_t   g_dir_mask   = 0U;      // ماسک جهت حرکت چندمحوره (بند ۵.۵)
-bool      g_plan_move  = false;   // آیا حرکت جاری اجرای زنجیره‌ای از صف برنامه‌ریز است؟ (بند ۵.۷)
+bool      g_multi_move = false;   // Is current move multi-axis? (step 5.5)
+uint8_t   g_dir_mask   = 0U;      // Direction mask for multi-axis move (step 5.5)
+bool      g_plan_move  = false;   // Is current move a chained execution from planner queue? (step 5.7)
 
-// گام‌های اجراهای برنامه‌ریز را که تمام شده‌اند به موقعیت اضافه می‌کند (فقط وقتی مولد گام بیکار است) — بند ۵.۷
+// Adds completed planner execution steps to position (only when step generator is idle) -- step 5.7
 void merge_plan_delta() {
     if (mc_stepgen_busy()) {
         return;
@@ -58,7 +58,7 @@ void merge_plan_delta() {
     }
 }
 
-// یک درخواست ردشده را ثبت می‌کند. اگر حرکتی در جریان است، وضعیت آن را به Refused تغییر نمی‌دهد.
+// Records a refused request. Does not change state to Refused if motion is in progress.
 void note_refused(MoveRefuse why) {
     mc_dbg_89_mv_refused = mc_dbg_89_mv_refused + 1U;
     mc_dbg_90_mv_reason  = static_cast<uint32_t>(why);
@@ -67,11 +67,11 @@ void note_refused(MoveRefuse why) {
     }
 }
 
-// حرکت جاری تمام شده یا قطع شده است؛ گام‌های انجام‌شده را حساب و موقعیت را به‌روز می‌کند.
+// Current move ended or was aborted; calculates completed steps and updates position.
 void close_move() {
     const uint32_t left  = mc_stepgen_remaining();
     if (g_plan_move) {
-        // بند ۵.۷: موقعیت از جمع گام‌های مولد گام می‌آید؛ گام‌های انجام‌شده مربوط به بلوک آخر است
+        // Step 5.7: Position comes from step generator total; completed steps belong to last block
         const uint32_t blk  = mc_stepgen_block_total();
         mc_dbg_91_mv_done_steps = (left <= blk) ? (blk - left) : 0U;
         merge_plan_delta();
@@ -81,7 +81,7 @@ void close_move() {
     }
     const uint32_t done  = (left <= g_total) ? (g_total - left) : 0U;
     if (g_multi_move) {
-        // بند ۵.۵: موقعیت هر محور از روی پالس‌های واقعی همان محور
+        // Step 5.5: Position of each axis from actual pulses of that axis
         for (uint8_t i = 0U; i < 4U; ++i) {
             const int32_t e = static_cast<int32_t>(mc_stepgen_axis_emitted(static_cast<StepAxis>(i)));
             const bool fwd  = (((g_dir_mask >> i) & 1U) != 0U);
@@ -92,11 +92,11 @@ void close_move() {
         const uint8_t  idx   = static_cast<uint8_t>(g_axis);
         g_pos[idx] += g_forward ? delta : -delta;
     }
-    mc_dbg_91_mv_done_steps = done;    // گام‌های انجام‌شده محور اصلی
+    mc_dbg_91_mv_done_steps = done;    // Completed steps on primary axis
     g_state = (left == 0U) ? MoveState::Done : MoveState::Aborted;
 }
 
-// متغیرهای خواندنی debug را به‌روز می‌کند.
+// Updates read-only debug variables.
 void update_debug() {
     mc_dbg_87_mv_state = static_cast<uint32_t>(g_state);
     const uint32_t sel = mc_dbg_81_mv_axis;
@@ -177,8 +177,8 @@ bool mc_axis_move_start(StepAxis axis, bool forward, uint32_t steps, uint32_t ra
     g_axis       = axis;
     g_forward    = forward;
     g_total      = steps;
-    g_multi_move = false;   // بند ۵.۵: حرکت یک‌محوره
-    g_plan_move  = false;   // بند ۵.۷
+    g_multi_move = false;   // Step 5.5: Single-axis move
+    g_plan_move  = false;   // Step 5.7
     merge_plan_delta();
     if (!mc_stepgen_start(axis, forward, steps, rate_hz)) {
         note_refused(MoveRefuse::StartFailed);
@@ -230,8 +230,8 @@ bool mc_axis_move_start_ramp(StepAxis axis, bool forward, uint32_t steps,
     g_axis       = axis;
     g_forward    = forward;
     g_total      = steps;
-    g_multi_move = false;   // بند ۵.۵: حرکت یک‌محوره
-    g_plan_move  = false;   // بند ۵.۷
+    g_multi_move = false;   // Step 5.5: Single-axis move
+    g_plan_move  = false;   // Step 5.7
     merge_plan_delta();
     if (!mc_stepgen_start_ramp(axis, forward, steps, start_hz, cruise_hz, accel_sps2)) {
         note_refused(MoveRefuse::StartFailed);
@@ -276,7 +276,7 @@ bool mc_axis_move_start_multi(const uint32_t* steps, uint8_t dir_mask,
         note_refused(MoveRefuse::Busy);
         return false;
     }
-    // فقط درایور محورهای دارای گام فعال شود
+    // Enable drivers only for axes with non-zero steps
     for (uint8_t i = 0U; i < 4U; ++i) {
         if ((steps[i] != 0U) && !mc_motor_enable(static_cast<StepAxis>(i), true)) {
             mc_motor_disable_all();
@@ -288,7 +288,7 @@ bool mc_axis_move_start_multi(const uint32_t* steps, uint8_t dir_mask,
     g_total      = total;
     g_dir_mask   = static_cast<uint8_t>(dir_mask & 0x0FU);
     g_multi_move = true;
-    g_plan_move  = false;   // بند ۵.۷
+    g_plan_move  = false;   // Step 5.7
     merge_plan_delta();
     if (!mc_stepgen_start_multi(steps, g_dir_mask, start_hz, cruise_hz, accel_sps2)) {
         g_multi_move = false;
@@ -314,7 +314,7 @@ bool mc_axis_move_start_plan() {
         note_refused(MoveRefuse::ZeroSteps);
         return false;
     }
-    merge_plan_delta();   // موقعیت اجراهای قبلی
+    merge_plan_delta();   // Position from previous executions
     g_multi_move = false;
     g_plan_move  = true;
     if (!mc_stepgen_plan_start()) {
@@ -344,7 +344,7 @@ int32_t mc_axis_position_steps(StepAxis axis) {
     if (idx >= static_cast<uint8_t>(StepAxis::Count)) {
         return 0;
     }
-    return g_pos[idx] + mc_stepgen_plan_delta(axis);   // بند ۵.۷: شامل بلوک‌های برنامه‌ریز که هنوز جمع نشده‌اند
+    return g_pos[idx] + mc_stepgen_plan_delta(axis);   // Step 5.7: Includes unmerged planner blocks
 }
 
 MoveState mc_axis_move_state() {
@@ -352,7 +352,7 @@ MoveState mc_axis_move_state() {
 }
 
 void mc_axis_move_poll() {
-    // ۱) اگر arm برابر ۱ نیست: حرکت قطع، موتورها آزاد (فقط وقتی تازه از ۱ به غیر ۱ رفته)، درخواست‌ها رد
+    // 1) If arm is not 1: abort motion, disable motors (only when newly transitioned from 1 to non-1), refuse requests
     if (mc_dbg_80_mv_arm != 1U) {
         if (g_state == MoveState::Moving) {
             mc_axis_move_abort();
@@ -379,7 +379,7 @@ void mc_axis_move_poll() {
     }
     g_prev_armed = true;
 
-    // ۲) اگر برد kill شده: حرکت قطع و درخواست‌ها پاک
+    // 2) If board is killed: abort motion and clear requests
     if (mc_is_killed()) {
         if (g_state == MoveState::Moving) {
             mc_axis_move_abort();
@@ -392,19 +392,19 @@ void mc_axis_move_poll() {
         return;
     }
 
-    // ۳) درخواست قطع
+    // 3) Abort request
     if (mc_dbg_86_mv_abort == 1U) {
         mc_dbg_86_mv_abort = 0U;
         mc_axis_move_abort();
     }
 
-    // ۴) تشخیص پایان حرکت (مولد گام دیگر مشغول نیست)
+    // 4) Motion completion detection (step generator no longer busy)
     if ((g_state == MoveState::Moving) && !mc_stepgen_busy()) {
         close_move();
     }
-    merge_plan_delta();   // بند ۵.۷
+    merge_plan_delta();   // Step 5.7
 
-    // ۵) درخواست شروع
+    // 5) Start request
     if (mc_dbg_85_mv_start == 1U) {
         mc_dbg_85_mv_start = 0U;
         if (mc_dbg_81_mv_axis > 3U) {
@@ -417,7 +417,7 @@ void mc_axis_move_poll() {
         }
     }
 
-    // ۶) درخواست شروع حرکت دوزنقه‌ای (بند ۵.۴)
+    // 6) Start request for trapezoidal motion (step 5.4)
     if (mc_dbg_94_ac_go == 1U) {
         mc_dbg_94_ac_go = 0U;
         if (mc_dbg_81_mv_axis > 3U) {
@@ -432,7 +432,7 @@ void mc_axis_move_poll() {
         }
     }
 
-    // ۷) درخواست شروع حرکت چندمحوره (بند ۵.۵)
+    // 7) Start request for multi-axis motion (step 5.5)
     if (mc_dbg_105_mx_go == 1U) {
         mc_dbg_105_mx_go = 0U;
         const uint32_t mx_steps[4] = {mc_dbg_100_mx_steps_x, mc_dbg_101_mx_steps_y,

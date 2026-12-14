@@ -2,7 +2,7 @@
 #include "machine_state.h"
 #include "motion_modes.h"
 #include "motion_queue.h"
-#include "planner.h"  // بند ۵.۱۱
+#include "planner.h"  // Step 5.11
 #include "motion_limits.h"
 #include "soft_limits.h"
 #include "extruder.h"
@@ -10,34 +10,34 @@
 #include "axis_move.h"
 #include "hal_step_timer.h"
 #include "error.h"
-#include "endstop_guard.h"   // بند ۶.۲
-#include "step_gen.h"        // بند ۶.۲
-#include "print_state.h"     // بند ۹.۴
-#include "zcomp.h"           // مرحله ۱۴
-#include "bed_mesh.h"        // مرحله ۱۴
+#include "endstop_guard.h"   // Step 6.2
+#include "step_gen.h"        // Step 6.2
+#include "print_state.h"     // Step 9.4
+#include "zcomp.h"           // Step 14
+#include "bed_mesh.h"        // Step 14
 #include <math.h>
 #include <stdlib.h>
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند. شماره‌ها دائمی‌اند.
+// Debug variables; visible in CubeIDE via Live Expressions. Numbers are permanent.
 extern "C" {
-volatile uint32_t mc_dbg_164_gm_result   = 0;  // خواندنی: نتیجه آخرین G0/G1 (0 هیچ، 1 پذیرفته، 2 پارامتر نامعتبر، 3 حد نرم‌افزاری، 4 kill یا arm نیست، 5 اکستروژن سرد، 6 خطا وسط ورود، 7 حرکت بیش از حد بزرگ، 8 اندستاپ زده شد (بند ۶.۲))
-volatile uint32_t mc_dbg_165_gm_accepted = 0;  // خواندنی: تعداد G0/G1 پذیرفته‌شده
-volatile uint32_t mc_dbg_166_gm_refused  = 0;  // خواندنی: تعداد G0/G1 ردشده
-volatile uint32_t mc_dbg_167_gm_segments = 0;  // خواندنی: تعداد کل بلوک‌های واردشده به صف
-volatile uint32_t mc_dbg_168_gm_clamped  = 0;  // خواندنی: تعداد حرکت‌های کوتاه/محدودشده در سرعت یا شتاب
-volatile int32_t  mc_dbg_169_gm_pos_x_um = 0;  // خواندنی: موقعیت منطقی X به میکرومتر
+volatile uint32_t mc_dbg_164_gm_result   = 0;  // Read-only: last G0/G1 result (0 none, 1 accepted, 2 invalid parameter, 3 soft limit, 4 kill or not armed, 5 cold extrusion, 6 entry error, 7 move too large, 8 endstop hit (step 6.2))
+volatile uint32_t mc_dbg_165_gm_accepted = 0;  // Read-only: accepted G0/G1 count
+volatile uint32_t mc_dbg_166_gm_refused  = 0;  // Read-only: refused G0/G1 count
+volatile uint32_t mc_dbg_167_gm_segments = 0;  // Read-only: total blocks pushed to queue
+volatile uint32_t mc_dbg_168_gm_clamped  = 0;  // Read-only: count of moves speed/accel clamped
+volatile int32_t  mc_dbg_169_gm_pos_x_um = 0;  // Read-only: logical X position in micrometers
 volatile int32_t  mc_dbg_170_gm_pos_y_um = 0;  // Y
 volatile int32_t  mc_dbg_171_gm_pos_z_um = 0;  // Z
 volatile int32_t  mc_dbg_172_gm_pos_e_um = 0;  // E
-volatile uint32_t mc_dbg_182_mt_en_mask  = 0;  // خواندنی: درایورهای فعال (بیت ۰ = X ... بیت ۳ = E)
-volatile uint32_t mc_dbg_183_mt_refused  = 0;  // خواندنی: تعداد M17/M18/M84 ردشده
-volatile uint32_t mc_dbg_188_motion_busy = 0;   // خواندنی: ۱ = mc_motion_busy() الان true است (حرکت واقعی یا ساختگی)، ۰ = بیکار (بند ۵.۱۲)
-volatile uint32_t mc_dbg_501_speed_factor_pct = MC_SPEED_FACTOR_DEFAULT_PCT; // خواندنی: ضریب سرعت فعلی M220، درصد (بند ۱۱.۳)
-volatile uint32_t mc_dbg_502_flow_factor_pct  = MC_FLOW_FACTOR_DEFAULT_PCT;  // خواندنی: ضریب جریان فعلی M221، درصد (بند ۱۱.۳)
+volatile uint32_t mc_dbg_182_mt_en_mask  = 0;  // Read-only: enabled drivers (bit 0 = X ... bit 3 = E)
+volatile uint32_t mc_dbg_183_mt_refused  = 0;  // Read-only: refused M17/M18/M84 count
+volatile uint32_t mc_dbg_188_motion_busy = 0;   // Read-only: 1 = mc_motion_busy() is currently true (real or fake motion), 0 = idle (step 5.12)
+volatile uint32_t mc_dbg_501_speed_factor_pct = MC_SPEED_FACTOR_DEFAULT_PCT; // Read-only: current M220 speed factor, percent (step 11.3)
+volatile uint32_t mc_dbg_502_flow_factor_pct  = MC_FLOW_FACTOR_DEFAULT_PCT;  // Read-only: current M221 flow factor, percent (step 11.3)
 extern volatile uint32_t mc_dbg_80_mv_arm;
 extern volatile uint32_t mc_dbg_112_mq_run;
 extern volatile uint32_t mc_dbg_602_ml_seg_cnt;
-volatile int32_t mc_dbg_630_ml_mid_corr_um = 0;  // خواندنی: جبران Z در پایان قطعه وسط آخرین حرکت تکه‌شده (میکرومتر)
+volatile int32_t mc_dbg_630_ml_mid_corr_um = 0;  // Read-only: Z compensation at end of middle segment of last split move (micrometers)
 }
 
 namespace mc {
@@ -57,13 +57,13 @@ struct MoveStateCtx {
     uint32_t accel_sps2;
     uint8_t  dir_mask;
     float    comp_target;
-    bool     mesh_split;   // این حرکت به‌خاطر مش تکه شده است
-    int32_t  z_prev_abs;   // گام مطلق Z در پایان قطعه قبلی
-    int32_t  bs_steps;     // گام بیبی‌استپ همین حرکت
-    float    comp_start;   // جبران در شروع حرکت
-    float    last_frac;    // کسر طی‌شده تا آخرین قطعه واردشده به صف
-    float    last_comp;    // جبران آخرین قطعه واردشده به صف
-    uint32_t hit_seq;   // بند ۶.۲: تعداد توقف‌های اندستاپ در لحظه شروع این دستور
+    bool     mesh_split;   // This move is split due to mesh
+    int32_t  z_prev_abs;   // Absolute Z steps at end of previous segment
+    int32_t  bs_steps;     // Baby step count for this move
+    float    comp_start;   // Compensation at move start
+    float    last_frac;    // Traveled fraction up to last queued segment
+    float    last_comp;    // Compensation of last queued segment
+    uint32_t hit_seq;   // Step 6.2: endstop hit count at start of this command
 };
 
 MoveStateCtx g_move = {};
@@ -77,14 +77,14 @@ int32_t to_um(float mm) {
     return lroundf(mm * 1000.0f);
 }
 
-// وقتی حرکت وسط کار قطع شد، موقعیت منطقی را از روی گام‌های واردشده به صف برمی‌گرداند
+// When move is interrupted mid-execution, restores logical position based on queued steps
 void restore_partial_position() {
     for (uint8_t i = 0U; i < 4U; ++i) {
         const float added_mm = static_cast<float>(g_move.queued_steps[i]) / g_move.spmm[i];
         mc_position_set(i, g_move.start_pos[i] + added_mm);
     }
     if (g_move.mesh_split) {
-        // Z منطقی نباید جبران مش را در خودش داشته باشد
+        // Logical Z should not include mesh compensation
         mc_position_set(2U, g_move.start_pos[2] + ((g_move.target_pos[2] - g_move.start_pos[2]) * g_move.last_frac));
         mc_zcomp_commit(g_move.last_comp);
     }
@@ -148,14 +148,14 @@ void mc_gmove_note_mt_refused() {
 
 GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
     if (first_call) {
-        // بند ۶.۲: اگر توقف اندستاپ تازه‌ای هنوز پردازش نشده، همین حالا پردازشش کن تا موقعیت منطقی درست باشد
+        // Step 6.2: if new endstop stop is not processed yet, process it now to keep logical position accurate
         mc_eguard_poll();
-        // وقتی صف خالی است موقعیت منطقی و گام واقعی با هم می‌خوانند؛ اختلافشان را ذخیره کن
+        // When queue is empty logical position and real steps match; store their offset
         if (!mc_mq_busy()) {
             mc_eguard_snapshot();
         }
 
-        // الف) F parameter (اعتبارسنجی اولیه؛ فید فقط وقتی اعمال می‌شود که دستور پذیرفته شده باشد - بند ۵.۱۱)
+        // a) F parameter (initial validation; feedrate only applied if command is accepted - step 5.11)
         const bool has_f = mc_gcode_has(cmd, 'F');
         float f_pending = 0.0f;
         if (has_f) {
@@ -170,7 +170,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
-        // ب) X, Y, Z, E parameters check
+        // b) X, Y, Z, E parameters check
         static const char kLetters[4] = { 'X', 'Y', 'Z', 'E' };
         float raw_val[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
         bool  has_axis[4] = { false, false, false, false };
@@ -190,7 +190,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
-        // ج) Target position calculation
+        // c) Target position calculation
         float current_pos[4];
         float target_pos[4];
         const bool rel_xyz = mc_mode_relative_get();
@@ -206,13 +206,13 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
-        // د) Safety condition
+        // d) Safety condition
         if (mc_is_killed() || (mc_dbg_80_mv_arm != 1U)) {
             record_refuse(4U);
             return GcodeStatus::Error;
         }
 
-        // هـ) Soft limits check (بند ۱۰.۶)
+        // e) Soft limits check (step 10.6)
         for (uint8_t i = 0U; i < 3U; ++i) {
             if (!mc_softlimit_allows(i, target_pos[i])) {
                 mc_softlimit_note_homed_refused(i);
@@ -222,14 +222,14 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
-        // و) Delta steps and dir mask
+        // f) Delta steps and dir mask
         int32_t delta[4];
         float   spmm[4];
         uint8_t dir_mask = 0U;
         uint32_t max_delta = 0U;
         bool any_steps = false;
 
-        // اعمال بیبی‌استپ در انتظار (بند ۱۴.۵): اول مقدار اعمال‌شده به‌روز می‌شود تا جبران هدف آن را بگیرد
+        // Apply pending baby steps (step 14.5): applied value updated first so target compensation includes it
         int32_t bs_steps = 0;
         const int32_t bs_pending = mc_zcomp_baby_pending_steps();
         if (bs_pending != 0) {
@@ -263,7 +263,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
-        // بند ۱۱.۳: اعمال ضریب جریان M221 روی تغییر گام‌های E
+        // Step 11.3: Apply M221 flow factor to E step changes
         if (delta[3] != 0) {
             const uint32_t flow_pct = mc_dbg_502_flow_factor_pct;
             if (flow_pct != 100U) {
@@ -285,27 +285,27 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
-        // ز) If all delta == 0
+        // g) If all delta == 0
         if (!any_steps) {
             for (uint8_t i = 0U; i < 4U; ++i) {
                 mc_position_set(i, target_pos[i]);
             }
             if (has_f) {
-                (void)mc_mode_feed_set(f_pending);  // فید فقط وقتی اعمال می‌شود که دستور پذیرفته شده باشد (بند ۵.۱۱)
+                (void)mc_mode_feed_set(f_pending);  // Feedrate applied only if command is accepted (step 5.11)
             }
             mc_dbg_164_gm_result   = 1U;
             mc_dbg_165_gm_accepted += 1U;
             return GcodeStatus::Done;
         }
 
-        // ح) Cold extrusion check
+        // h) Cold extrusion check
         if ((delta[3] != 0) && !mc_extruder_allowed()) {
             mc_extruder_note_refused();
             record_refuse(5U);
             return GcodeStatus::Error;
         }
 
-        // ط) Speed and Acceleration calculations
+        // i) Speed and Acceleration calculations
         const bool has_xyz = (delta[0] != 0) || (delta[1] != 0) || (delta[2] != 0);
         float len_mm = 0.0f;
 
@@ -328,9 +328,9 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         }
 
         const float hz_per_mms = static_cast<float>(labs(delta[master])) / len_mm;
-        float v_mms = has_f ? (f_pending / 60.0f) : mc_mode_feed_get_mms();  // فید فقط وقتی اعمال می‌شود که دستور پذیرفته شده باشد (بند ۵.۱۱)
+        float v_mms = has_f ? (f_pending / 60.0f) : mc_mode_feed_get_mms();  // Feedrate applied only if command is accepted (step 5.11)
 
-        // بند ۱۱.۳: اعمال ضریب سرعت M220 قبل از محدود کردن با حد سرعت هر محور
+        // Step 11.3: Apply M220 speed factor before limiting with max speed of each axis
         const uint32_t speed_pct = mc_dbg_501_speed_factor_pct;
         if (speed_pct != 100U) {
             v_mms = v_mms * (static_cast<float>(speed_pct) / 100.0f);
@@ -398,10 +398,10 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         }
 
         if (has_f) {
-            (void)mc_mode_feed_set(f_pending);  // فید فقط وقتی اعمال می‌شود که دستور پذیرفته شده باشد (بند ۵.۱۱)
+            (void)mc_mode_feed_set(f_pending);  // Feedrate applied only if command is accepted (step 5.11)
         }
 
-        // قطعه‌بندی به بلوک‌ها
+        // Segmenting into blocks
         uint32_t num_blocks = (max_delta + kAxisMoveMaxSteps - 1U) / kAxisMoveMaxSteps;
 
         const float move_dx   = target_pos[0] - current_pos[0];
@@ -441,16 +441,16 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         g_move.hit_seq = mc_stepgen_endstop_hits();
     }
 
-    // بند ۶.۲: اگر بعد از شروع این دستور اندستاپی باعث توقف شده، بقیه بلوک‌ها وارد صف نشوند
+    // Step 6.2: if endstop stopped after start of this command, do not queue remaining blocks
     if (mc_stepgen_endstop_hits() != g_move.hit_seq) {
         g_move.current_block_k = g_move.num_blocks;
         record_refuse(8U);
         return GcodeStatus::Error;
     }
 
-    // فاز ۲: وارد کردن بلوک‌ها به صف
+    // Phase 2: Pushing blocks to queue
     while ((g_move.current_block_k < g_move.num_blocks) && (mc_plan_count() < (kPlanQueueSize - 1U))) {
-        // بند ۶.۲: اگر بعد از شروع این دستور اندستاپی باعث توقف شده، بقیه بلوک‌ها وارد صف نشوند
+        // Step 6.2: if endstop stopped after start of this command, do not queue remaining blocks
         if (mc_stepgen_endstop_hits() != g_move.hit_seq) {
             g_move.current_block_k = g_move.num_blocks;
             record_refuse(8U);
@@ -502,7 +502,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             seg_z_delta = seg_z_abs - g_move.z_prev_abs;
 
             b.steps[2] = static_cast<uint32_t>(labs(seg_z_delta));
-            // جهت Z ممکن است در هر قطعه فرق کند
+            // Z direction may differ for each segment
             b.dir_mask = static_cast<uint8_t>(b.dir_mask & ~(1U << 2));
             if (seg_z_delta > 0) {
                 b.dir_mask = static_cast<uint8_t>(b.dir_mask | (1U << 2));
@@ -558,7 +558,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
 
     const bool has_xy_extrude = ((g_move.total_delta[0] != 0) || (g_move.total_delta[1] != 0)) && (g_move.total_delta[3] > 0);
     if (has_xy_extrude) {
-        // بند ۹.۴: ثبت حرکت چاپی (در بند ۱۲ شرط چاپ از فایل هم اضافه می‌شود)
+        // Step 9.4: Record extrusion move (file print condition added in step 12)
         mc_print_note_extrusion();
     }
 

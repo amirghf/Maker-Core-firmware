@@ -1,16 +1,16 @@
 #pragma once
-// خروجی‌های استپر در هسته (بند ۵.۱). هیچ هدر ST اینجا include نمی‌شود.
+// Core stepper outputs (step 5.1). No ST headers included here.
 #include "hal_stepper.h"
 
 namespace mc {
 
-// همه درایورها را غیرفعال می‌کند. یک‌بار هنگام راه‌اندازی صدا زده شود.
+// Disables all drivers. Called once during startup.
 void mc_stepper_out_init();
-// یک درایور را فعال/غیرفعال می‌کند. اگر برد kill شده یا محور نامعتبر باشد false برمی‌گرداند و کاری نمی‌کند.
+// Enables/disables a driver. Returns false and does nothing if board killed or axis invalid.
 bool mc_motor_enable(StepAxis axis, bool on);
-// همه درایورها را غیرفعال می‌کند.
+// Disables all drivers.
 void mc_motor_disable_all();
-// وظیفه زمان‌بند (هر ۱۰ میلی‌ثانیه): تست با متغیرهای debug و به‌روزرسانی آن‌ها.
+// Scheduler task (every 10 ms): Tests via debug variables and updates them.
 void mc_stepper_out_poll();
 
 }  // namespace mc

@@ -1,5 +1,5 @@
-// پیاده‌سازی صف بلوک‌های حرکت (بند ۵.۶ و ۵.۷). از بند ۵.۷ بلوک‌ها در planner.cpp نگه‌داری و بدون توقف اجرا می‌شوند.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Implementation of motion block queue (step 5.6 and 5.7). From step 5.7 blocks are held in planner.cpp and executed without stopping.
+// No ST header is included here.
 #include "motion_queue.h"
 #include "planner.h"
 #include "step_gen.h"
@@ -10,20 +10,20 @@
 #include "extruder.h"
 #include "alert.h"
 
-// متغیرهای debug بند ۵.۶ (شماره‌ها دائمی‌اند)
+// Step 5.6 debug variables (numbers are permanent)
 extern "C" {
-volatile uint32_t mc_dbg_111_mq_push     = 0;  // برای تست: نوشتنی. با ۱ شدن یک بلوک از متغیرهای mc_dbg_100 تا mc_dbg_104 و mc_dbg_92، mc_dbg_84، mc_dbg_93 ساخته و وارد صف می‌شود و خودش صفر می‌شود.
-volatile uint32_t mc_dbg_112_mq_run      = 0;  // برای تست: نوشتنی. با ۱ بودن، بلوک‌های صف اجرا می‌شوند. با ۰ بودن بلوک‌ها در صف می‌مانند.
-volatile uint32_t mc_dbg_113_mq_clear    = 0;  // برای تست: نوشتنی. با ۱ شدن همه چیز پاک می‌شود و اجرای جاری هم قطع می‌شود و خودش صفر می‌شود.
-volatile uint32_t mc_dbg_114_mq_count    = 0;  // برای تست: خواندنی. تعداد بلوک‌های منتظر در صف (بدون بلوکی که الان اجرا می‌شود).
-volatile uint32_t mc_dbg_115_mq_pushed   = 0;  // برای تست: خواندنی. تعداد کل بلوک‌های پذیرفته‌شده.
-volatile uint32_t mc_dbg_116_mq_done     = 0;  // برای تست: خواندنی. تعداد بلوک‌هایی که کامل تمام شدند.
-volatile uint32_t mc_dbg_117_mq_refused  = 0;  // برای تست: خواندنی. تعداد بلوک‌های ردشده هنگام ورود.
-volatile uint32_t mc_dbg_118_mq_state    = 0;  // برای تست: خواندنی. وضعیت صف (۰ بیکار، ۱ منتظر اجازه، ۲ در حال اجرا، ۳ پاک‌شده).
-volatile uint32_t mc_dbg_119_mq_reason   = 0;  // برای تست: خواندنی. دلیل آخرین رد شدن (۱ پر، ۲ گام صفر، ۳ گام زیاد، ۴ نرخ یا شتاب، ۵ kill، ۶ arm).
+volatile uint32_t mc_dbg_111_mq_push     = 0;  // For testing: read-write. Setting 1 builds a block from mc_dbg_100 to 104 and pushes to queue, then auto-clears.
+volatile uint32_t mc_dbg_112_mq_run      = 0;  // For testing: read-write. When 1, queued blocks execute. When 0, blocks stay in queue.
+volatile uint32_t mc_dbg_113_mq_clear    = 0;  // For testing: read-write. Setting 1 clears everything and aborts current execution, then auto-clears.
+volatile uint32_t mc_dbg_114_mq_count    = 0;  // For testing: read-only. Count of waiting blocks in queue (excluding executing block).
+volatile uint32_t mc_dbg_115_mq_pushed   = 0;  // For testing: read-only. Total accepted blocks count.
+volatile uint32_t mc_dbg_116_mq_done     = 0;  // For testing: read-only. Count of blocks fully completed.
+volatile uint32_t mc_dbg_117_mq_refused  = 0;  // For testing: read-only. Count of blocks refused at entry.
+volatile uint32_t mc_dbg_118_mq_state    = 0;  // For testing: read-only. Queue state (0 Idle, 1 Waiting, 2 Running, 3 Cleared).
+volatile uint32_t mc_dbg_119_mq_reason   = 0;  // For testing: read-only. Reason for last refusal (1 Full, 2 ZeroSteps, 3 TooManySteps, 4 BadRate, 5 Killed, 6 NotArmed).
 }
 
-// متغیرهای debug فایل‌های دیگر (تعریف‌شده در axis_move.cpp)
+// Debug variables of other files (defined in axis_move.cpp)
 extern "C" {
 extern volatile uint32_t mc_dbg_80_mv_arm;
 extern volatile uint32_t mc_dbg_84_mv_rate_hz;
@@ -40,15 +40,15 @@ namespace mc {
 
 namespace {
 
-bool g_started = false;   // آیا یک اجرای زنجیره‌ای را ما شروع کرده‌ایم و هنوز تمام نشده؟
-bool g_cleared = false;   // آیا صف پاک شده (برای وضعیت ۳)؟
+bool g_started = false;   // Have we started a chained execution that has not finished?
+bool g_cleared = false;   // Was queue cleared (for state 3)?
 
 void note_refused(MqReason reason) {
     mc_dbg_117_mq_refused += 1U;
     mc_dbg_119_mq_reason = static_cast<uint32_t>(reason);
 }
 
-// همه چیز را پاک می‌کند: اگر اجرا در جریان است قطعش می‌کند (بند ۵.۷: بلوک در حال اجرا با سرعت اتصال ادامه نمی‌دهد)
+// Clears everything: if execution is in progress aborts it (step 5.7: executing block does not continue at junction speed)
 void clear_all(bool mark) {
     const bool had = mc_axis_move_busy() || (mc_plan_count() != 0U);
     mc_axis_move_abort();
@@ -117,7 +117,7 @@ bool mc_mq_push(const MotionBlock& block) {
         note_refused(MqReason::BadRate);
         return false;
     }
-    // بند ۵.۹: بلوک دارای گام E وقتی اکستروژن ممنوع است (نازل سرد یا سنسور ناسالم) رد می‌شود. این بررسی قبل از فعال‌شدن درایورهاست.
+    // Step 5.9: block with E steps is refused when extrusion prohibited (cold nozzle or invalid sensor). Checked before enabling drivers.
     if ((block.steps[3] != 0U) && !mc_extruder_allowed()) {
         note_refused(MqReason::ColdExtrude);
         mc_extruder_note_refused();
@@ -128,7 +128,7 @@ bool mc_mq_push(const MotionBlock& block) {
         note_refused(MqReason::Full);
         return false;
     }
-    // بند ۵.۷: درایور محورهای بلوک همین‌جا فعال می‌شود تا وقفه هنگام تعویض بلوک با درایور غیرفعال روبه‌رو نشود
+    // Step 5.7: block axis drivers enabled here so interrupt does not encounter disabled driver when switching blocks
     for (uint8_t i = 0U; i < 4U; ++i) {
         if ((block.steps[i] != 0U) && !mc_motor_enable(static_cast<StepAxis>(i), true)) {
             note_refused(MqReason::Killed);
@@ -157,13 +157,13 @@ bool mc_mq_busy() {
 }
 
 void mc_mq_poll() {
-    // ۱) درخواست پاک کردن صف
+    // 1) Queue clear request
     if (mc_dbg_113_mq_clear == 1U) {
         mc_dbg_113_mq_clear = 0U;
         mc_mq_clear();
     }
 
-    // ۲) kill یا arm برابر 1 نیست: همه چیز پاک، درخواست ورود رد
+    // 2) kill or arm != 1: clear all, refuse push request
     if (mc_is_killed() || (mc_dbg_80_mv_arm != 1U)) {
         if (mc_dbg_111_mq_push == 1U) {
             mc_dbg_111_mq_push = 0U;
@@ -175,7 +175,7 @@ void mc_mq_poll() {
         return;
     }
 
-    // ۳) درخواست ورود بلوک از متغیرهای debug
+    // 3) Push block request from debug variables
     if (mc_dbg_111_mq_push == 1U) {
         mc_dbg_111_mq_push = 0U;
         MotionBlock b;
@@ -190,7 +190,7 @@ void mc_mq_poll() {
         mc_mq_push(b);
     }
 
-    // ۴) اجرای زنجیره‌ای که ما شروع کرده بودیم: پایان یا قطع آن را بررسی کن
+    // 4) Chained execution started by us: check completion or abort
     if (g_started) {
         const MoveState st = mc_axis_move_state();
         if (st == MoveState::Moving) {
@@ -199,7 +199,7 @@ void mc_mq_poll() {
         }
         g_started = false;
         if (st != MoveState::Done) {
-            // قطع شد (abort) یا رد شد: بقیه صف بی‌معنی است
+            // Aborted or refused: remainder of queue is invalid
             clear_all(true);
             g_cleared = true;
             mc_dbg_112_mq_run = 0U;
@@ -208,7 +208,7 @@ void mc_mq_poll() {
         }
     }
 
-    // ۵) شروع اجرا (فقط اگر اجازه هست، بلوکی در صف هست و لایه حرکت بیکار است)
+    // 5) Start execution (only if allowed, block in queue, and motion layer is idle)
     if ((mc_dbg_112_mq_run == 1U) && (mc_plan_count() != 0U) && !mc_axis_move_busy()) {
         if (mc_axis_move_start_plan()) {
             g_started = true;

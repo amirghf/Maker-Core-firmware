@@ -1,4 +1,4 @@
-// سیستم خطا و kill. هیچ هدر ST اینجا include نمی‌شود.
+// Error and kill system. No ST headers are included here.
 #include "error.h"
 #include "hal_board.h"
 #include "hal_watchdog.h"
@@ -14,14 +14,14 @@
 #include "touch.h"
 #include "../config/mc_config.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE with Live Expressions.
 extern "C" {
-volatile int mc_dbg_07_killed       = 0;  // 1 = برد در حالت kill است
-volatile int mc_dbg_08_error_code   = 0;  // آخرین کد خطا
-volatile int mc_dbg_10_kill_safe_ok = -1; // بعد از kill: 1 = همه خروجی‌ها امن بودند، 0 = نبودند، -1 = kill نشده
-volatile uint32_t mc_dbg_490_kill_bl_cnt = 0U; // خواندنی: تعداد دفعاتی که بک‌لایت در مسیر kill روشن شد (بند ۱۰.۱۴)
-volatile uint32_t mc_dbg_491_kill_ok_state = 0U; // خواندنی: 0 = OK هنوز نخورده، 1 = OK قبول شد و در حال ریست، 2 = OK قبول شد ولی ریست آزمایشی بود (بند ۱۰.۱۴)
-volatile uint32_t mc_dbg_492_kill_reset_dry = 0U; // نوشتنی: 0 = ریست واقعی (پیش‌فرض)، 1 = ریست آزمایشی (ریست نمی‌شود) (بند ۱۰.۱۴)
+volatile int mc_dbg_07_killed       = 0;  // 1 = board is in killed state
+volatile int mc_dbg_08_error_code   = 0;  // Last error code
+volatile int mc_dbg_10_kill_safe_ok = -1; // After kill: 1 = all outputs safe, 0 = not safe, -1 = not killed
+volatile uint32_t mc_dbg_490_kill_bl_cnt = 0U; // Read-only: Count of times backlight turned on during kill path (step 10.14)
+volatile uint32_t mc_dbg_491_kill_ok_state = 0U; // Read-only: 0 = OK not pressed, 1 = OK accepted and resetting, 2 = OK accepted but dry-run reset (step 10.14)
+volatile uint32_t mc_dbg_492_kill_reset_dry = 0U; // Writable: 0 = real reset (default), 1 = dry-run reset (does not reset) (step 10.14)
 }
 
 namespace mc {
@@ -30,10 +30,10 @@ namespace {
 volatile bool      g_killed = false;
 volatile ErrorCode g_error  = ErrorCode::None;
 
-constexpr uint32_t kReportMs    = 3000U;  // هر ۳ ثانیه یک‌بار خطا اعلام شود
-constexpr uint32_t kSafeStateMs = 100U;   // هر ۱۰۰ میلی‌ثانیه حالت امن دوباره اعمال شود
+constexpr uint32_t kReportMs    = 3000U;  // Report error every 3 seconds
+constexpr uint32_t kSafeStateMs = 100U;   // Re-apply safe state every 100 ms
 
-// تبدیل کد خطا به نام علت برای نمایش روی کارت (بند ۱۰.۱۴)
+// Converts error code to reason name for card display (step 10.14)
 const char* error_code_to_name(ErrorCode code) {
     switch (code) {
         case ErrorCode::Test:               return "TEST ERROR";
@@ -55,7 +55,7 @@ const char* error_code_to_name(ErrorCode code) {
     }
 }
 
-// پیام خطا را برای کامپیوتر می‌فرستد (فقط اگر پورت باز باشد).
+// Sends error message to computer (only if port is connected).
 void report_serial(ErrorCode code) {
     if (!mc_serial_connected()) { return; }
     char msg[48];
@@ -95,15 +95,15 @@ ErrorCode mc_last_error() {
     mc_dbg_07_killed     = 1;
     mc_dbg_491_kill_ok_state = 0U;
 
-    // اول از همه همه خروجی‌ها را خاموش کن و بررسی کن واقعاً امن شده‌اند
+    // First of all, disable all outputs and check if they are truly safe
     mc_board_safe_state();
     mc_dbg_10_kill_safe_ok = mc_board_safe_state_check() ? 1 : 0;
 
-    // بند ۱۰.۱۴: بک‌لایت بعد از حالت امن دوباره روشن می‌شود تا صفحه kill دیده شود
+    // Step 10.14: Backlight turns back on after safe state so kill screen is visible
     mc_display_backlight(true);
     mc_dbg_490_kill_bl_cnt = mc_dbg_490_kill_bl_cnt + 1U;
 
-    // بند ۱۰.۱۳: نمایش صفحه kill تمام‌صفحه
+    // Step 10.13: Display full-screen kill screen
     mc_dbg_484_alert_kill_screen = 1U;
 
     mc_display_fill_screen(kColorBlack);
@@ -114,7 +114,7 @@ ErrorCode mc_last_error() {
     const uint16_t tw = mc_gfx_text_width("SYSTEM KILLED - ERROR", 2U);
     mc_gfx_text(static_cast<uint16_t>((480U - tw) / 2U), 10U, "SYSTEM KILLED - ERROR", kColorWhite, kErrBar, 2U);
 
-    // کارت خطا
+    // Error card
     mc_gfx_fill_rect(14U, 50U, 452U, 172U, mc_rgb565(20, 24, 33));
     mc_gfx_rect(14U, 50U, 452U, 172U, kErrAcc);
     mc_gfx_fill_rect(14U, 50U, 4U, 172U, kErrAcc);
@@ -129,22 +129,22 @@ ErrorCode mc_last_error() {
     code_str[cn++] = static_cast<char>('0' + (v % 10U));
     code_str[cn] = '\0';
 
-    // خط ۱: شماره کد خطا (y=70)
+    // Line 1: Error code number (y=70)
     mc_gfx_text(30U, 70U, code_str, kColorWhite, mc_rgb565(20, 24, 33), 2U);
-    // خط ۲: نام علت خطا (y=100)
+    // Line 2: Error reason name (y=100)
     mc_gfx_text(30U, 100U, error_code_to_name(code), kColorWhite, mc_rgb565(20, 24, 33), 2U);
-    // خط ۳: هشدار ایمنی (y=130)
+    // Line 3: Safety warning (y=130)
     mc_gfx_text(30U, 130U, "SYSTEM HALTED FOR SAFETY", kErrAcc, mc_rgb565(20, 24, 33), 2U);
-    // خط ۴: راهنمای ریست (y=160)
+    // Line 4: Reset instructions (y=160)
     mc_gfx_text(30U, 160U, "PRESS OK TO RESTART BOARD", kColorWhite, mc_rgb565(20, 24, 33), 2U);
 
-    // دکمه OK برای ریست خودکار برد
+    // OK button to restart board
     mc_gfx_fill_rect(170U, 240U, 140U, 48U, mc_rgb565(24, 38, 64));
     mc_gfx_rect(170U, 240U, 140U, 48U, kErrAcc);
     const uint16_t ok_w = mc_gfx_text_width("OK", 2U);
     mc_gfx_text(static_cast<uint16_t>(170U + (140U - ok_w) / 2U), 256U, "OK", kColorWhite, mc_rgb565(24, 38, 64), 2U);
 
-    // متن ریز زیر دکمه (y=300, scale 1)
+    // Small text under button (y=300, scale 1)
     const char* help_txt = "PRESS OK OR ENCODER TO RESTART";
     const uint16_t hw = mc_gfx_text_width(help_txt, 1U);
     mc_gfx_text(static_cast<uint16_t>((480U - hw) / 2U), 300U, help_txt, mc_rgb565(150, 160, 180), kColorBlack, 1U);
@@ -155,14 +155,14 @@ ErrorCode mc_last_error() {
     uint32_t ok_accepted_ms = 0U;
 
     uint32_t last_safe   = mc_millis();
-    uint32_t last_report = mc_millis() - kReportMs;  // اولین اعلام فوراً انجام شود
+    uint32_t last_report = mc_millis() - kReportMs;  // First report executes immediately
 
     for (;;) {
-        mc_watchdog_feed();  // برد خودش ریست نشود و خطا پنهان نماند
+        mc_watchdog_feed();  // Feed watchdog so board doesn't reset itself and hide error
 
         const uint32_t now = mc_millis();
 
-        // مسلح شدن: گذر زمان MC_KILL_OK_GUARD_MS و رها شدن انکودر و لمس
+        // Arming: elapsed MC_KILL_OK_GUARD_MS and release of encoder and touch
         if (!armed) {
             const bool guard_passed = mc_time_elapsed_ms(screen_rendered_ms, MC_KILL_OK_GUARD_MS);
             const bool btn_down     = !mc_gpio_read(PinId::EncBtn);
@@ -172,7 +172,7 @@ ErrorCode mc_last_error() {
             }
         }
 
-        // بررسی ورود OK پس از مسلح شدن
+        // Check OK input after arming
         if (armed && !ok_accepted) {
             bool accept = false;
             if (!mc_gpio_read(PinId::EncBtn)) {
@@ -201,7 +201,7 @@ ErrorCode mc_last_error() {
                 mc_dbg_484_alert_kill_screen = 3U;
                 mc_dbg_491_kill_ok_state = 1U;
 
-                // پاک‌کردن دکمه OK و نوشتن RESTARTING...
+                // Clear OK button and draw RESTARTING...
                 mc_gfx_fill_rect(170U, 240U, 140U, 48U, mc_rgb565(24, 38, 64));
                 mc_gfx_rect(170U, 240U, 140U, 48U, kErrAcc);
                 const char* rst_txt = "RESTARTING...";
@@ -211,13 +211,13 @@ ErrorCode mc_last_error() {
             }
         }
 
-        // پس از قبول OK و گذر زمان تأخیر ریست
+        // After OK accepted and reset delay elapsed
         if (ok_accepted && (mc_dbg_491_kill_ok_state == 1U)) {
             if (mc_time_elapsed_ms(ok_accepted_ms, MC_KILL_RESTART_DELAY_MS)) {
                 if (mc_dbg_492_kill_reset_dry == 0U) {
-                    mc_system_reset();  // ریست سخت‌افزاری (برنمی‌گردد)
+                    mc_system_reset();  // Hardware reset (never returns)
                 } else {
-                    mc_dbg_491_kill_ok_state = 2U;  // ریست آزمایشی (بدون ریست در حلقه می‌ماند)
+                    mc_dbg_491_kill_ok_state = 2U;  // Dry-run reset (remains in loop without resetting)
                 }
             }
         }

@@ -1,17 +1,17 @@
 #pragma once
-// کلیدهای فیزیکی START و STOP (بند ۱۲.۱۰).
-// هیچ هدر ST اینجا include نمی‌شود.
+// Physical START and STOP keys (step 12.10).
+// No ST header is included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// متغیرهای دیباگ کلیدهای فیزیکی (بند ۱۲.۱۰)
-extern volatile uint32_t mc_dbg_551_key_start_cnt; // خواندنی: تعداد فشردن‌های پذیرفته‌شده کلید START
-extern volatile uint32_t mc_dbg_552_key_stop_cnt;  // خواندنی: تعداد فشردن‌های پذیرفته‌شده کلید STOP
-extern volatile uint32_t mc_dbg_553_key_start_lvl; // خواندنی: سطح خام پین START (0 = فشرده)
-extern volatile uint32_t mc_dbg_554_key_stop_lvl;  // خواندنی: سطح خام پین STOP (0 = فشرده)
+// Physical keys debug variables (step 12.10)
+extern volatile uint32_t mc_dbg_551_key_start_cnt; // Read-only: accepted START key press count
+extern volatile uint32_t mc_dbg_552_key_stop_cnt;  // Read-only: accepted STOP key press count
+extern volatile uint32_t mc_dbg_553_key_start_lvl; // Read-only: raw START pin level (0 = pressed)
+extern volatile uint32_t mc_dbg_554_key_stop_lvl;  // Read-only: raw STOP pin level (0 = pressed)
 
 #ifdef __cplusplus
 }

@@ -8,15 +8,15 @@ inline bool is_digit(char c)  { return (c >= '0') && (c <= '9'); }
 inline bool is_letter(char c) { return ((c >= 'A') && (c <= 'Z')) || ((c >= 'a') && (c <= 'z')); }
 inline char upper(char c)     { return ((c >= 'a') && (c <= 'z')) ? static_cast<char>(c - 32) : c; }
 
-// دستورهایی که بعدشان متن می‌آید (نام فایل یا پیام) و پارامتر حرفی ندارند.
+// Commands followed by text (file name or message) and have no letter parameters.
 bool is_string_command(char letter, uint16_t number) {
     if (letter != 'M') { return false; }
     return (number == 23U) || (number == 28U) || (number == 30U) ||
            (number == 32U) || (number == 117U) || (number == 118U);
 }
 
-// عدد اعشاری ساده (علامت اختیاری، رقم، نقطه). توان ۱۰ (e) پشتیبانی نمی‌شود.
-// p روی اولین کاراکتر عدد است و بعد از خواندن روی اولین کاراکتر بعد از عدد می‌ایستد.
+// Simple decimal number (optional sign, digit, dot). Power of 10 (e) is not supported.
+// p points to the first digit character and stops after reading at the first character after the number.
 bool parse_number(const char*& p, float& out) {
     static const float kPow10[10] = { 1.0f, 10.0f, 100.0f, 1000.0f, 10000.0f,
                                       100000.0f, 1000000.0f, 10000000.0f, 100000000.0f, 1000000000.0f };
@@ -37,8 +37,8 @@ bool parse_number(const char*& p, float& out) {
                 mant = (mant * 10U) + static_cast<uint32_t>(c - '0');
                 if (dot) { ++frac; }
             } else if (!dot) {
-                return false;   // بخش صحیح بیش از ۹ رقم
-            }                   // رقم‌های اعشاری اضافه نادیده گرفته می‌شوند
+                return false;   // Integer part more than 9 digits
+            }                   // Extra decimal digits are ignored
         } else if ((c == '.') && !dot) {
             dot = true;
         } else {
@@ -72,14 +72,14 @@ GcodeResult mc_gcode_parse(const char* line, GcodeCommand& out) {
     out.text[0]     = '\0';
     if (line == nullptr) { return GcodeResult::Empty; }
 
-    // کپی خط تا قبل از کامنت (;) یا پایان
+    // Copy line up to before comment (;) or end
     uint16_t n = 0U;
     while ((line[n] != '\0') && (line[n] != ';') && (n < kLineMaxChars)) {
         out.text[n] = line[n];
         ++n;
     }
     out.text[n] = '\0';
-    while ((n > 0U) && is_space(out.text[n - 1U])) {   // فاصله‌های انتها
+    while ((n > 0U) && is_space(out.text[n - 1U])) {   // Trailing spaces
         --n;
         out.text[n] = '\0';
     }
@@ -88,7 +88,7 @@ GcodeResult mc_gcode_parse(const char* line, GcodeCommand& out) {
     while (is_space(*p)) { ++p; }
     if (*p == '\0') { return GcodeResult::Empty; }
 
-    // کلمه دستور: حرف + عدد + (نقطه و یک رقم اختیاری)
+    // Command word: letter + number + (optional dot and single digit)
     const char c0 = upper(*p);
     if ((c0 != 'G') && (c0 != 'M') && (c0 != 'T')) { return GcodeResult::BadCommand; }
     ++p;
@@ -106,16 +106,16 @@ GcodeResult mc_gcode_parse(const char* line, GcodeCommand& out) {
         if (!is_digit(*p)) { return GcodeResult::BadCommand; }
         out.sub = static_cast<int8_t>(*p - '0');
         ++p;
-        if (is_digit(*p)) { return GcodeResult::BadCommand; }   // فقط یک رقم بعد از نقطه
+        if (is_digit(*p)) { return GcodeResult::BadCommand; }   // Only single digit after dot
     }
 
-    // متن بعد از کلمه دستور
+    // Text after command word
     const char* q = p;
     while (is_space(*q)) { ++q; }
     out.args_offset = static_cast<uint8_t>(q - out.text);
     if (is_string_command(out.letter, out.number)) { return GcodeResult::Ok; }
 
-    // پارامترها
+    // Parameters
     for (;;) {
         while (is_space(*p)) { ++p; }
         if (*p == '\0') { break; }
@@ -132,7 +132,7 @@ GcodeResult mc_gcode_parse(const char* line, GcodeCommand& out) {
             par.has_value = true;
         }
 
-        if (find_param(out, par.letter) == nullptr) {   // تکراری باشد، اولی می‌ماند
+        if (find_param(out, par.letter) == nullptr) {   // If duplicate, first one remains
             if (out.param_count >= kGcodeMaxParams) { return GcodeResult::TooManyParams; }
             out.params[out.param_count] = par;
             out.param_count = static_cast<uint8_t>(out.param_count + 1U);

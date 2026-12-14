@@ -1,23 +1,23 @@
 #pragma once
-// زمان‌بند مشارکتی: هر وظیفه یک تابع بدون ورودی است که با دوره مشخص صدا زده می‌شود.
-// حافظه ثابت است و حافظه پویا استفاده نمی‌شود. وظیفه‌ها باید کوتاه باشند و منتظر نمانند.
+// Cooperative scheduler: Each task is a void function called at specified period.
+// Fixed allocation, no dynamic memory. Tasks should be short and non-blocking.
 #include <stdint.h>
 
 namespace mc {
 
 class Scheduler {
 public:
-    static constexpr uint8_t kMaxTasks = 64;   // بند ۹.۲: ظرفیت از ۴۸ به ۶۴ رسید چون با بندهای ۹.۲ تا ۹.۴ تعداد وظیفه‌ها از ۴۸ گذشت (۵۰ وظیفه ثبت می‌شود)
+    static constexpr uint8_t kMaxTasks = 64;   // step 9.2: Capacity increased from 48 to 64 because task count exceeded 48 with steps 9.2 to 9.4 (50 tasks registered)
     using TaskFn = void (*)();
 
-    // وظیفه جدید ثبت می‌کند. period_ms = 0 یعنی هر دور حلقه اجرا شود.
-    // برمی‌گرداند: شماره وظیفه (از ۰) ، یا -1 اگر تابع خالی باشد یا جا نباشد.
+    // Registers a new task. period_ms = 0 means execute every loop iteration.
+    // Returns: Task ID (from 0), or -1 if function is null or capacity full.
     int add(TaskFn fn, uint32_t period_ms);
-    // هر دور حلقه اصلی یک‌بار صدا زده شود.
+    // Should be called once per main loop iteration.
     void run();
-    // تعداد وظیفه‌های ثبت‌شده.
+    // Number of registered tasks.
     uint8_t count() const { return count_; }
-    // طولانی‌ترین زمان اجرای یک وظیفه (میکروثانیه) از شروع.
+    // Longest task execution time (microseconds) since start.
     uint32_t max_task_us() const { return max_us_; }
 
 private:

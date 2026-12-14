@@ -1,5 +1,5 @@
-// پیاده‌سازی تولیدکننده پالس STEP با وقفه تایمر برای یک یا چند محور (بند ۵.۲، ۵.۴ و ۵.۵ + مرحله ۱۴).
-// هیچ هدر ST اینجا include نمی‌شود.
+// Timer interrupt pulse generator implementation for single or multiple axes (steps 5.2, 5.4, 5.5 + phase 14).
+// No ST headers included here.
 #include "step_gen.h"
 #include "hal_step_timer.h"
 #include "hal_stepper.h"
@@ -7,15 +7,15 @@
 #include "hal_irq.h"
 #include "planner.h"
 #include "error.h"
-#include "endstop.h"   // بند ۶.۲
-#include "linear_advance.h"  // بند ۱۴.۱
-#include "scurve.h"          // بند ۱۴.۲
-#include "input_shaper.h"    // بند ۱۴.۴
-#include "zcomp.h"           // بند ۱۴.۳ و ۱۴.۵
+#include "endstop.h"   // step 6.2
+#include "linear_advance.h"  // step 14.1
+#include "scurve.h"          // step 14.2
+#include "input_shaper.h"    // step 14.4
+#include "zcomp.h"           // steps 14.3 and 14.5
 #include <cmath>
 #include <cstdlib>
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; viewed with Live Expressions in CubeIDE.
 extern "C" {
 volatile uint32_t mc_dbg_68_sg_start       = 0;
 volatile uint32_t mc_dbg_69_sg_steps       = 0;
@@ -113,29 +113,29 @@ uint8_t  volatile g_neg_mask = 0U;
 uint32_t volatile g_eg_hits  = 0U;
 uint8_t  volatile g_eg_last  = 0U;
 
-// ----------------- متغیرهای حالت Linear Advance (۱۴.۱) -----------------
+// ----------------- Linear Advance state variables (step 14.1) -----------------
 bool     volatile g_la_eligible      = false;
 float    volatile g_la_a_cur         = 0.0f;
 int32_t  volatile g_la_extra_acc     = 0;
 int32_t  volatile g_la_extra_dec     = 0;
 int32_t  volatile g_la_carry         = 0;
-uint32_t volatile g_la_e_done       = 0U;     // گام منطقی E بلوک (بدون extra)، برای موقعیت
-uint8_t  volatile g_la_phase        = 0xFFU;  // 0 = شتاب، 1 = سرعت ثابت، 2 = کاهش، 0xFF = هنوز شروع نشده
-uint32_t volatile g_la_phase_acc    = 0U;     // انباشتگر پالس فیزیکی E در فاز فعلی
-uint32_t volatile g_la_phase_len    = 1U;     // طول فاز فعلی (گام محور اصلی)
-uint32_t volatile g_la_phase_target = 0U;     // تعداد پالس فیزیکی E در فاز فعلی
+uint32_t volatile g_la_e_done       = 0U;     // Block E logical steps (without extra), for position
+uint8_t  volatile g_la_phase        = 0xFFU;  // 0 = accel, 1 = cruise, 2 = decel, 0xFF = not started
+uint32_t volatile g_la_phase_acc    = 0U;     // Physical E pulse accumulator in current phase
+uint32_t volatile g_la_phase_len    = 1U;     // Current phase length (master axis steps)
+uint32_t volatile g_la_phase_target = 0U;     // Physical E pulse target count in current phase
 
-// ----------------- متغیرهای حالت S-curve (۱۴.۲) -----------------
+// ----------------- S-curve state variables (step 14.2) -----------------
 bool     volatile g_sc_active = false;
 
-// ----------------- متغیرهای حالت Input Shaping (۱۴.۴) -----------------
+// ----------------- Input Shaping state variables (step 14.4) -----------------
 struct ShaperEntry {
     uint8_t  axis;
     bool     dir;
     uint32_t due_us;
 };
 
-ShaperEntry g_is_queue[MC_SHAPER_QUEUE_SIZE];  // فقط در وقفه خوانده و نوشته می‌شود
+ShaperEntry g_is_queue[MC_SHAPER_QUEUE_SIZE];  // Read and written in ISR only
 uint8_t     volatile g_is_head  = 0U;
 uint8_t     volatile g_is_tail  = 0U;
 uint8_t     volatile g_is_count = 0U;
@@ -201,7 +201,7 @@ void ramp_next_rate() {
     uint32_t phase;
 
     if (g_sc_active && (g_acc_steps >= MC_SCURVE_MIN_STEPS) && (g_dec_steps >= MC_SCURVE_MIN_STEPS)) {
-        // سرعت اوج واقعی: در بلوک کوتاه (مثلثی) کمتر از سرعت درخواستی است
+        // Actual peak rate: lower than requested rate in short (triangular) blocks
         uint32_t v_peak = isqrt_u32(g_v0_sq + 2U * g_accel * g_acc_steps);
         if (v_peak > g_cruise_hz) { v_peak = g_cruise_hz; }
 
@@ -309,7 +309,7 @@ void mx_pulse_all() {
         }
 
         if ((i == 3U) && g_la_eligible) {
-            // شمارش منطقی E (بدون extra)، مثل محور معمولی و بدون پالس
+            // Block E logical steps (without extra), for position
             g_mx_acc[3] += g_mx_steps[3];
             if (g_mx_acc[3] >= g_mx_total) {
                 g_mx_acc[3] -= g_mx_total;
@@ -319,7 +319,7 @@ void mx_pulse_all() {
             const uint32_t k = g_total_steps - g_remaining;
             const uint8_t phase = (k < g_acc_steps) ? 0U : ((g_remaining <= g_dec_steps) ? 2U : 1U);
 
-            // فقط هنگام ورود به فاز تازه: هدف پالس فاز حساب می‌شود و carry یک بار اعمال می‌شود
+            // Only when entering new phase: phase pulse target computed and carry applied once
             if (phase != g_la_phase) {
                 g_la_phase = phase;
                 const uint32_t base_acc = static_cast<uint32_t>((static_cast<uint64_t>(g_mx_steps[3]) * g_acc_steps) / g_total_steps);
@@ -421,7 +421,7 @@ void plan_apply(const PlanExec& p) {
     g_acc_steps   = p.n_acc;
     g_dec_steps   = p.n_dec;
 
-    // ۱) پیش‌محاسبه Linear Advance (۱۴.۱)
+    // 1) Linear Advance pre-computation (step 14.1)
     g_la_eligible = ((p.flags & 0x01U) != 0U) &&
                     ((p.steps[0] != 0U) || (p.steps[1] != 0U) || (p.steps[2] != 0U)) &&
                     (p.steps[3] > 0U) &&
@@ -473,7 +473,7 @@ void plan_apply(const PlanExec& p) {
         mc_dbg_583_la_extra_dec = 0;
     }
 
-    // ۲) پیش‌محاسبه S-curve (۱۴.۲)
+    // 2) S-curve pre-computation (step 14.2)
     const bool sc_flag = ((p.flags & 0x02U) != 0U);
     if (sc_flag && mc_scurve_enabled_get() && (p.n_acc >= MC_SCURVE_MIN_STEPS)) {
         g_sc_active = true;
@@ -493,7 +493,7 @@ void plan_apply(const PlanExec& p) {
         }
     }
 
-    // ۳) پیش‌محاسبه Input shaping (۱۴.۴)
+    // 3) Input shaping pre-computation (step 14.4)
     g_is_block_eligible = ((p.flags & 0x04U) != 0U) && mc_shaper_enabled_get();
     if (g_is_block_eligible) {
         mc_dbg_604_is_state = 2U;
@@ -521,7 +521,7 @@ void plan_apply(const PlanExec& p) {
 void stepgen_isr_callback() {
     const uint32_t t0 = mc_micros();
 
-    // تخلیه پالس‌های تأخیری Input shaping که زمانشان رسیده است (۱۴.۴)
+    // Emit delayed Input shaping pulses whose time has arrived (step 14.4)
     if (mc_shaper_enabled_get()) {
         const uint32_t now_us = mc_micros();
         while ((g_is_count > 0U) && (static_cast<int32_t>(now_us - g_is_queue[g_is_tail].due_us) >= 0)) {
@@ -533,7 +533,7 @@ void stepgen_isr_callback() {
             const bool current_dir = ((g_cur_dirs >> entry.axis) & 1U) != 0U;
             if (current_dir != entry.dir) {
                 mc_stepper_set_dir(axis, entry.dir);
-                // تأخیر کوتاه برای زمان setup درایور بین DIR و STEP (حداقل ۱ میکروثانیه، ۱۴.۴)
+                // Short delay for driver DIR to STEP setup time (at least 1 us, step 14.4)
                 const uint32_t t_dir = mc_micros();
                 while ((mc_micros() - t_dir) < 2U) { }
             }
@@ -544,7 +544,7 @@ void stepgen_isr_callback() {
         }
     }
 
-    // حالت تخلیه نهایی Input shaping (Tail)
+    // Input shaping final flush mode (Tail)
     if (g_is_tail_mode) {
         if (g_is_count == 0U) {
             for (uint8_t a = 0U; a < 2U; ++a) {
@@ -648,7 +648,7 @@ void stepgen_isr_callback() {
             }
         } else {
             if (g_is_count > 0U) {
-                // شروع فاز تخلیه نهایی Input shaping (Tail)
+                // Start Input shaping final flush phase (Tail)
                 g_is_tail_mode = true;
                 mc_dbg_604_is_state = 3U;
                 mc_steptimer_set_rate(MC_SHAPER_TAIL_HZ);

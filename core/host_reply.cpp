@@ -1,19 +1,19 @@
 #include "host_reply.h"
 #include "hal_serial.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE via Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_reply_ok      = 0;   // تعداد ok های فرستاده‌شده
-volatile uint32_t mc_dbg_reply_error   = 0;   // تعداد پیام‌های Error فرستاده‌شده
-volatile uint32_t mc_dbg_reply_unknown = 0;   // تعداد پیام‌های دستور ناشناس
-volatile uint32_t mc_dbg_reply_busy    = 0;   // تعداد پیام‌های busy
+volatile uint32_t mc_dbg_reply_ok      = 0;   // Sent ok count
+volatile uint32_t mc_dbg_reply_error   = 0;   // Sent Error message count
+volatile uint32_t mc_dbg_reply_unknown = 0;   // Unknown command message count
+volatile uint32_t mc_dbg_reply_busy    = 0;   // Sent busy message count
 }
 
 namespace mc {
 namespace {
 
 constexpr uint8_t kBufSize = 160;
-bool g_file_mode = false;  // پرچم حالت پاسخ دستورهای فایل (بند ۱۲.۳)
+bool g_file_mode = false;  // File command reply mode flag (step 12.3)
 
 uint8_t append_text(char* dst, uint8_t pos, const char* src) {
     if (src == nullptr) { return pos; }
@@ -41,7 +41,7 @@ uint8_t append_uint(char* dst, uint8_t pos, uint32_t value) {
     return pos;
 }
 
-// «ok» با خط جدید به انتهای بافر اضافه می‌کند، صفر انتها می‌گذارد و می‌فرستد.
+// Appends "ok\n" to buffer, null-terminates and sends.
 void finish_with_ok_and_send(char* buf, uint8_t pos) {
     if (g_file_mode) {
         buf[pos] = '\0';

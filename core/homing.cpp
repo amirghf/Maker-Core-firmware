@@ -1,6 +1,6 @@
-// هومینگ (بند ۶.۳ و ۶.۷): G28 دو مرحله‌ای X و Y، و هومینگ ایمن Z با BLTouch.
-// X و Y: (اگر اندستاپ زده است عقب‌نشینی) ← سریع تا اندستاپ ← عقب‌نشینی ← آهسته تا اندستاپ ← موقعیت = صفر.
-// Z: بررسی هوم بودن X و Y ← بررسی حدود نقطه امن (100, 60) ← حرکت X سپس Y به نقطه امن ← Deploy پراب ← سریع ← عقب‌نشینی ← ریست پراب (AlarmRelease) ← Deploy دوباره ← آهسته ← موقعیت = -آفست Z ← Stow پین.
+// Homing (step 6.3 and 6.7): Two-stage G28 for X and Y, and Z safe homing with BLTouch.
+// X and Y: (back off if endstop triggered) -> fast to endstop -> back off -> slow to endstop -> position = zero.
+// Z: check X and Y homed -> check safe point limits (100, 60) -> move X then Y to safe point -> deploy probe -> fast -> back off -> reset probe (AlarmRelease) -> deploy again -> slow -> position = -Z offset -> stow pin.
 #include "homing.h"
 #include "../config/mc_config.h"
 #include "machine_state.h"
@@ -25,25 +25,25 @@
 #include <math.h>
 #include <stdlib.h>
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند. شماره‌ها دائمی‌اند.
+// Debug variables; visible in CubeIDE via Live Expressions. Numbers are permanent.
 extern "C" {
-volatile uint32_t mc_dbg_206_hm_state        = 0;    // خواندنی: وضعیت G28 (0 بیکار، 1 در حال کار، 2 تمام شد، 3 خطا)
-volatile uint32_t mc_dbg_207_hm_axis         = 255;  // خواندنی: محوری که الان هوم می‌شود (0 X، 1 Y، 2 Z، 255 هیچ)
-volatile uint32_t mc_dbg_208_hm_stage        = 0;    // خواندنی: مرحله (0 هیچ، 1 WaitIdle، 2 Release، 3 Fast، 4 BackOff، 5 Slow، 6 SafeX، 7 SafeY، 8 Deploy، 9 Stow، 10 AlarmRelease، 11 StowAgain، 12 ProbeReset، 13 ProbeRedeploy، 14 PreRelease، 15 PreStow، 16 ZLift)
-volatile uint32_t mc_dbg_209_hm_result       = 0;    // خواندنی: نتیجه آخرین G28 (0 هیچ، 1 موفق، 2 kill یا arm نیست، 3 فعال‌شدن درایور ناموفق، 4 اندستاپ گیر کرده، 5 اندستاپ پیدا نشد، 6 صف رد کرد، 7 توقف غیرمنتظره، 8 نیاز به هوم X و Y، 9 نقطه امن خارج از حدود، 10 خطای BLTouch، 11 سیگنال قبل Deploy بالا، 12 سیگنال بعد Deploy بالا، 13 سیگنال بعد Stow بالا، 14 سیگنال بعد از ریست و Deploy دوباره بالا)
-volatile uint32_t mc_dbg_210_hm_homed_mask   = 0;    // خواندنی: ماسک محورهای هوم‌شده (بیت ۰ X، ۱ Y، ۲ Z)
-volatile uint32_t mc_dbg_211_hm_runs         = 0;    // خواندنی: تعداد G28 هایی که کامل و موفق تمام شدند
-volatile uint32_t mc_dbg_212_hm_cap_mm       = 0;    // نوشتنی: سقف مسافت جست‌وجوی مرحله سریع (میلی‌متر). 0 = مقدار پیش‌فرض
-volatile uint32_t mc_dbg_213_hm_fast_um      = 0;    // خواندنی: مسافت طی‌شده در آخرین مرحله سریع (میکرومتر)
-volatile uint32_t mc_dbg_214_hm_slow_um      = 0;    // خواندنی: مسافت طی‌شده در آخرین مرحله آهسته (میکرومتر)
-volatile int32_t  mc_dbg_249_hm_z_set_um    = 0;    // خواندنی: موقعیت Z که بعد از آخرین هومینگ موفق Z گذاشته شد (میکرومتر)
-volatile uint32_t mc_dbg_250_hm_post_stow_hi = 0;   // خواندنی: 1 یعنی در آخرین هومینگ Z بعد از اولین Stow سیگنال پراب هنوز بالا بود
-volatile uint32_t mc_dbg_251_hm_reset_cnt    = 0;    // خواندنی: تعداد ریست‌های پراب (AlarmRelease بعد از زدن) در آخرین G28 (برای یک G28 Z درست باید 1 باشد)
-volatile uint32_t mc_dbg_447_hm_prerel_cnt   = 0;    // خواندنی: تعداد دفعاتی که قبل از هومینگ Z، توالی AlarmRelease و Stow شروع شد (از روشن شدن) (بند ۶.۷)
-volatile uint32_t mc_dbg_449_hm_alarm_seen   = 0;    // خواندنی: 1 = در آخرین هومینگ Z، قبل از ریست پراب سیگنال آن HIGH دیده شد (آلارم یا فعال)، 0 = LOW بود (بند ۶.۷)
-volatile uint32_t mc_dbg_450_hm_zlift_um      = 0;    // خواندنی: مقدار بالا بردن Z قبل از آخرین هومینگ، به میکرومتر (0 = بالا نرفت) (بند ۶.۳)
-volatile uint32_t mc_dbg_498_hm_zlift_skip_cnt = 0;   // خواندنی: تعداد دفعاتی که G28 بالا بردن Z را رد کرد چون Z قبلاً بالا رفته بود (بند ۶.۳ و ۶.۷)
-volatile uint32_t mc_dbg_499_hm_zlift_known    = 0;   // خواندنی: 1 = برد می‌داند Z قبلاً بالا رفته است، 0 = نمی‌داند (بند ۶.۳ و ۶.۷)
+volatile uint32_t mc_dbg_206_hm_state        = 0;    // Read-only: G28 state (0 Idle, 1 Working, 2 Done, 3 Error)
+volatile uint32_t mc_dbg_207_hm_axis         = 255;  // Read-only: currently homed axis (0 X, 1 Y, 2 Z, 255 none)
+volatile uint32_t mc_dbg_208_hm_stage        = 0;    // Read-only: stage (0 None, 1 WaitIdle, 2 Release, 3 Fast, 4 BackOff, 5 Slow, 6 SafeX, 7 SafeY, 8 Deploy, 9 Stow, 10 AlarmRelease, 11 StowAgain, 12 ProbeReset, 13 ProbeRedeploy, 14 PreRelease, 15 PreStow, 16 ZLift)
+volatile uint32_t mc_dbg_209_hm_result       = 0;    // Read-only: last G28 result (0 none, 1 success, 2 kill or not armed, 3 driver enable failed, 4 endstop stuck, 5 endstop not found, 6 queue refused, 7 unexpected stop, 8 needs X and Y homed, 9 safe point out of bounds, 10 BLTouch error, 11 signal high before Deploy, 12 signal high after Deploy, 13 signal high after Stow, 14 signal high after reset and redeploy)
+volatile uint32_t mc_dbg_210_hm_homed_mask   = 0;    // Read-only: homed axes mask (bit 0 X, 1 Y, 2 Z)
+volatile uint32_t mc_dbg_211_hm_runs         = 0;    // Read-only: count of G28s completed successfully
+volatile uint32_t mc_dbg_212_hm_cap_mm       = 0;    // Read-write: fast search max distance cap (mm). 0 = default
+volatile uint32_t mc_dbg_213_hm_fast_um      = 0;    // Read-only: distance traveled in last fast stage (micrometers)
+volatile uint32_t mc_dbg_214_hm_slow_um      = 0;    // Read-only: distance traveled in last slow stage (micrometers)
+volatile int32_t  mc_dbg_249_hm_z_set_um    = 0;    // Read-only: Z position set after last successful Z homing (micrometers)
+volatile uint32_t mc_dbg_250_hm_post_stow_hi = 0;   // Read-only: 1 means probe signal was still HIGH after first Stow in last Z homing
+volatile uint32_t mc_dbg_251_hm_reset_cnt    = 0;    // Read-only: probe reset count (AlarmRelease after trigger) in last G28 (should be 1 for correct G28 Z)
+volatile uint32_t mc_dbg_447_hm_prerel_cnt   = 0;    // Read-only: number of times AlarmRelease and Stow sequence started before Z homing (since power-on) (step 6.7)
+volatile uint32_t mc_dbg_449_hm_alarm_seen   = 0;    // Read-only: 1 = in last Z homing, probe signal was seen HIGH before reset (alarm or triggered), 0 = LOW (step 6.7)
+volatile uint32_t mc_dbg_450_hm_zlift_um      = 0;    // Read-only: Z lift amount before last homing, in micrometers (0 = did not lift) (step 6.3)
+volatile uint32_t mc_dbg_498_hm_zlift_skip_cnt = 0;   // Read-only: number of times G28 skipped Z lift because Z had already lifted (step 6.3 and 6.7)
+volatile uint32_t mc_dbg_499_hm_zlift_known    = 0;   // Read-only: 1 = board knows Z has lifted, 0 = unknown (step 6.3 and 6.7)
 
 extern volatile uint32_t mc_dbg_80_mv_arm;
 extern volatile uint32_t mc_dbg_112_mq_run;
@@ -55,16 +55,16 @@ namespace {
 bool  g_z_lift_done   = false;
 float g_z_lift_ref_mm = 0.0f;
 
-// سقف مسافت جست‌وجوی مرحله سریع (میلی‌متر): X و Y و Z (از config/mc_config.h)
+// Fast search max distance cap (mm): X, Y, Z (from config/mc_config.h)
 constexpr float kHomeMaxMm[3]     = { MC_HOME_MAX_X_MM, MC_HOME_MAX_Y_MM, MC_HOME_MAX_Z_MM };
-// سرعت مرحله سریع (میلی‌متر بر ثانیه) (از config/mc_config.h)
+// Fast stage feedrate (mm/s) (from config/mc_config.h)
 constexpr float kHomeFastMmS[3]   = { MC_HOME_FAST_X_MM_S, MC_HOME_FAST_Y_MM_S, MC_HOME_FAST_Z_MM_S };
-// سرعت مرحله آهسته و عقب‌نشینی (میلی‌متر بر ثانیه) (از config/mc_config.h)
+// Slow and back-off stage feedrate (mm/s) (from config/mc_config.h)
 constexpr float kHomeSlowMmS[3]   = { MC_HOME_SLOW_X_MM_S, MC_HOME_SLOW_Y_MM_S, MC_HOME_SLOW_Z_MM_S };
-// فاصله عقب‌نشینی (میلی‌متر) (از config/mc_config.h)
+// Back-off distance (mm) (from config/mc_config.h)
 constexpr float kHomeBackoffMm[3] = { MC_HOME_BACKOFF_X_MM, MC_HOME_BACKOFF_Y_MM, MC_HOME_BACKOFF_Z_MM };
 
-// نقطه امن هومینگ Z (میلی‌متر) (از config/mc_config.h)
+// Z homing safe point (mm) (from config/mc_config.h)
 constexpr float kSafeHomeXMm      = MC_SAFE_HOME_X_MM;
 constexpr float kSafeHomeYMm      = MC_SAFE_HOME_Y_MM;
 
@@ -81,11 +81,11 @@ enum class Stage : uint8_t {
     Stow          = 9,
     AlarmRelease  = 10,
     StowAgain     = 11,
-    ProbeReset    = 12,   // بعد از زدن پراب و عقب‌نشینی: فرمان AlarmRelease
-    ProbeRedeploy = 13,   // بعد از ریست: Deploy دوباره، بررسی سیگنال، شروع مرحله آهسته
-    PreRelease    = 14,   // ریست آلارم قبل از شروع هومینگ Z (بند ۶.۷ و ۶.۶)
-    PreStow       = 15,   // جمع کردن پین بعد از PreRelease و قبل از Deploy (بند ۶.۷ و ۶.۶)
-    ZLift         = 16    // بالا بردن Z در شروع G28 قبل از حرکت دیگر محورها (بند ۶.۳ و ۶.۷)
+    ProbeReset    = 12,   // After probe trigger and back-off: AlarmRelease command
+    ProbeRedeploy = 13,   // After reset: redeploy, check signal, start slow stage
+    PreRelease    = 14,   // Alarm reset before starting Z homing (step 6.7 and 6.6)
+    PreStow       = 15,   // Stow pin after PreRelease and before Deploy (step 6.7 and 6.6)
+    ZLift         = 16    // Lift Z at start of G28 before moving other axes (step 6.3 and 6.7)
 };
 
 constexpr uint32_t kStateIdle  = 0U;
@@ -111,21 +111,21 @@ constexpr uint32_t kResUnsafeProbePoint     = 15U;
 
 struct Ctx {
     Stage    stage;
-    uint8_t  sel_mask;      // محورهای انتخاب‌شده (بیت ۰ X، ۱ Y، ۲ Z)
-    uint8_t  axis;          // محور اصلی هومینگ (0 X، 1 Y، 2 Z، 255 هیچ)
-    uint8_t  mv_axis;       // محوری که الان برایش گام صادر می‌شود
-    bool     forward;       // جهت مرحله جاری (true = مثبت)
-    uint32_t total_steps;   // گام کل مرحله جاری
-    uint32_t queued_steps;  // گامی که تا الان وارد صف شده
-    uint32_t hit_seq;       // شمارنده توقف‌های اندستاپ در شروع مرحله
-    float    feed_mm_s;     // سرعت مرحله جاری
-    int32_t  start_steps;   // گام واقعی محور در شروع مرحله (برای محاسبه مسافت)
-    float    target_safe;   // هدف حرکت نقطه امن
-    bool     pin_out;       // آیا پین BLTouch بیرون است؟
+    uint8_t  sel_mask;      // Selected axes (bit 0 X, 1 Y, 2 Z)
+    uint8_t  axis;          // Primary homing axis (0 X, 1 Y, 2 Z, 255 none)
+    uint8_t  mv_axis;       // Axis currently issuing steps for
+    bool     forward;       // Current stage direction (true = positive)
+    uint32_t total_steps;   // Total steps of current stage
+    uint32_t queued_steps;  // Steps queued so far
+    uint32_t hit_seq;       // Endstop hit counter at start of stage
+    float    feed_mm_s;     // Current stage feedrate
+    int32_t  start_steps;   // Actual axis steps at start of stage (for distance calculation)
+    float    target_safe;   // Safe point move target
+    bool     pin_out;       // Is BLTouch pin deployed?
 };
 
 Ctx     g       = {};
-uint8_t g_homed = 0U;   // ماسک محورهای هوم‌شده
+uint8_t g_homed = 0U;   // Homed axes mask
 
 uint32_t clamp_u32(long v, uint32_t lo, uint32_t hi) {
     if (v < static_cast<long>(lo)) { return lo; }
@@ -143,7 +143,7 @@ uint32_t travelled_um(uint8_t axis) {
     return static_cast<uint32_t>(lroundf(mm * 1000.0f));
 }
 
-// بلوک‌های تک‌محوره را وارد صف می‌کند (از g.mv_axis استفاده می‌کند).
+// Pushes single-axis blocks to queue (uses g.mv_axis).
 bool push_blocks() {
     const uint8_t a    = g.mv_axis;
     const float   spmm = mc_mode_spmm_get(a);
@@ -210,7 +210,7 @@ GcodeStatus fail(uint32_t code, const char* text) {
     return GcodeStatus::Error;
 }
 
-// شروع توالی هومینگ Z با BLTouch (بند ۶.۷ و ۶.۶): ثبت سیگنال، اول AlarmRelease، بعد Stow، بعد چک سیگنال و Deploy.
+// Start Z homing sequence with BLTouch (step 6.7 and 6.6): record signal, first AlarmRelease, then Stow, then check signal and Deploy.
 GcodeStatus start_z_bltouch() {
     if (!mc_motor_enable(StepAxis::Z, true)) {
         return fail(kResDriver, "homing: driver enable failed");
@@ -226,7 +226,7 @@ GcodeStatus start_z_bltouch() {
     return GcodeStatus::Busy;
 }
 
-// مرحله Deploy پس از پایان PreStow (بند ۶.۷ و ۶.۶): بررسی سیگنال پراب، سپس ارسال فرمان Deploy.
+// Deploy stage after PreStow completes (step 6.7 and 6.6): check probe signal, then send Deploy command.
 GcodeStatus start_z_deploy() {
     if (mc_endstop_triggered(2U)) {
         return fail(kResSignalPreDeployHigh, "homing: probe signal high before deploy");
@@ -243,7 +243,7 @@ GcodeStatus start_z_deploy() {
     return GcodeStatus::Busy;
 }
 
-// بعد از زدن پراب و عقب‌نشینی Z: سیگنال پراب هنوز بالاست (BLTouch حالت آلارم دارد)، پس فرمان ریست (AlarmRelease) می‌فرستد.
+// After probe trigger and Z back-off: probe signal is still HIGH (BLTouch in alarm state), sends reset command (AlarmRelease).
 GcodeStatus start_z_probe_reset() {
     g.stage = Stage::ProbeReset;
     mc_dbg_208_hm_stage = static_cast<uint32_t>(Stage::ProbeReset);
@@ -283,7 +283,7 @@ GcodeStatus begin_next_axis() {
     g_homed   = static_cast<uint8_t>(g_homed & ~(1U << next));
 
     if (next < 2U) {
-        // X یا Y
+        // X or Y
         if (!mc_motor_enable(static_cast<StepAxis>(next), true)) {
             return fail(kResDriver, "homing: driver enable failed");
         }
@@ -300,7 +300,7 @@ GcodeStatus begin_next_axis() {
         return GcodeStatus::Busy;
     }
 
-    // Z: حرکت به نقطه امن (اول X بعد Y)
+    // Z: Move to safe point (first X then Y)
     const float cur_x = mc_position_get(0U);
     if (fabsf(kSafeHomeXMm - cur_x) >= 0.01f) {
         if (!mc_motor_enable(StepAxis::X, true)) {
@@ -355,7 +355,7 @@ GcodeStatus step_move() {
             return GcodeStatus::Busy;
         }
 
-        // مرحله آهسته تمام شد
+        // Slow stage completed
         mc_dbg_214_hm_slow_um = um;
         if (a < 2U) {
             mc_position_set(a, 0.0f);
@@ -364,7 +364,7 @@ GcodeStatus step_move() {
             return begin_next_axis();
         }
 
-        // Z آهسته تمام شد: موقعیت Z = -آفست Z
+        // Z slow completed: Z position = -Z offset
         const float z_set = -mc_probe_offset_get(2U);
         mc_position_set(2U, z_set);
         g_homed = static_cast<uint8_t>(g_homed | (1U << 2U));
@@ -389,7 +389,7 @@ GcodeStatus step_move() {
 
     if (busy_before) { return GcodeStatus::Busy; }
 
-    // همه گام‌ها بدون زدن اندستاپ انجام شد
+    // All steps completed without hitting endstop
     if (approach) {
         return fail(kResNotFound, "homing: endstop not found");
     }
@@ -429,7 +429,7 @@ GcodeStatus step_move() {
         return begin_next_axis();
     }
 
-    // Z بعد از عقب‌نشینی: سیگنال پراب هنوز بالاست. اول ریست پراب، نه خطای گیرکردن.
+    // Z after back-off: probe signal is still HIGH. Reset probe first, not stuck error.
     if ((g.stage == Stage::BackOff) && (a == 2U)) {
         return start_z_probe_reset();
     }
@@ -446,7 +446,7 @@ GcodeStatus step_move() {
         }
         start_move(Stage::Fast, false, mm_to_steps(a, cap_mm), kHomeFastMmS[a]);
     } else {
-        // BackOff تمام شد: مرحله آهسته
+        // Back-off completed: slow stage
         start_move(Stage::Slow, false, mm_to_steps(a, kHomeBackoffMm[a] * 2.0f), kHomeSlowMmS[a]);
     }
     return GcodeStatus::Busy;
@@ -512,7 +512,7 @@ GcodeStatus mc_homing_run(const GcodeCommand& cmd, bool first_call) {
         if (mc_gcode_has(cmd, 'X')) { sel = static_cast<uint8_t>(sel | 0x1U); }
         if (mc_gcode_has(cmd, 'Y')) { sel = static_cast<uint8_t>(sel | 0x2U); }
         if (mc_gcode_has(cmd, 'Z')) { sel = static_cast<uint8_t>(sel | 0x4U); }
-        if (sel == 0U) { sel = 0x7U; }   // بدون پارامتر: هر سه محور
+        if (sel == 0U) { sel = 0x7U; }   // No parameter: all three axes
         g.sel_mask = sel;
 
         g.stage = Stage::WaitIdle;
@@ -536,14 +536,14 @@ GcodeStatus mc_homing_run(const GcodeCommand& cmd, bool first_call) {
                 return fail(kResNotArmed, "homing: kill or arm off");
             }
             if ((g.sel_mask & 0x4U) != 0U) {
-                // اگر Z انتخاب شده است: شرط الف (X و Y هوم‌شده باشند) و شرط ب (نقطه امن داخل حدود)
+                // If Z selected: condition A (X and Y homed) and condition B (safe point within limits)
                 if (((g_homed | g.sel_mask) & 0x3U) != 0x3U) {
                     return fail(kResZNeedsXYHomed, "homing: z needs x y homed");
                 }
                 if (!mc_softlimit_allows(0U, kSafeHomeXMm) || !mc_softlimit_allows(1U, kSafeHomeYMm)) {
                     return fail(kResSafePointOutOfBounds, "homing: safe point outside soft limits");
                 }
-                // بند ۱۰.۹ و ۱۰.۱۳: بررسی نقطه امن پراب قبل از هومینگ Z و اعلام هشدار
+                // Step 10.9 and 10.13: check probe safe point before Z homing and raise warning
                 if (!mc_probe_point_ok(kSafeHomeXMm, kSafeHomeYMm)) {
                     const float pr_x = kSafeHomeXMm + mc_probe_offset_get(0U);
                     const float pr_y = kSafeHomeYMm + mc_probe_offset_get(1U);
@@ -552,13 +552,13 @@ GcodeStatus mc_homing_run(const GcodeCommand& cmd, bool first_call) {
                     return fail(kResUnsafeProbePoint, "homing: safe probe point outside safe area");
                 }
             }
-            mc_eguard_snapshot();   // صف خالی است
+            mc_eguard_snapshot();   // Queue is empty
 
-            // اصلاح بند ۶.۳ و ۶.۷: بالا بردن Z قبل از شروع هومینگ هر محوری (ZLift)
+            // Correction step 6.3 and 6.7: lift Z before starting homing for any axis (ZLift)
             {
                 float lift_mm = 0.0f;
                 if ((g_homed & 0x4U) == 0U) {
-                    // Z هوم‌نشده: MC_HOME_Z_LIFT_MM (20 میلی‌متر) نسبی رو به بالا، فقط اگر قبلاً بالا نرفته باشد
+                    // Unhomed Z: MC_HOME_Z_LIFT_MM (20 mm) relative upwards, only if not previously lifted
                     const float cur_z = mc_position_get(2U);
                     if (g_z_lift_done && (cur_z >= (g_z_lift_ref_mm - 0.05f))) {
                         lift_mm = 0.0f;
@@ -570,7 +570,7 @@ GcodeStatus mc_homing_run(const GcodeCommand& cmd, bool first_call) {
                         g.target_safe = cur_z + lift_mm;
                     }
                 } else {
-                    // Z هوم‌شده: تا حداقل MC_HOME_Z_LIFT_MM (20 میلی‌متر) مطلق، محدود به حد نرم‌افزاری Z
+                    // Homed Z: at least MC_HOME_Z_LIFT_MM (20 mm) absolute, capped at Z soft limit
                     const float cur_z = mc_position_get(2U);
                     float target_z = MC_HOME_Z_LIFT_MM;
                     if (target_z > MC_SOFT_MAX_Z_MM) {

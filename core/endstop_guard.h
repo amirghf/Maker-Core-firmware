@@ -1,22 +1,22 @@
 #pragma once
-// محافظ اندستاپ (بند ۶.۲). خود توقف داخل وقفه مولد گام (step_gen.cpp) انجام می‌شود.
-// این ماژول بعد از هر توقف: صف را پاک می‌کند و موقعیت منطقی را از گام‌های واقعی دوباره می‌سازد.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Endstop guard (step 6.2). Stop execution occurs inside step generator ISR (step_gen.cpp).
+// After each stop, this module clears queue and rebuilds logical position from actual steps.
+// No ST headers are included here.
 #include <stdint.h>
 
 namespace mc {
 
-constexpr uint32_t kEguardPollMs = 1U;   // دوره وظیفه زمان‌بند (میلی‌ثانیه)
+constexpr uint32_t kEguardPollMs = 1U;   // Scheduler task period (milliseconds)
 
-// یک‌بار هنگام راه‌اندازی.
+// Called once at initialization.
 void mc_eguard_init();
-// وظیفه زمان‌بند: اگر توقف تازه‌ای رخ داده و هنوز پردازش نشده باشد پردازشش می‌کند. چند بار صدا زدن بی‌خطر است.
+// Scheduler task: processes new stop if occurred and not yet processed. Calling multiple times is safe.
 void mc_eguard_poll();
-// اختلاف «موقعیت منطقی بر حسب گام» و «گام‌های واقعی» را برای هر چهار محور ذخیره می‌کند (لازم برای G92).
-// فقط وقتی صدا زده شود که صف حرکت خالی است (mc_mq_busy() برابر false).
+// Stores offset between "logical position in steps" and "actual steps" for all four axes (required for G92).
+// Call only when motion queue is empty (mc_mq_busy() returns false).
 void mc_eguard_snapshot();
-// موقعیت منطقی هر چهار محور را از گام‌های واقعی و اختلاف ذخیره‌شده دوباره می‌سازد (همان کاری که mc_eguard_poll بعد از یک توقف می‌کند).
-// برای G28 وقتی خطا می‌دهد و صف را پاک می‌کند. فقط وقتی صدا زده شود که صف حرکت خالی است.
+// Rebuilds logical position of all four axes from actual steps and stored offset (same as mc_eguard_poll does after a stop).
+// Used for G28 when it errors and clears queue. Call only when motion queue is empty.
 void mc_eguard_resync();
 
 }  // namespace mc

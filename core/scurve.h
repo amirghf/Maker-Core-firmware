@@ -1,5 +1,5 @@
 #pragma once
-// ماژول S-curve (بند ۱۴.۲). هیچ هدر ST اینجا include نمی‌شود.
+// S-curve module (step 14.2). No ST headers included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 

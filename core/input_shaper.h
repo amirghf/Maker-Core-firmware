@@ -1,5 +1,5 @@
 #pragma once
-// ماژول Input shaping (بند ۱۴.۴). هیچ هدر ST اینجا include نمی‌شود.
+// Input shaping module (step 14.4). No ST header is included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
@@ -17,4 +17,3 @@ uint32_t mc_shaper_a2_q16(uint8_t axis);
 void     mc_shaper_poll();
 
 }  // namespace mc
-

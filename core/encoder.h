@@ -1,27 +1,27 @@
 #pragma once
-// درایور انکودر چرخشی و دکمه آن (بند ۸.۸).
-// فقط از هدرهای hal استفاده می‌کند. هیچ هدر ST اینجا include نمی‌شود.
+// Rotary encoder driver and button (step 8.8).
+// Uses hal headers only. No ST headers are included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
 namespace mc {
 
-// راه‌اندازی ماژول انکودر
+// Initialize encoder module
 void mc_encoder_init();
 
-// وظیفه زمان‌بند (هر ۱ میلی‌ثانیه): کدگشایی کوادراتور، ضدلرزش دکمه و تولید بوق
+// Scheduler task (every 1 ms): quadrature decoding, button debouncing, and beep generation
 void mc_encoder_poll();
 
-// دریافت کلیک‌های چرخش جمع‌شده از آخرین فراخوانی (با علامت، منفی یا مثبت) و صفر کردن بافر
+// Retrieve accumulated rotation clicks since last call (signed, negative or positive) and clear buffer
 int32_t mc_encoder_take_clicks();
 
-// آیا دکمه از آخرین فراخوانی فشرده شده است؟ (یک‌بار مصرف، بافر صفر می‌شود)
+// Has button been pressed since last call? (one-time consume, clears flag)
 bool mc_encoder_take_press();
 
-// آیا دکمه الان پایین (فشرده) است؟
+// Is button currently down (pressed)?
 bool mc_encoder_is_pressed();
 
-// شمارنده فعالیت انکودر: با هر کلیک چرخش و هر فشردن دکمه یکی زیاد می‌شود (مصرف نمی‌شود و بافر را خالی نمی‌کند) (بند ۸.۱۹)
+// Encoder activity counter: increments with each rotation click and button press (not consumed, does not clear buffer) (step 8.19)
 uint32_t mc_encoder_activity_count();
 
 }  // namespace mc

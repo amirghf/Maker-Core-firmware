@@ -1,28 +1,28 @@
-// سیستم لاگ. هیچ هدر ST اینجا include نمی‌شود.
+// Logging system. No ST header is included here.
 #include "log.h"
 #include "ring_buffer.h"
 #include "hal_serial.h"
 #include "../config/mc_config.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE via Live Expressions.
 extern "C" {
-volatile int      mc_dbg_log_level     = MC_LOG_LEVEL_DEFAULT;  // سطح فعلی: 0=Error 1=Warn 2=Info 3=Debug (با دیباگر می‌شود عوض کرد)
-volatile uint32_t mc_dbg_log_count     = 0;  // تعداد خط‌های وارد‌شده به صف
-volatile uint32_t mc_dbg_log_dropped   = 0;  // تعداد خط‌های دورریخته (صف پر بود)
-volatile uint32_t mc_dbg_log_sent      = 0;  // تعداد خط‌های فرستاده‌شده به کامپیوتر
-volatile uint32_t mc_dbg_log_send_fail = 0;  // تعداد خط‌هایی که ارسالشان ناموفق بود
+volatile int      mc_dbg_log_level     = MC_LOG_LEVEL_DEFAULT;  // Current level: 0=Error 1=Warn 2=Info 3=Debug (can be changed via debugger)
+volatile uint32_t mc_dbg_log_count     = 0;  // Count of lines pushed to queue
+volatile uint32_t mc_dbg_log_dropped   = 0;  // Count of dropped lines (queue full)
+volatile uint32_t mc_dbg_log_sent      = 0;  // Count of lines sent to host
+volatile uint32_t mc_dbg_log_send_fail = 0;  // Count of lines failing to send
 }
 
 namespace mc {
 namespace {
 
-constexpr uint8_t kLineMax = 64;  // حداکثر طول یک خط شامل \r\n و صفر انتها
+constexpr uint8_t kLineMax = 64;  // Max line length including \r\n and null terminator
 
 struct LogLine {
     char text[kLineMax];
 };
 
-RingBuffer<LogLine, 16> g_lines;  // ۱۵ خط جا دارد
+RingBuffer<LogLine, 16> g_lines;  // Capacity for 15 lines
 
 char level_char(LogLevel level) {
     switch (level) {
@@ -33,7 +33,7 @@ char level_char(LogLevel level) {
     }
 }
 
-// متن را از جای pos در dst کپی می‌کند و جای بعدی را برمی‌گرداند. ۳ خانه آخر برای \r و \n و صفر می‌ماند.
+// Copies text from pos into dst and returns next position. Last 3 positions reserved for \r, \n, and null.
 uint8_t append_text(char* dst, uint8_t pos, const char* src) {
     if (src == nullptr) { return pos; }
     while ((*src != '\0') && (pos < static_cast<uint8_t>(kLineMax - 3U))) {

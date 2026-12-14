@@ -1,4 +1,4 @@
-// محاسبه CRC32 (بند ۷.۲). بدون جدول، تا حافظه کم مصرف شود.
+// CRC32 calculation (step 7.2). Tableless to minimize memory consumption.
 #include "crc32.h"
 
 namespace mc {

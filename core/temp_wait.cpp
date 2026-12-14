@@ -5,10 +5,10 @@
 #include "host_reply.h"
 #include "hal_time.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; viewed with Live Expressions in CubeIDE.
 extern "C" {
-volatile uint32_t mc_dbg_37_wait_state    = 0;   // صبر M109 یا M190: 0=بیکار 1=اکسترودر 2=بستر
-volatile uint32_t mc_dbg_38_wait_resid_ms = 0;   // چند میلی‌ثانیه است که دما پیوسته داخل پنجره است (۰ = بیرون پنجره)
+volatile uint32_t mc_dbg_37_wait_state    = 0;   // M109 or M190 wait state: 0=Idle 1=Extruder 2=Bed
+volatile uint32_t mc_dbg_38_wait_resid_ms = 0;   // Duration (ms) temperature has been continuously inside window (0 = outside window)
 }
 
 namespace mc {
@@ -61,7 +61,7 @@ bool mc_temp_wait_poll() {
         const int32_t diff = t - g_target;
         reached = g_cool ? ((diff <= kWaitWindowX10) && (diff >= -kWaitWindowX10))
                          : (diff >= -kWaitWindowX10);
-    }   // سنسور سالم نیست: «نرسیده»؛ حفاظت ۴.۶ خودش kill می‌کند
+    }   // Sensor invalid: "not reached"; protection 4.6 will handle kill
 
     if (reached) {
         if (!g_in_win) {

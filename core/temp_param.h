@@ -1,6 +1,6 @@
 #pragma once
-// تبدیل پارامتر دما (درجه، float) به عدد صحیح ×۱۰ با گرد کردن و محدودکردن (بند ۴.۸).
-// هیچ هدر ST اینجا include نمی‌شود.
+// Temperature parameter conversion (degrees float to integer x10) with rounding and clamping (step 4.8).
+// No ST headers included here.
 #include <stdint.h>
 
 namespace mc {

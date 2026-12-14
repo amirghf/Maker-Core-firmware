@@ -1,5 +1,5 @@
-// پیاده‌سازی برنامه‌ریز حرکت (بند ۵.۷).
-// هیچ هدر ST اینجا include نمی‌شود.
+// Motion planner implementation (step 5.7).
+// No ST header is included here.
 #include "planner.h"
 #include "motion_modes.h"
 #include "step_gen.h"
@@ -7,17 +7,17 @@
 #include "hal_irq.h"
 #include <math.h>
 
-// متغیرهای debug بند ۵.۷ (شماره‌ها دائمی‌اند)
+// Step 5.7 debug variables (numbers are permanent)
 extern "C" {
-volatile uint32_t mc_dbg_120_pl_jd_um     = 50;  // برای تست: نوشتنی. انحراف اتصال (junction deviation) به میکرومتر، بازه ۱ تا ۵۰۰۰. فقط روی بلوک‌هایی که بعد از نوشتن وارد صف می‌شوند اثر دارد.
-volatile uint32_t mc_dbg_121_pl_sel       = 0;   // برای تست: نوشتنی. شماره بلوک منتظر در صف (۰ = اولین منتظر) برای خواندن متغیرهای mc_dbg_122 تا mc_dbg_126 و mc_dbg_131.
-volatile uint32_t mc_dbg_122_pl_entry_hz  = 0;  // برای تست: خواندنی. نرخ ورود برنامه‌ریزی‌شده بلوک انتخاب‌شده (گام بر ثانیه برای محور اصلی همان بلوک). اگر بلوک نیست ۰.
-volatile uint32_t mc_dbg_123_pl_exit_hz   = 0;  // برای تست: خواندنی. نرخ خروج برنامه‌ریزی‌شده بلوک انتخاب‌شده.
-volatile uint32_t mc_dbg_124_pl_nacc      = 0;  // برای تست: خواندنی. تعداد گام فاز شتاب‌گیری بلوک انتخاب‌شده.
-volatile uint32_t mc_dbg_125_pl_ndec      = 0;  // برای تست: خواندنی. تعداد گام فاز کاهش سرعت بلوک انتخاب‌شده.
-volatile uint32_t mc_dbg_126_pl_junc_hz   = 0;  // برای تست: خواندنی. سقف سرعت اتصال بلوک انتخاب‌شده با بلوک قبلی، به نرخ محور اصلی همان بلوک (قبل از lookahead).
-volatile uint32_t mc_dbg_127_pl_replans   = 0;  // برای تست: خواندنی. تعداد دفعاتی که lookahead با موفقیت اعمال شد.
-volatile uint32_t mc_dbg_128_pl_retries   = 0;  // برای تست: خواندنی. تعداد دفعاتی که اعمال lookahead به‌خاطر شروع شدن یک بلوک تازه دوباره انجام شد.
+volatile uint32_t mc_dbg_120_pl_jd_um     = 50;  // For testing: read-write. Junction deviation in micrometers (1 to 5000). Only affects blocks pushed after writing.
+volatile uint32_t mc_dbg_121_pl_sel       = 0;   // For testing: read-write. Waiting block index in queue (0 = first waiting) to read mc_dbg_122 to 126 and 131.
+volatile uint32_t mc_dbg_122_pl_entry_hz  = 0;  // For testing: read-only. Planned entry rate of selected block (steps/s for master axis). 0 if no block.
+volatile uint32_t mc_dbg_123_pl_exit_hz   = 0;  // For testing: read-only. Planned exit rate of selected block.
+volatile uint32_t mc_dbg_124_pl_nacc      = 0;  // For testing: read-only. Acceleration phase step count of selected block.
+volatile uint32_t mc_dbg_125_pl_ndec      = 0;  // For testing: read-only. Deceleration phase step count of selected block.
+volatile uint32_t mc_dbg_126_pl_junc_hz   = 0;  // For testing: read-only. Junction speed limit of selected block with previous block (before lookahead).
+volatile uint32_t mc_dbg_127_pl_replans   = 0;  // For testing: read-only. Count of successful lookahead replans.
+volatile uint32_t mc_dbg_128_pl_retries   = 0;  // For testing: read-only. Count of lookahead retries due to new block starting.
 }
 
 namespace mc {
@@ -27,22 +27,22 @@ namespace {
 constexpr uint8_t  kMask      = static_cast<uint8_t>(kPlanQueueSize - 1U);
 constexpr uint32_t kMaxTries  = 3U;
 
-// یک بلوک در صف برنامه‌ریز: بخش عدد صحیح برای وقفه + بخش اعشاری فقط برای برنامه‌ریز
+// A block in planner queue: integer part for interrupt + decimal part for planner only
 struct PlanBlock {
     PlanExec ex;
-    float    len_mm;       // طول حرکت (میلی‌متر)
-    float    rho;          // میلی‌متر به ازای هر گام محور اصلی
-    float    nom_mm;       // سرعت cruise (میلی‌متر بر ثانیه)
-    float    acc_mm;       // شتاب (میلی‌متر بر ثانیه‌مربع)
-    float    rest_mm;      // سرعت شروع و پایان از حالت سکون (میلی‌متر بر ثانیه)
-    float    max_in_sq;    // سقف مربع سرعت ورود (اتصال با بلوک قبلی)
-    float    v_in_sq;      // مربع سرعت ورود برنامه‌ریزی‌شده (میلی‌متر بر ثانیه)^2
-    float    unit[3];      // بردار یکه جهت XYZ
-    bool     has_xyz;      // آیا بلوک حرکت XYZ دارد؟
-    uint32_t rest_hz;      // start_hz بلوک (نرخ محور اصلی)
+    float    len_mm;       // Move length (mm)
+    float    rho;          // mm per step of master axis
+    float    nom_mm;       // Cruise speed (mm/s)
+    float    acc_mm;       // Acceleration (mm/s²)
+    float    rest_mm;      // Start and end speed from rest (mm/s)
+    float    max_in_sq;    // Entry speed square cap (junction with previous block)
+    float    v_in_sq;      // Planned entry speed square (mm/s)²
+    float    unit[3];      // XYZ unit direction vector
+    bool     has_xyz;      // Does block have XYZ move?
+    uint32_t rest_hz;      // Block start_hz (master axis rate)
 };
 
-// اطلاعات آخرین بلوک واردشده (برای محاسبه اتصال با بلوک بعدی)
+// Info of last pushed block (for calculating junction with next block)
 struct LastInfo {
     bool  valid;
     float unit[3];
@@ -53,9 +53,9 @@ struct LastInfo {
 };
 
 PlanBlock g_q[kPlanQueueSize];
-volatile uint8_t  g_head  = 0U;   // جای نوشتن بعدی (فقط حلقه اصلی)
-volatile uint8_t  g_tail  = 0U;   // جای خواندن بعدی (فقط وقفه، یا حلقه اصلی داخل قفل)
-volatile uint32_t g_epoch = 0U;   // با هر برداشتن بلوک توسط وقفه یک واحد زیاد می‌شود
+volatile uint8_t  g_head  = 0U;   // Next write index (main loop only)
+volatile uint8_t  g_tail  = 0U;   // Next read index (ISR only, or main loop within lock)
+volatile uint32_t g_epoch = 0U;   // Incremented each time a block is taken by ISR
 LastInfo g_last = {};
 bool     g_dirty = false;
 
@@ -67,13 +67,13 @@ inline uint32_t to_u32(float x) {
     return static_cast<uint32_t>(x + 0.5f);
 }
 
-// حساب گام‌های شتاب‌گیری و کاهش سرعت از روی نرخ ورود و خروج (فقط عدد صحیح)
+// Calculates acceleration and deceleration steps from entry and exit rates (integer only)
 void calc_trapezoid(PlanExec& e) {
     const uint64_t two_a = 2ULL * e.accel;
     const uint64_t nom2  = static_cast<uint64_t>(e.nominal_hz) * e.nominal_hz;
     uint64_t na = (nom2 > e.entry_sq) ? ((nom2 - e.entry_sq) / two_a) : 0ULL;
     uint64_t nd = (nom2 > e.exit_sq)  ? ((nom2 - e.exit_sq) / two_a)  : 0ULL;
-    if ((na + nd) > e.total) {   // مثلثی: به cruise نمی‌رسد
+    if ((na + nd) > e.total) {   // Triangular: does not reach cruise
         const int64_t num = static_cast<int64_t>(two_a * e.total) +
                             static_cast<int64_t>(e.exit_sq) - static_cast<int64_t>(e.entry_sq);
         int64_t n = (num > 0) ? (num / static_cast<int64_t>(2ULL * two_a)) : 0;
@@ -85,7 +85,7 @@ void calc_trapezoid(PlanExec& e) {
     e.n_dec = static_cast<uint32_t>(nd);
 }
 
-// هندسه بلوک را از روی گام‌ها می‌سازد (میلی‌متر، یکه، ...)
+// Constructs block geometry from steps (mm, unit vector, ...)
 void build_block(const MotionBlock& mb, PlanBlock& nb) {
     uint8_t master = 0U;
     for (uint8_t i = 1U; i < 4U; ++i) {
@@ -119,7 +119,7 @@ void build_block(const MotionBlock& mb, PlanBlock& nb) {
         nb.has_xyz = true;
         for (uint8_t i = 0U; i < 3U; ++i) { nb.unit[i] = d[i] / nb.len_mm; }
     } else {
-        nb.len_mm  = static_cast<float>(mb.steps[3]) / mc_mode_spmm_get(3U);   // فقط E
+        nb.len_mm  = static_cast<float>(mb.steps[3]) / mc_mode_spmm_get(3U);   // E only
         nb.has_xyz = false;
         for (uint8_t i = 0U; i < 3U; ++i) { nb.unit[i] = 0.0f; }
     }
@@ -129,19 +129,19 @@ void build_block(const MotionBlock& mb, PlanBlock& nb) {
     nb.rest_mm = static_cast<float>(mb.start_hz) * nb.rho;
 }
 
-// سقف مربع سرعت ورود بلوک cur با بلوک قبلی (g_last) به روش junction deviation
+// Entry speed square cap for block cur with previous block (g_last) via junction deviation
 float junction_limit_sq(const PlanBlock& cur) {
     const float floor_mm = fminf(g_last.rest_mm, cur.rest_mm);
     const float ceil_mm  = fminf(cur.nom_mm, g_last.nom_mm);
-    float v = floor_mm;   // بلوک بدون XYZ یا برگشت کامل: در حد سرعت سکون
+    float v = floor_mm;   // Block without XYZ or full reversal: at rest speed limit
     if (g_last.has_xyz && cur.has_xyz) {
         float dot = 0.0f;
         for (uint8_t i = 0U; i < 3U; ++i) { dot += g_last.unit[i] * cur.unit[i]; }
-        const float cos_t = -dot;   // زاویه بین دو مسیر؛ خط راست = منهای ۱
+        const float cos_t = -dot;   // Angle between paths; straight line = -1
         if (cos_t < -0.999999f) {
-            v = ceil_mm;            // ادامه در یک خط
+            v = ceil_mm;            // Continue in straight line
         } else if (cos_t > 0.999999f) {
-            v = floor_mm;           // برگشت ۱۸۰ درجه
+            v = floor_mm;           // 180 degree reversal
         } else {
             uint32_t jd_um = mc_dbg_120_pl_jd_um;
             if (jd_um < kPlanMinJunctionUm) { jd_um = kPlanMinJunctionUm; }
@@ -157,14 +157,14 @@ float junction_limit_sq(const PlanBlock& cur) {
     return v * v;
 }
 
-// یک بار lookahead (عبور معکوس و رو‌به‌جلو) روی بلوک‌های منتظر. true = اعمال شد (یا کاری نبود).
+// One pass of lookahead (backward and forward passes) on waiting blocks. true = applied (or nothing to do).
 bool replan_once() {
     const uint32_t ep   = g_epoch;
     const uint8_t  tail = g_tail;
     const uint8_t  head = g_head;
     const uint8_t  n    = static_cast<uint8_t>((head - tail) & kMask);
     if (n == 0U) { return true; }
-    const bool fixed0 = mc_stepgen_plan_active();   // بلوک قبل از اولین منتظر در حال اجراست: ورود اولین منتظر ثابت است
+    const bool fixed0 = mc_stepgen_plan_active();   // Block before first waiting is executing: entry of first waiting is fixed
 
     float    v[kPlanQueueSize];
     uint32_t out_entry[kPlanQueueSize];
@@ -172,25 +172,25 @@ bool replan_once() {
     uint32_t out_nacc[kPlanQueueSize];
     uint32_t out_ndec[kPlanQueueSize];
 
-    // سرعت ورود اولین بلوک
+    // First block entry speed
     {
         const PlanBlock& b0 = g_q[tail];
         v[0] = fixed0 ? b0.v_in_sq : sq(b0.rest_mm);
     }
-    // عبور معکوس: از آخر به اول، سرعت ورود نباید بیشتر از چیزی باشد که تا سرعت خروج بشود ترمز کرد
+    // Backward pass: tail to head, entry speed cannot exceed what allows braking to exit speed
     for (uint8_t i = static_cast<uint8_t>(n - 1U); i >= 1U; --i) {
         const PlanBlock& b = g_q[(tail + i) & kMask];
         const float exit_sq = (i == static_cast<uint8_t>(n - 1U)) ? sq(b.rest_mm) : v[i + 1U];
         const float limit   = exit_sq + 2.0f * b.acc_mm * b.len_mm;
         v[i] = fminf(b.max_in_sq, limit);
     }
-    // عبور رو‌به‌جلو: سرعت ورود بلوک بعدی نباید بیشتر از چیزی باشد که با شتاب بشود به آن رسید
+    // Forward pass: next block entry speed cannot exceed what can be reached with acceleration
     for (uint8_t i = 0U; (i + 1U) < n; ++i) {
         const PlanBlock& b = g_q[(tail + i) & kMask];
         const float reach = v[i] + 2.0f * b.acc_mm * b.len_mm;
         if (v[i + 1U] > reach) { v[i + 1U] = reach; }
     }
-    // تبدیل به عدد صحیح (گام بر ثانیه) و حساب دوزنقه
+    // Convert to integer (steps/s) and calculate trapezoid
     for (uint8_t i = 0U; i < n; ++i) {
         const PlanBlock& b = g_q[(tail + i) & kMask];
         const float rho2    = b.rho * b.rho;
@@ -208,7 +208,7 @@ bool replan_once() {
         out_ndec[i]  = e.n_dec;
     }
 
-    // اعمال: اگر در این مدت وقفه بلوکی برداشته بود، نتیجه کهنه است
+    // Apply: if ISR took a block during this time, result is stale
     const uint32_t irq = mc_irq_save();
     if ((g_epoch != ep) || (g_tail != tail)) {
         mc_irq_restore(irq);
@@ -235,7 +235,7 @@ void replan() {
         }
         mc_dbg_128_pl_retries += 1U;
     }
-    g_dirty = true;   // در وظیفه بعدی دوباره امتحان می‌شود
+    g_dirty = true;   // Will retry next task cycle
 }
 
 uint32_t isqrt_f(uint32_t x) {
@@ -298,7 +298,7 @@ bool mc_plan_push(const MotionBlock& block) {
     const float rest_sq = sq(nb.rest_mm);
     if (chain) {
         nb.max_in_sq = junction_sq;
-        nb.v_in_sq   = fminf(sq(g_last.rest_mm), sq(nb.nom_mm));   // سرعت خروج بلوک قبلی که آخر صف بوده
+        nb.v_in_sq   = fminf(sq(g_last.rest_mm), sq(nb.nom_mm));   // Exit speed of last block in queue
     } else {
         nb.max_in_sq = rest_sq;
         nb.v_in_sq   = rest_sq;

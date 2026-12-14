@@ -1,4 +1,4 @@
-// محافظ اندستاپ (بند ۶.۲).
+// Endstop guard (step 6.2).
 #include "endstop_guard.h"
 #include "step_gen.h"
 #include "motion_queue.h"
@@ -8,22 +8,22 @@
 #include "log.h"
 #include <math.h>
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند. شماره‌ها دائمی‌اند.
+// Debug variables; visible in CubeIDE with Live Expressions. Numbers are permanent.
 extern "C" {
-volatile uint32_t mc_dbg_199_eg_hits      = 0;  // خواندنی: تعداد کل توقف‌های اندستاپ از روشن‌شدن برد
-volatile uint32_t mc_dbg_200_eg_last_mask = 0;  // خواندنی: ماسک محورهای آخرین توقف (بیت ۰ = X ، ۱ = Y ، ۲ = Z)
-volatile uint32_t mc_dbg_201_eg_resyncs   = 0;  // خواندنی: تعداد دفعاتی که موقعیت منطقی از گام‌های واقعی دوباره ساخته شد
-volatile int32_t  mc_dbg_202_eg_off_x     = 0;  // خواندنی: اختلاف ذخیره‌شده (موقعیت منطقی منهای گام واقعی) محور X بر حسب گام
-volatile int32_t  mc_dbg_203_eg_off_y     = 0;  // خواندنی: همان برای Y
-volatile int32_t  mc_dbg_204_eg_off_z     = 0;  // خواندنی: همان برای Z
-volatile int32_t  mc_dbg_205_eg_off_e     = 0;  // خواندنی: همان برای E
+volatile uint32_t mc_dbg_199_eg_hits      = 0;  // Read-only: total count of endstop stops since board power-on
+volatile uint32_t mc_dbg_200_eg_last_mask = 0;  // Read-only: axis mask of last stop (bit 0 = X, 1 = Y, 2 = Z)
+volatile uint32_t mc_dbg_201_eg_resyncs   = 0;  // Read-only: count of times logical position was rebuilt from actual steps
+volatile int32_t  mc_dbg_202_eg_off_x     = 0;  // Read-only: stored offset (logical position minus actual steps) for X axis in steps
+volatile int32_t  mc_dbg_203_eg_off_y     = 0;  // Read-only: same for Y
+volatile int32_t  mc_dbg_204_eg_off_z     = 0;  // Read-only: same for Z
+volatile int32_t  mc_dbg_205_eg_off_e     = 0;  // Read-only: same for E
 }
 
 namespace mc {
 namespace {
 
-int32_t  g_off[4]    = { 0, 0, 0, 0 };   // اختلاف موقعیت منطقی و گام واقعی هر محور (گام)
-uint32_t g_seen_hits = 0U;               // تعداد توقف‌هایی که پردازش شده‌اند
+int32_t  g_off[4]    = { 0, 0, 0, 0 };   // Difference between logical position and actual steps for each axis (steps)
+uint32_t g_seen_hits = 0U;               // Number of processed stops
 
 void publish() {
     mc_dbg_199_eg_hits      = mc_stepgen_endstop_hits();
@@ -68,9 +68,9 @@ void mc_eguard_poll() {
         return;
     }
     g_seen_hits = hits;
-    // مولد گام قبلاً داخل وقفه متوقف شده؛ صف و بقیه بلوک‌ها را پاک کن (حرکت جاری بسته و گام‌هایش جمع می‌شود)
+    // Step generator was already stopped in ISR; clear queue and remaining blocks (current move closes and its steps are accumulated)
     mc_mq_clear();
-    // موقعیت منطقی = (گام واقعی + اختلاف ذخیره‌شده) ÷ گام بر میلی‌متر
+    // Logical position = (actual steps + stored offset) / steps per mm
     for (uint8_t i = 0U; i < 4U; ++i) {
         const float spmm = mc_mode_spmm_get(i);
         const int32_t steps = mc_axis_position_steps(static_cast<StepAxis>(i));

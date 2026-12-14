@@ -3,33 +3,33 @@
 #include "log.h"
 #include "host_reply.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE via Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_line_count    = 0;  // تعداد خط‌های کامل دریافت‌شده
-volatile uint32_t mc_dbg_line_len      = 0;  // طول آخرین خط کامل
-volatile uint32_t mc_dbg_line_overflow = 0;  // تعداد خط‌های بلندتر از حد که کنار گذاشته شدند
+volatile uint32_t mc_dbg_line_count    = 0;  // Count of complete lines received
+volatile uint32_t mc_dbg_line_len      = 0;  // Length of last complete line
+volatile uint32_t mc_dbg_line_overflow = 0;  // Count of lines exceeding limit that were discarded
 }
 
 namespace mc {
 namespace {
 
-char     g_line[kLineMaxChars + 1U];   // خط در حال ساخت (با صفر انتها)
-uint16_t g_len      = 0;               // طول خط در حال ساخت
-bool     g_overflow = false;           // خط فعلی از حد گذشته و باید دور ریخته شود
-bool     g_ready    = false;           // یک خط کامل آماده برداشتن است
+char     g_line[kLineMaxChars + 1U];   // Line being built (null-terminated)
+uint16_t g_len      = 0;               // Length of line being built
+bool     g_overflow = false;           // Current line exceeded limit and must be discarded
+bool     g_ready    = false;           // A full line is ready to be fetched
 
-constexpr uint8_t kMaxBytesPerPoll = 128;   // سقف بایت خوانده‌شده در هر بار صدا زدن (تا وظیفه کوتاه بماند)
+constexpr uint8_t kMaxBytesPerPoll = 128;   // Max bytes read per call (to keep task short)
 
 }  // namespace
 
 void mc_line_poll() {
-    // کسی وصل نیست: خط نیمه‌کاره را رها کن
+    // Nobody connected: abandon partial line
     if (!mc_serial_connected()) {
         g_len = 0U;
         g_overflow = false;
         return;
     }
-    // خط قبلی هنوز برداشته نشده
+    // Previous line has not been fetched yet
     if (g_ready) { return; }
 
     uint8_t b = 0;
@@ -37,7 +37,7 @@ void mc_line_poll() {
         if (!mc_serial_read(b)) { return; }
 
         if ((b == '\r') || (b == '\n')) {
-            // پایان خط
+            // End of line
             if (g_overflow) {
                 mc_dbg_line_overflow = mc_dbg_line_overflow + 1U;
                 mc_log(LogLevel::Error, "line too long");
@@ -46,7 +46,7 @@ void mc_line_poll() {
                 g_len = 0U;
                 continue;
             }
-            if (g_len == 0U) { continue; }   // خط خالی (یا نیمه دوم CRLF)
+            if (g_len == 0U) { continue; }   // Empty line (or second half of CRLF)
             g_line[g_len] = '\0';
             mc_dbg_line_len = g_len;
             mc_dbg_line_count = mc_dbg_line_count + 1U;
@@ -54,9 +54,9 @@ void mc_line_poll() {
             return;
         }
 
-        if ((b < 0x20U) || (b == 0x7FU)) { continue; }   // بایت کنترلی: نادیده بگیر
+        if ((b < 0x20U) || (b == 0x7FU)) { continue; }   // Control byte: ignore
 
-        if (g_overflow) { continue; }   // تا پایان خط دور می‌ریزیم
+        if (g_overflow) { continue; }   // Discard until end of line
         if (g_len >= kLineMaxChars) {
             g_overflow = true;
             g_len = 0U;

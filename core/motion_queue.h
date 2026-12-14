@@ -1,51 +1,51 @@
 #pragma once
-// صف بلوک‌های حرکت (بند ۵.۶ و ۵.۷). هیچ هدر ST اینجا include نمی‌شود.
-// از بند ۵.۷ بلوک‌ها در planner نگه‌داری می‌شوند و مولد گام آن‌ها را بدون توقف اجرا می‌کند.
+// Motion block queue (step 5.6 and 5.7). No ST header is included here.
+// From step 5.7 blocks are stored in planner and step generator executes them continuously.
 #include <stdint.h>
 
 namespace mc {
 
-// یک بلوک حرکت: یک حرکت دوزنقه‌ای چندمحوره (همان ورودی‌های mc_axis_move_start_multi)
+// Motion block: multi-axis trapezoidal move (same inputs as mc_axis_move_start_multi)
 struct MotionBlock {
-    uint32_t steps[4];     // گام هر محور: X، Y، Z، E
-    uint32_t start_hz;     // نرخ شروع و پایان (گام بر ثانیه)
-    uint32_t cruise_hz;    // نرخ cruise (گام بر ثانیه)
-    uint32_t accel_sps2;   // شتاب (گام بر ثانیه‌مربع)
-    uint8_t  dir_mask;     // بیت ۰ = X ... بیت ۳ = E؛ ۱ = مثبت
-    uint8_t  flags;        // بیت ۰ = LA، بیت ۱ = S-curve، بیت ۲ = Shaper (پیش‌فرض ۰)
+    uint32_t steps[4];     // Steps for each axis: X, Y, Z, E
+    uint32_t start_hz;     // Start and end rate (steps/s)
+    uint32_t cruise_hz;    // Cruise rate (steps/s)
+    uint32_t accel_sps2;   // Acceleration (steps/s²)
+    uint8_t  dir_mask;     // bit 0 = X ... bit 3 = E; 1 = positive
+    uint8_t  flags;        // bit 0 = LA, bit 1 = S-curve, bit 2 = Shaper (default 0)
 };
 
-// دلیل رد شدن آخرین بلوک ورودی
+// Reason for last input block refusal
 enum class MqReason : uint8_t {
     None         = 0,
-    Full         = 1,   // صف پر است (۱۵ بلوک، kPlanQueueSize در planner.h)
-    ZeroSteps    = 2,   // گام همه محورها صفر است
-    TooManySteps = 3,   // گام یک محور بیشتر از kAxisMoveMaxSteps است
-    BadRate      = 4,   // نرخ شروع یا cruise یا شتاب بیرون از بازه است
-    Killed       = 5,   // برد kill شده
-    NotArmed     = 6,   // mc_dbg_80_mv_arm برابر 1 نیست (فقط مسیر تست)
-    ColdExtrude  = 7     // اکستروژن سرد یا سنسور دمای اکسترودر سالم نیست (بند ۵.۹)
+    Full         = 1,   // Queue is full (15 blocks, kPlanQueueSize in planner.h)
+    ZeroSteps    = 2,   // All axes steps are zero
+    TooManySteps = 3,   // Axis steps exceed kAxisMoveMaxSteps
+    BadRate      = 4,   // Start rate, cruise rate, or acceleration out of range
+    Killed       = 5,   // Board killed
+    NotArmed     = 6,   // mc_dbg_80_mv_arm != 1 (test path only)
+    ColdExtrude  = 7     // Cold extrusion or extruder temp sensor invalid (step 5.9)
 };
 
-// وضعیت صف
+// Queue state
 enum class MqState : uint8_t {
-    Idle    = 0,   // صف خالی و هیچ بلوکی در حال اجرا نیست
-    Waiting = 1,   // بلوک در صف هست ولی اجرا مجاز نیست (mc_dbg_112_mq_run برابر 1 نیست)
-    Running = 2,   // یک بلوک در حال حرکت است یا صف در حال اجراست
-    Cleared = 3    // صف به‌خاطر abort، kill، arm، شروع ناموفق یا دستور clear پاک شد (تا ورود بلوک بعدی می‌ماند)
+    Idle    = 0,   // Queue empty and no block executing
+    Waiting = 1,   // Block in queue but execution not allowed (mc_dbg_112_mq_run != 1)
+    Running = 2,   // A block is moving or queue is running
+    Cleared = 3    // Queue cleared due to abort, kill, arm, failed start, or clear command (remains until next push)
 };
 
-// همه چیز را صفر می‌کند. یک‌بار هنگام راه‌اندازی.
+// Clears everything to zero. Call once at startup.
 void mc_mq_init();
-// یک بلوک را بعد از بررسی به صف اضافه می‌کند. false اگر رد شد (دلیل در متغیر debug).
+// Pushes a validated block to queue. false if refused (reason in debug variable).
 bool mc_mq_push(const MotionBlock& block);
-// همه چیز را پاک می‌کند: بلوک‌های منتظر و (بند ۵.۷) اجرای جاری را هم قطع می‌کند.
+// Clears everything: waiting blocks and (step 5.7) aborts current execution.
 void mc_mq_clear();
-// تعداد بلوک‌های منتظر در صف (بدون بلوک در حال اجرا).
+// Count of waiting blocks in queue (excluding executing block).
 uint16_t mc_mq_count();
-// آیا بلوکی در صف هست یا بلوکی در حال اجراست؟
+// Is a block in queue or currently executing?
 bool mc_mq_busy();
-// وظیفه زمان‌بند (هر ۱۰ میلی‌ثانیه): اجرای بلوک‌ها، مسیر تست با متغیرهای debug و به‌روزرسانی آن‌ها.
+// Scheduler task (every 10 ms): executes blocks, test path with debug variables, and updates.
 void mc_mq_poll();
 
 }  // namespace mc

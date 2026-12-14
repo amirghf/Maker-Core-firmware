@@ -1,6 +1,6 @@
 #pragma once
-// خواندن خودکار تنظیمات هنگام بوت از EEPROM (بند ۷.۴).
-// هیچ هدر ST اینجا include نمی‌شود.
+// Automatic settings boot load from EEPROM (step 7.4).
+// No ST headers included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
@@ -8,13 +8,13 @@ namespace mc {
 
 constexpr uint32_t kCfgBootPollMs = MC_CFG_BOOT_POLL_MS;
 
-// یک‌بار هنگام راه‌اندازی (حالت را Idle و متغیرهای دیباگ را صفر می‌کند)
+// Called once during startup (resets state to Idle and debug variables to zero)
 void mc_cfg_boot_init();
 
-// وظیفه زمان‌بند (هر kCfgBootPollMs). تنظیمات را خودکار از EEPROM می‌خواند و اعمال می‌کند.
+// Scheduler task (every kCfgBootPollMs). Automatically reads settings from EEPROM and applies them.
 void mc_cfg_boot_poll();
 
-// آیا بوت و خواندن تنظیمات هنوز در جریان است؟ (true = هنوز تمام نشده؛ false = تمام شد)
+// Is boot settings loading still in progress? (true = not finished yet; false = completed)
 bool mc_cfg_boot_busy();
 
 }  // namespace mc

@@ -1,6 +1,6 @@
 #pragma once
-// اجرای فایل از کارت SD / سیستم‌فایل (بند ۱۲.۳، ۱۲.۵، ۱۲.۶، ۱۲.۷).
-// هیچ هدر ST یا ff.h اینجا include نمی‌شود.
+// File execution from SD card / file system (steps 12.3, 12.5, 12.6, 12.7).
+// No ST or ff.h headers included here.
 #include <stdint.h>
 #include "hal_fs.h"
 
@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-// متغیرهای دیباگ چاپ از فایل (تعریف‌شده در core/sd_print.cpp)
+// File print debug variables (defined in core/sd_print.cpp)
 extern volatile uint32_t mc_dbg_523_sdp_state;
 extern volatile uint32_t mc_dbg_524_sdp_pos;
 extern volatile uint32_t mc_dbg_525_sdp_size;
@@ -53,7 +53,7 @@ bool mc_sdprint_seek(uint32_t pos);
 void mc_sdprint_abort();
 
 SdPrintState mc_sdprint_state();
-bool mc_sdprint_active();  // Printing یا Paused
+bool mc_sdprint_active();  // Printing or Paused
 
 uint32_t    mc_sdprint_pos();
 uint32_t    mc_sdprint_size();

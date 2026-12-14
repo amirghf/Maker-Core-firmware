@@ -1,30 +1,30 @@
 #pragma once
-// پایش وضعیت «در حال چاپ» (بند ۹.۴). هیچ هدر ST اینجا include نمی‌شود.
+// Monitoring "printing" state (step 9.4). No ST header is included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// متغیرهای دیباگ وضعیت چاپ (بند ۹.۴)
-extern volatile uint32_t mc_dbg_461_frun_print_act;  // خواندنی: 1 = الان «در حال چاپ» حساب می‌شود
-extern volatile uint32_t mc_dbg_462_frun_fake_print; // نوشتنی: 1 = «در حال چاپ» اجباراً true باشد (برای تست)
+// Print state debug variables (step 9.4)
+extern volatile uint32_t mc_dbg_461_frun_print_act;  // Read-only: 1 = currently considered "printing"
+extern volatile uint32_t mc_dbg_462_frun_fake_print; // Read-write: 1 = force "printing" true (for testing)
 
 #ifdef __cplusplus
 }
 
 namespace mc {
 
-// راه‌اندازی ماژول وضعیت چاپ
+// Initialize print state module
 void mc_print_init();
 
-// وظیفه زمان‌بند (هر ۱۰۰ میلی‌ثانیه): متغیرهای debug را به‌روز می‌کند
+// Scheduler task (every 100 ms): updates debug variables
 void mc_print_poll();
 
-// اعلان «همین الان یک حرکت چاپی پذیرفته شد»
+// Notify "printing move accepted just now"
 void mc_print_note_extrusion();
 
-// آیا الان دستگاه «در حال چاپ» است؟
+// Is the machine currently "printing"?
 bool mc_print_active();
 
 }  // namespace mc

@@ -1,28 +1,28 @@
 #pragma once
-// خواندن اندستاپ‌ها (بند ۶.۱): اندستاپ حداقل X و Y و Z.
-// هر سه NC هستند: آزاد = LOW ، فشرده یا قطع‌سیم = HIGH.
-// این ماژول فقط می‌خواند و debounce می‌کند و می‌شمارد؛ به حرکت و G-code وصل نیست.
-// بند ۶.۲ و ۶.۳ از mc_endstop_triggered استفاده می‌کنند.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Endstop reading (step 6.1): min endstops for X, Y, and Z.
+// All three are NC: released = LOW, pressed or wire disconnected = HIGH.
+// This module only reads, debounces, and counts; not connected to motion or G-code.
+// Steps 6.2 and 6.3 use mc_endstop_triggered.
+// No ST headers are included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
 namespace mc {
 
-constexpr uint8_t  kEndstopAxes       = 3U;   // X=0 ، Y=1 ، Z=2 (مثل kAxisX و kAxisY و kAxisZ)
-constexpr uint32_t kEndstopPollMs     = 1U;   // دوره وظیفه زمان‌بند (میلی‌ثانیه)
-constexpr uint32_t kEndstopDebounceMs = MC_ENDSTOP_DEBOUNCE_MS; // حداقل مدت پایداری سطح برای پذیرفتن تغییر (میلی‌ثانیه)
+constexpr uint8_t  kEndstopAxes       = 3U;   // X=0, Y=1, Z=2 (like kAxisX, kAxisY, kAxisZ)
+constexpr uint32_t kEndstopPollMs     = 1U;   // Scheduler task period (milliseconds)
+constexpr uint32_t kEndstopDebounceMs = MC_ENDSTOP_DEBOUNCE_MS; // Minimum level stability duration to accept transition (milliseconds)
 
-// یک‌بار هنگام راه‌اندازی.
+// Called once at initialization.
 void mc_endstop_init();
-// وظیفه زمان‌بند (هر kEndstopPollMs): پین‌ها را می‌خواند و debounce و متغیرهای debug را به‌روز می‌کند.
+// Scheduler task (every kEndstopPollMs): reads pins, updates debouncing and debug variables.
 void mc_endstop_poll();
 
-// سطح خام پین همان لحظه (HIGH = true). شماره محور بد (غیر از ۰ تا ۲) ← false.
+// Instantaneous raw pin level (HIGH = true). Invalid axis index (not 0 to 2) -> false.
 bool mc_endstop_raw(uint8_t axis);
-// وضعیت پایدار بعد از debounce: true = اندستاپ زده شده (یا سیمش قطع است). شماره محور بد ← false.
+// Stable state after debounce: true = endstop triggered (or wire disconnected). Invalid axis index -> false.
 bool mc_endstop_triggered(uint8_t axis);
-// تعداد دفعاتی که اندستاپ این محور از آزاد به فشرده رفته (بعد از debounce). شماره محور بد ← ۰.
+// Count of times this axis endstop transitioned from released to pressed (after debounce). Invalid axis index -> 0.
 uint32_t mc_endstop_hits(uint8_t axis);
 
 }  // namespace mc

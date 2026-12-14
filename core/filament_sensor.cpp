@@ -1,5 +1,5 @@
-// درایور سنسور فیلامنت با فیلتر ضدلرزش/debounce و تشخیص اتمام (بند ۸.۱۶.۴ و ۹.۳).
-// هیچ هدر ST اینجا include نمی‌شود. فقط از hal_gpio.h و hal_time.h استفاده می‌کند.
+// Filament sensor driver with debounce filtering and runout detection (step 8.16.4 and 9.3).
+// No ST header is included here. Only uses hal_gpio.h and hal_time.h.
 #include "filament_sensor.h"
 #include "../hal/hal_gpio.h"
 #include "../hal/hal_time.h"
@@ -17,11 +17,11 @@ namespace mc {
 namespace {
 
 bool     g_inited         = false;
-bool     g_raw_level      = false;   // سطح خام پین در دوره قبل
-bool     g_stable_level   = false;   // سطح پایدار تأییدشده بعد از debounce
-uint32_t g_last_change_ms = 0U;      // زمان آخرین تغییر سطح خام پین
-uint32_t g_edge_cnt       = 0U;      // تعداد دفعات تغییر سطح پایدار
-bool     g_runout_pending = false;   // پرچم رویداد در انتظار اتمام فیلامنت
+bool     g_raw_level      = false;   // Raw pin level in previous cycle
+bool     g_stable_level   = false;   // Confirmed stable level after debounce
+uint32_t g_last_change_ms = 0U;      // Time of last raw pin level change
+uint32_t g_edge_cnt       = 0U;      // Number of stable level changes
+bool     g_runout_pending = false;   // Pending filament runout event flag
 
 }  // namespace
 
@@ -44,7 +44,7 @@ void mc_filament_init() {
     g_stable_level   = raw;
     g_last_change_ms = mc_millis();
     g_edge_cnt       = 0U;
-    g_runout_pending = false;   // هنگام init رویدادی ثبت نشود (بند ۹.۳)
+    g_runout_pending = false;   // Do not log event during init (step 9.3)
     g_inited         = true;
 
     mc_dbg_456_fil_run_en   = MC_FILRUN_ENABLE_DEFAULT;
@@ -78,7 +78,7 @@ void mc_filament_poll() {
                 g_stable_level = raw;
                 g_edge_cnt     = g_edge_cnt + 1U;
 
-                // ثبت لحظه اتمام: تغییر از «فیلامنت هست» به «فیلامنت تمام شده»
+                // Register runout moment: transition from "filament present" to "filament empty"
                 if (!was_empty && is_empty) {
                     mc_dbg_457_fil_run_edges = mc_dbg_457_fil_run_edges + 1U;
                     if (mc_filament_runout_enabled()) {

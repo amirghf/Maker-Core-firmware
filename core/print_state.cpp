@@ -1,4 +1,4 @@
-// پایش وضعیت «در حال چاپ» (بند ۹.۴). هیچ هدر ST اینجا include نمی‌شود.
+// Monitoring "printing" state (step 9.4). No ST header is included here.
 #include "print_state.h"
 #include "../config/mc_config.h"
 #include "heater_ex.h"

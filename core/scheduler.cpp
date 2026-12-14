@@ -1,4 +1,4 @@
-// پیاده‌سازی زمان‌بند مشارکتی. هیچ هدر ST اینجا include نمی‌شود.
+// Cooperative scheduler implementation. No ST headers included here.
 #include "scheduler.h"
 #include "hal_time.h"
 
@@ -20,7 +20,7 @@ void Scheduler::run() {
     for (uint8_t i = 0; i < count_; ++i) {
         Task& t = tasks_[i];
         if ((t.period_ms != 0U) && !mc_time_elapsed_ms(t.last_ms, t.period_ms)) {
-            continue;  // هنوز وقتش نشده
+            continue;  // Not time yet
         }
         t.last_ms = mc_millis();
         const uint32_t t0 = mc_micros();

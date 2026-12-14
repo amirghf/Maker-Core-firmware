@@ -1,6 +1,6 @@
 #pragma once
-// صبر برای رسیدن دما به هدف (M109 و M190، بند ۴.۸). بدون حلقه انتظار: هر بار فقط یک بررسی انجام می‌شود.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Wait for temperature to reach target (M109 and M190, step 4.8). Non-blocking: single check per call.
+// No ST headers included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
@@ -11,23 +11,23 @@ enum class WaitHeater : uint8_t {
     Bed      = 1
 };
 
-constexpr int32_t  kWaitWindowX10   = MC_TEMP_WAIT_WINDOW_C * 10;   // پنجره ±درجه (از config/mc_config.h)
-constexpr uint32_t kWaitResidencyMs = MC_TEMP_WAIT_RESIDENCY_MS;  // باید این مدت پیوسته داخل پنجره بماند
-constexpr uint32_t kWaitReportMs    = 1000U;    // هر ۱ ثانیه یک خط گزارش دما
+constexpr int32_t  kWaitWindowX10   = MC_TEMP_WAIT_WINDOW_C * 10;   // Window in +-degrees (from config/mc_config.h)
+constexpr uint32_t kWaitResidencyMs = MC_TEMP_WAIT_RESIDENCY_MS;  // Must stay continuously inside window for this duration
+constexpr uint32_t kWaitReportMs    = 1000U;    // Temperature report line every 1 second
 
-// شروع صبر. target_x10 هدفِ اعمال‌شده (بعد از سقف) و بزرگ‌تر از صفر است.
-// wait_cooling = false (دستور S): «رسیده» یعنی دما >= هدف - پنجره (بالاتر از هدف هم رسیده حساب می‌شود).
-// wait_cooling = true (دستور R): «رسیده» یعنی |دما - هدف| <= پنجره.
+// Starts waiting. target_x10 is the applied target (clamped) and > 0.
+// wait_cooling = false (S command): "reached" means temp >= target - window (above target counts as reached).
+// wait_cooling = true (R command): "reached" means |temp - target| <= window.
 void mc_temp_wait_begin(WaitHeater heater, int32_t target_x10, bool wait_cooling);
 
-// هر بار از تابع دستور صدا زده می‌شود. true = صبر تمام شد (یا صبری در جریان نیست).
-// هر ۱ ثانیه یک خط "T:... /... B:... /... @:... B@:... W:?" (بدون ok) برای کامپیوتر می‌فرستد.
+// Called from command task. true = wait finished (or no wait in progress).
+// Sends "T:... /... B:... /... @:... B@:... W:?" line (without ok) to host every 1 second.
 bool mc_temp_wait_poll();
 
-// آیا الان صبری در جریان است؟
+// Is a wait operation currently in progress?
 bool mc_temp_wait_active();
 
-// صبر در جریان را لغو می‌کند.
+// Aborts currently active wait operation.
 void mc_temp_wait_abort();
 
 }  // namespace mc

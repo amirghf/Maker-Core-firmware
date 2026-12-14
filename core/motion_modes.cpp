@@ -1,19 +1,19 @@
-// حالت‌ها و واحدهای حرکت (بند ۵.۸). فقط حالت و عدد نگه می‌دارد و به سخت‌افزار دست نمی‌زند.
+// Motion modes and units (step 5.8). Maintains state only, no hardware access.
 #include "motion_modes.h"
 #include "../config/mc_config.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE via Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_135_mm_dist_mode = 0;   // خواندنی: ۰ = مطلق (G90)، ۱ = نسبی (G91)
-volatile uint32_t mc_dbg_136_mm_e_rel     = 0;   // خواندنی: حالت مؤثر E؛ ۰ = مطلق، ۱ = نسبی (G91 یا M83)
-volatile uint32_t mc_dbg_137_mm_spmm_x    = 0;   // خواندنی: گام بر میلی‌متر X ضرب در ۱۰۰۰
-volatile uint32_t mc_dbg_138_mm_spmm_y    = 0;   // خواندنی: گام بر میلی‌متر Y ضرب در ۱۰۰۰
-volatile uint32_t mc_dbg_139_mm_spmm_z    = 0;   // خواندنی: گام بر میلی‌متر Z ضرب در ۱۰۰۰
-volatile uint32_t mc_dbg_140_mm_spmm_e    = 0;   // خواندنی: گام بر میلی‌متر E ضرب در ۱۰۰۰
-volatile uint32_t mc_dbg_141_mm_feed      = 0;   // خواندنی: فید فعلی (میلی‌متر بر دقیقه، گردشده)
-volatile uint32_t mc_dbg_142_mm_feed_set  = 0;   // نوشتنی: عدد غیرصفر ← فید را روی همین مقدار (میلی‌متر بر دقیقه) می‌گذارد و خودش صفر می‌شود
-volatile uint32_t mc_dbg_143_mm_refused   = 0;   // خواندنی: تعداد دستورها یا نوشتن‌های ردشده (مقدار نامعتبر)
-volatile uint32_t mc_dbg_144_mm_applied   = 0;   // خواندنی: تعداد دستورها یا نوشتن‌های پذیرفته‌شده (G90 G91 G92 M82 M83 M92 و فید)
+volatile uint32_t mc_dbg_135_mm_dist_mode = 0;   // Read-only: 0 = absolute (G90), 1 = relative (G91)
+volatile uint32_t mc_dbg_136_mm_e_rel     = 0;   // Read-only: effective E mode; 0 = absolute, 1 = relative (G91 or M83)
+volatile uint32_t mc_dbg_137_mm_spmm_x    = 0;   // Read-only: X steps per mm times 1000
+volatile uint32_t mc_dbg_138_mm_spmm_y    = 0;   // Read-only: Y steps per mm times 1000
+volatile uint32_t mc_dbg_139_mm_spmm_z    = 0;   // Read-only: Z steps per mm times 1000
+volatile uint32_t mc_dbg_140_mm_spmm_e    = 0;   // Read-only: E steps per mm times 1000
+volatile uint32_t mc_dbg_141_mm_feed      = 0;   // Read-only: current feedrate (mm/min, rounded)
+volatile uint32_t mc_dbg_142_mm_feed_set  = 0;   // Read-write: non-zero value -> sets feedrate (mm/min) and auto-clears
+volatile uint32_t mc_dbg_143_mm_refused   = 0;   // Read-only: refused commands/writes count (invalid value)
+volatile uint32_t mc_dbg_144_mm_applied   = 0;   // Read-only: accepted commands/writes count (G90 G91 G92 M82 M83 M92 and feedrate)
 }
 
 namespace mc {
@@ -78,7 +78,7 @@ float mc_mode_spmm_get(uint8_t axis) {
 
 bool mc_mode_spmm_set(uint8_t axis, float value) {
     if (axis >= 4U) { return false; }
-    if (!((value >= kModeMinStepsPerMm) && (value <= kModeMaxStepsPerMm))) { return false; }   // NaN هم رد می‌شود
+    if (!((value >= kModeMinStepsPerMm) && (value <= kModeMaxStepsPerMm))) { return false; }   // NaN also rejected
     g_spmm[axis] = value;
     refresh_debug();
     return true;

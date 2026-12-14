@@ -1,5 +1,5 @@
 #pragma once
-// بررسی و تنظیمات اولیه قبل از چاپ از SD/OTG (بند ۱۳.۵). هیچ هدر ST اینجا include نمی‌شود.
+// Checks and initial settings before SD/OTG print (step 13.5). No ST header is included here.
 #include "print_ctrl.h"
 
 namespace mc {

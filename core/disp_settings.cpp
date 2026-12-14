@@ -1,6 +1,6 @@
-// ذخیره و بارگذاری تنظیمات نمایشگر روی EEPROM (بند ۸.۲۱).
-// این رکورد مربوط به رابط کاربری است؛ M500 و M502 به آن دست نمی‌زنند.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Saving and loading display settings on EEPROM (step 8.21).
+// This record belongs to the UI; M500 and M502 do not touch it.
+// No ST headers are included here.
 #include "disp_settings.h"
 #include "eeprom_at24.h"
 #include "crc32.h"
@@ -16,11 +16,11 @@ namespace {
 enum class Job : uint8_t { None = 0, Load = 1, Save = 2, Clear = 3 };
 enum class SubStep : uint8_t { WaitStart = 0, WaitEepromWrite = 1, WaitEepromRead = 2, WaitVerifyStart = 3, WaitVerifyRead = 4 };
 
-constexpr uint16_t kRecLen = 20U;   // طول رکورد (بایت)
-constexpr uint16_t kCrcLen = 16U;   // CRC روی این تعداد بایت اول محاسبه می‌شود
+constexpr uint16_t kRecLen = 20U;   // Record length (bytes)
+constexpr uint16_t kCrcLen = 16U;   // CRC is calculated over these first bytes
 
 Job      g_job     = Job::None;
-uint8_t  g_state   = 0U;   // 0 بیکار، 1 در جریان، 2 موفق، 3 خطا
+uint8_t  g_state   = 0U;   // 0 idle, 1 in progress, 2 success, 3 error
 uint8_t  g_result  = 0U;
 SubStep  g_substep = SubStep::WaitStart;
 uint32_t g_t_start = 0U;
@@ -28,8 +28,8 @@ uint32_t g_t_start = 0U;
 uint8_t  g_rec_buf[kRecLen];
 uint8_t  g_wbuf[kRecLen];
 
-uint32_t g_screen_off_s = MC_UI_SCREEN_SLEEP_MS / 1000U;   // مدت بیکاری تا خاموشی (ثانیه)، 0 = هیچ‌وقت
-uint32_t g_menu_exit_s  = MC_UI_MENU_EXIT_MS / 1000U;      // مدت بیکاری تا خروج از منو (ثانیه)، 0 = هیچ‌وقت
+uint32_t g_screen_off_s = MC_UI_SCREEN_SLEEP_MS / 1000U;   // Idle duration until screen off (seconds), 0 = never
+uint32_t g_menu_exit_s  = MC_UI_MENU_EXIT_MS / 1000U;      // Idle duration until menu exit (seconds), 0 = never
 
 void pack_uint32(uint8_t* dst, uint32_t val) {
     dst[0] = static_cast<uint8_t>(val & 0xFFU);
@@ -45,14 +45,14 @@ uint32_t unpack_uint32(const uint8_t* src) {
           (static_cast<uint32_t>(src[3]) << 24);
 }
 
-// پایان کار با وضعیت و نتیجه
+// End operation with state and result
 void finish(uint8_t state, uint8_t result) {
     g_state  = state;
     g_result = result;
     g_job    = Job::None;
 }
 
-// آیا الان اجازه شروع کار تازه نیست؟
+// Is starting a new operation currently blocked?
 bool start_blocked() {
     return mc_cfg_boot_busy() || (mc_settings_state() == SettingsState::Busy) ||
            (g_state == 1U) || (mc_tcal_store_state() == 1U);
@@ -78,7 +78,7 @@ void mc_dispset_init() {
 }
 
 void mc_dispset_poll() {
-    if (g_state != 1U) { return; }   // فقط وقتی کار در جریان است
+    if (g_state != 1U) { return; }   // Only when an operation is in progress
 
     if (mc_time_elapsed_ms(g_t_start, MC_DISPSET_TIMEOUT_MS)) {
         finish(3U, 2U);
@@ -104,13 +104,13 @@ void mc_dispset_poll() {
                 const uint32_t crc_rec  = unpack_uint32(&g_rec_buf[16]);
                 const uint32_t crc_calc = mc_crc32(g_rec_buf, kCrcLen);
                 if ((magic != MC_DISPSET_MAGIC) || (ver != MC_DISPSET_FORMAT_VERSION) || (crc_rec != crc_calc)) {
-                    finish(3U, 3U);   // رکورد معتبر نیست
+                    finish(3U, 3U);   // Record is invalid
                     return;
                 }
                 const uint32_t scr_s  = unpack_uint32(&g_rec_buf[8]);
                 const uint32_t menu_s = unpack_uint32(&g_rec_buf[12]);
                 if ((scr_s > MC_UI_DISP_MAX_S) || (menu_s > MC_UI_DISP_MAX_S)) {
-                    finish(3U, 3U);   // مقدار نامعقول
+                    finish(3U, 3U);   // Unreasonable value
                     return;
                 }
                 g_screen_off_s = scr_s;
@@ -179,7 +179,7 @@ bool mc_dispset_save_start() {
     memset(g_wbuf, 0, sizeof(g_wbuf));
     pack_uint32(&g_wbuf[0], MC_DISPSET_MAGIC);
     g_wbuf[4] = static_cast<uint8_t>(MC_DISPSET_FORMAT_VERSION);
-    // 3 بایت رزرو (بایت 5 تا 7) صفر می‌ماند
+    // 3 reserved bytes (bytes 5 to 7) remain zero
     pack_uint32(&g_wbuf[8], g_screen_off_s);
     pack_uint32(&g_wbuf[12], g_menu_exit_s);
     pack_uint32(&g_wbuf[16], mc_crc32(g_wbuf, kCrcLen));
@@ -189,7 +189,7 @@ bool mc_dispset_save_start() {
 
 bool mc_dispset_clear_start() {
     if (start_blocked()) { return false; }
-    memset(g_wbuf, 0, sizeof(g_wbuf));   // magic صفر = رکورد نامعتبر
+    memset(g_wbuf, 0, sizeof(g_wbuf));   // magic 0 = invalid record
     begin(Job::Clear);
     return true;
 }

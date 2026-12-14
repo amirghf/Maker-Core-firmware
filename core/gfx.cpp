@@ -1,4 +1,4 @@
-// ابزار گرافیکی ساده روی hal_display. بدون حافظه پویا.
+// Simple graphics tools on hal_display. No dynamic memory.
 #include "gfx.h"
 #include "gfx_font.h"
 #include "hal_display.h"
@@ -7,10 +7,10 @@ namespace mc {
 namespace {
 
 constexpr uint8_t  kMaxScale  = 4U;
-constexpr uint16_t kCellW     = 6U;   // ۵ ستون فونت + ۱ ستون فاصله
-constexpr uint16_t kCellH     = 8U;   // ۷ سطر فونت + ۱ سطر فاصله
+constexpr uint16_t kCellW     = 6U;   // 5 font columns + 1 spacing column
+constexpr uint16_t kCellH     = 8U;   // 7 font rows + 1 spacing row
 
-// بافر ثابت برای یک کاراکتر در بیشترین بزرگ‌نمایی (۲۴ در ۳۲ پیکسل)
+// Fixed buffer for one character at max scale (24 by 32 pixels)
 uint16_t g_glyph[(kCellW * kMaxScale) * (kCellH * kMaxScale)];
 
 uint8_t clamp_scale(uint8_t s) {
@@ -39,10 +39,10 @@ void mc_gfx_fill_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t c
 
 void mc_gfx_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color) {
     if ((w == 0U) || (h == 0U)) { return; }
-    mc_gfx_hline(x, y, w, color);                                                    // بالا
-    mc_gfx_hline(x, static_cast<uint16_t>(y + h - 1U), w, color);                    // پایین
-    mc_gfx_vline(x, y, h, color);                                                    // چپ
-    mc_gfx_vline(static_cast<uint16_t>(x + w - 1U), y, h, color);                    // راست
+    mc_gfx_hline(x, y, w, color);                                                    // top
+    mc_gfx_hline(x, static_cast<uint16_t>(y + h - 1U), w, color);                    // bottom
+    mc_gfx_vline(x, y, h, color);                                                    // left
+    mc_gfx_vline(static_cast<uint16_t>(x + w - 1U), y, h, color);                    // right
 }
 
 void mc_gfx_char(uint16_t x, uint16_t y, char c, uint16_t fg, uint16_t bg, uint8_t scale) {
@@ -57,9 +57,9 @@ void mc_gfx_char(uint16_t x, uint16_t y, char c, uint16_t fg, uint16_t bg, uint8
     if ((static_cast<uint32_t>(y) + h) > mc_display_height()) { return; }
 
     for (uint16_t py = 0U; py < h; py = static_cast<uint16_t>(py + 1U)) {
-        const uint16_t row = static_cast<uint16_t>(py / s);        // سطر فونت (۰ تا ۷)
+        const uint16_t row = static_cast<uint16_t>(py / s);        // font row (0 to 7)
         for (uint16_t px = 0U; px < w; px = static_cast<uint16_t>(px + 1U)) {
-            const uint16_t col = static_cast<uint16_t>(px / s);    // ستون فونت (۰ تا ۵)
+            const uint16_t col = static_cast<uint16_t>(px / s);    // font column (0 to 5)
             bool on = false;
             if ((col < 5U) && (row < 7U)) {
                 on = ((glyph[col] >> row) & 1U) != 0U;
@@ -83,7 +83,7 @@ void mc_gfx_text(uint16_t x, uint16_t y, const char* text, uint16_t fg, uint16_t
             cy = static_cast<uint16_t>(cy + cell_h);
             continue;
         }
-        if ((static_cast<uint32_t>(cx) + cell_w) > mc_display_width()) { continue; }   // بیرون از لبه راست
+        if ((static_cast<uint32_t>(cx) + cell_w) > mc_display_width()) { continue; }   // beyond right edge
         mc_gfx_char(cx, cy, *p, fg, bg, s);
         cx = static_cast<uint16_t>(cx + cell_w);
     }

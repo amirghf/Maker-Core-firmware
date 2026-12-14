@@ -1,8 +1,8 @@
 #pragma once
-// حدود نرم‌افزاری (بند ۵.۱۰): حداقل و حداکثر موقعیت هر محور X و Y و Z به میلی‌متر.
-// محور E حد ندارد. این ماژول فقط عدد نگه می‌دارد و بررسی می‌کند؛ به سخت‌افزار دست نمی‌زند.
-// بند ۵.۱۱ (G0 و G1) از mc_softlimit_allows و mc_softlimit_allows_all استفاده می‌کند.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Soft limits (step 5.10): Minimum and maximum position of each X, Y, and Z axis in millimeters.
+// Axis E has no limits. This module only stores values and checks bounds; does not touch hardware.
+// Step 5.11 (G0 and G1) uses mc_softlimit_allows and mc_softlimit_allows_all.
+// No ST headers included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
@@ -10,9 +10,9 @@
 extern "C" {
 #endif
 
-// متغیرهای دیباگ حدود نرم‌افزاری هوم‌شده (بند ۱۰.۶، تعریف در soft_limits.cpp)
-extern volatile uint32_t mc_dbg_473_hsl_refused_cnt; // خواندنی: تعداد حرکت‌های ردشده به‌خاطر بیرون از محدوده بعد از هومینگ
-extern volatile uint32_t mc_dbg_474_hsl_last_axis;    // خواندنی: محور آخرین رد شدن: 0=X، 1=Y، 2=Z، 3=G92
+// Homed soft limits debug variables (step 10.6, defined in soft_limits.cpp)
+extern volatile uint32_t mc_dbg_473_hsl_refused_cnt; // Read-only: Number of moves rejected due to out-of-bounds after homing
+extern volatile uint32_t mc_dbg_474_hsl_last_axis;    // Read-only: Axis of last rejection: 0=X, 1=Y, 2=Z, 3=G92
 
 #ifdef __cplusplus
 }
@@ -20,38 +20,38 @@ extern volatile uint32_t mc_dbg_474_hsl_last_axis;    // خواندنی: محو�
 
 namespace mc {
 
-// مقدارهای پیش‌فرض (اندازه مسیر قابل استفاده دستگاه؛ بعد از هومینگ در مرحله ۶ دقیق می‌شوند)
+// Default values (usable motion travel size; refined after homing in phase 6)
 constexpr float kSoftLimitDefaultMinMm  = MC_SOFT_MIN_MM;
 constexpr float kSoftLimitDefaultMaxXMm = MC_SOFT_MAX_X_MM;
 constexpr float kSoftLimitDefaultMaxYMm = MC_SOFT_MAX_Y_MM;
 constexpr float kSoftLimitDefaultMaxZMm = MC_SOFT_MAX_Z_MM;
 
-// یک‌بار هنگام راه‌اندازی.
+// Called once during startup.
 void mc_softlimit_init();
-// وظیفه زمان‌بند (هر ۱۰۰ میلی‌ثانیه): درخواست‌های متغیرهای debug را اجرا و متغیرها را به‌روز می‌کند.
+// Scheduler task (every 100 ms): Executes debug variable requests and updates variables.
 void mc_softlimit_poll();
 
-// کلید فعال یا غیرفعال بودن همه حدها (پیش‌فرض: فعال).
+// Enable/disable switch for all limits (default: enabled).
 bool mc_softlimit_enabled_get();
 void mc_softlimit_enabled_set(bool enabled);
 
-// حداقل و حداکثر یک محور (۰ = X ، ۱ = Y ، ۲ = Z). شماره بد ← ۰.
+// Minimum and maximum of an axis (0 = X, 1 = Y, 2 = Z). Invalid index -> 0.
 float mc_softlimit_min_get(uint8_t axis);
 float mc_softlimit_max_get(uint8_t axis);
-// false اگر شماره محور بد است (فقط ۰ تا ۲)، یا مقدار NaN یا بیرون از ±kModeMaxPositionMm است،
-// یا حداقل بزرگ‌تر یا مساوی حداکثر است؛ در آن حالت چیزی عوض نمی‌شود.
+// false if axis index is invalid (0 to 2 only), value is NaN or outside +-kModeMaxPositionMm,
+// or min is greater than or equal to max; nothing is changed in that case.
 bool mc_softlimit_set(uint8_t axis, float min_mm, float max_mm);
 
-// آیا این مقصد برای این محور مجاز است؟
-// true اگر حدها غیرفعال‌اند، یا محور E (یا شماره‌ای غیر از ۰ تا ۲) است، یا حداقل ≤ مقصد ≤ حداکثر.
-// false اگر حدها فعال‌اند و مقصد بیرون از حد یا NaN است.
+// Is this target allowed for this axis?
+// true if limits disabled, or axis E (or non 0..2 index), or min <= target <= max.
+// false if limits enabled and target is out of bounds or NaN.
 bool mc_softlimit_allows(uint8_t axis, float target_mm);
-// مقصد هر چهار محور (X، Y، Z، E) را می‌گیرد. true فقط اگر X و Y و Z هر سه مجاز باشند.
+// Takes target for all four axes (X, Y, Z, E). true only if X, Y, and Z are all allowed.
 bool mc_softlimit_allows_all(const float target_mm[4]);
 
-// شمارنده debug: هر رد شدن را بشمار (هم نوشتن نامعتبر و هم مقصد نامجاز).
+// Debug counter: Count every refusal (both invalid write and disallowed target).
 void mc_softlimit_note_refused();
-// بند ۱۰.۶: ثبت رد شدن به‌خاطر خروج از محدوده بعد از هومینگ (محور ۰=X، ۱=Y، ۲=Z، ۳=G92)
+// step 10.6: Log refusal due to out-of-bounds after homing (axis 0=X, 1=Y, 2=Z, 3=G92)
 void mc_softlimit_note_homed_refused(uint8_t axis);
 
 }  // namespace mc

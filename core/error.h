@@ -1,37 +1,37 @@
 #pragma once
-// سیستم خطا و kill. هیچ هدر ST اینجا include نمی‌شود.
+// Error and kill system. No ST headers are included here.
 #include <stdint.h>
 
 namespace mc {
 
-// کدهای خطا. کدهای جدید در مراحل بعدی به انتها اضافه می‌شوند؛ شماره‌های قبلی را عوض نکن.
+// Error codes. New codes are appended at the end in future steps; do not change previous numbers.
 enum class ErrorCode : uint8_t {
     None           = 0,
-    Test           = 1,   // خطای آزمایشی برای تست kill
-    SelfTestFailed = 2,   // یک سلف‌تست هنگام راه‌اندازی رد شد
-    Internal       = 3,   // خطای داخلی برنامه
-    MinTempExtruder = 4,   // دمای اکسترودر زیر حداقل، سنسور قطع/اتصال کوتاه، یا ADC نامعتبر (بند ۴.۶ و ۴.۱۰)
-    MaxTempExtruder = 5,   // دمای اکسترودر بالای حداکثر (بند ۴.۶)
-    MinTempBed      = 6,   // دمای بستر زیر حداقل، سنسور قطع/اتصال کوتاه، یا ADC نامعتبر (بند ۴.۶ و ۴.۱۰)
-    MaxTempBed       = 7,    // دمای بستر بالای حداکثر (بند ۴.۶)
-    WatchHeatingEx   = 8,    // اکسترودر: دما در پنجره watch بالا نرفت (بند ۴.۷)
-    WatchHeatingBed  = 9,    // بستر: دما در پنجره watch بالا نرفت (بند ۴.۷)
-    ThermalRunawayEx = 10,   // اکسترودر: بعد از رسیدن به هدف، دما زیر حد ماند (بند ۴.۷)
-    ThermalRunawayBed = 11,  // بستر: بعد از رسیدن به هدف، دما زیر حد ماند (بند ۴.۷)
-    HeaterFailedEx   = 12,   // اکسترودر: در زمان مجاز به هدف نرسید (بند ۴.۷)
-    HeaterFailedBed  = 13,   // بستر: در زمان مجاز به هدف نرسید (بند ۴.۷)
-    EndstopDuringPrint = 14, // اندستاپ حین چاپ فعال شد (بند ۱۰.۸)
-    EmergencyStop      = 15  // توقف اضطراری M112 (بند ۱۰.۱۴)
+    Test           = 1,   // Test error for testing kill
+    SelfTestFailed = 2,   // A self-test failed during boot
+    Internal       = 3,   // Internal firmware error
+    MinTempExtruder = 4,   // Extruder temp below min, sensor disconnected/shorted, or invalid ADC (steps 4.6 and 4.10)
+    MaxTempExtruder = 5,   // Extruder temp above max (step 4.6)
+    MinTempBed      = 6,   // Bed temp below min, sensor disconnected/shorted, or invalid ADC (steps 4.6 and 4.10)
+    MaxTempBed       = 7,    // Bed temp above max (step 4.6)
+    WatchHeatingEx   = 8,    // Extruder: temp did not rise in watch window (step 4.7)
+    WatchHeatingBed  = 9,    // Bed: temp did not rise in watch window (step 4.7)
+    ThermalRunawayEx = 10,   // Extruder: thermal runaway after reaching target (step 4.7)
+    ThermalRunawayBed = 11,  // Bed: thermal runaway after reaching target (step 4.7)
+    HeaterFailedEx   = 12,   // Extruder: failed to reach target within timeout (step 4.7)
+    HeaterFailedBed  = 13,   // Bed: failed to reach target within timeout (step 4.7)
+    EndstopDuringPrint = 14, // Endstop triggered during print (step 10.8)
+    EmergencyStop      = 15  // Emergency stop M112 (step 10.14)
 };
 
-// برد را متوقف می‌کند: همه خروجی‌ها را در حالت امن می‌گذارد و تا ریست دستی در حلقه امن می‌ماند.
-// هرگز برنمی‌گردد. در حلقه، Watchdog تغذیه می‌شود و پیام خطا با بوق و USB اعلام می‌شود.
+// Halts the board: sets all outputs to safe state and remains in safe loop until manual reset.
+// Never returns. In loop, watchdog is fed and error message is announced via buzzer and USB.
 [[noreturn]] void mc_kill(ErrorCode code);
 
-// آیا برد در حالت kill است؟ (برای کدهایی که از وقفه صدا می‌زنند)
+// Is board in killed state? (for code called from ISR)
 bool mc_is_killed();
 
-// آخرین کد خطا (None اگر خطایی نبوده).
+// Last error code (None if no error).
 ErrorCode mc_last_error();
 
 }  // namespace mc

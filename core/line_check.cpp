@@ -1,22 +1,22 @@
 #include "line_check.h"
 #include "hal_serial.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE via Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_chk_result = 0;   // نتیجه آخرین بررسی: ۰ = درست، ۱ = چک‌سام غلط، ۲ = بدون چک‌سام، ۳ = چک‌سام بدون شماره خط، ۴ = ترتیب غلط
-volatile int32_t  mc_dbg_chk_last_n = 0;   // شماره آخرین خط درست
-volatile uint32_t mc_dbg_chk_errors = 0;   // تعداد درخواست‌های ارسال مجدد
+volatile uint32_t mc_dbg_chk_result = 0;   // Result of last check: 0 = ok, 1 = checksum mismatch, 2 = no checksum, 3 = checksum without line number, 4 = bad sequence
+volatile int32_t  mc_dbg_chk_last_n = 0;   // Last valid line number
+volatile uint32_t mc_dbg_chk_errors = 0;   // Resend request count
 }
 
 namespace mc {
 namespace {
 
-int32_t g_last_n = 0;   // شماره آخرین خط درست
+int32_t g_last_n = 0;   // Last valid line number
 
 inline bool is_space(char c) { return (c == ' ') || (c == '\t'); }
 inline bool is_digit(char c) { return (c >= '0') && (c <= '9'); }
 
-// آیا متن با دستور M110 شروع می‌شود؟ (M110 و بعدش رقم نباشد)
+// Does text start with M110 command? (M110 not followed by digit)
 bool is_m110(const char* t) {
     const char c = t[0];
     return ((c == 'M') || (c == 'm')) && (t[1] == '1') && (t[2] == '1') && (t[3] == '0') && !is_digit(t[4]);
@@ -47,7 +47,7 @@ uint8_t append_uint(char* dst, uint8_t pos, uint32_t value) {
     return pos;
 }
 
-// عدد علامت‌دار را می‌نویسد (برای شماره خط منفی مثل -1).
+// Writes signed integer (for negative line numbers like -1).
 uint8_t append_int(char* dst, uint8_t pos, int32_t value) {
     if (value >= 0) { return append_uint(dst, pos, static_cast<uint32_t>(value)); }
     if (pos < 100U) {
@@ -73,7 +73,7 @@ LineCheck mc_line_check(const char* line, char* out, uint16_t out_size) {
     out[0] = '\0';
     if (line == nullptr) { return LineCheck::Ok; }
 
-    // جای اولین * و پایان خط
+    // Position of first * and end of line
     const char* star = nullptr;
     const char* end = line;
     while (*end != '\0') {
@@ -82,13 +82,13 @@ LineCheck mc_line_check(const char* line, char* out, uint16_t out_size) {
     }
     const char* text_end = (star != nullptr) ? star : end;
 
-    // شماره خط: N بزرگ و بعدش رقم، بعد از فاصله‌های اول خط
+    // Line number: uppercase N followed by digit, after leading spaces
     const char* p = line;
     while (is_space(*p)) { ++p; }
     bool has_n = false;
-    bool neg_n = false;        // N منفی (مثل N-1 که میزبان‌ها همراه M110 می‌فرستند)
+    bool neg_n = false;        // Negative N (like N-1 sent by hosts with M110)
     uint32_t n = 0U;
-    const char* text = line;   // شروع متن دستور
+    const char* text = line;   // Start of command text
     if ((*p == 'N') && (is_digit(p[1]) || ((p[1] == '-') && is_digit(p[2])))) {
         has_n = true;
         ++p;
@@ -125,7 +125,7 @@ LineCheck mc_line_check(const char* line, char* out, uint16_t out_size) {
                 ++c;
             }
             while (is_space(*c)) { ++c; }
-            if (*c != '\0') { ok = false; }   // بعد از عدد چک‌سام چیز دیگری نباشد
+            if (*c != '\0') { ok = false; }   // Nothing should follow checksum number
             if (!ok || (value != sum)) { result = LineCheck::ChecksumMismatch; }
         }
         if (result == LineCheck::Ok) { g_last_n = n_signed; }
@@ -170,7 +170,7 @@ void mc_line_send_resend(LineCheck reason) {
     buf[n] = '\0';
     (void)mc_serial_print(buf);
 
-    // بایت‌های منتظر را دور بریز تا میزبان از خط درخواست‌شده دوباره شروع کند
+    // Discard pending bytes so host restarts from requested line
     uint8_t b = 0U;
     while (mc_serial_read(b)) { }
 }

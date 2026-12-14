@@ -9,9 +9,9 @@
 #include "host_reply.h"
 #include "hal_time.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; viewed with Live Expressions in CubeIDE.
 extern "C" {
-volatile uint32_t mc_dbg_36_autorep_s = 0;   // فاصله گزارش خودکار دما (ثانیه)؛ ۰ = خاموش
+volatile uint32_t mc_dbg_36_autorep_s = 0;   // Temperature auto-report interval (seconds); 0 = off
 }
 
 namespace mc {
@@ -20,7 +20,7 @@ namespace {
 uint8_t  g_interval_s = 0U;
 uint32_t g_last_ms    = 0U;
 
-// عدد ×۱۰ را به شکل 25.0 می‌نویسد (منفی هم درست)
+// Formats x10 value as 25.0 (handles negative correctly)
 uint16_t put_x10(char* dst, uint16_t cap, uint16_t pos, int32_t v) {
     if (v < 0) {
         pos = mc_fmt_text(dst, cap, pos, "-");
@@ -63,7 +63,7 @@ void mc_temp_autoreport_set(uint8_t seconds) {
 void mc_temp_autoreport_poll() {
     mc_dbg_36_autorep_s = g_interval_s;
     if (g_interval_s == 0U) { return; }
-    // وسط M109 و M190 و M303 خود آن دستور گزارش می‌دهد؛ گزارش تکراری نفرست
+    // M109, M190, and M303 handle their own reports; do not send duplicate report
     if (mc_temp_wait_active() || mc_autotune_active()) {
         g_last_ms = mc_millis();
         return;

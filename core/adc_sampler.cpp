@@ -1,17 +1,17 @@
 #include "adc_sampler.h"
 #include "hal_time.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE with Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_54_adc_ext_avg16 = 0;   // میانگین ×۱۶ اکسترودر (۰ = هنوز معتبر نیست)
-volatile uint32_t mc_dbg_55_adc_bed_avg16 = 0;   // میانگین ×۱۶ بستر (۰ = هنوز معتبر نیست)
-volatile uint32_t mc_dbg_adc_ext_noise = 0;   // بیشترین منهای کمترین نمونه خام در پنجره اکسترودر
-volatile uint32_t mc_dbg_adc_bed_noise = 0;   // بیشترین منهای کمترین نمونه خام در پنجره بستر
-volatile uint32_t mc_dbg_adc_samples   = 0;   // تعداد دورهای نمونه‌گیری از شروع
-volatile uint32_t mc_dbg_adc_fail      = 0;   // تعداد خواندن‌های ناموفق ADC (جمع دو کانال)
-volatile uint32_t mc_dbg_adc_ready     = 0;   // ۱ = هر دو کانال معتبرند
-volatile uint32_t mc_dbg_adc_task_us   = 0;   // بیشترین زمان اجرای یک دور نمونه‌گیری (میکروثانیه)
-volatile uint32_t mc_dbg_53_adc_fake_fail = 0;   // برای تست: نوشتن ۱ یعنی «خواندن ADC شکست خورد»، ۰ یعنی عادی
+volatile uint32_t mc_dbg_54_adc_ext_avg16 = 0;   // Extruder sum x16 (0 = not valid yet)
+volatile uint32_t mc_dbg_55_adc_bed_avg16 = 0;   // Bed sum x16 (0 = not valid yet)
+volatile uint32_t mc_dbg_adc_ext_noise = 0;   // Max minus min raw sample in extruder window
+volatile uint32_t mc_dbg_adc_bed_noise = 0;   // Max minus min raw sample in bed window
+volatile uint32_t mc_dbg_adc_samples   = 0;   // Number of sampling cycles since start
+volatile uint32_t mc_dbg_adc_fail      = 0;   // Total failed ADC reads (sum of both channels)
+volatile uint32_t mc_dbg_adc_ready     = 0;   // 1 = both channels valid
+volatile uint32_t mc_dbg_adc_task_us   = 0;   // Max execution time of a single sampling cycle (microseconds)
+volatile uint32_t mc_dbg_53_adc_fake_fail = 0;   // For testing: writing 1 means "ADC read failed", 0 means normal
 }
 
 namespace mc {
@@ -20,14 +20,14 @@ namespace {
 constexpr uint8_t kChannelCount = static_cast<uint8_t>(AdcChannel::Count);
 
 struct ChannelState {
-    uint16_t win[kAdcWindow];   // آخرین نمونه‌های خام
-    uint8_t  head;              // جای نمونه بعدی در پنجره
-    uint8_t  filled;            // تعداد نمونه‌های پنجره (حداکثر kAdcWindow)
-    uint8_t  fail_run;          // خطاهای پشت‌سرهم
-    bool     valid;             // میانگین قابل‌اعتماد است
-    bool     has_sample;        // حداقل یک نمونه سالم داشته‌ایم
-    uint32_t sum;               // جمع نمونه‌های پنجره
-    uint32_t last_ok_ms;        // زمان آخرین نمونه سالم
+    uint16_t win[kAdcWindow];   // Latest raw samples
+    uint8_t  head;              // Position for next sample in window
+    uint8_t  filled;            // Sample count in window (max kAdcWindow)
+    uint8_t  fail_run;          // Consecutive errors
+    bool     valid;             // Average is reliable
+    bool     has_sample;        // Have at least one valid sample
+    uint32_t sum;               // Sum of window samples
+    uint32_t last_ok_ms;        // Timestamp of last valid sample
 };
 
 ChannelState g_ch[kChannelCount] = {};
@@ -42,7 +42,7 @@ void reset_window(ChannelState& s) {
 
 void push_sample(ChannelState& s, uint16_t raw) {
     if (s.filled == kAdcWindow) {
-        s.sum -= s.win[s.head];            // قدیمی‌ترین نمونه بیرون می‌رود
+        s.sum -= s.win[s.head];            // Oldest sample is removed
     } else {
         s.filled = static_cast<uint8_t>(s.filled + 1U);
     }
@@ -59,7 +59,7 @@ void push_sample(ChannelState& s, uint16_t raw) {
 void note_failure(ChannelState& s) {
     mc_dbg_adc_fail = mc_dbg_adc_fail + 1U;
     if (s.fail_run < 255U) { s.fail_run = static_cast<uint8_t>(s.fail_run + 1U); }
-    if (s.fail_run >= kAdcMaxFail) { reset_window(s); }   // نمونه‌های قدیمی دور ریخته می‌شوند
+    if (s.fail_run >= kAdcMaxFail) { reset_window(s); }   // Old samples are discarded
 }
 
 uint32_t window_noise(const ChannelState& s) {

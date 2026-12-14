@@ -1,13 +1,13 @@
-// پیاده‌سازی S-curve (بند ۱۴.۲) + متغیرهای دیباگ ۵۸۷ تا ۵۹۲.
+// S-curve implementation (step 14.2) + debug variables 587 to 592.
 #include "scurve.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_587_sc_enable        = MC_SCURVE_DEFAULT; // خواندنی: 1 = S-curve روشن
-volatile uint32_t mc_dbg_588_sc_peak_acc_x10 = 0; // خواندنی: شتاب اوج محاسبه‌شده (گام بر مجذور ثانیه ضرب‌در 10)
-volatile uint32_t mc_dbg_589_sc_blocks       = 0; // خواندنی: تعداد بلوک‌هایی که با S-curve اجرا شدند
-volatile uint32_t mc_dbg_590_sc_last_nacc    = 0; // خواندنی: n_acc آخرین بلوک S-curve
-volatile uint32_t mc_dbg_591_sc_last_ndec    = 0; // خواندنی: n_dec آخرین بلوک S-curve
-volatile uint32_t mc_dbg_592_sc_short_cnt   = 0; // خواندنی: تعداد بلوک‌هایی که چون خیلی کوتاه بودند دوزنقه‌ای ماندند
+volatile uint32_t mc_dbg_587_sc_enable        = MC_SCURVE_DEFAULT; // Read-only: 1 = S-curve enabled
+volatile uint32_t mc_dbg_588_sc_peak_acc_x10 = 0; // Read-only: Calculated peak acceleration (steps/s^2 * 10)
+volatile uint32_t mc_dbg_589_sc_blocks       = 0; // Read-only: Number of blocks executed with S-curve
+volatile uint32_t mc_dbg_590_sc_last_nacc    = 0; // Read-only: n_acc of last S-curve block
+volatile uint32_t mc_dbg_591_sc_last_ndec    = 0; // Read-only: n_dec of last S-curve block
+volatile uint32_t mc_dbg_592_sc_short_cnt   = 0; // Read-only: Number of blocks that remained trapezoidal because they were too short
 }
 
 namespace mc {

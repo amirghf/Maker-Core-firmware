@@ -1,29 +1,29 @@
 #pragma once
-// PWM نرم‌افزاری هیتر اکسترودر، هیتر بستر و فن (بند ۴.۳). هیچ هدر ST اینجا include نمی‌شود.
-// توان هر خروجی ۰ تا ۲۵۵ است. PWM داخل وقفه ۱۰۰ میکروثانیه‌ای (هوک زمان) ساخته می‌شود.
+// Software PWM for extruder heater, bed heater, and fan (step 4.3). No ST header is included here.
+// Power for each output is 0 to 255. PWM is generated inside 100-microsecond interrupt (time hook).
 #include <stdint.h>
 namespace mc {
 enum class OutputId : uint8_t {
-    HeaterEx  = 0,   // هیتر اکسترودر
-    HeaterBed = 1,   // هیتر بستر
-    Fan       = 2,   // فن
+    HeaterEx  = 0,   // Extruder heater
+    HeaterBed = 1,   // Bed heater
+    Fan       = 2,   // Fan
     Count     = 3
 };
-// طول یک دوره PWM بر حسب تیک ۱۰۰ میکروثانیه‌ای
-constexpr uint16_t kHeaterExCycleTicks  = 1000;    // ۱۰۰ میلی‌ثانیه
-constexpr uint16_t kHeaterBedCycleTicks = 10000;   // ۱ ثانیه
-constexpr uint16_t kFanCycleTicks       = 100;     // ۱۰ میلی‌ثانیه (۱۰۰ هرتز)
-// هوک را ثبت می‌کند و همه خروجی‌ها را صفر می‌کند. یک‌بار بعد از mc_time_init صدا زده شود.
+// PWM cycle duration in 100-microsecond ticks
+constexpr uint16_t kHeaterExCycleTicks  = 1000;    // 100 ms
+constexpr uint16_t kHeaterBedCycleTicks = 10000;   // 1 s
+constexpr uint16_t kFanCycleTicks       = 100;     // 10 ms (100 Hz)
+// Registers hook and turns all outputs to zero. Call once after mc_time_init.
 void mc_output_init();
-// توان یک خروجی را می‌گذارد (۰ تا ۲۵۵). شماره نامعتبر نادیده گرفته می‌شود.
+// Sets output power (0 to 255). Invalid index ignored.
 void mc_output_set(OutputId id, uint8_t power);
-// آخرین توانی که گذاشته شده (شماره نامعتبر ← ۰).
+// Last set power (invalid index -> 0).
 uint8_t mc_output_get(OutputId id);
-// همه خروجی‌ها را صفر می‌کند.
+// Sets all outputs to zero.
 void mc_output_all_off();
-// وظیفه زمان‌بند (هر ۱۰۰ میلی‌ثانیه): متغیرهای debug را به‌روز می‌کند و (موقت) توان فن را از متغیرهای debug می‌گیرد. هیتر اکسترودر با PID (بند ۴.۴) و هیتر بستر با heater_bed (بند ۴.۵) است.
+// Scheduler task (every 100 ms): updates debug variables and (temporarily) gets fan power from debug variables. Extruder heater controlled via PID (step 4.4) and bed heater via heater_bed (step 4.5).
 void mc_output_poll();
-// توان فن از G-code (M106 و M107). ۰ تا ۲۵۵. در حالت تست فن (mc_dbg_out_arm برابر ۱) توان debug اولویت دارد.
+// Fan power from G-code (M106 and M107), 0 to 255. In fan test mode (mc_dbg_out_arm == 1) debug power takes priority.
 void mc_fan_set(uint8_t power);
 uint8_t mc_fan_get();
 }  // namespace mc

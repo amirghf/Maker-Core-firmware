@@ -1,4 +1,4 @@
-// واکنش خودکار به اتمام فیلامنت (بند ۹.۴). هیچ هدر ST اینجا include نمی‌شود.
+// Automatic response to filament runout (step 9.4). No ST header is included here.
 #include "filament_runout.h"
 #include "../config/mc_config.h"
 #include "filament_sensor.h"
@@ -15,10 +15,10 @@
 #include "alert.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_458_frun_last     = 0;  // 0 هیچ، 1 M600 در صف، 2 رد (چاپ نیست)، 3 رد (تعویض/بارگذاری فعال)، 4 رد (killed)، 5 صف پر بود
-volatile uint32_t mc_dbg_459_frun_trig_cnt = 0;  // تعداد M600های ثبت‌شده با runout
-volatile uint32_t mc_dbg_460_frun_ign_cnt  = 0;  // تعداد رویدادهای ردشده
-volatile uint32_t mc_dbg_463_frun_caused   = 0;  // 1 = M600 جاری توسط runout ایجاد شده
+volatile uint32_t mc_dbg_458_frun_last     = 0;  // 0 none, 1 M600 queued, 2 refused (not printing), 3 refused (change/load active), 4 refused (killed), 5 queue full
+volatile uint32_t mc_dbg_459_frun_trig_cnt = 0;  // M600 count triggered by runout
+volatile uint32_t mc_dbg_460_frun_ign_cnt  = 0;  // Ignored events count
+volatile uint32_t mc_dbg_463_frun_caused   = 0;  // 1 = current M600 caused by runout
 }
 
 namespace mc {
@@ -53,17 +53,17 @@ void mc_filrun_abort() {
 }
 
 void mc_filrun_poll() {
-    // ۱) پایش متغیر mc_dbg_463_frun_caused و شروع/پایان M600
+    // 1) Monitor mc_dbg_463_frun_caused and start/end of M600
     if (g_caused_pending) {
         if (mc_filchg_active()) {
             g_filchg_started = true;
         } else if (g_filchg_started) {
-            // M600 تمام شد (موفق یا لغو شد)
+            // M600 finished (successful or aborted)
             g_caused_pending = false;
             g_filchg_started = false;
             mc_dbg_463_frun_caused = 0U;
         } else {
-            // هنوز M600 شروع نشده است؛ اگر صف خالی شد و M600 اجرا نشد (رد شد)
+            // M600 not started yet; if queue became empty and M600 did not execute (refused)
             if (mc_cmdq_empty() && !mc_dispatch_busy() && !mc_filchg_active()) {
                 g_caused_pending = false;
                 mc_dbg_463_frun_caused = 0U;
@@ -73,7 +73,7 @@ void mc_filrun_poll() {
         }
     }
 
-    // ۲) بررسی رویداد اتمام فیلامنت
+    // 2) Check filament runout event
     bool has_event = false;
     if (g_retry_push) {
         has_event = true;
@@ -83,7 +83,7 @@ void mc_filrun_poll() {
 
     if (!has_event) { return; }
 
-    // ارزیابی شرایط
+    // Evaluate conditions
     if (mc_is_killed()) {
         g_retry_push = false;
         mc_dbg_458_frun_last = 4U;
@@ -106,7 +106,7 @@ void mc_filrun_poll() {
         return;
     }
 
-    // ساخت دستور M600 و افزودن به صف
+    // Build M600 command and push to queue
     GcodeCommand cmd = {};
     if (mc_gcode_parse("M600", cmd) != GcodeResult::Ok) {
         g_retry_push = false;
@@ -116,13 +116,13 @@ void mc_filrun_poll() {
     }
 
     if (!mc_cmdq_push(cmd)) {
-        // صف پر است، در دور بعد دوباره تلاش می‌شود
+        // Queue full, will retry next turn
         mc_dbg_458_frun_last = 5U;
         g_retry_push = true;
         return;
     }
 
-    // افزودن موفق به صف
+    // Successfully pushed to queue
     g_retry_push     = false;
     g_caused_pending = true;
     g_filchg_started = false;

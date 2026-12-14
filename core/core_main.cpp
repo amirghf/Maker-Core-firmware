@@ -1,5 +1,5 @@
-// حلقه اصلی هسته MakerCore: زمان‌بند و دو وظیفه نمونه برای تست روی برد.
-// هیچ هدر ST اینجا include نمی‌شود.
+// MakerCore core main loop: scheduler and sample test tasks on board.
+// No ST headers are included here.
 #include "core_main.h"
 #include "../hal/hal_board.h"
 #include "text_format.h"
@@ -75,50 +75,50 @@
 #include "../ui/ui_home.h"
 
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE with Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_sched_100ms          = 0;  // هر ۱۰۰ میلی‌ثانیه یکی زیاد می‌شود
-volatile uint32_t mc_dbg_25_sched_1s          = 0;  // هر ۱ ثانیه یکی زیاد می‌شود
-volatile uint32_t mc_dbg_26_sched_max_task_us = 0;  // طولانی‌ترین اجرای یک وظیفه (میکروثانیه)
-volatile uint32_t mc_dbg_184_sched_count       = 0;  // خواندنی: تعداد وظیفه‌های ثبت‌شده در زمان‌بند (بند ۵.۱۱)
-volatile uint32_t mc_dbg_kill_request         = 0;  // برای تست: نوشتن عدد ۱ در این متغیر، kill را اجرا می‌کند
-volatile uint32_t mc_dbg_log_test_request  = 0;  // برای تست: نوشتن عدد ۱ در این متغیر، چند خط آزمایشی لاگ می‌کند
-volatile uint32_t mc_dbg_uptime_s          = 0;  // ثانیه از روشن‌شدن برد
-volatile uint32_t mc_dbg_heartbeat_count   = 0;  // تعداد دفعاتی که لاگ ۶۰ ثانیه‌ای اجرا شده
-volatile uint32_t mc_dbg_tft_test_request  = 0;  // برای تست: نوشتن عدد ۱ در این متغیر، تست نمایشگر را اجرا می‌کند
-volatile uint32_t mc_dbg_tft_step          = 0;  // مرحله جاری تست نمایشگر (۰ = بیکار)
-volatile uint32_t mc_dbg_gfx_test_request  = 0;  // برای تست: نوشتن عدد ۱ در این متغیر، تست گرافیک را اجرا می‌کند
-volatile uint32_t mc_dbg_gfx_fill_ms       = 0;  // زمان پر کردن کل صفحه (میلی‌ثانیه)
-volatile uint32_t mc_dbg_gfx_text_ms       = 0;  // زمان نوشتن تمام تست‌های متن (میلی‌ثانیه)
-volatile uint32_t mc_dbg_flash_test_request = 0;  // برای تست: نوشتن عدد ۱ در این متغیر، تست فلش را اجرا می‌کند
+volatile uint32_t mc_dbg_sched_100ms          = 0;  // Increments every 100 ms
+volatile uint32_t mc_dbg_25_sched_1s          = 0;  // Increments every 1 second
+volatile uint32_t mc_dbg_26_sched_max_task_us = 0;  // Longest execution time of a single task (microseconds)
+volatile uint32_t mc_dbg_184_sched_count       = 0;  // Read-only: Number of registered tasks in scheduler (step 5.11)
+volatile uint32_t mc_dbg_kill_request         = 0;  // For testing: writing 1 to this variable executes kill
+volatile uint32_t mc_dbg_log_test_request  = 0;  // For testing: writing 1 to this variable logs a few test lines
+volatile uint32_t mc_dbg_uptime_s          = 0;  // Seconds since board power-on
+volatile uint32_t mc_dbg_heartbeat_count   = 0;  // Number of times 60-second log executed
+volatile uint32_t mc_dbg_tft_test_request  = 0;  // For testing: writing 1 to this variable executes display test
+volatile uint32_t mc_dbg_tft_step          = 0;  // Current step of display test (0 = idle)
+volatile uint32_t mc_dbg_gfx_test_request  = 0;  // For testing: writing 1 to this variable executes graphics test
+volatile uint32_t mc_dbg_gfx_fill_ms       = 0;  // Full screen fill time (milliseconds)
+volatile uint32_t mc_dbg_gfx_text_ms       = 0;  // Time to draw all text tests (milliseconds)
+volatile uint32_t mc_dbg_flash_test_request = 0;  // For testing: writing 1 to this variable executes flash test
 
-volatile uint32_t mc_dbg_flash_test         = 0;  // نتیجه تست: ۰ = اجرا نشده، ۱ = پاس، بقیه کد خطا
-volatile uint32_t mc_dbg_flash_read_ms      = 0;  // زمان خواندن ۶۴ کیلوبایت (میلی‌ثانیه)
-volatile uint32_t mc_dbg_flash_erase_ms     = 0;  // زمان پاک‌کردن یک سکتور (میلی‌ثانیه)
-volatile uint32_t mc_dbg_flash_write_ms     = 0;  // زمان نوشتن ۳۰۰ بایت (میلی‌ثانیه)
-volatile uint32_t mc_dbg_splash_request     = 0;  // برای تست: نوشتن عدد ۱ در این متغیر، اسپلش را دوباره نشان می‌دهد
-volatile uint32_t mc_dbg_splash_result      = 0;  // نتیجه: ۰ = اجرا نشده، ۱ = موفق، ۲ تا ۵ = کد خطا (توضیح در splash.h)
-volatile uint32_t mc_dbg_splash_ms          = 0;  // زمان کل نمایش اسپلش (میلی‌ثانیه)
-volatile uint32_t mc_dbg_gc_result          = 0;  // نتیجه تجزیه: ۰ = درست، ۱ = خالی یا فقط کامنت، ۲ = کلمه دستور خراب، ۳ = پارامتر خراب، ۴ = پارامتر زیاد
-volatile uint32_t mc_dbg_gc_letter          = 0;  // کد حرف دستور (۷۱ = G ، ۷۷ = M ، ۸۴ = T ، ۰ = هیچ)
-volatile uint32_t mc_dbg_gc_number          = 0;  // شماره دستور
-volatile int32_t  mc_dbg_gc_sub             = -1; // زیرکد (G38.2 ← ۲) یا -۱
-volatile uint32_t mc_dbg_gc_params          = 0;  // تعداد پارامترها
-volatile float    mc_dbg_gc_x               = 0;  // مقدار X (اگر نبود یا بدون عدد بود: -۹۹۹)
-volatile float    mc_dbg_gc_y               = 0;  // مقدار Y (همین‌طور)
-volatile float    mc_dbg_gc_z               = 0;  // مقدار Z (همین‌طور)
-volatile float    mc_dbg_gc_e               = 0;  // مقدار E (همین‌طور)
-volatile float    mc_dbg_gc_f               = 0;  // مقدار F (همین‌طور)
-volatile float    mc_dbg_gc_s               = 0;  // مقدار S (همین‌طور)
-volatile uint32_t mc_dbg_cq_pause           = 0;  // برای تست: ۱ = برداشتن از صف متوقف می‌شود (صف پر می‌شود)، ۰ = عادی
-volatile uint32_t mc_dbg_cq_full_waits      = 0;  // تعداد خط‌هایی که به‌خاطر پر بودن صف منتظر ماندند (هر خط یک بار)
+volatile uint32_t mc_dbg_flash_test         = 0;  // Test result: 0 = not run, 1 = pass, others = error code
+volatile uint32_t mc_dbg_flash_read_ms      = 0;  // Read time for 64 KB (milliseconds)
+volatile uint32_t mc_dbg_flash_erase_ms     = 0;  // Erase time for one sector (milliseconds)
+volatile uint32_t mc_dbg_flash_write_ms     = 0;  // Write time for 300 bytes (milliseconds)
+volatile uint32_t mc_dbg_splash_request     = 0;  // For testing: writing 1 to this variable shows splash screen again
+volatile uint32_t mc_dbg_splash_result      = 0;  // Result: 0 = not run, 1 = success, 2 to 5 = error code (details in splash.h)
+volatile uint32_t mc_dbg_splash_ms          = 0;  // Total splash screen display time (milliseconds)
+volatile uint32_t mc_dbg_gc_result          = 0;  // Parse result: 0 = ok, 1 = empty or comment-only, 2 = bad command word, 3 = bad param, 4 = too many params
+volatile uint32_t mc_dbg_gc_letter          = 0;  // Command letter code (71 = G, 77 = M, 84 = T, 0 = none)
+volatile uint32_t mc_dbg_gc_number          = 0;  // Command number
+volatile int32_t  mc_dbg_gc_sub             = -1; // Subcode (G38.2 -> 2) or -1
+volatile uint32_t mc_dbg_gc_params          = 0;  // Parameter count
+volatile float    mc_dbg_gc_x               = 0;  // X value (-999 if missing or without number)
+volatile float    mc_dbg_gc_y               = 0;  // Y value (same)
+volatile float    mc_dbg_gc_z               = 0;  // Z value (same)
+volatile float    mc_dbg_gc_e               = 0;  // E value (same)
+volatile float    mc_dbg_gc_f               = 0;  // F value (same)
+volatile float    mc_dbg_gc_s               = 0;  // S value (same)
+volatile uint32_t mc_dbg_cq_pause           = 0;  // For testing: 1 = popping from queue pauses (queue fills up), 0 = normal
+volatile uint32_t mc_dbg_cq_full_waits      = 0;  // Number of lines waiting due to full queue (each line counted once)
 
-// اعلان متغیرهای دیباگ که در gcode/m112.cpp و gcode/m410.cpp تعریف شده‌اند (بند ۱۰.۱۴)
+// Declaration of debug variables defined in gcode/m112.cpp and gcode/m410.cpp (step 10.14)
 extern volatile uint32_t mc_dbg_485_estop_cnt;
 extern volatile uint32_t mc_dbg_486_qstop_cnt;
 extern volatile uint32_t mc_dbg_487_qstop_busy_cnt;
 
-volatile uint32_t mc_dbg_631_cfg_board_id = MC_BOARD_SELECTED;  // خواندنی: شناسه برد انتخاب‌شده در کانفیگ (1 = MW-X1)
+volatile uint32_t mc_dbg_631_cfg_board_id = MC_BOARD_SELECTED;  // Read-only: ID of board selected in config (1 = MW-X1)
 }
 
 namespace mc {
@@ -164,7 +164,7 @@ void task_log_test() {
 }
 
 void task_heartbeat() {
-    // بعد از روشن‌شدن Watchdog، اگر ریست قبلی از Watchdog بوده، فقط یک‌بار هشدار بده
+    // After Watchdog starts up, if previous reset was by Watchdog, warn only once
     static bool boot_reported = false;
     if ((!boot_reported) && mc_watchdog_active()) {
         boot_reported = true;
@@ -180,7 +180,7 @@ void task_heartbeat() {
 }
 
 void task_tft_test() {
-    static uint8_t  step    = 0U;   // ۰ = بیکار ، ۱ تا ۶ = مرحله‌های تست
+    static uint8_t  step    = 0U;   // 0 = idle, 1 to 6 = test steps
     static uint32_t last_ms = 0U;
 
     if (step == 0U) {
@@ -193,7 +193,7 @@ void task_tft_test() {
             return;
         }
         mc_log(LogLevel::Info, "display init ok");
-        mc_display_fill_screen(kColorBlack);   // اول صفحه سیاه، بعد بک‌لایت روشن
+        mc_display_fill_screen(kColorBlack);   // Black screen first, then turn backlight on
         mc_display_backlight(true);
         last_ms = mc_millis();
         step = 1U;
@@ -201,21 +201,21 @@ void task_tft_test() {
         return;
     }
 
-    // بین مرحله‌ها حداقل یک ثانیه صبر کن تا رنگ‌ها دیده شوند
+    // Wait at least one second between steps so colors can be seen
     if (!mc_time_elapsed_ms(last_ms, 1000U)) { return; }
 
     static const uint16_t kColors[5] = { kColorRed, kColorGreen, kColorBlue, kColorWhite, kColorBlack };
     if (step <= 5U) {
         mc_display_fill_screen(kColors[step - 1U]);
     } else {
-        // مرحله ۶: چهار مربع ۶۰ در ۶۰ در گوشه‌ها روی زمینه سیاه
+        // Step 6: Four 60x60 squares in corners on black background
         const uint16_t w = mc_display_width();
         const uint16_t h = mc_display_height();
-        mc_display_fill_rect(0U, 0U, 60U, 60U, kColorRed);                                   // بالا چپ: قرمز
-        mc_display_fill_rect(static_cast<uint16_t>(w - 60U), 0U, 60U, 60U, kColorGreen);     // بالا راست: سبز
-        mc_display_fill_rect(0U, static_cast<uint16_t>(h - 60U), 60U, 60U, kColorBlue);      // پایین چپ: آبی
+        mc_display_fill_rect(0U, 0U, 60U, 60U, kColorRed);                                   // Top-left: red
+        mc_display_fill_rect(static_cast<uint16_t>(w - 60U), 0U, 60U, 60U, kColorGreen);     // Top-right: green
+        mc_display_fill_rect(0U, static_cast<uint16_t>(h - 60U), 60U, 60U, kColorBlue);      // Bottom-left: blue
         mc_display_fill_rect(static_cast<uint16_t>(w - 60U), static_cast<uint16_t>(h - 60U),
-                             60U, 60U, kColorWhite);                                         // پایین راست: سفید
+                             60U, 60U, kColorWhite);                                         // Bottom-right: white
     }
     last_ms = mc_millis();
     mc_dbg_tft_step = step;
@@ -233,13 +233,13 @@ void task_gfx_test() {
     mc_display_fill_screen(kColorBlack);
     mc_display_backlight(true);
 
-    // زمان پر کردن کل صفحه
+    // Full screen fill time
     uint32_t t0 = mc_millis();
     mc_display_fill_screen(kColorBlue);
     mc_dbg_gfx_fill_ms = mc_millis() - t0;
     mc_display_fill_screen(kColorBlack);
 
-    // قاب دور صفحه و چند شکل
+    // Screen frame and several shapes
     t0 = mc_millis();
     mc_gfx_rect(0U, 0U, mc_display_width(), mc_display_height(), kColorWhite);
     mc_gfx_rect(4U, 4U, mc_display_width() - 8U, mc_display_height() - 8U, kColorRed);
@@ -250,7 +250,7 @@ void task_gfx_test() {
     mc_gfx_pixel(421U, 50U, kColorGreen);
     mc_gfx_pixel(422U, 50U, kColorBlue);
 
-    // متن در چهار اندازه
+    // Text in four sizes
     static char title_buf[40];
     uint16_t title_n = 0U;
     title_n = mc_fmt_text(title_buf, static_cast<uint16_t>(sizeof(title_buf)), title_n, "MakerCore | ");
@@ -261,7 +261,7 @@ void task_gfx_test() {
     mc_gfx_text(12U, 80U,  "Scale 3: Abc 123", kColorBlue, kColorWhite, 3U);
     mc_gfx_text(12U, 112U, "Scale 4: Xyz", kColorRed, kColorBlack, 4U);
 
-    // همه کاراکترهای ASCII در دو سطر
+    // All ASCII characters in two lines
     mc_gfx_text(12U, 160U,
                 " !\"#$%&'()*+,-./0123456789:;<=>?\n"
                 "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_\n"
@@ -276,32 +276,32 @@ void task_gfx_test() {
 }
 
 
-// منطقه تست: آخرین سکتور ۴ کیلوبایتی فلش ۸ مگابایتی. هیچ جای دیگر فلش نوشته یا پاک نمی‌شود.
+// Test area: last 4 KB sector of 8 MB flash. No other flash area is written or erased.
 constexpr uint32_t kFlashTestAddr = 0x7FF000U;
 
 uint8_t g_flash_buf[4096];
 
-// تست فلش. برمی‌گرداند: ۱ = پاس
-// ۲ = فلش پیدا نشد، ۳ = سکتور تست خالی نیست (چیزی نوشته یا پاک نشد)، ۴ = پاک‌کردن خطا داد،
-// ۵ = بعد از پاک‌کردن همه بایت‌ها ۰xFF نشد، ۶ = نوشتن خطا داد، ۷ = بایت‌های نوشته‌شده درست نیستند،
-// ۸ = بایت‌های اطراف محدوده نوشتن خراب شدند، ۹ = پاک‌کردن آخر خطا داد یا ۰xFF نشد، ۱۰ = خواندن خطا داد
+// Flash test. Returns: 1 = pass
+// 2 = flash not found, 3 = test sector not empty (nothing written or erased), 4 = erase error,
+// 5 = bytes not 0xFF after erase, 6 = write error, 7 = written bytes incorrect,
+// 8 = bytes around write range corrupted, 9 = final erase failed or not 0xFF, 10 = read error
 uint32_t run_flash_test() {
     if (!mc_flash_init()) { return 2U; }
 
-    // سرعت خواندن: ۶۴ کیلوبایت از ابتدای فلش (فقط خواندن)
+    // Read speed: 64 KB from flash start (read-only)
     uint32_t t0 = mc_millis();
     for (uint32_t a = 0U; a < 65536U; a += 4096U) {
         if (!mc_flash_read(a, g_flash_buf, 4096U)) { return 10U; }
     }
     mc_dbg_flash_read_ms = mc_millis() - t0;
 
-    // سکتور تست باید خالی باشد، وگرنه هیچ کاری نمی‌کنیم
+    // Test sector must be empty, otherwise do nothing
     if (!mc_flash_read(kFlashTestAddr, g_flash_buf, 4096U)) { return 10U; }
     for (uint32_t i = 0U; i < 4096U; ++i) {
         if (g_flash_buf[i] != 0xFFU) { return 3U; }
     }
 
-    // پاک‌کردن و بررسی
+    // Erase and verify
     t0 = mc_millis();
     if (!mc_flash_erase_sector(kFlashTestAddr)) { return 4U; }
     mc_dbg_flash_erase_ms = mc_millis() - t0;
@@ -310,7 +310,7 @@ uint32_t run_flash_test() {
         if (g_flash_buf[i] != 0xFFU) { return 5U; }
     }
 
-    // نوشتن ۳۰۰ بایت از آفست ۱۰۰ (از مرز صفحه ۲۵۶ بایتی عبور می‌کند)
+    // Write 300 bytes from offset 100 (crosses 256-byte page boundary)
     static uint8_t pattern[300];
     for (uint32_t i = 0U; i < 300U; ++i) {
         pattern[i] = static_cast<uint8_t>(((i * 7U) + 3U) & 0xFFU);
@@ -326,7 +326,7 @@ uint32_t run_flash_test() {
         if (g_flash_buf[i] != expected) { return inside ? 7U : 8U; }
     }
 
-    // پاک‌کردن آخر تا سکتور تست دوباره خالی بماند
+    // Final erase so test sector remains empty
     if (!mc_flash_erase_sector(kFlashTestAddr)) { return 9U; }
     if (!mc_flash_read(kFlashTestAddr, g_flash_buf, 4096U)) { return 10U; }
     for (uint32_t i = 0U; i < 4096U; ++i) {
@@ -349,7 +349,7 @@ void task_flash_test() {
     }
 }
 
-// اسپلش: یک بار بعد از روشن‌شدن، و هر بار که mc_dbg_splash_request برابر ۱ شود.
+// Splash screen: once after boot, and whenever mc_dbg_splash_request becomes 1.
 void task_splash() {
     static bool boot_done = false;
     if (boot_done && (mc_dbg_splash_request == 0U)) { return; }
@@ -371,18 +371,18 @@ void task_splash() {
     }
 }
 
-// ورودی دستورها: خط کامل را می‌گیرد، شماره خط و چک‌سامش را می‌سنجد (در خطا Resend می‌فرستد)،
-// تجزیه می‌کند و دستور درست را در صف می‌گذارد. اگر صف پر باشد، خط در خط‌خوان می‌ماند
-// (برداشته نمی‌شود) تا جایی در صف باز شود؛ شماره خط هم در این حالت جلو نمی‌رود.
-// این وظیفه در بند ۳.۵ هم می‌ماند.
+// Command intake: takes full line, verifies line number and checksum (sends Resend on error),
+// parses it, and pushes valid command to queue. If queue is full, line remains in line reader
+// (not released) until space opens; line number does not advance in this state.
+// This task remains in step 3.5.
 void task_cmd_intake() {
-    static bool waiting = false;   // این خط قبلاً به‌خاطر پر بودن صف شمرده شده
+    static bool waiting = false;   // This line was already counted due to full queue
     if (!mc_line_ready()) { return; }
 
-    static char cmd_text[kLineMaxChars + 1U];   // متن دستور بعد از حذف N و *
+    static char cmd_text[kLineMaxChars + 1U];   // Command text after stripping N and *
     const LineCheck chk = mc_line_check(mc_line_text(), cmd_text, sizeof(cmd_text));
 
-    // بند ۱۰.۱۴: مسیر اجرای فوری برای M112 و M410 قبل از بررسی پر بودن صف
+    // Step 10.14: Immediate execution path for M112 and M410 before checking full queue
     static GcodeCommand quick_cmd;
     if ((chk == LineCheck::Ok) && (mc_gcode_parse(cmd_text, quick_cmd) == GcodeResult::Ok)) {
         if ((quick_cmd.letter == 'M') && (quick_cmd.number == 112U) && (quick_cmd.sub == -1)) {
@@ -427,14 +427,14 @@ void task_cmd_intake() {
     }
     waiting = false;
 
-    mc_log(LogLevel::Debug, mc_line_text());   // بند ۳.۸: متن هر خط دریافتی فقط در سطح Debug به USB برمی‌گردد
+    mc_log(LogLevel::Debug, mc_line_text());   // Step 3.8: Received line text returned to USB only at Debug level
     mc_line_release();
     if (chk != LineCheck::Ok) {
         mc_line_send_resend(chk);
         return;
     }
 
-    static GcodeCommand cmd;   // static چون حدود ۲۴۰ بایت است
+    static GcodeCommand cmd;   // static as it is approx 240 bytes
     const GcodeResult r = mc_gcode_parse(cmd_text, cmd);
     mc_dbg_gc_result = static_cast<uint32_t>(r);
     if (r == GcodeResult::Ok) {
@@ -452,7 +452,7 @@ void task_cmd_intake() {
             }
         }
     } else if (r == GcodeResult::Empty) {
-        mc_reply_ok();   // خط فقط کامنت بود: کامپیوتر هم ok می‌خواهد
+        mc_reply_ok();   // Line was comment-only: host expects ok
     } else {
         mc_log_value(LogLevel::Error, "gcode parse error", static_cast<uint32_t>(r));
         if (r == GcodeResult::BadParam) {
@@ -469,46 +469,46 @@ void task_cmd_intake() {
 
 extern "C" void mc_core_init_c(void) {
     mc::mc_log(mc::LogLevel::Info, "core ready");
-    mc::mc_output_init();   // بند ۴.۳: PWM هیتر و فن (همه خاموش)
-    mc::mc_stepper_out_init();   // بند ۵.۱: خروجی‌های استپر (همه خاموش)
-    mc::mc_stepgen_init();   // بند ۵.۲
-    mc::mc_axis_move_init();   // بند ۵.۳
-    mc::mc_mq_init();   // بند ۵.۶
-    mc::mc_mode_init();   // بند ۵.۸
-    mc::mc_extruder_init();   // بند ۵.۹
-    mc::mc_softlimit_init();   // بند ۵.۱۰
-    mc::mc_mlim_init();   // بند ۵.۱۱
-    mc::mc_gmove_init();  // بند ۵.۱۱
-    mc::mc_endstop_init();   // بند ۶.۱
-    mc::mc_eguard_init();   // بند ۶.۲
-    mc::mc_homing_init();   // بند ۶.۳
-    mc::mc_bltouch_init();   // بند ۶.۵
-    mc::mc_filament_init();  // بند ۸.۱۶.۴: سنسور فیلامنت
-    mc::mc_filchg_init();    // بند ۹.۱: تعویض فیلامنت
-    mc::mc_fload_init();     // بند ۹.۲: بارگذاری و تخلیه فیلامنت
-    mc::mc_hrec_init();      // بند ۱۳.۴: بازیابی خطای گرمایش
-    mc::mc_filrun_init();    // بند ۹.۴: واکنش به اتمام فیلامنت
-    mc::mc_print_init();     // بند ۹.۴: وضعیت چاپ
-    mc::mc_sdprint_init();   // بند ۱۲.۳: چاپ از فایل SD
-    mc::mc_endstop_print_init(); // بند ۱۰.۸: بررسی اندستاپ حین چاپ
-    mc::mc_alert_init();     // بند ۱۰.۱۳: هشدارها و پیام‌های سیستم
-    mc::mc_probe_init();   // بند ۶.۶
-    mc::mc_eeprom_init();   // بند ۷.۱
-    mc::mc_settings_init();   // بند ۷.۲
-    mc::mc_cfg_boot_init();   // بند ۷.۴
-    mc::mc_encoder_init();   // بند ۸.۸
-    mc::mc_keys_init();      // بند ۱۲.۱۰: کلیدهای فیزیکی START و STOP
-    mc::g_enc_pressed_at_boot = mc::mc_encoder_is_pressed();   // بند ۸.۱۵: بررسی فشردن انکودر هنگام روشن شدن
-    mc::mc_touchin_init();   // بند ۸.۱۵: سرویس ورودی لمس
-    mc::mc_tcal_store_init();   // بند ۸.۱۵: ذخیره‌سازی کالیبراسیون لمس
-    mc::mc_dispset_init();   // بند ۸.۲۱: تنظیمات نمایشگر
-    mc::mc_sd_hw_init();     // بند ۱۲.۱: راه‌اندازی کارت SD
-    mc::mc_la_init();        // بند ۱۴.۱
-    mc::mc_scurve_init();    // بند ۱۴.۲
-    mc::mc_zcomp_init();     // بند ۱۴.۳ و ۱۴.۵
-    mc::mc_mesh_init();      // بند ۱۴.۳
-    mc::mc_shaper_init();    // بند ۱۴.۴
-    mc::mc_ui_init();   // بند ۸.۲
+    mc::mc_output_init();   // Step 4.3: Heater and fan PWM (all off)
+    mc::mc_stepper_out_init();   // Step 5.1: Stepper outputs (all off)
+    mc::mc_stepgen_init();   // Step 5.2
+    mc::mc_axis_move_init();   // Step 5.3
+    mc::mc_mq_init();   // Step 5.6
+    mc::mc_mode_init();   // Step 5.8
+    mc::mc_extruder_init();   // Step 5.9
+    mc::mc_softlimit_init();   // Step 5.10
+    mc::mc_mlim_init();   // Step 5.11
+    mc::mc_gmove_init();  // Step 5.11
+    mc::mc_endstop_init();   // Step 6.1
+    mc::mc_eguard_init();   // Step 6.2
+    mc::mc_homing_init();   // Step 6.3
+    mc::mc_bltouch_init();   // Step 6.5
+    mc::mc_filament_init();  // Step 8.16.4: Filament sensor
+    mc::mc_filchg_init();    // Step 9.1: Filament change
+    mc::mc_fload_init();     // Step 9.2: Filament load and unload
+    mc::mc_hrec_init();      // Step 13.4: Heating error recovery
+    mc::mc_filrun_init();    // Step 9.4: Filament runout response
+    mc::mc_print_init();     // Step 9.4: Print state
+    mc::mc_sdprint_init();   // Step 12.3: Print from SD file
+    mc::mc_endstop_print_init(); // Step 10.8: Endstop check during print
+    mc::mc_alert_init();     // Step 10.13: System alerts and messages
+    mc::mc_probe_init();   // Step 6.6
+    mc::mc_eeprom_init();   // Step 7.1
+    mc::mc_settings_init();   // Step 7.2
+    mc::mc_cfg_boot_init();   // Step 7.4
+    mc::mc_encoder_init();   // Step 8.8
+    mc::mc_keys_init();      // Step 12.10: Physical START and STOP keys
+    mc::g_enc_pressed_at_boot = mc::mc_encoder_is_pressed();   // Step 8.15: Check encoder button pressed at boot
+    mc::mc_touchin_init();   // Step 8.15: Touch input service
+    mc::mc_tcal_store_init();   // Step 8.15: Touch calibration storage
+    mc::mc_dispset_init();   // Step 8.21: Display settings
+    mc::mc_sd_hw_init();     // Step 12.1: SD card initialization
+    mc::mc_la_init();        // Step 14.1
+    mc::mc_scurve_init();    // Step 14.2
+    mc::mc_zcomp_init();     // Steps 14.3 and 14.5
+    mc::mc_mesh_init();      // Step 14.3
+    mc::mc_shaper_init();    // Step 14.4
+    mc::mc_ui_init();   // Step 8.2
     mc::g_main.add(mc::task_100ms, 100U);
     mc::g_main.add(mc::task_1s, 1000U);
     mc::g_main.add(mc::task_watchdog_feed, 100U);
@@ -518,61 +518,61 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::task_heartbeat, 60000U);
     mc::g_main.add(mc::task_tft_test, 100U);
     mc::g_main.add(mc::task_gfx_test, 100U);
-    mc::g_main.add(mc::mc_touchin_poll, MC_TOUCH_POLL_MS);   // بند ۸.۱۵: ورودی لمس
-    mc::g_main.add(mc::mc_tcal_store_poll, MC_TOUCH_CAL_STORE_POLL_MS);   // بند ۸.۱۵: ذخیره لمس
-    mc::g_main.add(mc::mc_dispset_poll, MC_DISPSET_POLL_MS);   // بند ۸.۲۱: ذخیره تنظیمات نمایشگر
+    mc::g_main.add(mc::mc_touchin_poll, MC_TOUCH_POLL_MS);   // Step 8.15: Touch input
+    mc::g_main.add(mc::mc_tcal_store_poll, MC_TOUCH_CAL_STORE_POLL_MS);   // Step 8.15: Touch calibration save
+    mc::g_main.add(mc::mc_dispset_poll, MC_DISPSET_POLL_MS);   // Step 8.21: Save display settings
     mc::g_main.add(mc::task_flash_test, 100U);
     mc::g_main.add(mc::task_splash, 100U);
 
-    mc::g_main.add(mc::mc_encoder_poll, MC_ENC_POLL_MS);   // بند ۸.۸: انکودر و بوق
-    mc::g_main.add(mc::mc_keys_poll, MC_KEY_POLL_MS);      // بند ۱۲.۱۰: کلیدهای فیزیکی START و STOP
-    mc::g_main.add(mc::mc_adc_sampler_poll, mc::kAdcPeriodMs);   // بند ۴.۱: نمونه‌گیری ADC هر ۱۰ میلی‌ثانیه
-    mc::g_main.add(mc::mc_temp_poll, mc::kTempPeriodMs);   // بند ۴.۲: تبدیل ADC به دما هر ۱۰۰ میلی‌ثانیه
-    mc::g_main.add(mc::mc_temp_limits_poll, 100U);   // بند ۴.۶: حفاظت حداقل و حداکثر دما
-    mc::g_main.add(mc::mc_temp_protect_poll, 100U);   // بند ۴.۷: watch heating و thermal runaway و heater failed
-    mc::g_main.add(mc::mc_output_poll, 100U);   // بند ۴.۳: به‌روزرسانی خروجی‌ها و متغیرهای debug
-    mc::g_main.add(mc::mc_heater_ex_poll, 100U);   // بند ۴.۴: PID هیتر اکسترودر
-    mc::g_main.add(mc::mc_heater_bed_poll, 100U);   // بند ۴.۵: کنترل هیتر بستر
-    mc::g_main.add(mc::mc_temp_autoreport_poll, 100U);   // بند ۴.۸: گزارش خودکار دما (M155)
-    mc::g_main.add(mc::mc_stepper_out_poll, 10U);   // بند ۵.۱: خروجی‌های استپر
-    mc::g_main.add(mc::mc_stepgen_poll, 10U);   // بند ۵.۲: تولید پالس با تایمر
-    mc::g_main.add(mc::mc_axis_move_poll, 10U);   // بند ۵.۳: حرکت یک محور با سرعت ثابت
-    mc::g_main.add(mc::mc_mq_poll, 10U);   // بند ۵.۶: صف بلوک‌های حرکت
-    mc::g_main.add(mc::mc_plan_poll, 10U);   // بند ۵.۷: برنامه‌ریز (lookahead و متغیرهای debug)
-    mc::g_main.add(mc::mc_mode_poll, 100U);   // بند ۵.۸: حالت‌ها و متغیرهای debug
-    mc::g_main.add(mc::mc_extruder_poll, 100U);   // بند ۵.۹: اکسترودر و متغیرهای debug
-    mc::g_main.add(mc::mc_softlimit_poll, 100U);   // بند ۵.۱۰: حدود نرم‌افزاری و متغیرهای debug
-    mc::g_main.add(mc::mc_mlim_poll, 100U);   // بند ۵.۱۱
-    mc::g_main.add(mc::mc_gmove_poll, 100U);  // بند ۵.۱۱
-    mc::g_main.add(mc::mc_la_poll, 100U);     // بند ۱۴.۱
-    mc::g_main.add(mc::mc_scurve_poll, 100U); // بند ۱۴.۲
-    mc::g_main.add(mc::mc_mesh_poll, 100U);   // بند ۱۴.۳
-    mc::g_main.add(mc::mc_shaper_poll, 100U); // بند ۱۴.۴
+    mc::g_main.add(mc::mc_encoder_poll, MC_ENC_POLL_MS);   // Step 8.8: Encoder and buzzer
+    mc::g_main.add(mc::mc_keys_poll, MC_KEY_POLL_MS);      // Step 12.10: Physical START and STOP keys
+    mc::g_main.add(mc::mc_adc_sampler_poll, mc::kAdcPeriodMs);   // Step 4.1: ADC sampling every 10 ms
+    mc::g_main.add(mc::mc_temp_poll, mc::kTempPeriodMs);   // Step 4.2: ADC to temperature conversion every 100 ms
+    mc::g_main.add(mc::mc_temp_limits_poll, 100U);   // Step 4.6: Min/max temperature protection
+    mc::g_main.add(mc::mc_temp_protect_poll, 100U);   // Step 4.7: Watch heating, thermal runaway, and heater failed
+    mc::g_main.add(mc::mc_output_poll, 100U);   // Step 4.3: Update outputs and debug variables
+    mc::g_main.add(mc::mc_heater_ex_poll, 100U);   // Step 4.4: Extruder heater PID
+    mc::g_main.add(mc::mc_heater_bed_poll, 100U);   // Step 4.5: Bed heater control
+    mc::g_main.add(mc::mc_temp_autoreport_poll, 100U);   // Step 4.8: Automatic temperature report (M155)
+    mc::g_main.add(mc::mc_stepper_out_poll, 10U);   // Step 5.1: Stepper outputs
+    mc::g_main.add(mc::mc_stepgen_poll, 10U);   // Step 5.2: Pulse generation with timer
+    mc::g_main.add(mc::mc_axis_move_poll, 10U);   // Step 5.3: Single axis move at constant speed
+    mc::g_main.add(mc::mc_mq_poll, 10U);   // Step 5.6: Motion block queue
+    mc::g_main.add(mc::mc_plan_poll, 10U);   // Step 5.7: Planner (lookahead and debug variables)
+    mc::g_main.add(mc::mc_mode_poll, 100U);   // Step 5.8: Modes and debug variables
+    mc::g_main.add(mc::mc_extruder_poll, 100U);   // Step 5.9: Extruder and debug variables
+    mc::g_main.add(mc::mc_softlimit_poll, 100U);   // Step 5.10: Soft limits and debug variables
+    mc::g_main.add(mc::mc_mlim_poll, 100U);   // Step 5.11
+    mc::g_main.add(mc::mc_gmove_poll, 100U);  // Step 5.11
+    mc::g_main.add(mc::mc_la_poll, 100U);     // Step 14.1
+    mc::g_main.add(mc::mc_scurve_poll, 100U); // Step 14.2
+    mc::g_main.add(mc::mc_mesh_poll, 100U);   // Step 14.3
+    mc::g_main.add(mc::mc_shaper_poll, 100U); // Step 14.4
 
-    mc::g_main.add(mc::mc_endstop_poll, mc::kEndstopPollMs);   // بند ۶.۱: خواندن اندستاپ‌ها هر ۱ میلی‌ثانیه
-    mc::g_main.add(mc::mc_eguard_poll, mc::kEguardPollMs);   // بند ۶.۲: پردازش توقف اندستاپ
-    mc::g_main.add(mc::mc_homing_poll, 100U);   // بند ۶.۳: متغیرهای debug هومینگ
-    mc::g_main.add(mc::mc_bltouch_poll, mc::kBltouchPeriodMs);   // بند ۶.۵: BLTouch و متغیرهای debug
-    mc::g_main.add(mc::mc_filament_poll, 10U);   // بند ۸.۱۶.۴: سنسور فیلامنت
-    mc::g_main.add(mc::mc_filchg_poll, 100U);   // بند ۹.۱: تعویض فیلامنت
-    mc::g_main.add(mc::mc_fload_poll, 100U);    // بند ۹.۲: بارگذاری و تخلیه فیلامنت
-    mc::g_main.add(mc::mc_hrec_poll, 50U);      // بند ۱۳.۴: بازیابی خطای گرمایش
-    mc::g_main.add(mc::mc_filrun_poll, 100U);   // بند ۹.۴: واکنش به اتمام فیلامنت
-    mc::g_main.add(mc::mc_print_poll, 100U);    // بند ۹.۴: وضعیت چاپ
-    mc::g_main.add(mc::mc_sd_hw_poll, MC_SD_POLL_MS); // بند ۱۲.۱: درایور SD
-    mc::g_main.add(mc::mc_fs_poll, 50U);        // بند ۱۲.۲: لایه FatFs و سیستم فایل
-    mc::g_main.add(mc::mc_sdprint_poll, MC_SDPRINT_POLL_MS); // بند ۱۲.۳: چاپ از فایل SD
-    mc::g_main.add(mc::mc_endstop_print_poll, mc::kEndstopPrintPollMs); // بند ۱۰.۸: بررسی اندستاپ حین چاپ
-    mc::g_main.add(mc::mc_alert_poll, 100U);    // بند ۱۰.۱۳: پایش متغیر دیباگ alert
-    mc::g_main.add(mc::mc_probe_poll, 100U);   // بند ۶.۶: G30 و متغیرهای debug
-    mc::g_main.add(mc::mc_eeprom_poll, mc::kEepromPollMs);   // بند ۷.۱: درایور EEPROM
-    mc::g_main.add(mc::mc_settings_poll, mc::kSettingsPollMs);   // بند ۷.۲: ذخیره‌سازی سخت‌دار
-    mc::g_main.add(mc::mc_cfg_boot_poll, mc::kCfgBootPollMs);   // بند ۷.۴: خواندن خودکار تنظیمات هنگام بوت
-    mc::g_main.add(mc::mc_ui_poll, mc::kUiPollMs);   // بند ۸.۲: صفحه اصلی
+    mc::g_main.add(mc::mc_endstop_poll, mc::kEndstopPollMs);   // Step 6.1: Read endstops every 1 ms
+    mc::g_main.add(mc::mc_eguard_poll, mc::kEguardPollMs);   // Step 6.2: Endstop stop processing
+    mc::g_main.add(mc::mc_homing_poll, 100U);   // Step 6.3: Homing debug variables
+    mc::g_main.add(mc::mc_bltouch_poll, mc::kBltouchPeriodMs);   // Step 6.5: BLTouch and debug variables
+    mc::g_main.add(mc::mc_filament_poll, 10U);   // Step 8.16.4: Filament sensor
+    mc::g_main.add(mc::mc_filchg_poll, 100U);   // Step 9.1: Filament change
+    mc::g_main.add(mc::mc_fload_poll, 100U);    // Step 9.2: Filament load and unload
+    mc::g_main.add(mc::mc_hrec_poll, 50U);      // Step 13.4: Heating error recovery
+    mc::g_main.add(mc::mc_filrun_poll, 100U);   // Step 9.4: Filament runout response
+    mc::g_main.add(mc::mc_print_poll, 100U);    // Step 9.4: Print state
+    mc::g_main.add(mc::mc_sd_hw_poll, MC_SD_POLL_MS); // Step 12.1: SD driver
+    mc::g_main.add(mc::mc_fs_poll, 50U);        // Step 12.2: FatFs layer and file system
+    mc::g_main.add(mc::mc_sdprint_poll, MC_SDPRINT_POLL_MS); // Step 12.3: Print from SD file
+    mc::g_main.add(mc::mc_endstop_print_poll, mc::kEndstopPrintPollMs); // Step 10.8: Endstop check during print
+    mc::g_main.add(mc::mc_alert_poll, 100U);    // Step 10.13: Poll alert debug variable
+    mc::g_main.add(mc::mc_probe_poll, 100U);   // Step 6.6: G30 and debug variables
+    mc::g_main.add(mc::mc_eeprom_poll, mc::kEepromPollMs);   // Step 7.1: EEPROM driver
+    mc::g_main.add(mc::mc_settings_poll, mc::kSettingsPollMs);   // Step 7.2: Hardware settings storage
+    mc::g_main.add(mc::mc_cfg_boot_poll, mc::kCfgBootPollMs);   // Step 7.4: Automatic settings read at boot
+    mc::g_main.add(mc::mc_ui_poll, mc::kUiPollMs);   // Step 8.2: Home screen
     mc::g_main.add(mc::mc_line_poll, 0U);
     mc::g_main.add(mc::task_cmd_intake, 0U);
     mc::g_main.add(mc::mc_dispatch_poll, 0U);
-    mc::g_main.add(mc::mc_host_stop_poll, 100U);   // بند 13.3
+    mc::g_main.add(mc::mc_host_stop_poll, 100U);   // Step 13.3
 }
 
 extern "C" void mc_core_loop_c(void) {

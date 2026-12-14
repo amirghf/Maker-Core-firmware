@@ -1,4 +1,4 @@
-// توقف چاپ کامپیوتر با STOP (بند 13.3). هیچ هدر ST اینجا include نمی‌شود.
+// Host print stop with STOP (step 13.3). No ST header is included here.
 #include "host_stop.h"
 #include "host_reply.h"
 #include "sd_print.h"
@@ -7,11 +7,11 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_566_host_active      = 0U; // خواندنی: 1 = چاپ کامپیوتر فعال
-volatile uint32_t mc_dbg_567_host_latched     = 0U; // خواندنی: 1 = قفل توقف روشن
-volatile uint32_t mc_dbg_568_host_cancel_cnt  = 0U; // خواندنی: تعداد action:cancel
-volatile uint32_t mc_dbg_569_host_drop_cnt    = 0U; // خواندنی: تعداد دستور ردشده
-volatile uint32_t mc_dbg_570_host_release_cnt = 0U; // خواندنی: تعداد باز شدن قفل
+volatile uint32_t mc_dbg_566_host_active      = 0U; // Read-only: 1 = host print active
+volatile uint32_t mc_dbg_567_host_latched     = 0U; // Read-only: 1 = stop latch on
+volatile uint32_t mc_dbg_568_host_cancel_cnt  = 0U; // Read-only: action:cancel count
+volatile uint32_t mc_dbg_569_host_drop_cnt    = 0U; // Read-only: dropped command count
+volatile uint32_t mc_dbg_570_host_release_cnt = 0U; // Read-only: latch release count
 }
 
 namespace mc {
@@ -68,7 +68,7 @@ void mc_host_stop_latch(uint32_t pending_ok) {
 
 bool mc_host_stop_filter(const GcodeCommand& cmd) {
     if (!g_latched) { return false; }
-    if ((cmd.letter == 'M') && (cmd.number == 110U)) {  // شروع چاپ تازه
+    if ((cmd.letter == 'M') && (cmd.number == 110U)) {  // Start new print
         g_latched = false;
         mc_dbg_570_host_release_cnt = mc_dbg_570_host_release_cnt + 1U;
         return false;

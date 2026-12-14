@@ -2,39 +2,39 @@
 #include "hal_gpio.h"
 #include "hal_time.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند. شماره‌ها دائمی‌اند.
-// ماسک‌ها: بیت ۰ = X ، بیت ۱ = Y ، بیت ۲ = Z.
+// Debug variables; visible in CubeIDE with Live Expressions. Numbers are permanent.
+// Masks: bit 0 = X, bit 1 = Y, bit 2 = Z.
 extern "C" {
-volatile uint32_t mc_dbg_189_es_raw_mask       = 0;  // خواندنی: سطح خام پین‌ها (۱ = HIGH). فقط پین واقعی، بدون اندستاپ ساختگی.
-volatile uint32_t mc_dbg_190_es_stable_mask    = 0;  // خواندنی: وضعیت پایدار بعد از debounce (۱ = زده شده). اندستاپ ساختگی هم اثر دارد.
-volatile uint32_t mc_dbg_191_es_hits_x         = 0;  // خواندنی: تعداد زده شدن X (آزاد به فشرده، بعد از debounce)
-volatile uint32_t mc_dbg_192_es_hits_y         = 0;  // خواندنی: تعداد زده شدن Y
-volatile uint32_t mc_dbg_193_es_hits_z         = 0;  // خواندنی: تعداد زده شدن Z
-volatile uint32_t mc_dbg_194_es_glitches       = 0;  // خواندنی: تعداد تغییرهای رد‌شده چون سطح قبل از پایان debounce برگشت
-volatile uint32_t mc_dbg_195_es_fake_mask      = 0;  // نوشتنی: بیت‌های ۰ تا ۲ (مقدار ۰ تا ۷) سطح نمونه آن محور را HIGH فرض می‌کنند (اندستاپ ساختگی). ۰ = خاموش. فقط سه بیت پایین اثر دارد.
-volatile uint32_t mc_dbg_196_es_fake_pulse_ms  = 0;  // نوشتنی: مقدار ۱ تا ۱۰۰۰ = یک پالس ساختگی به این مدت (میلی‌ثانیه) روی X. بعد از پایان پالس خودش صفر می‌شود. مقدار بیرون از ۱ تا ۱۰۰۰ نادیده گرفته و صفر می‌شود.
-volatile uint32_t mc_dbg_197_es_poll_runs      = 0;  // خواندنی: تعداد اجرای وظیفه خواندن اندستاپ
-volatile uint32_t mc_dbg_198_es_gap_max_ms     = 0;  // خواندنی: بیشترین فاصله بین دو اجرای پشت‌سرهم وظیفه (میلی‌ثانیه)
+volatile uint32_t mc_dbg_189_es_raw_mask       = 0;  // Read-only: Raw pin levels (1 = HIGH). Real pins only, no fake endstop.
+volatile uint32_t mc_dbg_190_es_stable_mask    = 0;  // Read-only: Stable state after debounce (1 = triggered). Fake endstop also affects this.
+volatile uint32_t mc_dbg_191_es_hits_x         = 0;  // Read-only: X trigger count (released to pressed, after debounce)
+volatile uint32_t mc_dbg_192_es_hits_y         = 0;  // Read-only: Y trigger count
+volatile uint32_t mc_dbg_193_es_hits_z         = 0;  // Read-only: Z trigger count
+volatile uint32_t mc_dbg_194_es_glitches       = 0;  // Read-only: Count of rejected transitions because level reverted before debounce completed
+volatile uint32_t mc_dbg_195_es_fake_mask      = 0;  // Writable: Bits 0 to 2 (value 0 to 7) force sampled level of that axis to HIGH (fake endstop). 0 = off. Only lower 3 bits affect.
+volatile uint32_t mc_dbg_196_es_fake_pulse_ms  = 0;  // Writable: Value 1 to 1000 = fake pulse of this duration (ms) on X. Self-clears to 0 after pulse completes. Values outside 1 to 1000 are ignored and zeroed.
+volatile uint32_t mc_dbg_197_es_poll_runs      = 0;  // Read-only: Execution count of endstop polling task
+volatile uint32_t mc_dbg_198_es_gap_max_ms     = 0;  // Read-only: Maximum interval between consecutive task executions (milliseconds)
 }
 
 namespace mc {
 namespace {
 
-// ترتیب باید X و Y و Z باشد (مثل kAxisX و kAxisY و kAxisZ).
+// Order must be X, Y, Z (like kAxisX, kAxisY, kAxisZ).
 constexpr PinId kPins[kEndstopAxes] = { PinId::LimitXMin, PinId::LimitYMin, PinId::LimitZMin };
 
-constexpr uint32_t kPulseMaxMs = 1000U;   // بیشترین مدت پالس ساختگی
+constexpr uint32_t kPulseMaxMs = 1000U;   // Max fake pulse duration
 
-volatile bool g_stable[kEndstopAxes] = { false, false, false };   // وضعیت پایدار (از وقفه هم خوانده می‌شود، بند ۶.۲)
-bool     g_cand[kEndstopAxes]      = { false, false, false };   // آخرین سطح نمونه‌گیری‌شده (کاندیدای تغییر)
-uint32_t g_since_ms[kEndstopAxes]  = { 0U, 0U, 0U };            // لحظه‌ای که کاندیدا شروع شد
+volatile bool g_stable[kEndstopAxes] = { false, false, false };   // Stable state (also read from ISR, step 6.2)
+bool     g_cand[kEndstopAxes]      = { false, false, false };   // Latest sampled level (transition candidate)
+uint32_t g_since_ms[kEndstopAxes]  = { 0U, 0U, 0U };            // Timestamp when candidate started
 uint32_t g_hits[kEndstopAxes]      = { 0U, 0U, 0U };
-bool     g_raw[kEndstopAxes]       = { false, false, false };   // آخرین سطح خام پین
+bool     g_raw[kEndstopAxes]       = { false, false, false };   // Latest raw pin level
 
-bool     g_have_last   = false;   // آیا اجرای قبلی وجود دارد؟
+bool     g_have_last   = false;   // Does previous execution exist?
 uint32_t g_last_poll_ms = 0U;
 
-bool     g_pulse_active   = false;   // پالس ساختگی در جریان است
+bool     g_pulse_active   = false;   // Fake pulse in progress
 uint32_t g_pulse_start_ms = 0U;
 uint32_t g_pulse_len_ms   = 0U;
 
@@ -59,7 +59,7 @@ void mc_endstop_init() {
     for (uint8_t i = 0U; i < kEndstopAxes; ++i) {
         const bool level = mc_gpio_read(kPins[i]);
         g_raw[i]      = level;
-        g_stable[i]   = level;    // اگر همین الان فشرده باشد، پایدار = فشرده (بدون شمردن در hits)
+        g_stable[i]   = level;    // If pressed right now, stable = pressed (without incrementing hits)
         g_cand[i]     = level;
         g_since_ms[i] = now;
         g_hits[i]     = 0U;
@@ -80,7 +80,7 @@ void mc_endstop_init() {
 void mc_endstop_poll() {
     const uint32_t now = mc_millis();
 
-    // فاصله بین دو اجرای پشت‌سرهم (برای دانستن اینکه زمان‌بند چقدر دیر ما را صدا می‌زند)
+    // Interval between consecutive executions (to know how late scheduler calls us)
     if (g_have_last) {
         const uint32_t gap = now - g_last_poll_ms;
         if (gap > mc_dbg_198_es_gap_max_ms) { mc_dbg_198_es_gap_max_ms = gap; }
@@ -89,11 +89,11 @@ void mc_endstop_poll() {
     g_have_last    = true;
     mc_dbg_197_es_poll_runs = mc_dbg_197_es_poll_runs + 1U;
 
-    // اندستاپ ساختگی (برای تست بدون فشردن کلید)
+    // Fake endstop (for testing without key press)
     uint32_t fake = mc_dbg_195_es_fake_mask & 0x7U;
 
-    // پالس ساختگی روی X: اولین اجرای بعد از نوشتن مقدار، پالس را شروع می‌کند.
-    // همان اجرا یک نمونه HIGH می‌گیرد، پس پالس هیچ‌وقت کاملاً نادیده نمی‌ماند.
+    // Fake pulse on X: first execution after writing value starts pulse.
+    // That same execution gets a HIGH sample, so pulse is never completely ignored.
     const uint32_t pulse_req = mc_dbg_196_es_fake_pulse_ms;
     if (!g_pulse_active && (pulse_req != 0U)) {
         if (pulse_req <= kPulseMaxMs) {
@@ -101,12 +101,12 @@ void mc_endstop_poll() {
             g_pulse_start_ms = now;
             g_pulse_len_ms   = pulse_req;
         } else {
-            mc_dbg_196_es_fake_pulse_ms = 0U;   // مقدار نامعتبر: رد شد
+            mc_dbg_196_es_fake_pulse_ms = 0U;   // Invalid value: refused
         }
     }
     if (g_pulse_active) {
         if ((now - g_pulse_start_ms) < g_pulse_len_ms) {
-            fake |= 0x1U;   // بیت ۰ = X
+            fake |= 0x1U;   // Bit 0 = X
         } else {
             g_pulse_active = false;
             mc_dbg_196_es_fake_pulse_ms = 0U;
@@ -119,14 +119,14 @@ void mc_endstop_poll() {
         const bool sample = pin || (((fake >> i) & 0x1U) != 0U);
 
         if (sample != g_cand[i]) {
-            // سطح عوض شد. اگر کاندیدای قبلی هنوز پذیرفته نشده بود، آن تغییر کوتاه بود و رد می‌شود.
+            // Level changed. If previous candidate was not yet accepted, that change was short and is rejected.
             if (g_cand[i] != g_stable[i]) {
                 mc_dbg_194_es_glitches = mc_dbg_194_es_glitches + 1U;
             }
             g_cand[i]     = sample;
             g_since_ms[i] = now;
         } else if ((g_cand[i] != g_stable[i]) && ((now - g_since_ms[i]) >= kEndstopDebounceMs)) {
-            // سطح به‌اندازه کافی پایدار ماند: تغییر پذیرفته شد.
+            // Level remained stable long enough: transition accepted.
             g_stable[i] = g_cand[i];
             if (g_stable[i]) { g_hits[i] = g_hits[i] + 1U; }
         }

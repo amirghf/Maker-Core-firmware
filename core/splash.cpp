@@ -7,10 +7,10 @@
 namespace mc {
 namespace {
 
-constexpr uint16_t kStripRows = 4U;                 // هر بار ۴ سطر خوانده و نوشته می‌شود
+constexpr uint16_t kStripRows = 4U;                 // 4 rows read and written at a time
 constexpr uint32_t kStripPixels = static_cast<uint32_t>(kSplashWidth) * kStripRows;
 constexpr uint32_t kStripBytes  = kStripPixels * 2U;
-// اگر رنگ‌ها روی نمایشگر اشتباه دیده شد، این را true کن (جابه‌جایی دو بایت هر پیکسل).
+// Set to true if display colors appear swapped (swaps two bytes per pixel).
 constexpr bool kSwapBytes = false;
 
 static_assert((kSplashHeight % kStripRows) == 0U, "height must be a multiple of strip rows");
@@ -18,7 +18,7 @@ static_assert((kSplashHeight % kStripRows) == 0U, "height must be a multiple of 
 uint8_t  g_strip_bytes[kStripBytes];
 uint16_t g_strip_pixels[kStripPixels];
 
-// اگر لوگو نیامد، یک متن ساده نشان بده تا صفحه خالی نماند.
+// Show simple text fallback if logo fails to display.
 void show_fallback() {
     mc_display_fill_screen(kColorBlack);
     const uint16_t text_w = mc_gfx_text_width("MakerCore", 3U);
@@ -34,7 +34,7 @@ void show_fallback() {
 
 uint32_t mc_splash_show() {
     if (!mc_display_init()) { return 2U; }
-    mc_display_fill_screen(kColorBlack);   // اول صفحه سیاه، بعد لوگو، بعد بک‌لایت
+    mc_display_fill_screen(kColorBlack);   // Black screen first, then logo, then backlight
 
     if (!mc_flash_init()) {
         show_fallback();
@@ -58,7 +58,7 @@ uint32_t mc_splash_show() {
                                            : static_cast<uint16_t>((hi << 8) | lo);
         }
         mc_display_write_pixels(0U, y, kSplashWidth, kStripRows, g_strip_pixels);
-        mc_watchdog_feed();   // کل کار حدود یک ثانیه طول می‌کشد؛ Watchdog را تازه نگه می‌داریم
+        mc_watchdog_feed();   // Whole operation takes ~1 second; keep watchdog fed
     }
 
     mc_display_backlight(true);

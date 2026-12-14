@@ -1,17 +1,17 @@
 #include "command_queue.h"
 #include "ring_buffer.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE with Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_cq_count  = 0;   // تعداد دستورهای داخل صف
-volatile uint32_t mc_dbg_cq_pushed = 0;   // کل دستورهایی که وارد صف شدند
-volatile uint32_t mc_dbg_cq_popped = 0;   // کل دستورهایی که از صف برداشته شدند
+volatile uint32_t mc_dbg_cq_count  = 0;   // Number of commands in queue
+volatile uint32_t mc_dbg_cq_pushed = 0;   // Total commands pushed into queue
+volatile uint32_t mc_dbg_cq_popped = 0;   // Total commands popped from queue
 }
 
 namespace mc {
 namespace {
 
-RingBuffer<GcodeCommand, kCmdQueueSize> g_queue;   // حافظه ثابت (حدود ۱٫۹ کیلوبایت)
+RingBuffer<GcodeCommand, kCmdQueueSize> g_queue;   // Static memory (approx. 1.9 KB)
 
 }  // namespace
 

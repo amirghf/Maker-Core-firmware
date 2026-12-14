@@ -1,21 +1,21 @@
 #pragma once
-// STOP (بند ۸.۱۶.۵ و ۹.۲ و ۱۰.۱۴): توقف سریع حرکت، پاک‌کردن صف‌ها، خاموش‌کردن هیترها و فن و غیرفعال‌کردن موتورها.
-// هیچ هدر ST اینجا include نمی‌شود.
+// STOP (steps 8.16.5, 9.2, and 10.14): Quick stop motion, clear queues, turn off heaters and fan, and disable motors.
+// No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// متغیر دیباگ توقف سریع (بند ۱۰.۱۴)
-extern volatile uint32_t mc_dbg_489_qstop_sync_cnt; // خواندنی: تعداد دفعاتی که بعد از توقف سریع موقعیت منطقی از گام‌های واقعی دوباره ساخته شد
+// Quick stop debug variable (step 10.14)
+extern volatile uint32_t mc_dbg_489_qstop_sync_cnt; // Read-only: Number of times logical position was rebuilt from real steps after quick stop
 
 #ifdef __cplusplus
 }
 
 namespace mc {
 
-// STOP: حرکت‌ها و صف قطع می‌شود، موقعیت منطقی بازسازی می‌شود، هیتر اکسترودر و بستر و فن خاموش می‌شوند و موتورها غیرفعال می‌شوند.
+// STOP: Moves and queues are aborted, logical position is rebuilt, extruder and bed heaters and fan are turned off, and motors are disabled.
 void mc_quick_stop();
 
 }  // namespace mc

@@ -1,64 +1,64 @@
 #pragma once
-// حرکت یک یا چند محور با سرعت ثابت یا دوزنقه‌ای (بند ۵.۳، ۵.۴، ۵.۵ و ۵.۷). هیچ هدر ST اینجا include نمی‌شود.
+// Single or multi-axis movement with constant or trapezoidal speed (steps 5.3, 5.4, 5.5, and 5.7). No ST headers included here.
 #include <stdint.h>
 #include "hal_stepper.h"
 
 namespace mc {
 
-// سقف ایمنی هر حرکت (گام). برد به دستگاه وصل است و طول مسیر محورها هنوز معلوم نیست، پس کوچک گذاشته شده.
+// Safety cap for each move (steps). Board is connected to machine and axis travel lengths are unknown, so kept small.
 constexpr uint32_t kAxisMoveMaxSteps  = 2000U;
-// سقف نرخ هر حرکت (گام در ثانیه).
+// Max rate cap for each move (steps per second).
 constexpr uint32_t kAxisMoveMaxRateHz = 2000U;
-// بازه مجاز شتاب حرکت دوزنقه‌ای (گام بر ثانیه‌مربع) — بند ۵.۴
+// Allowed acceleration range for trapezoidal motion (steps per second squared) -- step 5.4
 constexpr uint32_t kAxisAccelMinSps2 = 50U;
 constexpr uint32_t kAxisAccelMaxSps2 = 20000U;
 
-// وضعیت لایه حرکت
+// Motion layer state
 enum class MoveState : uint8_t {
-    Idle    = 0,   // هنوز حرکتی نشده
-    Moving  = 1,   // در حال حرکت
-    Done    = 2,   // حرکت کامل تمام شد
-    Aborted = 3,   // حرکت وسط کار قطع شد
-    Refused = 4    // آخرین درخواست رد شد
+    Idle    = 0,   // No move yet
+    Moving  = 1,   // In motion
+    Done    = 2,   // Move fully completed
+    Aborted = 3,   // Move aborted mid-execution
+    Refused = 4    // Last request refused
 };
 
-// دلیل رد شدن آخرین درخواست
+// Reason for last refused request
 enum class MoveRefuse : uint8_t {
     None         = 0,
-    Killed       = 1,   // برد kill شده
-    BadAxis      = 2,   // شماره محور نامعتبر
-    ZeroSteps    = 3,   // تعداد گام صفر
-    TooManySteps = 4,   // گام بیشتر از kAxisMoveMaxSteps
-    BadRate      = 5,   // نرخ بیرون از بازه
-    Busy         = 6,   // حرکت دیگری در جریان است
-    NotArmed     = 7,   // mc_dbg_80_mv_arm برابر 1 نیست (فقط مسیر تست)
-    StartFailed  = 8,   // مولد گام شروع نکرد
-    BadAccel     = 9    // شتاب بیرون از بازه (بند ۵.۴)
+    Killed       = 1,   // Board is killed
+    BadAxis      = 2,   // Invalid axis index
+    ZeroSteps    = 3,   // Zero steps count
+    TooManySteps = 4,   // Steps exceed kAxisMoveMaxSteps
+    BadRate      = 5,   // Rate out of range
+    Busy         = 6,   // Another move in progress
+    NotArmed     = 7,   // mc_dbg_80_mv_arm is not 1 (test path only)
+    StartFailed  = 8,   // Step generator failed to start
+    BadAccel     = 9    // Acceleration out of range (step 5.4)
 };
 
-// همه چیز را صفر می‌کند. یک‌بار هنگام راه‌اندازی.
+// Initializes state to zero. Called once at boot.
 void mc_axis_move_init();
-// یک حرکت با سرعت ثابت را شروع می‌کند. false اگر رد شد (دلیل در متغیر debug ثبت می‌شود).
+// Starts a constant speed move. Returns false if refused (reason recorded in debug variable).
 bool mc_axis_move_start(StepAxis axis, bool forward, uint32_t steps, uint32_t rate_hz);
-// یک حرکت دوزنقه‌ای را شروع می‌کند (بند ۵.۴). false اگر رد شد (دلیل در متغیر debug ثبت می‌شود).
+// Starts a trapezoidal move (step 5.4). Returns false if refused (reason recorded in debug variable).
 bool mc_axis_move_start_ramp(StepAxis axis, bool forward, uint32_t steps,
                              uint32_t start_hz, uint32_t cruise_hz, uint32_t accel_sps2);
-// یک حرکت چندمحوره را شروع می‌کند (بند ۵.۵). steps آرایه ۴تایی گام (X، Y، Z، E)، dir_mask ماسک جهت (بیت ۰ = X ... بیت ۳ = E؛ ۱ = مثبت).
-// نرخ و شتاب برای محور اصلی (بیشترین گام) است. false اگر رد شد (دلیل در متغیر debug ثبت می‌شود).
+// Starts a multi-axis move (step 5.5). steps is a 4-element array of step counts (X, Y, Z, E), dir_mask is direction mask (bit 0 = X ... bit 3 = E; 1 = positive).
+// Rate and acceleration apply to primary axis (max steps). Returns false if refused (reason recorded in debug variable).
 bool mc_axis_move_start_multi(const uint32_t* steps, uint8_t dir_mask,
                               uint32_t start_hz, uint32_t cruise_hz, uint32_t accel_sps2);
-// اجرای زنجیره‌ای بلوک‌های صف برنامه‌ریز را شروع می‌کند (بند ۵.۷). بلوک‌ها را مولد گام بدون توقف پشت‌سرهم اجرا می‌کند.
-// وضعیت Moving تا پایان آخرین بلوک (یا قطع) می‌ماند. false اگر رد شد (دلیل در متغیر debug ثبت می‌شود).
+// Starts chained execution of blocks in planner queue (step 5.7). Step generator executes blocks back-to-back without stopping.
+// State remains Moving until last block completes (or aborts). Returns false if refused (reason recorded in debug variable).
 bool mc_axis_move_start_plan();
-// حرکت جاری را قطع می‌کند (بی‌اثر اگر حرکتی در جریان نیست).
+// Aborts current move (no effect if no move in progress).
 void mc_axis_move_abort();
-// آیا حرکتی در جریان است؟
+// Is a move currently in progress?
 bool mc_axis_move_busy();
-// موقعیت محور بر حسب گام (از روشن‌شدن برد). محور نامعتبر = ۰.
+// Axis position in steps (since power-on). Invalid axis = 0.
 int32_t mc_axis_position_steps(StepAxis axis);
-// وضعیت فعلی.
+// Current state.
 MoveState mc_axis_move_state();
-// وظیفه زمان‌بند (هر ۱۰ میلی‌ثانیه): تشخیص پایان حرکت، مسیر تست با متغیرهای debug، و به‌روزرسانی آن‌ها.
+// Scheduler task (every 10 ms): detects move completion, handles test path with debug variables, and updates them.
 void mc_axis_move_poll();
 
 }  // namespace mc

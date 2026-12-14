@@ -1,5 +1,5 @@
 #pragma once
-// کاوش با پراب BLTouch (بند ۶.۶): دستور G30 و آفست پراب (M851). هیچ هدر ST اینجا include نمی‌شود.
+// Probing with BLTouch probe (step 6.6): G30 command and probe offset (M851). No ST header is included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 #include "gcode_handlers.h"
@@ -8,10 +8,10 @@
 extern "C" {
 #endif
 
-// متغیرهای دیباگ نقطه امن پراب (بند ۱۰.۹، تعریف در probe.cpp)
-extern volatile uint32_t mc_dbg_478_psafe_refused_cnt; // خواندنی: تعداد G28 Z یا G30 ردشده به‌خاطر نقطه ناامن پراب
-extern volatile int32_t  mc_dbg_479_psafe_last_x_um;   // خواندنی: X نقطه پراب در آخرین رد شدن (میکرومتر)
-extern volatile int32_t  mc_dbg_480_psafe_last_y_um;   // خواندنی: Y نقطه پراب در آخرین رد شدن (میکرومتر)
+// Probe safe point debug variables (step 10.9, defined in probe.cpp)
+extern volatile uint32_t mc_dbg_478_psafe_refused_cnt; // Read-only: count of G28 Z or G30 refused due to unsafe probe point
+extern volatile int32_t  mc_dbg_479_psafe_last_x_um;   // Read-only: probe X point at last refusal (micrometers)
+extern volatile int32_t  mc_dbg_480_psafe_last_y_um;   // Read-only: probe Y point at last refusal (micrometers)
 
 #ifdef __cplusplus
 }
@@ -19,40 +19,40 @@ extern volatile int32_t  mc_dbg_480_psafe_last_y_um;   // خواندنی: Y نق
 
 namespace mc {
 
-constexpr float kProbeMaxMm          = MC_PROBE_MAX_MM;       // سقف مسافت پایین‌رفتن Z (میلی‌متر)
-constexpr float kProbeApproachMmS    = MC_PROBE_APPROACH_MM_S;  // سرعت پایین‌رفتن تا برخورد (میلی‌متر بر ثانیه)
-constexpr float kProbeReturnMmS      = MC_PROBE_RETURN_MM_S;    // سرعت برگشت به ارتفاع شروع (میلی‌متر بر ثانیه)
-constexpr float kProbeOffsetXYMaxMm  = MC_PROBE_OFFSET_XY_LIMIT_MM; // حد قدر مطلق آفست X و Y
-constexpr float kProbeOffsetZMaxMm   = MC_PROBE_OFFSET_Z_LIMIT_MM;  // حد قدر مطلق آفست Z
+constexpr float kProbeMaxMm          = MC_PROBE_MAX_MM;       // Z downward search distance cap (mm)
+constexpr float kProbeApproachMmS    = MC_PROBE_APPROACH_MM_S;  // Downward approach feedrate (mm/s)
+constexpr float kProbeReturnMmS      = MC_PROBE_RETURN_MM_S;    // Return feedrate to start height (mm/s)
+constexpr float kProbeOffsetXYMaxMm  = MC_PROBE_OFFSET_XY_LIMIT_MM; // Max magnitude of X and Y offset
+constexpr float kProbeOffsetZMaxMm   = MC_PROBE_OFFSET_Z_LIMIT_MM;  // Max magnitude of Z offset
 
-// یک‌بار هنگام راه‌اندازی. به سخت‌افزار دست نمی‌زند.
+// Call once at startup. Does not touch hardware.
 void mc_probe_init();
-// وظیفه زمان‌بند (هر ۱۰۰ میلی‌ثانیه): متغیرهای debug را به‌روز می‌کند.
+// Scheduler task (every 100 ms): updates debug variables.
 void mc_probe_poll();
 
-// تنظیم سقف پایین‌رفتن Z برای G30 (میلی‌متر، 0 = بدون سقف اضافه)
+// Set Z downward search cap for G30 (mm, 0 = no extra cap)
 void mc_probe_cap_set_mm(float mm);
 
-// دریافت z_bed آخرین G30 موفق (میلی‌متر). true فقط اگر آخرین G30 موفق بوده باشد.
+// Get z_bed of last successful G30 (mm). true only if last G30 succeeded.
 bool mc_probe_last_bed_z_get(float& z_bed_mm);
 
-// اجرای G30. تا پایان کار Busy برمی‌گرداند و منتظر نمی‌ماند.
+// Execute G30. Returns Busy until finished and does not block.
 GcodeStatus mc_probe_run(const GcodeCommand& cmd, bool first_call);
-// آیا G30 در حال اجراست؟
+// Is G30 currently running?
 bool mc_probe_busy();
 
-// آفست پراب (۰ = X ، ۱ = Y ، ۲ = Z) به میلی‌متر. شماره بد ← ۰.
+// Probe offset (0 = X, 1 = Y, 2 = Z) in mm. Bad axis -> 0.
 float mc_probe_offset_get(uint8_t axis);
-// آیا این مقدار برای این محور مجاز است؟ (شماره محور بد، NaN یا بیرون از حد ← false)
+// Is value valid for axis? (bad axis, NaN, or out of limits -> false)
 bool mc_probe_offset_valid(uint8_t axis, float mm);
-// مقدار را می‌گذارد. false = نامعتبر و چیزی عوض نمی‌شود.
+// Sets value. false = invalid and nothing changes.
 bool mc_probe_offset_set(uint8_t axis, float mm);
-// یک دستور رد شد (پارامتر نامعتبر)؛ فقط شمارنده را بالا می‌برد.
+// Command refused (invalid parameter); increments counter only.
 void mc_probe_note_refused();
 
-// بررسی داخل بودن نقطه پراب (موقعیت نازل + آفست) در ناحیه امن بستر (بند ۱۰.۹)
+// Check if probe point (nozzle position + offset) is inside safe bed area (step 10.9)
 bool mc_probe_point_ok(float x_nozzle, float y_nozzle);
-// ثبت رد شدن به‌خاطر نقطه ناامن پراب (بند ۱۰.۹)
+// Record refusal due to unsafe probe point (step 10.9)
 void mc_probe_note_unsafe_refused(float x_probe, float y_probe);
 
 }  // namespace mc

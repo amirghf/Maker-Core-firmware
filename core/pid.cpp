@@ -1,4 +1,4 @@
-// کنترل‌کننده PID عمومی (بند ۴.۴). بدون سخت‌افزار.
+// Generic PID controller (step 4.4). Hardware independent.
 #include "pid.h"
 
 namespace mc {
@@ -16,7 +16,7 @@ void Pid::reset() {
 float Pid::update(const PidGains& g, float target_c, float temp_c, float dt_s, PidRegion* region) {
     if (dt_s <= 0.0f) { dt_s = 0.1f; }
 
-    // ۱) مشتق دما روی ۱ ثانیه (برای کم‌کردن نویز). تا وقتی تاریخچه پر نشده، مشتق صفر است.
+    // 1) Temp derivative over 1 second (to reduce noise). Until history is full, derivative is zero.
     deriv_ = 0.0f;
     if (count_ >= kPidDerivSamples) {
         deriv_ = (temp_c - hist_[head_]) / (static_cast<float>(kPidDerivSamples) * dt_s);
@@ -27,7 +27,7 @@ float Pid::update(const PidGains& g, float target_c, float temp_c, float dt_s, P
 
     const float err = target_c - temp_c;
 
-    // ۲) خیلی پایین یا خیلی بالای هدف: PID کار نمی‌کند و انتگرال صفر می‌شود.
+    // 2) Far below or far above target: PID does not run and integral is reset to zero.
     if (err > kPidFunctionalRangeC) {
         integral_ = 0.0f;
         if (region != nullptr) { *region = PidRegion::FullOn; }
@@ -40,9 +40,9 @@ float Pid::update(const PidGains& g, float target_c, float temp_c, float dt_s, P
     }
     if (region != nullptr) { *region = PidRegion::Active; }
 
-    // ۳) PID. انتگرال بین ۰ و ۲۵۵ نگه داشته می‌شود و وقتی خروجی از بالا اشباع شده و خطا هنوز مثبت است زیاد نمی‌شود.
+    // 3) PID. Integral clamped between 0 and 255 and anti-windup prevents accumulation when saturated.
     const float p_term = g.kp * err;
-    const float d_term = -g.kd * deriv_;   // مشتق روی دما (نه روی خطا)، تا با عوض‌شدن هدف جهش نکند
+    const float d_term = -g.kd * deriv_;   // Derivative on temperature (not error), to prevent spikes on target change
 
     float i_new = integral_ + g.ki * err * dt_s;
     if (i_new < 0.0f)        { i_new = 0.0f; }

@@ -1,51 +1,51 @@
 #pragma once
-// درایور EEPROM نوع AT24C32D (بند ۷.۱). هیچ هدر ST اینجا include نمی‌شود.
-// خواندن و نوشتن بدون انتظار است: درخواست ثبت می‌شود و وظیفه mc_eeprom_poll
-// آن را در دورهای بعدی قطعه‌قطعه (حداکثر 32 بایت) انجام می‌دهد.
+// AT24C32D EEPROM driver (step 7.1). No ST headers are included here.
+// Read and write are non-blocking: requests are registered and mc_eeprom_poll task
+// processes them chunk-by-chunk (max 32 bytes) in subsequent cycles.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
 namespace mc {
 
-constexpr uint8_t  kEepromI2cAddr        = MC_EEPROM_I2C_ADDR;        // آدرس I2C هفت‌بیتی
-constexpr uint16_t kEepromSizeBytes      = MC_EEPROM_SIZE_BYTES;      // ظرفیت (بایت)
-constexpr uint16_t kEepromPageBytes      = MC_EEPROM_PAGE_BYTES;      // اندازه صفحه (بایت)
-constexpr uint32_t kEepromI2cTimeoutMs   = MC_EEPROM_I2C_TIMEOUT_MS;  // زمان انتقال I2C
-constexpr uint32_t kEepromWriteTimeoutMs = MC_EEPROM_WRITE_TIMEOUT_MS; // انتظار پایان نوشتن
-constexpr uint32_t kEepromPollMs         = MC_EEPROM_POLL_PERIOD_MS;  // دوره وظیفه
+constexpr uint8_t  kEepromI2cAddr        = MC_EEPROM_I2C_ADDR;        // 7-bit I2C address
+constexpr uint16_t kEepromSizeBytes      = MC_EEPROM_SIZE_BYTES;      // Capacity (bytes)
+constexpr uint16_t kEepromPageBytes      = MC_EEPROM_PAGE_BYTES;      // Page size (bytes)
+constexpr uint32_t kEepromI2cTimeoutMs   = MC_EEPROM_I2C_TIMEOUT_MS;  // I2C transfer timeout
+constexpr uint32_t kEepromWriteTimeoutMs = MC_EEPROM_WRITE_TIMEOUT_MS; // Write completion timeout
+constexpr uint32_t kEepromPollMs         = MC_EEPROM_POLL_PERIOD_MS;  // Task period
 
-// وضعیت کار
+// Operation state
 enum class EepromState : uint8_t {
-    Idle  = 0,   // هیچ کاری انجام نشده
-    Busy  = 1,   // کار در جریان است
-    Done  = 2,   // آخرین کار موفق تمام شد
-    Error = 3    // آخرین کار با خطا تمام شد (کد در mc_eeprom_result)
+    Idle  = 0,   // No operation performed
+    Busy  = 1,   // Operation in progress
+    Done  = 2,   // Last operation completed successfully
+    Error = 3    // Last operation completed with error (code in mc_eeprom_result)
 };
 
-// کد نتیجه آخرین کار
-constexpr uint8_t kEepromResNone     = 0;  // هنوز کاری نشده
-constexpr uint8_t kEepromResOk       = 1;  // موفق
-constexpr uint8_t kEepromResNotFound = 2;  // تراشه جواب نداد
-constexpr uint8_t kEepromResRefused  = 3;  // درخواست نامعتبر (آدرس یا طول بیرون از حافظه، طول صفر، اشاره‌گر خالی)
-constexpr uint8_t kEepromResWriteFail = 4; // ارسال داده به تراشه ناموفق بود
-constexpr uint8_t kEepromResReadFail  = 5; // خواندن از تراشه ناموفق بود
-constexpr uint8_t kEepromResTimeout   = 6; // بعد از نوشتن، تراشه در زمان مجاز آماده نشد
-constexpr uint8_t kEepromResVerify    = 7; // مقایسه بعد از خواندن (فقط فرمان آزمایشی) نخواند
+// Result code of last operation
+constexpr uint8_t kEepromResNone     = 0;  // No operation done yet
+constexpr uint8_t kEepromResOk       = 1;  // Success
+constexpr uint8_t kEepromResNotFound = 2;  // Chip unresponsive
+constexpr uint8_t kEepromResRefused  = 3;  // Invalid request (address/length out of bounds, zero length, null pointer)
+constexpr uint8_t kEepromResWriteFail = 4; // Data send to chip failed
+constexpr uint8_t kEepromResReadFail  = 5; // Read from chip failed
+constexpr uint8_t kEepromResTimeout   = 6; // Chip not ready within timeout after write
+constexpr uint8_t kEepromResVerify    = 7; // Verification after read mismatch (test command only)
 
-// یک‌بار هنگام راه‌اندازی: فقط بررسی می‌کند تراشه جواب می‌دهد. چیزی نمی‌نویسد.
+// Called once at initialization: checks if chip responds. Does not write anything.
 void mc_eeprom_init();
-// وظیفه زمان‌بند (هر kEepromPollMs): کار در جریان را جلو می‌برد و متغیرهای debug را به‌روز می‌کند.
+// Scheduler task (every kEepromPollMs): advances operation in progress and updates debug variables.
 void mc_eeprom_poll();
 
-// آیا تراشه در آخرین بررسی جواب داده است؟
+// Did chip respond in last check?
 bool mc_eeprom_present();
-// خواندن len بایت از آدرس addr داخل buf. buf تا پایان کار باید معتبر بماند.
-// true = درخواست پذیرفته شد (نتیجه بعداً با mc_eeprom_state و mc_eeprom_result).
-// false = رد شد (نامعتبر، یا کار قبلی هنوز در جریان است).
+// Reads len bytes from address addr into buf. buf must remain valid until operation completes.
+// true = request accepted (result retrieved later with mc_eeprom_state and mc_eeprom_result).
+// false = refused (invalid, or previous operation still in progress).
 bool mc_eeprom_read_start(uint16_t addr, uint8_t* buf, uint16_t len);
-// نوشتن len بایت از data در آدرس addr. data تا پایان کار باید معتبر بماند. مقدار برگشتی مثل بالا.
+// Writes len bytes from data to address addr. data must remain valid until operation completes. Return value same as above.
 bool mc_eeprom_write_start(uint16_t addr, const uint8_t* data, uint16_t len);
-// وضعیت و نتیجه آخرین کار.
+// State and result of last operation.
 EepromState mc_eeprom_state();
 uint8_t mc_eeprom_result();
 

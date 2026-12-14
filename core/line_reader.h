@@ -1,26 +1,26 @@
 #pragma once
-// خط‌خوان: بایت‌های دریافتی از کامپیوتر را به خط کامل تبدیل می‌کند.
-// فقط از hal_serial استفاده می‌کند. هیچ هدر ST اینجا include نمی‌شود.
+// Line reader: converts bytes received from host into full lines.
+// Only uses hal_serial. No ST header is included here.
 #include <stdint.h>
 
 namespace mc {
 
-constexpr uint16_t kLineMaxChars = 96;   // حداکثر طول یک خط (بدون پایان‌دهنده)
+constexpr uint16_t kLineMaxChars = 96;   // Maximum length of a line (without terminator)
 
-// هر دور حلقه اصلی (یا با دوره کوتاه) صدا زده شود. بایت‌ها را می‌خواند و خط کامل می‌سازد.
-// پایان خط: CR یا LF یا هر دو. خط خالی نادیده گرفته می‌شود.
-// بایت‌های کنترلی (کمتر از ۰x۲۰ و ۰x۷F) نادیده گرفته می‌شوند.
-// تا وقتی یک خط کامل برداشته نشده (mc_line_release)، بایت جدیدی خوانده نمی‌شود.
-// خط بلندتر از kLineMaxChars کنار گذاشته می‌شود و یک خطا لاگ می‌شود.
+// Called each main loop iteration (or short period). Reads bytes and builds complete line.
+// End of line: CR, LF, or both. Empty lines are ignored.
+// Control bytes (less than 0x20 and 0x7F) are ignored.
+// Until a complete line is released (mc_line_release), no new byte is read.
+// Lines longer than kLineMaxChars are discarded and an error is logged.
 void mc_line_poll();
 
-// آیا یک خط کامل آماده برداشتن است؟
+// Is a complete line ready to be fetched?
 bool mc_line_ready();
-// متن خط آماده (با صفر تمام می‌شود). فقط وقتی mc_line_ready() درست است معتبر است.
+// Ready line text (null-terminated). Valid only when mc_line_ready() is true.
 const char* mc_line_text();
-// طول خط آماده (تعداد نویسه‌ها).
+// Length of ready line (character count).
 uint16_t mc_line_length();
-// خط آماده را برمی‌دارد تا خط بعدی خوانده شود.
+// Releases ready line so next line can be read.
 void mc_line_release();
 
 }  // namespace mc

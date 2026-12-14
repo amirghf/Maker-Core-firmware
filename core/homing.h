@@ -1,23 +1,23 @@
 #pragma once
-// هومینگ (بند ۶.۳ و ۶.۷): دستور G28 دو مرحله‌ای برای X و Y، و هومینگ ایمن Z با BLTouch و نقطه امن (100, 60).
-// جهت هومینگ همه محورها منفی است و بعد از هومینگ موقعیت X و Y صفر و Z برابر منفی آفست Z پراب می‌شود.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Homing (step 6.3 and 6.7): Two-stage G28 command for X and Y, and Z safe homing with BLTouch and safe point (100, 60).
+// Homing direction for all axes is negative; after homing X and Y positions are zero and Z equals negative probe Z offset.
+// No ST header is included here.
 #include <stdint.h>
 #include "gcode_handlers.h"
 
 namespace mc {
 
-// یک‌بار هنگام راه‌اندازی.
+// Call once at startup.
 void mc_homing_init();
-// وظیفه زمان‌بند (هر ۱۰۰ میلی‌ثانیه): متغیرهای debug را به‌روز می‌کند.
+// Scheduler task (every 100 ms): updates debug variables.
 void mc_homing_poll();
-// ماسک محورهای هوم‌شده (بیت ۰ = X، ۱ = Y، ۲ = Z)
+// Homed axes mask (bit 0 = X, 1 = Y, 2 = Z)
 uint8_t mc_homing_homed_mask();
-// آیا هومینگ در حال اجراست؟
+// Is homing currently running?
 bool mc_homing_busy();
-// اجرای G28. تا پایان کار Busy برمی‌گرداند و منتظر نمی‌ماند.
+// Execute G28. Returns Busy until finished and does not block.
 GcodeStatus mc_homing_run(const GcodeCommand& cmd, bool first_call);
-// اطلاع‌رسانی خاموش شدن درایور Z (بند ۶.۳ و ۶.۷)
+// Notification of Z driver disable (step 6.3 and 6.7)
 void mc_homing_note_z_driver_off();
 
 }  // namespace mc

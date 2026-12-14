@@ -1,17 +1,17 @@
-// حدود سرعت و شتاب حرکت (بند ۵.۱۱). فقط حالت و عدد نگه می‌دارد و به سخت‌افزار دست نمی‌زند.
+// Motion speed and acceleration limits (step 5.11). Maintains state only, no hardware access.
 #include "motion_limits.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند. شماره‌ها دائمی‌اند.
+// Debug variables; visible in CubeIDE via Live Expressions. Numbers are permanent.
 extern "C" {
-volatile uint32_t mc_dbg_173_ml_feed_x  = 0;   // خواندنی: حداکثر سرعت X به mm/s ضرب در 1000.
+volatile uint32_t mc_dbg_173_ml_feed_x  = 0;   // Read-only: max X feedrate in mm/s times 1000.
 volatile uint32_t mc_dbg_174_ml_feed_y  = 0;   // Y.
 volatile uint32_t mc_dbg_175_ml_feed_z  = 0;   // Z.
 volatile uint32_t mc_dbg_176_ml_feed_e  = 0;   // E.
-volatile uint32_t mc_dbg_177_ml_acc_prt = 0;   // خواندنی: شتاب print (mm/s² گردشده).
-volatile uint32_t mc_dbg_178_ml_acc_ret = 0;   // شتاب retract.
-volatile uint32_t mc_dbg_179_ml_acc_trv = 0;   // شتاب travel.
-volatile uint32_t mc_dbg_180_ml_minfeed = 0;   // خواندنی: حداقل سرعت (M205 S) به mm/s ضرب در 1000.
-volatile uint32_t mc_dbg_181_ml_refused = 0;   // خواندنی: تعداد M203/M204/M205 ردشده.
+volatile uint32_t mc_dbg_177_ml_acc_prt = 0;   // Read-only: print acceleration (rounded mm/s²).
+volatile uint32_t mc_dbg_178_ml_acc_ret = 0;   // Retract acceleration.
+volatile uint32_t mc_dbg_179_ml_acc_trv = 0;   // Travel acceleration.
+volatile uint32_t mc_dbg_180_ml_minfeed = 0;   // Read-only: min feedrate (M205 S) in mm/s times 1000.
+volatile uint32_t mc_dbg_181_ml_refused = 0;   // Read-only: refused M203/M204/M205 count.
 }
 
 namespace mc {
@@ -63,7 +63,7 @@ float mc_mlim_feed_get(uint8_t axis) {
 
 bool mc_mlim_feed_set(uint8_t axis, float mm_s) {
     if (axis >= 4U) { return false; }
-    if (!((mm_s >= kMlimMinFeedMmS) && (mm_s <= kMlimMaxFeedMmS))) { return false; }   // NaN رد می‌شود
+    if (!((mm_s >= kMlimMinFeedMmS) && (mm_s <= kMlimMaxFeedMmS))) { return false; }   // NaN rejected
     g_feed[axis] = mm_s;
     refresh_debug();
     return true;
@@ -76,7 +76,7 @@ float mc_mlim_acc_get(uint8_t kind) {
 
 bool mc_mlim_acc_set(uint8_t kind, float mm_s2) {
     if (kind >= 3U) { return false; }
-    if (!((mm_s2 >= kMlimMinAccMmS2) && (mm_s2 <= kMlimMaxAccMmS2))) { return false; }   // NaN رد می‌شود
+    if (!((mm_s2 >= kMlimMinAccMmS2) && (mm_s2 <= kMlimMaxAccMmS2))) { return false; }   // NaN rejected
     g_acc[kind] = mm_s2;
     refresh_debug();
     return true;
@@ -87,7 +87,7 @@ float mc_mlim_minfeed_get() {
 }
 
 bool mc_mlim_minfeed_set(float mm_s) {
-    if (!((mm_s >= kMlimMinMinFeedMmS) && (mm_s <= kMlimMaxMinFeedMmS))) { return false; }   // NaN رد می‌شود
+    if (!((mm_s >= kMlimMinMinFeedMmS) && (mm_s <= kMlimMaxMinFeedMmS))) { return false; }   // NaN rejected
     g_minfeed = mm_s;
     refresh_debug();
     return true;

@@ -1,27 +1,27 @@
-// ذخیره‌سازی سخت‌دار تنظیمات روی EEPROM با CRC32 و دو اسلات A و B (بند ۷.۲) + فرمان‌های آزمایشی.
+// Non-volatile settings storage on EEPROM with CRC32 and dual slots A and B (step 7.2) + test commands.
 #include "settings_store.h"
 #include "eeprom_at24.h"
 #include "crc32.h"
 #include "hal_time.h"
 
-// ---------------- متغیرهای debug (Live Expressions در CubeIDE) ----------------
+// ---------------- Debug variables (Live Expressions in CubeIDE) ----------------
 extern "C" {
-volatile uint32_t mc_dbg_266_st_cmd           = 0;  // نوشتنی: فرمان آزمایشی (0 بیکار؛ 1 ذخیره داده آزمایشی؛ 2 بازیابی؛ 3 ذخیره با CRC خراب (شبیه‌سازی قطع برق)؛ 4 خراب‌کردن یک بایت داده اسلات A؛ 5 خراب‌کردن یک بایت داده اسلات B؛ 6 پاک‌کردن سرآیند هر دو اسلات). بعد از اجرا خودش 0 می‌شود
-volatile uint32_t mc_dbg_267_st_seed          = 0;  // نوشتنی: عدد شروع الگوی داده آزمایشی (فقط 8 بیت پایین؛ بایت شماره i برابر 0x40 + i + seed)
-volatile uint32_t mc_dbg_268_st_state         = 0;  // خواندنی: وضعیت (0 بیکار، 1 در جریان، 2 موفق، 3 خطا)
-volatile uint32_t mc_dbg_269_st_result        = 0;  // خواندنی: کد نتیجه (0 هیچ، 1 موفق، 2 خطای EEPROM یا زمان، 3 هیچ اسلات سالم نبود، 4 خطای verify، 5 درخواست نامعتبر)
-volatile uint32_t mc_dbg_270_st_crc_selftest  = 0;  // خواندنی: 1 = خودآزمایی CRC32 (داده 123456789) درست بود
-volatile uint32_t mc_dbg_271_st_slot_a_status = 0;  // خواندنی: وضعیت اسلات A در آخرین بررسی (0 بررسی نشده، 1 سالم، 2 خراب)
-volatile uint32_t mc_dbg_272_st_slot_b_status = 0;  // خواندنی: وضعیت اسلات B در آخرین بررسی (0 بررسی نشده، 1 سالم، 2 خراب)
-volatile uint32_t mc_dbg_273_st_slot_a_seq    = 0;  // خواندنی: شماره دنباله اسلات A در آخرین بررسی (0 اگر خراب)
-volatile uint32_t mc_dbg_274_st_slot_b_seq    = 0;  // خواندنی: شماره دنباله اسلات B در آخرین بررسی (0 اگر خراب)
-volatile uint32_t mc_dbg_275_st_active_slot   = 0;  // خواندنی: اسلات انتخاب‌شده در آخرین بازیابی (0 هیچ، 1 اسلات A، 2 اسلات B)
-volatile uint32_t mc_dbg_276_st_loaded_len    = 0;  // خواندنی: طول داده آخرین بازیابی موفق (بایت)
-volatile uint32_t mc_dbg_277_st_loaded_first  = 0;  // خواندنی: اولین بایت داده آخرین بازیابی موفق
-volatile uint32_t mc_dbg_278_st_loaded_last   = 0;  // خواندنی: آخرین بایت داده آخرین بازیابی موفق
-volatile uint32_t mc_dbg_279_st_loaded_seq    = 0;  // خواندنی: شماره دنباله اسلات آخرین بازیابی موفق
-volatile uint32_t mc_dbg_280_st_save_cnt      = 0;  // خواندنی: تعداد ذخیره‌های موفق (فقط فرمان 1 و نه فرمان 3)
-volatile uint32_t mc_dbg_281_st_last_save_slot = 0; // خواندنی: اسلاتی که آخرین ذخیره در آن نوشت (0 هیچ، 1 اسلات A، 2 اسلات B)
+volatile uint32_t mc_dbg_266_st_cmd           = 0;  // Write-only: Test command (0 idle; 1 save test data; 2 load; 3 save corrupt CRC (simulate power loss); 4 corrupt one byte of slot A data; 5 corrupt one byte of slot B data; 6 erase headers of both slots). Self-clears to 0 after execution
+volatile uint32_t mc_dbg_267_st_seed          = 0;  // Write-only: Seed number for test data pattern (lower 8 bits; byte i equals 0x40 + i + seed)
+volatile uint32_t mc_dbg_268_st_state         = 0;  // Read-only: State (0 idle, 1 in progress, 2 success, 3 error)
+volatile uint32_t mc_dbg_269_st_result        = 0;  // Read-only: Result code (0 none, 1 success, 2 EEPROM or timeout error, 3 no valid slot, 4 verify error, 5 invalid request)
+volatile uint32_t mc_dbg_270_st_crc_selftest  = 0;  // Read-only: 1 = CRC32 self-test (data 123456789) passed
+volatile uint32_t mc_dbg_271_st_slot_a_status = 0;  // Read-only: Slot A status at last check (0 unchecked, 1 valid, 2 corrupt)
+volatile uint32_t mc_dbg_272_st_slot_b_status = 0;  // Read-only: Slot B status at last check (0 unchecked, 1 valid, 2 corrupt)
+volatile uint32_t mc_dbg_273_st_slot_a_seq    = 0;  // Read-only: Slot A sequence number at last check (0 if corrupt)
+volatile uint32_t mc_dbg_274_st_slot_b_seq    = 0;  // Read-only: Slot B sequence number at last check (0 if corrupt)
+volatile uint32_t mc_dbg_275_st_active_slot   = 0;  // Read-only: Slot selected at last restore (0 none, 1 Slot A, 2 Slot B)
+volatile uint32_t mc_dbg_276_st_loaded_len    = 0;  // Read-only: Data length of last successful restore (bytes)
+volatile uint32_t mc_dbg_277_st_loaded_first  = 0;  // Read-only: First data byte of last successful restore
+volatile uint32_t mc_dbg_278_st_loaded_last   = 0;  // Read-only: Last data byte of last successful restore
+volatile uint32_t mc_dbg_279_st_loaded_seq    = 0;  // Read-only: Sequence number of last successful restore
+volatile uint32_t mc_dbg_280_st_save_cnt      = 0;  // Read-only: Number of successful saves (command 1 only, not command 3)
+volatile uint32_t mc_dbg_281_st_last_save_slot = 0; // Read-only: Slot written by last save (0 none, 1 Slot A, 2 Slot B)
 }
 
 namespace mc {
@@ -35,12 +35,12 @@ constexpr uint16_t kVersion       = MC_SETTINGS_FORMAT_VERSION;
 constexpr uint32_t kStepTimeoutMs = MC_SETTINGS_STEP_TIMEOUT_MS;
 constexpr uint16_t kTestLen       = MC_SETTINGS_TEST_PAYLOAD_LEN;
 
-// جای فیلدها در سرآیند (کم‌ارزش‌ترین بایت اول)
-constexpr uint16_t kOffMagic   = 0U;   // 4 بایت
-constexpr uint16_t kOffVersion = 4U;   // 2 بایت
-constexpr uint16_t kOffLen     = 6U;   // 2 بایت: طول داده
-constexpr uint16_t kOffSeq     = 8U;   // 4 بایت: شماره دنباله
-constexpr uint16_t kOffCrc     = 12U;  // 4 بایت: CRC32 (روی سرآیند با CRC صفرشده + داده)
+// Field offsets in header (little-endian)
+constexpr uint16_t kOffMagic   = 0U;   // 4 bytes
+constexpr uint16_t kOffVersion = 4U;   // 2 bytes
+constexpr uint16_t kOffLen     = 6U;   // 2 bytes: Data length
+constexpr uint16_t kOffSeq     = 8U;   // 4 bytes: Sequence number
+constexpr uint16_t kOffCrc     = 12U;  // 4 bytes: CRC32 (over header with zeroed CRC + data)
 
 static_assert(MC_SETTINGS_HEADER_BYTES == 16, "سرآیند باید 16 بایت باشد");
 static_assert(MC_SETTINGS_TEST_PAYLOAD_LEN <= (MC_SETTINGS_SLOT_BYTES - MC_SETTINGS_HEADER_BYTES), "داده آزمایشی در اسلات جا نمی‌شود");
@@ -51,10 +51,10 @@ enum class Mode : uint8_t { Load = 0, Save = 1, SaveBroken = 2, FlipA = 3, FlipB
 enum class Step : uint8_t { Idle = 0, ReadA = 1, ReadB = 2, WriteSlot = 3, VerifyRead = 4 };
 
 struct Slot {
-    uint8_t  img[kSlotBytes];   // محتوای خوانده‌شده از EEPROM
-    bool     valid;             // سالم بودن (magic، نسخه، طول، CRC)
-    uint16_t len;               // طول داده (فقط اگر سالم)
-    uint32_t seq;               // شماره دنباله (فقط اگر سالم)
+    uint8_t  img[kSlotBytes];   // Content read from EEPROM
+    bool     valid;             // Validity (magic, version, length, CRC)
+    uint16_t len;               // Data length (only if valid)
+    uint32_t seq;               // Sequence number (only if valid)
 };
 
 struct Ctl {
@@ -62,36 +62,36 @@ struct Ctl {
     uint8_t   result;
     Mode      mode;
     Step      step;
-    bool      job_started;     // کار EEPROM این مرحله شروع شده است
-    uint32_t  t_step_ms;       // زمان شروع مرحله
-    uint8_t   target;          // اسلات مقصد نوشتن (0 = A، 1 = B)
-    uint16_t  waddr;           // آدرس نوشتن
-    uint16_t  wlen;            // طول نوشتن
-    uint16_t  save_len;        // طول داده ذخیره
-    uint32_t  new_seq;         // شماره دنباله ذخیره جدید
-    uint8_t*  load_dst;        // مقصد بازیابی
-    uint16_t  load_max;        // اندازه بافر مقصد
+    bool      job_started;     // EEPROM job started for this step
+    uint32_t  t_step_ms;       // Step start time
+    uint8_t   target;          // Destination write slot (0 = A, 1 = B)
+    uint16_t  waddr;           // Write address
+    uint16_t  wlen;            // Write length
+    uint16_t  save_len;        // Save data length
+    uint32_t  new_seq;         // New save sequence number
+    uint8_t*  load_dst;        // Restore destination
+    uint16_t  load_max;        // Destination buffer size
     uint16_t  loaded_len;
     uint32_t  loaded_seq;
     uint8_t   loaded_first;
     uint8_t   loaded_last;
-    uint8_t   active;          // 0 هیچ، 1 A، 2 B
-    uint8_t   last_save_slot;  // 0 هیچ، 1 A، 2 B
+    uint8_t   active;          // 0 none, 1 A, 2 B
+    uint8_t   last_save_slot;  // 0 none, 1 A, 2 B
     uint32_t  save_cnt;
     bool      crc_ok;
-    uint8_t   slot_st[2];      // 0 بررسی نشده، 1 سالم، 2 خراب
+    uint8_t   slot_st[2];      // 0 unchecked, 1 valid, 2 corrupt
     uint32_t  slot_seq[2];
 };
 
 Ctl     g;
 Slot    g_slot[2];
-uint8_t g_wbuf[kSlotBytes];     // تصویر نوشتن
-uint8_t g_vbuf[kSlotBytes];     // خواندن برای verify
-uint8_t g_pay[kPayloadMax];     // کپی داده ذخیره
-uint8_t g_test_pay[kPayloadMax];   // داده آزمایشی
-uint8_t g_test_load[kPayloadMax];  // مقصد بازیابی آزمایشی
+uint8_t g_wbuf[kSlotBytes];     // Write image
+uint8_t g_vbuf[kSlotBytes];     // Read buffer for verify
+uint8_t g_pay[kPayloadMax];     // Save data copy
+uint8_t g_test_pay[kPayloadMax];   // Test data
+uint8_t g_test_load[kPayloadMax];  // Test restore destination
 
-// ---------------- کمکی‌ها ----------------
+// ---------------- Helpers ----------------
 void put16(uint8_t* p, uint16_t v) { p[0] = static_cast<uint8_t>(v & 0xFFU); p[1] = static_cast<uint8_t>(v >> 8U); }
 void put32(uint8_t* p, uint32_t v) {
     p[0] = static_cast<uint8_t>(v & 0xFFU);
@@ -107,7 +107,7 @@ uint32_t get32(const uint8_t* p) {
 
 uint16_t slot_addr(uint8_t idx) { return (idx == 0U) ? kSettingsSlotAAddr : kSettingsSlotBAddr; }
 
-// سرآیند و داده را بررسی می‌کند و s.valid، s.len و s.seq را پر می‌کند.
+// Checks header and data, populating s.valid, s.len, and s.seq.
 bool check_slot(Slot& s) {
     s.valid = false; s.len = 0U; s.seq = 0U;
     if (get32(&s.img[kOffMagic]) != kMagic) { return false; }
@@ -117,13 +117,13 @@ bool check_slot(Slot& s) {
     const uint32_t stored = get32(&s.img[kOffCrc]);
     put32(&s.img[kOffCrc], 0U);
     const uint32_t calc = mc_crc32(s.img, static_cast<uint16_t>(kHeaderBytes + len));
-    put32(&s.img[kOffCrc], stored);   // مقدار اصلی برمی‌گردد
+    put32(&s.img[kOffCrc], stored);   // Restore original value
     if (calc != stored) { return false; }
     s.valid = true; s.len = len; s.seq = get32(&s.img[kOffSeq]);
     return true;
 }
 
-// سالم‌ترین اسلات: 0 = A، 1 = B، -1 = هیچ‌کدام. مقایسه seq با چرخش 32 بیتی امن است.
+// Best valid slot: 0 = A, 1 = B, -1 = none. Sequence comparison is 32-bit overflow safe.
 int32_t best_slot() {
     const bool a = g_slot[0].valid;
     const bool b = g_slot[1].valid;
@@ -160,7 +160,7 @@ void finish_ok() {
     g.job_started = false;
 }
 
-// شروع یک کار. EraseBoth بدون خواندن مستقیم به مرحله نوشتن می‌رود.
+// Begins a job. EraseBoth goes straight to write step without reading.
 bool begin(Mode m) {
     if (g.state == SettingsState::Busy) { return false; }
     if (!mc_eeprom_present()) { fail(kSetResEepromFail); return false; }
@@ -188,7 +188,7 @@ void update_slot_debug_state() {
     }
 }
 
-// بعد از خواندن هر دو اسلات: بسته به نوع کار ادامه می‌دهد.
+// After scanning both slots: proceeds based on job mode.
 void after_scan() {
     update_slot_debug_state();
     const int32_t best = best_slot();
@@ -208,11 +208,11 @@ void after_scan() {
         }
         case Mode::Save:
         case Mode::SaveBroken: {
-            g.target  = (best == 0) ? 1U : 0U;               // همیشه اسلات قدیمی‌تر یا خراب (اگر هیچ سالم نبود، A)
+            g.target  = (best == 0) ? 1U : 0U;               // Always older or corrupt slot (if neither valid, A)
             g.new_seq = (best < 0) ? 1U : (g_slot[best].seq + 1U);
             build_image(g_wbuf, g_pay, g.save_len, g.new_seq);
             if (g.mode == Mode::SaveBroken) {
-                g_wbuf[kHeaderBytes] = static_cast<uint8_t>(g_wbuf[kHeaderBytes] ^ 0xFFU);   // CRC دیگر نمی‌خواند
+                g_wbuf[kHeaderBytes] = static_cast<uint8_t>(g_wbuf[kHeaderBytes] ^ 0xFFU);   // Corrupt byte so CRC check fails
             }
             g.waddr = slot_addr(g.target);
             g.wlen  = static_cast<uint16_t>(kHeaderBytes + g.save_len);
@@ -224,7 +224,7 @@ void after_scan() {
         case Mode::FlipA:
         case Mode::FlipB: {
             g.target = (g.mode == Mode::FlipA) ? 0U : 1U;
-            g_wbuf[0] = static_cast<uint8_t>(g_slot[g.target].img[kHeaderBytes] ^ 0xFFU);   // اولین بایت داده معکوس می‌شود
+            g_wbuf[0] = static_cast<uint8_t>(g_slot[g.target].img[kHeaderBytes] ^ 0xFFU);   // First data byte is inverted
             g.waddr = static_cast<uint16_t>(slot_addr(g.target) + kHeaderBytes);
             g.wlen  = 1U;
             g.step  = Step::WriteSlot;
@@ -246,7 +246,7 @@ void poll_machine() {
         case Step::ReadB: {
             const uint8_t idx = (g.step == Step::ReadA) ? 0U : 1U;
             if (!g.job_started) {
-                if (!mc_eeprom_read_start(slot_addr(idx), g_slot[idx].img, kSlotBytes)) { return; }   // EEPROM مشغول است؛ دور بعد
+                if (!mc_eeprom_read_start(slot_addr(idx), g_slot[idx].img, kSlotBytes)) { return; }   // EEPROM busy; retry next cycle
                 g.job_started = true;
                 return;
             }
@@ -268,10 +268,10 @@ void poll_machine() {
             g.job_started = false;
             if (mc_eeprom_state() != EepromState::Done) { fail(kSetResEepromFail); return; }
             g.t_step_ms = mc_millis();
-            if ((g.mode == Mode::EraseBoth) && (g.target == 0U)) {   // اسلات A پاک شد؛ حالا B
+            if ((g.mode == Mode::EraseBoth) && (g.target == 0U)) {   // Slot A erased; now Slot B
                 g.target = 1U;
                 g.waddr  = slot_addr(1U);
-                return;                                              // در همین مرحله می‌ماند
+                return;                                              // Stays in this step
             }
             if (g.mode == Mode::Save) { g.step = Step::VerifyRead; return; }
             if (g.mode == Mode::SaveBroken) { g.last_save_slot = static_cast<uint8_t>(g.target + 1U); }
@@ -301,7 +301,7 @@ void poll_machine() {
     }
 }
 
-// ---------------- فرمان‌های آزمایشی ----------------
+// ---------------- Test commands ----------------
 void fill_test_payload(uint8_t seed) {
     for (uint16_t i = 0U; i < kTestLen; i++) { g_test_pay[i] = static_cast<uint8_t>(0x40U + i + seed); }
 }
@@ -309,29 +309,29 @@ void fill_test_payload(uint8_t seed) {
 void test_poll() {
     const uint32_t cmd = mc_dbg_266_st_cmd;
     if (cmd == 0U) { return; }
-    mc_dbg_266_st_cmd = 0U;   // هر فرمان فقط یک‌بار اجرا می‌شود
+    mc_dbg_266_st_cmd = 0U;   // Each command executes once
     const uint8_t seed = static_cast<uint8_t>(mc_dbg_267_st_seed & 0xFFU);
     switch (cmd) {
-        case 1U:   // ذخیره داده آزمایشی (نوشتن + verify)
+        case 1U:   // Save test data (write + verify)
             fill_test_payload(seed);
             (void)start_save(g_test_pay, kTestLen, Mode::Save);
             break;
-        case 2U:   // بازیابی از سالم‌ترین اسلات
+        case 2U:   // Load from best slot
             g.load_dst = g_test_load;
             g.load_max = kPayloadMax;
             (void)begin(Mode::Load);
             break;
-        case 3U:   // ذخیره با CRC خراب عمدی (شبیه‌سازی قطع برق وسط نوشتن؛ بدون verify)
+        case 3U:   // Save with intentionally corrupt CRC (simulate power loss during write; no verify)
             fill_test_payload(seed);
             (void)start_save(g_test_pay, kTestLen, Mode::SaveBroken);
             break;
-        case 4U:   // خراب‌کردن اولین بایت داده اسلات A
+        case 4U:   // Corrupt first data byte of Slot A
             (void)begin(Mode::FlipA);
             break;
-        case 5U:   // خراب‌کردن اولین بایت داده اسلات B
+        case 5U:   // Corrupt first data byte of Slot B
             (void)begin(Mode::FlipB);
             break;
-        case 6U:   // پاک‌کردن سرآیند (16 بایت 0xFF) هر دو اسلات
+        case 6U:   // Erase headers (16 0xFF bytes) of both slots
             for (uint16_t i = 0U; i < kHeaderBytes; i++) { g_wbuf[i] = 0xFFU; }
             g.target = 0U;
             g.waddr  = slot_addr(0U);
@@ -364,7 +364,7 @@ void refresh_debug() {
 
 void mc_settings_init() {
     static const uint8_t kVec[9] = { '1', '2', '3', '4', '5', '6', '7', '8', '9' };
-    g.crc_ok = (mc_crc32(kVec, 9U) == 0xCBF43926U);   // فقط محاسبه؛ به EEPROM دست نمی‌زند
+    g.crc_ok = (mc_crc32(kVec, 9U) == 0xCBF43926U);   // Calculation only; does not touch EEPROM
     refresh_debug();
 }
 

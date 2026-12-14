@@ -1,24 +1,24 @@
-// حداقل و حداکثر دما (بند ۴.۶). هیچ هدر ST اینجا include نمی‌شود.
+// Minimum and maximum temperatures (step 4.6). No ST headers included here.
 #include "temp_limits.h"
 #include "thermistor.h"
 #include "heater_ex.h"
 #include "heater_bed.h"
 #include "error.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; viewed with Live Expressions in CubeIDE.
 extern "C" {
-volatile int32_t  mc_dbg_21_tlim_ex_min_x10  = 50;     // حداقل اکسترودر ×۱۰ (فقط برای نمایش)
-volatile int32_t  mc_dbg_22_tlim_ex_max_x10  = 2750;   // حداکثر اکسترودر ×۱۰ (فقط برای نمایش)
-volatile int32_t  mc_dbg_23_tlim_bed_min_x10 = 50;     // حداقل بستر ×۱۰ (فقط برای نمایش)
-volatile int32_t  mc_dbg_24_tlim_bed_max_x10 = 1300;   // حداکثر بستر ×۱۰ (فقط برای نمایش)
-volatile uint32_t mc_dbg_09_tlim_trip        = 0;      // کد خطایی که باعث kill شد؛ ۰ یعنی هنوز kill نشده
+volatile int32_t  mc_dbg_21_tlim_ex_min_x10  = 50;     // Extruder min x10 (display only)
+volatile int32_t  mc_dbg_22_tlim_ex_max_x10  = 2750;   // Extruder max x10 (display only)
+volatile int32_t  mc_dbg_23_tlim_bed_min_x10 = 50;     // Bed min x10 (display only)
+volatile int32_t  mc_dbg_24_tlim_bed_max_x10 = 1300;   // Bed max x10 (display only)
+volatile uint32_t mc_dbg_09_tlim_trip        = 0;      // Error code that triggered kill; 0 means not killed yet
 }
 
 namespace mc {
 namespace {
 
-constexpr uint8_t kTripPolls = 3;   // شرط باید این‌قدر دور ۱۰۰ میلی‌ثانیه‌ای پشت‌سرهم بماند
-constexpr uint8_t kNotReadyTripPolls = 10;   // ۱۰ دور ۱۰۰ میلی‌ثانیه‌ای یعنی حدود ۱ ثانیه (بند ۴.۱۰)
+constexpr uint8_t kTripPolls = 3;   // Condition must persist for this many consecutive 100 ms cycles
+constexpr uint8_t kNotReadyTripPolls = 10;   // 10 consecutive 100 ms cycles, approx 1 second (step 4.10)
 
 uint8_t g_ex_max_cnt  = 0;
 uint8_t g_ex_min_cnt  = 0;
@@ -38,7 +38,7 @@ void check_channel(AdcChannel ch, bool demanded, int32_t min_x10, int32_t max_x1
     int32_t t = 0;
     const bool ok = mc_temp_get_x10(ch, &t);
 
-    // حداکثر: همیشه فعال
+    // Max: Always active
     if (ok && (t >= max_x10)) {
         *max_cnt = static_cast<uint8_t>(*max_cnt + 1U);
         if (*max_cnt >= kTripPolls) { trip(max_err); }
@@ -46,7 +46,7 @@ void check_channel(AdcChannel ch, bool demanded, int32_t min_x10, int32_t max_x1
         *max_cnt = 0U;
     }
 
-    // حداقل: فقط وقتی هیتر درخواست‌شده است
+    // Min: Only active when heater is demanded
     bool low = false;
     if (demanded) {
         const TempStatus st = mc_temp_status(ch);
@@ -63,10 +63,10 @@ void check_channel(AdcChannel ch, bool demanded, int32_t min_x10, int32_t max_x1
         *min_cnt = 0U;
     }
 
-    // بند ۴.۱۰: حفاظت NotReady (نامعتبر شدن ADC) هنگام درخواست هیتر
-    // اگر ADC خراب شود، وضعیت سنسور NotReady می‌شود. در این حالت هیتر خاموش است اما اگر هیتر
-    // درخواست شده باشد، دستورهای انتظار مانند M109 یا M190 تا ابد منتظر می‌مانند.
-    // با این حفاظت، پس از ۱۰ دور ۱۰۰ میلی‌ثانیه‌ای (حدود ۱ ثانیه)، برد با همان کد حداقل دما (MinTempExtruder / MinTempBed) kill می‌شود.
+    // step 4.10: NotReady protection (ADC invalidation) when heater demanded
+    // If ADC fails, sensor status becomes NotReady. Heater is off in this state, but if heater
+    // is demanded, wait commands like M109 or M190 would wait indefinitely.
+    // With this protection, after 10 consecutive 100 ms cycles (~1 second), board is killed with the same min temp code (MinTempExtruder / MinTempBed).
     if (demanded && (mc_temp_status(ch) == TempStatus::NotReady)) {
         *nr_cnt = static_cast<uint8_t>(*nr_cnt + 1U);
         if (*nr_cnt >= kNotReadyTripPolls) { trip(min_err); }
@@ -78,7 +78,7 @@ void check_channel(AdcChannel ch, bool demanded, int32_t min_x10, int32_t max_x1
 }  // namespace
 
 void mc_temp_limits_poll() {
-    // بند ۴.۶: نوشتن حدها در متغیرهای debug. این نوشتن لازم است تا لینکر متغیرها را حذف نکند.
+    // step 4.6: Write limits to debug variables. Necessary to prevent linker from stripping variables.
     mc_dbg_21_tlim_ex_min_x10  = kTempExMinX10;
     mc_dbg_22_tlim_ex_max_x10  = kTempExMaxX10;
     mc_dbg_23_tlim_bed_min_x10 = kTempBedMinX10;

@@ -1,15 +1,15 @@
-// پیاده‌سازی Linear Advance (بند ۱۴.۱) + متغیرهای دیباگ ۵۸۰ تا ۵۸۶.
+// Linear Advance implementation (step 14.1) + debug variables 580 to 586.
 #include "linear_advance.h"
 #include <cmath>
 
 extern "C" {
-volatile uint32_t mc_dbg_580_la_k_x1000    = 0;     // خواندنی: مقدار K ضرب‌در 1000 (میلی‌ثانیه)
-volatile uint32_t mc_dbg_581_la_enable     = 1;     // نوشتنی: 1 = عادی (پیش‌فرض)، 0 = غیرفعال موقت برای تست
-volatile int32_t  mc_dbg_582_la_extra_acc  = 0;     // خواندنی: extra فاز شتاب آخرین بلوک مشمول (گام E)
-volatile int32_t  mc_dbg_583_la_extra_dec  = 0;     // خواندنی: extra فاز کاهش سرعت آخرین بلوک مشمول (گام E)
-volatile int32_t  mc_dbg_584_la_carry      = 0;     // خواندنی: مقدار carry (گام E)
-volatile uint32_t mc_dbg_585_la_blocks     = 0;     // خواندنی: تعداد بلوک‌های مشمول Linear Advance
-volatile uint32_t mc_dbg_586_la_clamp_cnt = 0;     // خواندنی: تعداد دفعات clamp یا حذف extra
+volatile uint32_t mc_dbg_580_la_k_x1000    = 0;     // Read-only: K value times 1000 (ms)
+volatile uint32_t mc_dbg_581_la_enable     = 1;     // Read-write: 1 = normal (default), 0 = temporarily disabled for test
+volatile int32_t  mc_dbg_582_la_extra_acc  = 0;     // Read-only: acceleration phase extra of last covered block (E steps)
+volatile int32_t  mc_dbg_583_la_extra_dec  = 0;     // Read-only: deceleration phase extra of last covered block (E steps)
+volatile int32_t  mc_dbg_584_la_carry      = 0;     // Read-only: carry value (E steps)
+volatile uint32_t mc_dbg_585_la_blocks     = 0;     // Read-only: number of blocks subject to Linear Advance
+volatile uint32_t mc_dbg_586_la_clamp_cnt = 0;     // Read-only: count of extra clamp or removal occurrences
 }
 
 namespace mc {
@@ -67,4 +67,3 @@ void mc_la_poll() {
 }
 
 }  // namespace mc
-

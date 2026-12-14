@@ -1,4 +1,4 @@
-// بارگذاری و تخلیه فیلامنت M701 و M702 (بند ۹.۲). هیچ هدر ST اینجا include نمی‌شود.
+// Filament load and unload M701 and M702 (step 9.2). No ST header is included here.
 #include "filament_load.h"
 #include "filament_change.h"
 #include "../config/mc_config.h"
@@ -19,10 +19,10 @@
 
 extern "C" {
 volatile uint32_t mc_dbg_451_fld_state      = 0;  // 0 Idle, 1 Heating, 2 Moving, 3 Purging
-volatile uint32_t mc_dbg_452_fld_result     = 0;  // 0 هنوز نشده، 1 موفق، 2 قطع‌شده، 3 خطا
-volatile uint32_t mc_dbg_453_fld_reason     = 0;  // 0 هیچ، 1 killed، 2 arm نیست، 3 هدف دما کم/صفر، 4 پارامتر نامعتبر، 5 حرکت رد شد، 6 گرم‌شدن ناموفق، 7 فعال بودن دستور دیگر، 8 هیتر در حالت تست، 9 فیلامنت تشخیص داده نشد
-volatile uint32_t mc_dbg_454_fld_load_cnt   = 0;  // تعداد M701های شروع‌شده
-volatile uint32_t mc_dbg_455_fld_unload_cnt = 0;  // تعداد M702های شروع‌شده
+volatile uint32_t mc_dbg_452_fld_result     = 0;  // 0 pending, 1 success, 2 aborted, 3 error
+volatile uint32_t mc_dbg_453_fld_reason     = 0;  // 0 none, 1 killed, 2 not armed, 3 target temp too low/zero, 4 invalid parameter, 5 move refused, 6 heating failed, 7 another command active, 8 heater in test mode, 9 filament not detected
+volatile uint32_t mc_dbg_454_fld_load_cnt   = 0;  // Started M701 count
+volatile uint32_t mc_dbg_455_fld_unload_cnt = 0;  // Started M702 count
 
 extern volatile uint32_t mc_dbg_80_mv_arm;
 extern volatile uint32_t mc_dbg_445_fchg_ignore_sensor;
@@ -122,7 +122,7 @@ void mc_fload_init() {
 }
 
 void mc_fload_poll() {
-    // متغیرها نیاز به به‌روزرسانی دوره‌ای اضافی ندارند
+    // Variables do not need additional periodic updating
 }
 
 bool mc_fload_active() {
@@ -143,24 +143,24 @@ GcodeStatus mc_fload_run(const GcodeCommand& cmd, bool first_call, bool is_load)
     }
 
     if (first_call) {
-        // ۱) بررسی kill
+        // 1) Check kill
         if (mc_is_killed()) {
             return fload_refuse(1U, is_load ? "M701 refused: killed" : "M702 refused: killed");
         }
-        // ۲) بررسی arm
+        // 2) Check arm
         if (mc_dbg_80_mv_arm != 1U) {
             return fload_refuse(2U, is_load ? "M701 refused: motion not armed" : "M702 refused: motion not armed");
         }
-        // ۳) دستور دیگری فعال است
+        // 3) Another command active
         if (mc_fload_active() || mc_filchg_active()) {
             return fload_refuse(7U, is_load ? "M701 refused: already active" : "M702 refused: already active");
         }
-        // ۴) هیتر در حالت تست دیباگ
+        // 4) Heater in debug test mode
         if (mc_heater_ex_test_mode()) {
             return fload_refuse(8U, is_load ? "M701 refused: heater test mode" : "M702 refused: heater test mode");
         }
 
-        // ۵) پارامترها
+        // 5) Parameters
         if (mc_gcode_has(cmd, 'T')) {
             if (!mc_gcode_has_value(cmd, 'T') || (mc_gcode_int(cmd, 'T', 0) != 0)) {
                 return fload_refuse(4U, is_load ? "M701 bad T param" : "M702 bad T param");
@@ -180,7 +180,7 @@ GcodeStatus mc_fload_run(const GcodeCommand& cmd, bool first_call, bool is_load)
             }
         }
 
-        // ۶) هدف دما کافی باشد
+        // 6) Target temp must be sufficient
         const int32_t target_x10 = mc_heater_ex_target_x10();
         if (target_x10 < (MC_EXTRUDE_MIN_TEMP_C * 10)) {
             mc_reply_line(is_load ? "echo:M701: set hotend temp first (M104/M109)" : "echo:M702: set hotend temp first (M104/M109)");
@@ -188,14 +188,14 @@ GcodeStatus mc_fload_run(const GcodeCommand& cmd, bool first_call, bool is_load)
             return fload_refuse(3U, is_load ? "M701 target temp too low or zero" : "M702 target temp too low or zero");
         }
 
-        // ۷) فقط برای M701: سنسور فیلامنت خالی نباشد
+        // 7) Only for M701: filament sensor must not be empty
         if (is_load && mc_filament_empty() && (mc_dbg_445_fchg_ignore_sensor == 0U)) {
             mc_reply_line("echo:Filament not detected");
             mc_alert_raise_id(AlertId::FilamentNotFound);
             return fload_refuse(9U, "M701 refused: filament not detected");
         }
 
-        // ذخیره وضعیت اولیه
+        // Save initial state
         g_saved_target_x10 = target_x10;
         g_saved_e          = mc_position_get(kAxisE);
         g_saved_feed       = mc_mode_feed_get_mmin();

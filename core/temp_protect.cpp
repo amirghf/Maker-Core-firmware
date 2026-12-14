@@ -1,4 +1,4 @@
-// حفاظت‌های watch heating، thermal runaway و heater failed (بند ۴.۷). هیچ هدر ST اینجا include نمی‌شود.
+// Watch heating, thermal runaway, and heater failed protections (step 4.7). No ST headers included here.
 #include "temp_protect.h"
 #include "thermistor.h"
 #include "heater_ex.h"
@@ -7,23 +7,23 @@
 #include "hal_time.h"
 #include "heat_recover.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; viewed with Live Expressions in CubeIDE.
 extern "C" {
-volatile uint32_t mc_dbg_27_pt_watch_s   = 0;   // برای تست: دوره watch heating به ثانیه؛ ۰ = مقدار پیش‌فرض (حداکثر 3600)
-volatile uint32_t mc_dbg_28_pt_runaway_s = 0;   // برای تست: دوره thermal runaway به ثانیه؛ ۰ = مقدار پیش‌فرض (حداکثر 3600)
-volatile uint32_t mc_dbg_29_pt_failed_s  = 0;   // برای تست: حداکثر زمان heater failed به ثانیه؛ ۰ = مقدار پیش‌فرض (حداکثر 3600)
-volatile uint32_t mc_dbg_30_pt_ex_state  = 0;   // وضعیت حفاظت اکسترودر: 0=Inactive 1=Heating 2=Stable
-volatile uint32_t mc_dbg_31_pt_bed_state = 0;   // وضعیت حفاظت بستر: 0=Inactive 1=Heating 2=Stable
-volatile uint32_t mc_dbg_32_pt_trip      = 0;   // کد خطایی که باعث kill شد؛ ۰ یعنی هنوز kill نشده
+volatile uint32_t mc_dbg_27_pt_watch_s   = 0;   // For testing: watch heating period in seconds; 0 = default (max 3600)
+volatile uint32_t mc_dbg_28_pt_runaway_s = 0;   // For testing: thermal runaway period in seconds; 0 = default (max 3600)
+volatile uint32_t mc_dbg_29_pt_failed_s  = 0;   // For testing: max heater failed time in seconds; 0 = default (max 3600)
+volatile uint32_t mc_dbg_30_pt_ex_state  = 0;   // Extruder protection state: 0=Inactive 1=Heating 2=Stable
+volatile uint32_t mc_dbg_31_pt_bed_state = 0;   // Bed protection state: 0=Inactive 1=Heating 2=Stable
+volatile uint32_t mc_dbg_32_pt_trip      = 0;   // Error code that triggered kill; 0 = not killed yet
 }
 
 namespace mc {
 namespace {
 
 enum class PtState : uint8_t {
-    Inactive = 0,   // هیتر مسلح نیست یا هدف صفر است
-    Heating  = 1,   // در حال گرم‌شدن (هنوز به هدف نرسیده)
-    Stable   = 2    // به هدف رسیده (حداکثر یک هیسترزیس پایین‌تر)
+    Inactive = 0,   // Heater not armed or target is zero
+    Heating  = 1,   // Heating up (target not reached yet)
+    Stable   = 2    // Target reached (at most one hysteresis below)
 };
 
 struct Params {
@@ -66,7 +66,7 @@ void trip(ErrorCode code) {
     mc_kill(code);
 }
 
-// مقدار debug صفر یعنی پیش‌فرض؛ غیر صفر یعنی همان مقدار (بین ۱ و ۳۶۰۰ ثانیه)
+// Debug value zero means default; non-zero overrides value (between 1 and 3600 seconds)
 uint32_t pick_s(uint32_t default_s, uint32_t override_s) {
     if (override_s == 0U) { return default_s; }
     if (override_s > 3600U) { return 3600U; }
@@ -79,15 +79,15 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
     const uint32_t failed_s  = pick_s(p.failed_period_s,  mc_dbg_29_pt_failed_s);
     const uint32_t now       = mc_millis();
 
-    // هیتر درخواست نشده: همه چیز از نو
+    // Heater not demanded: reset state
     if (target_x10 <= 0) {
         c = Channel{};
         return;
     }
-    // سنسور سالم نیست: حفاظت ۴.۶ خودش kill می‌کند؛ اینجا زمان‌ها را عوض نمی‌کنیم
+    // Sensor invalid: protection 4.6 handles kill; do not alter timers here
     if (!have_temp) { return; }
 
-    // اولین بار یا هدف عوض شد: ارزیابی از نو
+    // First time or target changed: re-evaluate state
     if ((c.state == PtState::Inactive) || (target_x10 != c.last_target_x10)) {
         c.last_target_x10 = target_x10;
         c.watching        = false;
@@ -98,18 +98,18 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
 
     if (c.state == PtState::Heating) {
         if (t_x10 >= (target_x10 - p.runaway_hyst_x10)) {
-            // به هدف رسید
+            // Target reached
             c.state       = PtState::Stable;
             c.watching    = false;
             c.runaway_low = false;
         } else {
-            // heater failed: کل زمان گرم‌شدن
+            // heater failed: total heating time
             if ((MC_CHECK_HEATER_FAILED == 1) && mc_time_elapsed_ms(c.failed_start_ms, failed_s * 1000U)) {
                 trip(p.failed_err);
                 return;
             }
 
-            // watch heating: فقط وقتی هنوز خیلی دور از هدف است
+            // watch heating: only when still far from target
             const int32_t gap_x10 = target_x10 - t_x10;
             if (gap_x10 > (2 * p.watch_rise_x10)) {
                 if (!c.watching) {
@@ -117,7 +117,7 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
                     c.watch_goal_x10 = t_x10 + p.watch_rise_x10;
                     c.watch_start_ms = now;
                 } else if (t_x10 >= c.watch_goal_x10) {
-                    c.watch_goal_x10 = t_x10 + p.watch_rise_x10;   // بالا رفت: پنجره از نو
+                    c.watch_goal_x10 = t_x10 + p.watch_rise_x10;   // Increased: reset window
                     c.watch_start_ms = now;
                 } else if ((MC_CHECK_WATCH_HEATING == 1) && mc_time_elapsed_ms(c.watch_start_ms, watch_s * 1000U)) {
                     trip(p.watch_err);
@@ -130,7 +130,7 @@ void step(Channel& c, const Params& p, int32_t target_x10, bool have_temp, int32
     }
 
     if (c.state == PtState::Stable) {
-        // thermal runaway: بعد از رسیدن به هدف، افتادن دما زیر حد
+        // thermal runaway: temperature drops below threshold after reaching target
         if (t_x10 >= (target_x10 - p.runaway_hyst_x10)) {
             c.runaway_low = false;
         } else if (!c.runaway_low) {

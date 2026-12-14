@@ -1,29 +1,29 @@
 #pragma once
-// تنظیم خودکار PID هیتر اکسترودر با روش رله (بند ۴.۹). هیچ هدر ST اینجا include نمی‌شود.
-// فقط محاسبه و ماشین حالت است؛ توان را برمی‌گرداند و خودش به خروجی دست نمی‌زند.
+// Extruder heater PID autotune via relay method (step 4.9). No ST header is included here.
+// Calculation and state machine only; returns power and does not touch output directly.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
 namespace mc {
 
 enum class AutotuneState : uint8_t {
-    Idle      = 0,   // کاری در جریان نیست
-    Heating   = 1,   // گرم‌شدن اولیه با توان کامل تا رسیدن به هدف
-    RelayLow  = 2,   // رله: توان پایین (دما باید پایین بیاید)
-    RelayHigh = 3,   // رله: توان بالا (دما باید بالا برود)
-    Done      = 4,   // تمام شد؛ نتیجه آماده است و منتظر mc_autotune_release است
-    Failed    = 5    // شکست خورد؛ دلیلش در mc_autotune_fail است
+    Idle      = 0,   // Idle
+    Heating   = 1,   // Initial heating with full power to target
+    RelayLow  = 2,   // Relay low power (temp should decrease)
+    RelayHigh = 3,   // Relay high power (temp should increase)
+    Done      = 4,   // Complete; result ready and waiting for mc_autotune_release
+    Failed    = 5    // Failed; reason in mc_autotune_fail
 };
 
 enum class AutotuneFail : uint8_t {
     None         = 0,
-    OverTemp     = 1,   // دما از هدف بیش از ۲۰ درجه بالاتر رفت
-    Timeout      = 2,   // زمان کل تمام شد
-    Sensor       = 3,   // سنسور سالم نیست
-    GainsInvalid = 4    // ضرایب نامعتبر یا خارج از بازه
+    OverTemp     = 1,   // Temp exceeded target by more than 20 deg
+    Timeout      = 2,   // Total timeout expired
+    Sensor       = 3,   // Sensor invalid
+    GainsInvalid = 4    // Gains invalid or out of range
 };
 
-constexpr int32_t  kAutotuneMinTargetX10  = 500;    // کمترین هدف مجاز ×۱۰ (50 درجه)
+constexpr int32_t  kAutotuneMinTargetX10  = 500;    // Min allowed target x10 (50 deg)
 constexpr uint8_t  kAutotuneCyclesDefault = MC_AUTOTUNE_CYCLES_DEFAULT;
 constexpr uint8_t  kAutotuneCyclesMin     = 3;
 constexpr uint8_t  kAutotuneCyclesMax     = 20;
@@ -34,27 +34,27 @@ struct AutotuneResult {
     float kd;
 };
 
-// شروع تنظیم. target_x10 را M303 قبلاً بررسی کرده است. cycles بین kAutotuneCyclesMin و kAutotuneCyclesMax.
+// Start tuning. target_x10 validated by M303 previously. cycles between kAutotuneCyclesMin and kAutotuneCyclesMax.
 void mc_autotune_begin(int32_t target_x10, uint8_t cycles);
 
-// هر ۱۰۰ میلی‌ثانیه از mc_heater_ex_poll صدا زده می‌شود. توان ۰ تا ۲۵۵ برای هیتر اکسترودر را برمی‌گرداند.
-// اگر تنظیم فعال نیست ۰ برمی‌گرداند.
+// Called every 100 ms from mc_heater_ex_poll. Returns power 0 to 255 for extruder heater.
+// Returns 0 if autotune is not active.
 uint8_t mc_autotune_step(bool have_temp, int32_t t_x10);
 
-// آیا تنظیم در جریان است؟ (Heating یا RelayLow یا RelayHigh)
+// Is autotune in progress? (Heating, RelayLow, or RelayHigh)
 bool mc_autotune_active();
-// هدف تنظیم ×۱۰ وقتی فعال است، وگرنه ۰.
+// Autotune target x10 when active, otherwise 0.
 int32_t mc_autotune_target_x10();
 
 AutotuneState mc_autotune_state();
 AutotuneFail  mc_autotune_fail();
-uint8_t mc_autotune_cycle();          // چرخه‌های کامل‌شده
-uint8_t mc_autotune_cycles_total();   // تعداد چرخه‌های درخواست‌شده
+uint8_t mc_autotune_cycle();          // Completed cycles
+uint8_t mc_autotune_cycles_total();   // Total requested cycles
 
-// آخرین ضرایب محاسبه‌شده (بعد از اولین چرخه کامل). false = هنوز چرخه کامل نشده.
+// Latest calculated gains (after first completed cycle). false = cycle not completed yet.
 bool mc_autotune_latest(AutotuneResult* out);
 
-// بعد از خواندن نتیجه (Done یا Failed) صدا زده می‌شود و ماشین به Idle برمی‌گردد.
+// Called after reading result (Done or Failed) and returns state machine to Idle.
 void mc_autotune_release();
 
 }  // namespace mc
