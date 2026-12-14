@@ -1,16 +1,16 @@
 #pragma once
-// رابط لمس مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent touch interface. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// پین‌های لمس را راه‌اندازی می‌کند (CS خروجی و HIGH، پین PEN ورودی با پول‌آپ). true = موفق.
+// Initializes touch pins (CS output and HIGH, PEN pin input with pull-up). true = success.
 bool mc_touch_init();
-// آیا الان صفحه لمس شده است؟ (پین PEN پایین باشد)
+// Is screen currently touched? (PEN pin LOW)
 bool mc_touch_pressed();
-// مختصات خام را (۰ تا ۴۰۹۵) می‌خواند. فقط اگر در تمام مدت خواندن صفحه لمس بوده true می‌دهد.
-// اگر لمس نشده باشد یا ارسال SPI خطا بدهد false می‌دهد و x و y را عوض نمی‌کند.
+// Reads raw coordinates (0 to 4095). Returns true only if screen remained touched throughout reading.
+// Returns false if not touched or SPI transmission fails, leaving x and y unchanged.
 bool mc_touch_read_raw(uint16_t* x, uint16_t* y);
 
 }  // namespace mc

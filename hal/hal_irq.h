@@ -1,12 +1,12 @@
 #pragma once
-// قفل کوتاه وقفه‌ها، مستقل از برد (بند ۵.۷). هیچ هدر ST اینجا include نمی‌شود.
+// Short interrupt lock, board-independent (step 5.7). No ST headers included here.
 #include <stdint.h>
 
 namespace mc {
 
-// همه وقفه‌ها را خاموش می‌کند و وضعیت قبلی را برمی‌گرداند. فقط برای کارهای خیلی کوتاه (چند میکروثانیه).
+// Disables all interrupts and returns previous state. Only for very short operations (few microseconds).
 uint32_t mc_irq_save();
-// وضعیت قبلی وقفه‌ها را که mc_irq_save برگردانده بود، برمی‌گرداند. تو در تو بودن امن است.
+// Restores previous interrupt state returned by mc_irq_save. Safe for nesting.
 void mc_irq_restore(uint32_t state);
 
 }  // namespace mc

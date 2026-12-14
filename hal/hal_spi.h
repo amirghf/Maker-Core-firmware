@@ -1,20 +1,20 @@
 #pragma once
-// رابط SPI مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent SPI interface. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// باس‌های SPI برد. فعلاً فقط باس فلش.
+// Board SPI buses. Currently Flash bus only.
 enum class SpiBus : uint8_t {
     Spi2Flash = 0,
     Count
 };
 
-// ارسال و دریافت هم‌زمان len بایت (حداکثر ۶۴). هر دو بافر باید معتبر باشند.
-// کنترل پین CS با فراخواننده است. true = موفق.
+// Simultaneous transmission and reception of len bytes (max 64). Both buffers must be valid.
+// CS pin control is managed by caller. true = success.
 bool mc_spi_transfer(SpiBus bus, const uint8_t* tx, uint8_t* rx, uint16_t len, uint32_t timeout_ms);
-// تست خودکار SPI با خواندن شناسه فلش (فقط خواندن، چیزی نوشته نمی‌شود). true = سالم.
+// SPI auto test by reading Flash JEDEC ID (read-only, nothing written). true = healthy.
 bool mc_spi_selftest();
 
 }  // namespace mc
@@ -22,8 +22,8 @@ bool mc_spi_selftest();
 extern "C" {
 #endif
 
-// پل برای کد C (main.c)
-int mc_spi_selftest_c(void);   // نتیجه را در mc_spi_selftest_ok هم می‌گذارد
+// Bridge for C code (main.c)
+int mc_spi_selftest_c(void);   // Also stores result in mc_spi_selftest_ok
 
 #ifdef __cplusplus
 }

@@ -1,23 +1,23 @@
 #pragma once
-// رابط سروو مستقل از برد (بند ۶.۵): پالس ۵۰ هرتزی با عرض قابل تنظیم. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent servo interface (step 6.5): 50 Hz pulse with adjustable width. No ST headers included here.
 #include <stdint.h>
 
 namespace mc {
 
-// بازه مجاز عرض پالس (میکروثانیه)
+// Allowed pulse width range (microseconds)
 constexpr uint32_t kServoMinPulseUs = 400U;
 constexpr uint32_t kServoMaxPulseUs = 2600U;
 
-// پالس سروو را با عرض pulse_us (بین kServoMinPulseUs و kServoMaxPulseUs) و دوره ۲۰ میلی‌ثانیه شروع می‌کند.
-// عرض نامعتبر = false و هیچ پالسی داده نمی‌شود. اگر از قبل پالس در جریان باشد، فقط عرض عوض می‌شود.
+// Starts servo pulse with width pulse_us (between kServoMinPulseUs and kServoMaxPulseUs) and 20ms period.
+// Invalid width = false and no pulse is output. If pulse is already running, only width is updated.
 bool mc_servo_start(uint32_t pulse_us);
-// پالس را قطع می‌کند و پین سروو را در حالت امن (خروجی با سطح LOW) می‌گذارد. اگر پالسی نباشد بی‌اثر است.
+// Stops pulse and sets servo pin to safe state (output LOW). Has no effect if not running.
 void mc_servo_stop();
-// آیا الان پالس داده می‌شود؟
+// Is pulse currently running?
 bool mc_servo_active();
-// عرض پالس فعلی (میکروثانیه)؛ اگر پالسی نباشد ۰.
+// Current pulse width (microseconds); 0 if not running.
 uint32_t mc_servo_pulse_us();
-// متغیرهای debug لایه سروو را به‌روز می‌کند (از ماژول BLTouch صدا زده می‌شود).
+// Updates servo layer debug variables (called from BLTouch module).
 void mc_servo_debug_poll();
 
 }  // namespace mc

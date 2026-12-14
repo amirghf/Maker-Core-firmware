@@ -1,29 +1,29 @@
 #pragma once
-// رابط زمان مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent time interface. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// زمان‌پایه را راه‌اندازی می‌کند (تایمر سخت‌افزاری با وقفه هر ۱۰۰ میکروثانیه).
-// یک‌بار بعد از راه‌اندازی برد صدا زده شود.
+// Initializes timebase (hardware timer with interrupt every 100 microseconds).
+// Call once after board startup.
 void mc_time_init();
-// میلی‌ثانیه از روشن‌شدن (۳۲ بیتی؛ بعد از حدود ۴۹ روز از صفر شروع می‌شود).
+// Milliseconds since boot (32-bit; wraps around 0 after approx 49 days).
 uint32_t mc_millis();
-// میکروثانیه (۳۲ بیتی؛ هر حدود ۷۱ دقیقه از صفر شروع می‌شود).
-// برای اندازه‌گیری فاصله همیشه از تفریق بدون‌علامت استفاده کن: mc_micros() - start
+// Microseconds (32-bit; wraps around 0 after approx 71 minutes).
+// For interval measurement, always use unsigned subtraction: mc_micros() - start
 uint32_t mc_micros();
-// تعداد تیک‌های ۱۰۰ میکروثانیه‌ای از شروع زمان‌پایه.
+// Number of 100-microsecond ticks since timebase start.
 uint32_t mc_time_ticks();
-// نوع تابع هوک وقفه (بند ۴.۳)
+// Interrupt hook function type (step 4.3)
 using TickHook = void (*)();
-// یک تابع خیلی کوتاه ثبت می‌کند که در هر وقفه ۱۰۰ میکروثانیه‌ای صدا زده شود. داخل وقفه اجرا می‌شود!
-// nullptr = حذف هوک.
+// Registers a very short function to be called on every 100-microsecond interrupt. Executes inside interrupt!
+// nullptr = remove hook.
 void mc_time_set_tick_hook(TickHook hook);
-// تست خودکار زمان‌پایه (حدود ۱۰۰ میلی‌ثانیه طول می‌کشد). true = سالم.
+// Timebase auto test (takes approx 100 ms). true = healthy.
 bool mc_time_selftest();
 
-// آیا از زمان start_ms حداقل interval_ms میلی‌ثانیه گذشته؟ (با دور زدن شمارنده هم درست کار می‌کند)
+// Has at least interval_ms milliseconds elapsed since start_ms? (Works correctly across counter wrap)
 inline bool mc_time_elapsed_ms(uint32_t start_ms, uint32_t interval_ms) {
     return (mc_millis() - start_ms) >= interval_ms;
 }
@@ -33,11 +33,11 @@ inline bool mc_time_elapsed_ms(uint32_t start_ms, uint32_t interval_ms) {
 extern "C" {
 #endif
 
-// پل برای کد C (main.c)
+// Bridges for C code (main.c)
 void mc_time_init_c(void);
-int  mc_time_selftest_c(void);      // نتیجه را در mc_time_selftest_ok هم می‌گذارد
-void mc_time_tick_c(void);          // فقط از وقفه تایمر زمان‌پایه صدا زده شود
-void mc_time_debug_poll_c(void);    // متغیرهای دیباگ را به‌روز می‌کند
+int  mc_time_selftest_c(void);      // Also stores result in mc_time_selftest_ok
+void mc_time_tick_c(void);          // Only call from timebase timer interrupt
+void mc_time_debug_poll_c(void);    // Updates debug variables
 
 #ifdef __cplusplus
 }

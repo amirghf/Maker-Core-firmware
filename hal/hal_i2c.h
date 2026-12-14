@@ -1,17 +1,17 @@
 #pragma once
-// رابط I2C مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent I2C interface. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// آیا دستگاهی با این آدرس ۷ بیتی روی باس جواب می‌دهد؟
+// Does a device at this 7-bit address respond on bus?
 bool mc_i2c_probe(uint8_t addr7, uint32_t timeout_ms);
-// نوشتن len بایت به دستگاه. true = موفق.
+// Writes len bytes to device. true = success.
 bool mc_i2c_write(uint8_t addr7, const uint8_t* data, uint16_t len, uint32_t timeout_ms);
-// خواندن len بایت از دستگاه. true = موفق.
+// Reads len bytes from device. true = success.
 bool mc_i2c_read(uint8_t addr7, uint8_t* data, uint16_t len, uint32_t timeout_ms);
-// تست خودکار I2C. true = سالم.
+// Auto test for I2C. true = healthy.
 bool mc_i2c_selftest();
 
 }  // namespace mc
@@ -19,8 +19,8 @@ bool mc_i2c_selftest();
 extern "C" {
 #endif
 
-// پل برای کد C (main.c)
-int mc_i2c_selftest_c(void);   // نتیجه را در mc_i2c_selftest_ok هم می‌گذارد
+// Bridge for C code (main.c)
+int mc_i2c_selftest_c(void);   // Also stores result in mc_i2c_selftest_ok
 
 #ifdef __cplusplus
 }

@@ -1,20 +1,20 @@
 #pragma once
-// پارامترهای ترمیستور هر کانال دما (بند ۴.۲). مستقل از برد؛ مقدارها را پوشه boards می‌دهد.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Thermistor parameters for each temperature channel (step 4.2). Board-independent; values provided by boards folder.
+// No ST headers included here.
 #include <stdint.h>
 #include "hal_adc.h"
 
 namespace mc {
 
-// مدل بتا: 1/T = 1/T0 + ln(R/R0)/beta  (T به کلوین)
+// Beta model: 1/T = 1/T0 + ln(R/R0)/beta  (T in Kelvin)
 struct ThermistorParams {
-    float pullup_ohm;   // مقاومت پول‌آپ به ۳.۳ ولت (اهم)
-    float r0_ohm;       // مقاومت ترمیستور در دمای t0_c (اهم)
-    float t0_c;         // دمای مرجع (سلسیوس)
-    float beta;         // ضریب بتا
+    float pullup_ohm;   // Pull-up resistor to 3.3V (ohms)
+    float r0_ohm;       // Thermistor resistance at t0_c (ohms)
+    float t0_c;         // Reference temperature (Celsius)
+    float beta;         // Beta coefficient
 };
 
-// پارامترهای یک کانال را می‌دهد. false = کانال نامعتبر.
+// Returns parameters for a channel. false = invalid channel.
 bool mc_thermistor_params(AdcChannel ch, ThermistorParams* out);
 
 }  // namespace mc

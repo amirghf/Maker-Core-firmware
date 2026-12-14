@@ -1,28 +1,28 @@
 #pragma once
-// رابط بیزر مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent buzzer interface. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// کدهای صوتی. اگر مقدار عددی عوض شود باید ماکروهای MC_SOUND_* پایین فایل هم عوض شوند.
+// Sound codes. If numerical values change, MC_SOUND_* macros at bottom of file must be updated accordingly.
 enum class Sound : uint8_t {
-    Boot    = 0,  // برد سالم بالا آمد
-    Ok      = 1,  // تأیید
-    Warning = 2,  // هشدار
-    Error   = 3   // خطا
+    Boot    = 0,  // Board booted healthily
+    Ok      = 1,  // Confirmation
+    Warning = 2,  // Warning
+    Error   = 3   // Error
 };
 
-// بیزر را فوراً خاموش می‌کند.
+// Turns off buzzer immediately.
 void mc_buzzer_off();
-// بیزر را برای مدت داده‌شده (میلی‌ثانیه) روشن می‌کند و بعد خاموش می‌کند (مسدودکننده).
+// Turns on buzzer for given duration (ms) and then turns it off (blocking).
 void mc_buzzer_beep(uint32_t ms);
-// یک کد صوتی کامل را پخش می‌کند (مسدودکننده) و در آخر بیزر را خاموش می‌گذارد.
+// Plays a complete sound code (blocking) and leaves buzzer turned off at the end.
 void mc_buzzer_play(Sound sound);
 
-// بیزر را روشن می‌کند و زمان خاموشی غیرمسدودکننده را می‌گذارد.
+// Turns on buzzer and sets non-blocking turn-off time.
 void mc_buzzer_click(uint32_t ms);
-// وظیفه غیرمسدودکننده: اگر زمان بوق تمام شده بود بیزر را خاموش می‌کند.
+// Non-blocking task: turns off buzzer if beep duration has elapsed.
 void mc_buzzer_click_poll();
 
 }  // namespace mc
@@ -30,15 +30,15 @@ void mc_buzzer_click_poll();
 extern "C" {
 #endif
 
-// شماره کدهای صوتی برای کد C (main.c). باید با enum class Sound یکی باشد.
+// Sound code numbers for C code (main.c). Must match enum class Sound.
 #define MC_SOUND_BOOT    0
 #define MC_SOUND_OK      1
 #define MC_SOUND_WARNING 2
 #define MC_SOUND_ERROR   3
 
-// پل برای کد C. شماره نامعتبر = هیچ کاری نمی‌کند.
+// Bridge for C code. Invalid number = no action.
 void mc_buzzer_play_c(int sound_id);
-// تست روی برد: START = صدای Ok ، STOP = صدای Error ، دکمه انکودر = صدای Warning
+// On-board test: START = Ok sound, STOP = Error sound, Encoder button = Warning sound
 void mc_buzzer_test_poll_c(void);
 
 #ifdef __cplusplus

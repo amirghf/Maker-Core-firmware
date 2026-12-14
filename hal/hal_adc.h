@@ -1,22 +1,22 @@
 #pragma once
-// رابط ADC مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent ADC interface. No ST headers are included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// کانال‌های آنالوگ برد.
+// Board analog channels.
 enum class AdcChannel : uint8_t {
     TempExtruder = 0,
     TempBed,
     Count
 };
 
-// یک نمونه خام ۱۲ بیتی (۰ تا ۴۰۹۵) می‌خواند. true = موفق.
+// Reads a raw 12-bit sample (0 to 4095). true = success.
 bool mc_adc_read(AdcChannel ch, uint16_t* raw12);
-// تست خودکار ADC. true = هر دو کانال نمونه معتبر دادند.
+// ADC self-test. true = both channels returned valid samples.
 bool mc_adc_selftest();
-// هر ۵۰۰ میلی‌ثانیه یک‌بار دو کانال را می‌خواند و متغیرهای دیباگ را به‌روز می‌کند.
+// Reads both channels once every 500 ms and updates debug variables.
 void mc_adc_debug_poll();
 
 }  // namespace mc
@@ -24,9 +24,9 @@ void mc_adc_debug_poll();
 extern "C" {
 #endif
 
-// پل‌ها برای کد C (main.c)
-int  mc_adc_selftest_c(void);      // نتیجه را در mc_adc_selftest_ok هم می‌گذارد
-void mc_adc_debug_poll_c(void);    // برای حلقه اصلی main.c
+// Bridges for C code (main.c)
+int  mc_adc_selftest_c(void);      // Also stores result in mc_adc_selftest_ok
+void mc_adc_debug_poll_c(void);    // For main.c main loop
 
 #ifdef __cplusplus
 }

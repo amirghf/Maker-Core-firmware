@@ -1,18 +1,18 @@
 #pragma once
-// رابط Watchdog مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent Watchdog interface. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// Watchdog را با زمان تایم‌اوت (میلی‌ثانیه، بین ۱۰۰ تا ۸۰۰۰) روشن می‌کند.
-// بعد از روشن‌شدن دیگر خاموش نمی‌شود. علت ریست قبلی را هم همین‌جا ثبت می‌کند.
+// Enables Watchdog with timeout duration (milliseconds, between 100 and 8000).
+// Once enabled, cannot be disabled. Also records previous reset reason here.
 void mc_watchdog_start(uint32_t timeout_ms);
-// شمارنده Watchdog را تازه می‌کند. اگر Watchdog روشن نباشد کاری نمی‌کند.
+// Refreshes Watchdog counter. Does nothing if Watchdog is not enabled.
 void mc_watchdog_feed();
-// آیا Watchdog روشن است؟
+// Is Watchdog active?
 bool mc_watchdog_active();
-// آیا آخرین ریست برد به‌خاطر Watchdog بود؟ (بعد از mc_watchdog_start معتبر است)
+// Was last board reset caused by Watchdog? (Valid after mc_watchdog_start)
 bool mc_watchdog_was_reset();
 
 }  // namespace mc
@@ -20,7 +20,7 @@ bool mc_watchdog_was_reset();
 extern "C" {
 #endif
 
-// پل برای کد C (main.c)
+// Bridge for C code (main.c)
 void mc_watchdog_start_c(uint32_t timeout_ms);
 
 #ifdef __cplusplus

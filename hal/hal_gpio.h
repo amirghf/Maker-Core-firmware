@@ -1,11 +1,11 @@
 #pragma once
-// رابط GPIO مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent GPIO interface. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// نام منطقی پین‌ها. ترتیب این فهرست باید دقیقاً با جدول kPins در board_gpio.cpp یکی باشد.
+// Logical pin names. Order of this list must match kPins table in board_gpio.cpp exactly.
 enum class PinId : uint8_t {
     XStep, XDir, XEn,
     YStep, YDir, YEn,
@@ -17,25 +17,25 @@ enum class PinId : uint8_t {
     KeyStart, KeyStop, EncBtn, EncA, EncB,
     LimitXMin, LimitYMin, LimitZMin,
     FilamentSensor, SdDet, TouchIrq,
-    Count  // همیشه آخر؛ تعداد پین‌ها
+    Count  // Always last; pin count
 };
 
 enum class PinMode : uint8_t {
     Output,
-    Input,          // بدون پول‌آپ و پایین‌کش داخلی
+    Input,          // Without internal pull-up or pull-down
     InputPullUp,
     InputPullDown
 };
 
-// حالت پین را عوض می‌کند. هنگام تبدیل به خروجی، سطح قبلی حفظ می‌شود (بدون پرش).
+// Changes pin mode. When converting to output, previous level is preserved (glitch-free).
 void mc_gpio_set_mode(PinId pin, PinMode mode);
-// فقط اگر پین خروجی باشد می‌نویسد؛ روی ورودی هیچ کاری نمی‌کند.
+// Writes only if pin is output; does nothing on input.
 void mc_gpio_write(PinId pin, bool high);
-// سطح فیزیکی پین را می‌خواند. شماره نامعتبر = false.
+// Reads physical level of pin. Invalid pin = false.
 bool mc_gpio_read(PinId pin);
-// سطح خروجی را برعکس می‌کند (فقط برای پین خروجی).
+// Inverts output level (output pin only).
 void mc_gpio_toggle(PinId pin);
-// تست خودکار لایه GPIO. true = سالم.
+// Auto test for GPIO layer. true = healthy.
 bool mc_gpio_selftest();
 
 }  // namespace mc
@@ -43,9 +43,9 @@ bool mc_gpio_selftest();
 extern "C" {
 #endif
 
-// پل برای کد C (main.c)
-int  mc_gpio_selftest_c(void);     // نتیجه را در mc_gpio_selftest_ok هم می‌گذارد
-void mc_gpio_debug_poll_c(void);   // وضعیت کلیدها را در متغیرهای دیباگ به‌روز می‌کند
+// Bridge for C code (main.c)
+int  mc_gpio_selftest_c(void);     // Also stores result in mc_gpio_selftest_ok
+void mc_gpio_debug_poll_c(void);   // Updates key states in debug variables
 
 #ifdef __cplusplus
 }

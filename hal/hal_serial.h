@@ -1,21 +1,21 @@
 #pragma once
-// رابط ارتباط با کامپیوتر (USB مجازی) مستقل از برد. هیچ هدر ST اینجا include نمی‌شود.
+// Board-independent host communication (virtual USB) interface. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 namespace mc {
 
-// آیا کامپیوتر پورت را باز کرده؟ (کابل وصل و تنظیم‌شده و DTR روشن)
+// Has PC opened the port? (Cable connected, configured, and DTR ON)
 bool mc_serial_connected();
-// چند بایت دریافتی آماده خواندن است.
+// Number of received bytes ready for reading.
 uint16_t mc_serial_available();
-// یک بایت دریافتی را در out می‌گذارد. اگر چیزی نبود false.
+// Stores one received byte in out. Returns false if empty.
 bool mc_serial_read(uint8_t& out);
-// داده را برای کامپیوتر می‌فرستد. مسدودکننده است (حداکثر ۵۰ میلی‌ثانیه برای هر بخش). true = همه فرستاده شد.
+// Transmits data to PC. Blocking (max 50ms per chunk). true = all transmitted.
 bool mc_serial_write(const uint8_t* data, uint16_t len);
-// یک متن (تمام‌شونده با صفر) می‌فرستد.
+// Transmits a null-terminated string.
 bool mc_serial_print(const char* text);
-// هر دور حلقه اصلی صدا زده شود: پیام شروع هنگام اتصال، و دور ریختن داده‌های دریافتی وقتی کسی وصل نیست.
+// Call every main loop iteration: startup message upon connection, and discard received data when disconnected.
 void mc_serial_poll();
 
 }  // namespace mc
@@ -23,10 +23,10 @@ void mc_serial_poll();
 extern "C" {
 #endif
 
-// پل‌ها برای کد C. دو تای اول از وقفه USB صدا زده می‌شوند.
-void mc_serial_rx_c(const uint8_t* data, uint32_t len);   // داده دریافتی
-void mc_serial_dtr_c(int dtr);                            // وضعیت DTR (۰ یا ۱)
-void mc_serial_poll_c(void);                              // برای حلقه اصلی main.c
+// Bridges for C code. First two are called from USB interrupt.
+void mc_serial_rx_c(const uint8_t* data, uint32_t len);   // Received data
+void mc_serial_dtr_c(int dtr);                            // DTR state (0 or 1)
+void mc_serial_poll_c(void);                              // For main.c main loop
 
 #ifdef __cplusplus
 }

@@ -1,5 +1,5 @@
 #pragma once
-// رابط مستقل از سیستم‌فایل (FatFs). هیچ هدر ST یا ff.h اینجا include نمی‌شود.
+// File system (FatFs) independent interface. No ST or ff.h headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -10,43 +10,43 @@ enum class FsVolume : uint8_t {
     Usb = 1
 };
 
-// راه‌اندازی و مانت درایو (SD یا USB). true = موفق.
+// Initializes and mounts drive (SD or USB). true = success.
 bool mc_fs_mount(FsVolume v);
 
-// آزادسازی (ان‌مانت) درایو.
+// Releases (unmounts) drive.
 void mc_fs_unmount(FsVolume v);
 
-// آزادسازی دستی درایو توسط کاربر (M22) و جلوگیری از مانت خودکار تا M21 یا جا زدن کارت جدید.
+// Manual release of drive by user (M22), preventing auto-mount until M21 or new card inserted.
 void mc_fs_user_release(FsVolume v);
 
-// بازنشانی شمارنده و وضعیت تلاش مجدد مانت.
+// Resets mount retry count and state.
 void mc_fs_mount_reset_retry();
 
-// آیا درایو مانت شده است؟
+// Is drive mounted?
 bool mc_fs_is_mounted(FsVolume v);
 
-// آیا رسانه (کارت SD یا فلش USB) جا زده شده است؟ (بند ۱۲.۸)
+// Is media (SD card or USB flash) inserted? (step 12.8)
 bool mc_fs_media_present(FsVolume v);
 
-// آیا تلاش‌های مانت با شکست مواجه شده و رها شده است؟ (بند ۱۲.۸)
+// Has mount attempts failed and been abandoned? (step 12.8)
 bool mc_fs_mount_failed(FsVolume v);
 
-// باز کردن فهرست ریشه درایو برای پیمایش. true = موفق.
+// Opens drive root directory for scanning. true = success.
 bool mc_fs_dir_open(FsVolume v);
 
-// دریافت فایل یا پوشه بعدی. false = تمام شد یا خطا.
+// Gets next file or directory entry. false = done or error.
 bool mc_fs_dir_next(char* name, uint16_t cap, uint32_t* size, bool* is_dir);
 
-// بستن فهرست باز شده.
+// Closes opened directory.
 void mc_fs_dir_close();
 
-// تست نوشتن و خواندن مجدد فایل آزمایشی MCTEST.TXT. true = موفق.
+// Write and re-read test for test file MCTEST.TXT. true = success.
 bool mc_fs_test_write(FsVolume v);
 
-// مقدار فضای خالی درایو به مگابایت.
+// Drive free space in MB.
 uint32_t mc_fs_free_mb(FsVolume v);
 
-// مدیریت فایل برای چاپ از فایل (SD یا USB) (بند ۱۲.۳)
+// File management for file printing (SD or USB) (step 12.3)
 bool     mc_fs_file_open(FsVolume v, const char* name);
 int32_t  mc_fs_file_read(uint8_t* buf, uint16_t cap);
 bool     mc_fs_file_seek(uint32_t pos);
@@ -55,7 +55,7 @@ uint32_t mc_fs_file_pos();
 bool     mc_fs_file_is_open();
 void     mc_fs_file_close();
 
-// وظیفه پایش و پردازش درخواست‌های دیباگ سیستم‌فایل (ثبت در زمان‌بند).
+// Monitoring task and file system debug request processing (registered in scheduler).
 void mc_fs_poll();
 
 }  // namespace mc
