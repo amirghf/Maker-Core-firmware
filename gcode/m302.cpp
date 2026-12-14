@@ -1,8 +1,8 @@
-// M302: اکستروژن سرد (بند ۵.۹).
-//   M302 S170  ← حداقل دمای اکستروژن 170 درجه (بازه ۰ تا ۲۷۵)
-//   M302 P1    ← اکستروژن سرد مجاز    M302 P0 ← ممنوع
-//   M302       ← فقط وضعیت را چاپ می‌کند
-// اگر یکی از مقدارها نامعتبر باشد (بدون عدد یا بیرون از بازه)، هیچ‌کدام اعمال نمی‌شود و Error برمی‌گردد.
+﻿// M302: Cold extrusion settings (step 5.9).
+//   M302 S170  -> min extrusion temp 170 C (range 0..275)
+//   M302 P1    -> allow cold extrusion, M302 P0 -> disallow
+//   M302       -> print status only
+// If any value is invalid (missing number or out of bounds), returns Error.
 #include "gcode_handlers.h"
 #include "extruder.h"
 #include "host_reply.h"
@@ -20,7 +20,7 @@ GcodeStatus mc_gcode_m302(const GcodeCommand& cmd, bool first_call) {
     if (has_s) {
         if (!mc_gcode_has_value(cmd, 'S')) { return GcodeStatus::Error; }
         const float s = mc_gcode_value(cmd, 'S', 0.0f);
-        if (!((s >= 0.0f) && (s <= static_cast<float>(kExMaxMinTempDeg)))) { return GcodeStatus::Error; }   // NaN هم رد می‌شود
+        if (!((s >= 0.0f) && (s <= static_cast<float>(kExMaxMinTempDeg)))) { return GcodeStatus::Error; }   // Rejects NaN as well
         s_x10 = static_cast<int32_t>((s * 10.0f) + 0.5f);
     }
     if (has_p) {

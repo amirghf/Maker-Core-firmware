@@ -1,4 +1,4 @@
-// M701 (بند ۹.۲): بارگذاری فیلامنت.
+﻿// M701 (step 9.2): Filament load.
 #include "gcode_handlers.h"
 #include "../core/filament_load.h"
 

@@ -1,4 +1,4 @@
-// M114: موقعیت فعلی محورها را نشان می‌دهد. مثل: X:0.00 Y:0.00 Z:0.00 E:0.00
+﻿// M114: Report current axis position. Example: X:0.00 Y:0.00 Z:0.00 E:0.00
 #include "gcode_handlers.h"
 #include "host_reply.h"
 #include "machine_state.h"

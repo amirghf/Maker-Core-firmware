@@ -1,5 +1,5 @@
-// M104: دمای هدف اکسترودر (بدون صبر). S<درجه>. بدون S تغییری نمی‌کند. T فقط ۰ مجاز است (یک اکسترودر داریم).
-// هدف بالاتر از سقف به سقف می‌رسد و هشدار لاگ می‌شود. در حالت تست هیتر (mc_dbg_03_hex_arm برابر ۱) خطا می‌دهد.
+﻿// M104: Set extruder target temperature (non-blocking). S<deg>. Without S: unchanged. T0 only.
+// Target above max is clamped and logged. Returns error if heater test mode is active (mc_dbg_03_hex_arm == 1).
 #include "gcode_handlers.h"
 #include "heater_ex.h"
 #include "temp_param.h"

@@ -1,6 +1,6 @@
-// M303: تنظیم خودکار PID هیتر اکسترودر (بند ۴.۹). M303 [E0] [S<درجه>] [C<چرخه>] [U<0 یا 1>]
-// S پیش‌فرض 200 (مجاز بین 50 و سقف هدف). C پیش‌فرض 5 (به بازه 3 تا 20 محدود می‌شود). U1: ضرایب اعمال شود (تا ریست).
-// E فقط 0 (بستر PID ندارد). دستور تا پایان Busy است. در پایان (موفق یا ناموفق) هدف هیتر ۰ می‌شود.
+﻿// M303: Extruder PID autotune (step 4.9). M303 [E0] [S<درجه>] [C<چرخه>] [U<0 یا 1>]
+// S default 200 (allowed 50 to max target). C default 5 (clamped 3..20). U1: apply gains.
+// E0 only (bed has no PID). Returns Busy until done. Target set to 0 upon completion.
 #include "gcode_handlers.h"
 #include "heater_ex.h"
 #include "pid_autotune.h"
@@ -17,10 +17,10 @@ namespace mc {
 namespace {
 
 constexpr float    kDefaultTargetC = 200.0f;
-constexpr uint32_t kReportMs       = 1000U;   // هر ۱ ثانیه یک خط گزارش دما
+constexpr uint32_t kReportMs       = 1000U;   // Temp report every 1s
 
 bool     g_apply     = false;   // U1
-uint8_t  g_seen_cycle = 0U;     // آخرین چرخه‌ای که خط پیشرفتش فرستاده شده
+uint8_t  g_seen_cycle = 0U;     // Last cycle progress line sent
 uint32_t g_rep_ms    = 0U;
 
 const char* fail_text(AutotuneFail f) {
@@ -33,7 +33,7 @@ const char* fail_text(AutotuneFail f) {
     }
 }
 
-// " Kp:xx.xx Ki:xx.xx Kd:xx.xx" را به متن اضافه می‌کند
+// Appends " Kp:xx.xx Ki:xx.xx Kd:xx.xx" to output
 uint16_t put_gains(char* dst, uint16_t cap, uint16_t pos, const AutotuneResult& r) {
     pos = mc_fmt_text(dst, cap, pos, " Kp:");
     pos = mc_fmt_float(dst, cap, pos, r.kp, 2);
@@ -122,10 +122,10 @@ GcodeStatus mc_gcode_m303(const GcodeCommand& cmd, bool first_call) {
     }
 
     if (st == AutotuneState::Idle) {
-        return GcodeStatus::Error;   // نباید پیش بیاید (دفاعی)
+        return GcodeStatus::Error;   // Defensive check
     }
 
-    // در جریان: بعد از هر چرخه یک خط پیشرفت
+    // In progress: send progress line after each cycle
     const uint8_t cyc = mc_autotune_cycle();
     if (cyc != g_seen_cycle) {
         g_seen_cycle = cyc;
@@ -144,7 +144,7 @@ GcodeStatus mc_gcode_m303(const GcodeCommand& cmd, bool first_call) {
         }
     }
 
-    // هر ۱ ثانیه گزارش دما (مثل M109)
+    // Temp report every 1s (like M109)
     if (mc_time_elapsed_ms(g_rep_ms, kReportMs)) {
         g_rep_ms = mc_millis();
         char buf[96];

@@ -1,4 +1,4 @@
-// M107: خاموش‌کردن فن. P<شماره فن> (فقط ۰ مجاز است).
+﻿// M107: Turn off fan. P<fan_num> (P0 only).
 #include "gcode_handlers.h"
 #include "output_pwm.h"
 #include "log.h"

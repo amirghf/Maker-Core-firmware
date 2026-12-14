@@ -1,7 +1,7 @@
-// M92: گام بر میلی‌متر هر محور. مثل M92 X80 Y80 Z400 E93
-// بدون پارامتر: مقدارهای فعلی را چاپ می‌کند (M92 X.. Y.. Z.. E..).
-// مقدار مجاز: ۱ تا ۱۰۰۰۰. اگر یکی از مقدارها نامعتبر باشد (بدون عدد یا بیرون از بازه)، هیچ‌کدام اعمال نمی‌شود و Error برمی‌گردد.
-// تا وقتی بلوک حرکت در صف یا در اجراست صبر می‌کند (Busy)، چون برنامه‌ریز از این عدد برای هندسه بلوک‌ها استفاده می‌کند.
+﻿// M92: Steps per mm for each axis. Example: M92 X80 Y80 Z400 E93
+// Without params: prints current values.
+// مقدار مجاز: 1 تا 10000. If any value is invalid (missing number or out of bounds), returns Error.
+// Waits while motion blocks are in queue or executing (Busy).
 #include "gcode_handlers.h"
 #include "host_reply.h"
 #include "motion_modes.h"
@@ -26,7 +26,7 @@ GcodeStatus mc_gcode_m92(const GcodeCommand& cmd, bool first_call) {
             return GcodeStatus::Error;
         }
         val[i] = mc_gcode_value(cmd, kLetters[i], 0.0f);
-        if (!((val[i] >= kModeMinStepsPerMm) && (val[i] <= kModeMaxStepsPerMm))) {   // NaN هم رد می‌شود
+        if (!((val[i] >= kModeMinStepsPerMm) && (val[i] <= kModeMaxStepsPerMm))) {   // Rejects NaN as well
             mc_mode_note_refused();
             return GcodeStatus::Error;
         }

@@ -1,6 +1,6 @@
-// M851: گزارش و تنظیم آفست پراب (بند ۶.۶).
-// M851 (بدون پارامتر): گزارش آفست‌ها.
-// M851 [X<mm>] [Y<mm>] [Z<mm>]: تنظیم آفست‌ها.
+﻿// M851: Report and set probe offset (step 6.6).
+// M851 (without params): Report offsets.
+// M851 [X<mm>] [Y<mm>] [Z<mm>]: Set offsets.
 #include "gcode_handlers.h"
 #include "probe.h"
 #include "host_reply.h"
@@ -71,7 +71,7 @@ GcodeStatus mc_gcode_m851(const GcodeCommand& cmd, bool first_call) {
         }
     }
 
-    // همه معتبر بودند، اعمال کن
+    // همه معتبر بودند, اعمال کن
     if (has_x) { (void)mc_probe_offset_set(0U, x_val); }
     if (has_y) { (void)mc_probe_offset_set(1U, y_val); }
     if (has_z) { (void)mc_probe_offset_set(2U, z_val); }

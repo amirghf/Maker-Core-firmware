@@ -1,28 +1,28 @@
-#pragma once
+﻿#pragma once
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// متغیرهای دیباگ توزیع‌کننده دستور (تعریف‌شده در gcode_dispatch.cpp)
-extern volatile uint32_t mc_dbg_disp_letter; // کد حرف آخرین دستور برداشته‌شده
-extern volatile uint32_t mc_dbg_disp_number; // شماره آخرین دستور برداشته‌شده
+// Command dispatcher debug variables (defined in gcode_dispatch.cpp)
+extern volatile uint32_t mc_dbg_disp_letter; // Letter code of last command taken
+extern volatile uint32_t mc_dbg_disp_number; // Command number of last command taken
 
 #ifdef __cplusplus
 }
 
 namespace mc {
 
-// هر دور حلقه اصلی (دوره ۰) صدا زده شود.
+// Called every main loop cycle (period 0).
 void mc_dispatch_poll();
 
-// آیا الان یک دستور در حال اجراست؟ (برای M400 و ... در بندهای بعد)
+// Is a command currently running? (for M400 etc. in subsequent steps)
 bool mc_dispatch_busy();
 
 bool mc_dispatch_active_is_host();
 
-// دستوری که الان در توزیع‌کننده در حال اجراست را رها می‌کند.
+// Aborts the command currently running in the dispatcher.
 void mc_dispatch_abort();
 
 }  // namespace mc

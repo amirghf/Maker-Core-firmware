@@ -1,18 +1,18 @@
-// دستور تست M9999 برای بند ۳.۵ (موقت؛ دستورهای واقعی از بند ۳.۷ می‌آیند).
-// فرمت: M9999 X<عدد> P<میلی‌ثانیه> E<۰ یا ۱>
-//   X فقط برای دیدن در متغیر دیباگ است. P مدت «مشغول بودن» دستور است (پیش‌فرض ۰، حداکثر ۱۰۰۰۰).
-//   E با مقدار غیرصفر باعث می‌شود دستور عمداً خطا برگرداند (فقط برای تست بند ۳.۶).
-//   S<عدد> فقط برای تست بند ۳.۷: موقعیت X را برای تست M114 تنظیم می‌کند.
-// این دستور نشان می‌دهد دستوری که کار طولانی دارد، بدون انتظار (Busy) اجرا می‌شود.
+﻿// دستور تست M9999 برای step 3.5 (موقت; دستورهای واقعی از step 3.7 می‌آیند).
+// Format: M9999 X<num> P<ms> E<0|1>
+//   X is for debug variable inspection. P is Busy duration in ms.
+//   E non-zero forces error return (for testing step 3.6).
+//   S<num> sets X position for testing M114 (step 3.7).
+// Demonstrates non-blocking execution of long-running commands (Busy).
 #include "gcode_handlers.h"
 #include "hal_time.h"
 #include "log.h"
 #include "machine_state.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_m9999_runs = 0;    // تعداد دفعاتی که M9999 اجرا شد
-volatile float    mc_dbg_m9999_x    = 0;    // مقدار X آخرین M9999 (اگر نبود: -۹۹۹)
+volatile uint32_t mc_dbg_m9999_runs = 0;    // Count of times M9999 اجرا شد
+volatile float    mc_dbg_m9999_x    = 0;    // X value of last M9999 (-999 if omitted)
 }
 
 namespace mc {

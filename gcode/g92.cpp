@@ -1,15 +1,15 @@
-// G92: موقعیت فعلی را بدون حرکت عوض می‌کند. مثل G92 X10 Y0 E0
-// فقط محورهایی که در خط آمده‌اند عوض می‌شوند. بدون پارامتر: هیچ کاری نمی‌کند.
-// اگر یکی از مقدارها نامعتبر باشد (بدون عدد یا قدر مطلق بیشتر از ۹۹۹۹۹)، هیچ‌کدام اعمال نمی‌شود و Error برمی‌گردد.
-// تا وقتی بلوک حرکت در صف یا در اجراست صبر می‌کند (Busy).
+﻿// G92: Set current position without motion. Example: G92 X10 Y0 E0
+// Only axes specified in command are modified. No params: does nothing.
+// If any value is invalid (missing value or abs > 99999), none are applied and Error is returned.
+// Waits while motion blocks are in queue or executing (Busy).
 #include "gcode_handlers.h"
 #include "machine_state.h"
 #include "motion_modes.h"
 #include "motion_queue.h"
-#include "endstop_guard.h"   // بند ۶.۲
-#include "soft_limits.h"    // بند ۱۰.۶
-#include "homing.h"         // بند ۱۰.۶
-#include "host_reply.h"     // بند ۱۰.۶
+#include "endstop_guard.h"   // step 6.2
+#include "soft_limits.h"    // step 10.6
+#include "homing.h"         // step 10.6
+#include "host_reply.h"     // step 10.6
 
 namespace mc {
 
@@ -27,7 +27,7 @@ GcodeStatus mc_gcode_g92(const GcodeCommand& cmd, bool first_call) {
             return GcodeStatus::Error;
         }
         val[i] = mc_gcode_value(cmd, kLetters[i], 0.0f);
-        if (!((val[i] >= -kModeMaxPositionMm) && (val[i] <= kModeMaxPositionMm))) {   // NaN هم رد می‌شود
+        if (!((val[i] >= -kModeMaxPositionMm) && (val[i] <= kModeMaxPositionMm))) {   // Rejects NaN as well
             mc_mode_note_refused();
             return GcodeStatus::Error;
         }
@@ -35,7 +35,7 @@ GcodeStatus mc_gcode_g92(const GcodeCommand& cmd, bool first_call) {
 
     if (mc_mq_busy()) { return GcodeStatus::Busy; }
 
-    // بند ۱۰.۶: G92 روی محور هوم‌شده: هر مقدار تازه‌ای که موقعیت فعلی را بیرون از محدوده بگذارد رد می‌شود
+    // step 10.6: step 10.6: G92 on homed axis: any new value placing position out of bounds is rejected
     if (mc_softlimit_enabled_get()) {
         const uint8_t homed_mask = mc_homing_homed_mask();
         for (uint8_t i = 0U; i < 3U; ++i) {
@@ -60,7 +60,7 @@ GcodeStatus mc_gcode_g92(const GcodeCommand& cmd, bool first_call) {
     }
     if (any) {
         mc_mode_note_applied();
-        mc_eguard_snapshot();   // بند ۶.۲: صف خالی است (بالاتر Busy برگردانده می‌شد)
+        mc_eguard_snapshot();   // step 6.2: queue is empty (Busy returned earlier otherwise)
     }
     return GcodeStatus::Done;
 }

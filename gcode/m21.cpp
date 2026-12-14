@@ -1,4 +1,4 @@
-// M21: راه‌اندازی و مانت کارت SD (بند ۱۲.۲).
+﻿// M21: Initialize and mount SD card (step 12.2).
 #include "gcode_handlers.h"
 #include "hal_sd.h"
 #include "hal_fs.h"

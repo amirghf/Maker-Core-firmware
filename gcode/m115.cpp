@@ -1,14 +1,14 @@
-// M115: اطلاعات فرمویر و امکانات. بعداً با اضافه شدن امکانات، مقدار Cap ها ۱ می‌شود.
+﻿// M115: Firmware info and capabilities report.
 #include "gcode_handlers.h"
 #include "host_reply.h"
 #include "text_format.h"
 #include "hal_board.h"
-#include "../config/mc_version.h"    // پوشه config در مسیر include نیست؛ مسیر نسبی از همین فایل
+#include "../config/mc_version.h"    // Relative include path for version header
 
 namespace mc {
 namespace {
 
-// فهرست امکانات (۰ = فعلاً ندارد)
+// Capabilities list (0 = disabled/not present)
 const char* const kCaps[] = {
     "Cap:SERIAL_XON_XOFF:0",
     "Cap:EEPROM:1",

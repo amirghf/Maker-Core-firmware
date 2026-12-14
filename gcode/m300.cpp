@@ -1,12 +1,12 @@
-// M300: پخش بوق غیرمسدودکننده با بیزر (بند ۱۱.۳). M300 [S<فرکانس>] [P<میلی‌ثانیه>]
-// S نادیده گرفته می‌شود (بیزر Active است). P پیش‌فرض MC_M300_DEFAULT_MS (200ms)، حداکثر MC_M300_MAX_MS (1000ms).
-// پاسخ: ok
+﻿// M300: Non-blocking buzzer beep (step 11.3). M300 [S<فرکانس>] [P<میلی‌ثانیه>]
+// S ignored (active buzzer). P default MC_M300_DEFAULT_MS (200ms), max MC_M300_MAX_MS (1000ms).
+// Response: ok
 #include "gcode_handlers.h"
 #include "hal_buzzer.h"
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_504_m300_cnt = 0U; // خواندنی: تعداد M300 پذیرفته‌شده (بند ۱۱.۳)
+volatile uint32_t mc_dbg_504_m300_cnt = 0U; // Read-only: Count of accepted M300 commands (step 11.3)
 }
 
 namespace mc {

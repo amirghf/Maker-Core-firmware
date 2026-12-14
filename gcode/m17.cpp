@@ -1,4 +1,4 @@
-// M17: فعال کردن درایور موتورها.
+﻿// M17: Enable stepper motor drivers.
 #include "gcode_handlers.h"
 #include "motion_cmd.h"
 #include "stepper_out.h"

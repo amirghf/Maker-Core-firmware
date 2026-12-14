@@ -1,9 +1,9 @@
-// M112: توقف اضطراری کامل (بند ۱۰.۱۴).
+﻿// M112: Full emergency stop (step 10.14).
 #include "gcode_handlers.h"
 #include "error.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_485_estop_cnt = 0U;  // خواندنی: تعداد M112 اجراشده (بند ۱۰.۱۴)
+volatile uint32_t mc_dbg_485_estop_cnt = 0U;  // Read-only: Count of executed M112 commands (step 10.14)
 }
 
 namespace mc {

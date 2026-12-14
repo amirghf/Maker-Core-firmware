@@ -1,4 +1,4 @@
-// M420: وضعیت و تنظیمات مش بستر (بند ۱۴.۳).
+﻿// M420: Bed mesh state and settings (step 14.3).
 #include "gcode_handlers.h"
 #include "bed_mesh.h"
 #include "host_reply.h"

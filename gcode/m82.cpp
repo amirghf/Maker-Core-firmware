@@ -1,4 +1,4 @@
-// M82: E مطلق. (اگر G91 فعال باشد، E باز هم نسبی می‌ماند.)
+﻿// M82: Absolute E mode.
 #include "gcode_handlers.h"
 #include "motion_modes.h"
 

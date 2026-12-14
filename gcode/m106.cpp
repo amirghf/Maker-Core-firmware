@@ -1,4 +1,4 @@
-// M106: روشن‌کردن فن. S<۰ تا ۲۵۵> (بدون S یعنی ۲۵۵). P<شماره فن> (فقط ۰ مجاز است).
+﻿// M106: Turn on fan. S<0..255> (default 255). P<fan_num> (P0 only).
 #include "gcode_handlers.h"
 #include "output_pwm.h"
 #include "log.h"

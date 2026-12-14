@@ -1,4 +1,4 @@
-// M524: لغو و توقف کامل چاپ از فایل (بند ۱۲.۵).
+﻿// M524: Cancel and abort SD print (step 12.5).
 #include "gcode_handlers.h"
 #include "sd_print.h"
 #include "quick_stop.h"

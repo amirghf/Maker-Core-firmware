@@ -1,4 +1,4 @@
-// M502: بازگشت تنظیمات در RAM به مقادیر پیش‌فرض (بند ۷.۳).
+﻿// M502: Reset RAM settings to factory defaults (step 7.3).
 #include "gcode_handlers.h"
 #include "settings_data.h"
 #include "settings_boot.h"

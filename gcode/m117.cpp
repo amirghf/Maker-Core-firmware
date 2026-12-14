@@ -1,12 +1,12 @@
-// M117: نمایش پیام روی نمایشگر (بند ۱۱.۳). M117 <متن>
-// حداکثر MC_M117_TEXT_MAX (40) کاراکتر؛ متن بلندتر بریده می‌شود.
-// پاسخ: ok
+﻿// M117: Display message on screen (step 11.3). M117 <متن>
+// Clamped to MC_M117_TEXT_MAX (40) characters.
+// Response: ok
 #include "gcode_handlers.h"
 #include "alert.h"
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_503_m117_cnt = 0U; // خواندنی: تعداد M117 پذیرفته‌شده (بند ۱۱.۳)
+volatile uint32_t mc_dbg_503_m117_cnt = 0U; // Read-only: Count of accepted M117 commands (step 11.3)
 }
 
 namespace mc {

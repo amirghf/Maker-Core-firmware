@@ -1,6 +1,6 @@
-// G28: هومینگ دو مرحله‌ای X و Y، و هومینگ ایمن Z با BLTouch (بند ۶.۳ و ۶.۷).
-// G28 بدون پارامتر = X و Y و Z. G28 X Y = فقط همان محورها.
-// کار اصلی در core/homing.cpp است.
+﻿// G28: Two-stage homing for X and Y, and safe Z homing with BLTouch (step 6.3 & 6.7).
+// G28 without parameters = X, Y, and Z. G28 X Y = specified axes only.
+// Main logic is in core/homing.cpp.
 #include "gcode_handlers.h"
 #include "homing.h"
 

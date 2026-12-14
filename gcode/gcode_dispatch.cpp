@@ -1,4 +1,4 @@
-#include "gcode_dispatch.h"
+﻿#include "gcode_dispatch.h"
 #include "../config/mc_config.h"
 #include "gcode_handlers.h"
 #include "command_queue.h"
@@ -9,28 +9,28 @@
 #include "../core/heat_recover.h"
 #include "../core/quick_stop.h"
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_disp_letter     = 0;   // کد حرف آخرین دستور برداشته‌شده (۷۱ = G ، ۷۷ = M ، ۸۴ = T)
-volatile uint32_t mc_dbg_disp_number     = 0;   // شماره آخرین دستور برداشته‌شده
-volatile int32_t  mc_dbg_disp_sub        = -1;  // زیرکد آخرین دستور (یا -۱)
-volatile uint32_t mc_dbg_disp_taken      = 0;   // تعداد دستورهای برداشته‌شده از صف
-volatile uint32_t mc_dbg_disp_done       = 0;   // تعداد دستورهایی که با Done تمام شدند
-volatile uint32_t mc_dbg_disp_unknown    = 0;   // تعداد دستورهای ناشناس (در جدول نبودند)
-volatile uint32_t mc_dbg_disp_errors     = 0;   // تعداد دستورهایی که Error برگرداندند
-volatile uint32_t mc_dbg_disp_busy       = 0;   // ۱ = الان یک دستور در حال اجراست
-extern volatile uint32_t mc_dbg_527_sdp_err_cnt; // تعداد دستورهای فایل که با Error تمام شدند (بند ۱۲.۳)
+volatile uint32_t mc_dbg_disp_letter     = 0;   // Letter code of last command taken (71 = G, 77 = M, 84 = T)
+volatile uint32_t mc_dbg_disp_number     = 0;   // Command number of last command taken
+volatile int32_t  mc_dbg_disp_sub        = -1;  // Subcode of last command (or -1)
+volatile uint32_t mc_dbg_disp_taken      = 0;   // Total commands taken from queue
+volatile uint32_t mc_dbg_disp_done       = 0;   // Commands completed with Done status
+volatile uint32_t mc_dbg_disp_unknown    = 0;   // Count of unknown commands (not in table)
+volatile uint32_t mc_dbg_disp_errors     = 0;   // Commands returning Error status
+volatile uint32_t mc_dbg_disp_busy       = 0;   // 1 = command executing
+extern volatile uint32_t mc_dbg_527_sdp_err_cnt; // Count of file commands ending with Error (step 12.3)
 }
 
 namespace mc {
 namespace {
 
-GcodeCommand       g_cmd;                 // دستور در حال اجرا (حدود ۲۳۶ بایت، ثابت)
-const GcodeEntry*  g_entry  = nullptr;    // ردیف جدول برای دستور در حال اجرا
-bool               g_active = false;      // یک دستور در حال اجراست
-bool               g_first  = true;       // بار اول صدا زدن تابع این دستور
-uint32_t           g_busy_ms = 0;         // آخرین باری که پیام busy فرستادیم (یا شروع دستور)
-constexpr uint32_t kBusyIntervalMs = MC_BUSY_REPLY_INTERVAL_MS;   // هر ۲ ثانیه یک پیام busy در دستور طولانی (از config/mc_config.h)
+GcodeCommand       g_cmd;                 // Executing command (approx 236 bytes static)
+const GcodeEntry*  g_entry  = nullptr;    // Table entry for executing command
+bool               g_active = false;      // Command is executing
+bool               g_first  = true;       // First invocation flag for command handler
+uint32_t           g_busy_ms = 0;         // Last busy reply timestamp
+constexpr uint32_t kBusyIntervalMs = MC_BUSY_REPLY_INTERVAL_MS;   // Busy message interval (from config/mc_config.h)
 
 }  // namespace
 
@@ -69,7 +69,7 @@ void mc_dispatch_poll() {
                 mc_log_value(LogLevel::Warn, "unknown T command", g_cmd.number);
             }
             if (g_cmd.source == 0U) {
-                mc_reply_unknown(g_cmd.text);   // کامپیوتر پاسخ می‌گیرد (echo + ok)
+                mc_reply_unknown(g_cmd.text);   // Host gets response (echo + ok)
             } else if (g_cmd.source == 1U) {
                 mc_sdprint_note_line_done();
             }
@@ -87,7 +87,7 @@ void mc_dispatch_poll() {
 
     g_first = false;
     if (s == GcodeStatus::Busy) {
-        // دستور طولانی: هر ۲ ثانیه به کامپیوتر بگو هنوز مشغولیم (فقط برای دستورهای کامپیوتر)
+        // Long-running command: report busy every interval (host commands only)
         if (g_cmd.source == 0U && mc_time_elapsed_ms(g_busy_ms, kBusyIntervalMs)) {
             mc_reply_busy();
             g_busy_ms = mc_millis();
@@ -114,7 +114,7 @@ void mc_dispatch_poll() {
             mc_reply_command_failed(g_cmd.letter, g_cmd.number);
         }
     } else if (s == GcodeStatus::DoneReplied) {
-        mc_dbg_disp_done = mc_dbg_disp_done + 1U;   // ok را خود دستور فرستاده
+        mc_dbg_disp_done = mc_dbg_disp_done + 1U;   // ok sent by handler directly
     } else {
         mc_dbg_disp_done = mc_dbg_disp_done + 1U;
         if (g_cmd.source == 0U) {

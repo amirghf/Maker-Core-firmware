@@ -1,4 +1,4 @@
-// M155: گزارش خودکار دما. S<ثانیه>: ۰ = خاموش، حداکثر ۲۵۵ (بیشتر به ۲۵۵ می‌رسد، منفی ۰). بدون S: تغییری نمی‌کند.
+﻿// M155: Auto temperature report. S<sec>: 0 = off, max 255. Without S: unchanged.
 #include "gcode_handlers.h"
 #include "temp_report.h"
 

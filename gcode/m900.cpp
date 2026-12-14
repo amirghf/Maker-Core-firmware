@@ -1,4 +1,4 @@
-// M900: تنظیم و گزارش Linear Advance (بند ۱۴.۱).
+﻿// M900: Set and report Linear Advance (step 14.1).
 #include "gcode_handlers.h"
 #include "linear_advance.h"
 #include "host_reply.h"

@@ -1,4 +1,4 @@
-// M501: بازیابی تنظیمات از EEPROM و اعمال در RAM (بند ۷.۳).
+﻿// M501: Load settings from EEPROM to RAM (step 7.3).
 #include "gcode_handlers.h"
 #include "settings_store.h"
 #include "settings_data.h"

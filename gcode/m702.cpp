@@ -1,4 +1,4 @@
-// M702 (بند ۹.۲): تخلیه فیلامنت.
+﻿// M702 (step 9.2): Filament unload.
 #include "gcode_handlers.h"
 #include "../core/filament_load.h"
 

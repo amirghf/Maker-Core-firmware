@@ -1,4 +1,4 @@
-// G1: حرکت خطی کنترل‌شده.
+﻿// G1: Controlled linear move.
 #include "gcode_handlers.h"
 #include "motion_cmd.h"
 

@@ -1,6 +1,6 @@
-// M221: تنظیم و گزارش ضریب جریان اکستروژن (بند ۱۱.۳). M221 [S<درصد>]
-// بازه مجاز S از 10 تا 200 درصد. پیش‌فرض 100.
-// بدون S: چاپ Flow:100%
+﻿// M221: Set and report extrusion flow percentage (step 11.3). M221 [S<درصد>]
+// Allowed range for S: 10 to 200 percent. Default 100.
+// Without S: prints Flow:100%
 #include "gcode_handlers.h"
 #include "motion_cmd.h"
 #include "host_reply.h"

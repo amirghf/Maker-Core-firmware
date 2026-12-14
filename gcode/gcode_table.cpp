@@ -1,11 +1,11 @@
-#include "gcode_handlers.h"
+﻿#include "gcode_handlers.h"
 
 namespace mc {
 namespace {
 
-// جدول دستورها. برای افزودن دستور جدید: یک فایل در gcode بساز و یک خط به این جدول اضافه کن.
+// Command table. To add a new command: create a file in gcode and add one line to this table.
 const GcodeEntry kTable[] = {
-    // حرف، شماره، زیرکد (-۱ = بدون زیرکد)، تابع
+    // Letter, number, subcode (-1 = no subcode), handler function
     { 'G', 0U,   -1, mc_gcode_g0 },
     { 'G', 1U,   -1, mc_gcode_g1 },
     { 'G', 4U,   -1, mc_gcode_g4 },
@@ -76,7 +76,7 @@ const GcodeEntry kTable[] = {
     { 'M', 420U, -1, mc_gcode_m420 },
     { 'M', 593U, -1, mc_gcode_m593 },
     { 'M', 290U, -1, mc_gcode_m290 },
-    { 'M', 9999U, -1, mc_gcode_m9999 }   // دستور تست بند ۳.۵ (موقت)
+    { 'M', 9999U, -1, mc_gcode_m9999 }   // Test command for step 3.5 (temporary)
 };
 
 constexpr uint16_t kTableCount = static_cast<uint16_t>(sizeof(kTable) / sizeof(kTable[0]));

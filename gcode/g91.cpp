@@ -1,4 +1,4 @@
-// G91: حالت نسبی. مختصات بعدی نسبت به موقعیت فعلی حساب می‌شوند.
+﻿// G91: Relative positioning mode. Coordinates are relative to current position.
 #include "gcode_handlers.h"
 #include "motion_modes.h"
 

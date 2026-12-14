@@ -1,7 +1,7 @@
-// M301: ثبت دستی ضرایب PID هات‌اند (بند ۱۱.۱). M301 [P<val>] [I<val>] [D<val>]
-// هر ضریب باید عددی بین 0 و MC_M301_GAIN_MAX (1000.0) باشد.
-// هر پارامتری که داده نشود مقدار فعلی بدون تغییر می‌ماند.
-// بدون پارامتر: چاپ Kp:xx.xx Ki:xx.xx Kd:xx.xx
+﻿// M301: Set hotend PID constants (step 11.1). M301 [P<val>] [I<val>] [D<val>]
+// Each gain must be between 0 and MC_M301_GAIN_MAX (1000.0).
+// Unspecified parameters remain unchanged.
+// Without parameters: prints Kp:xx.xx Ki:xx.xx Kd:xx.xx
 #include "gcode_handlers.h"
 #include "heater_ex.h"
 #include "host_reply.h"
@@ -10,7 +10,7 @@
 #include <cmath>
 
 extern "C" {
-volatile uint32_t mc_dbg_500_m301_cnt = 0U; // خواندنی: تعداد دفعاتی که M301 با موفقیت ضرایب را اعمال کرد (بند ۱۱.۱)
+volatile uint32_t mc_dbg_500_m301_cnt = 0U; // Read-only: Count of times M301 با موفقیت ضرایب را اعمال کرد (step 11.1)
 }
 
 namespace mc {

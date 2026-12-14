@@ -1,4 +1,4 @@
-// M402: جمع کردن پین BLTouch (بند ۶.۵). بدون پارامتر. اول صبر می‌کند حرکت‌ها تمام شوند.
+﻿// M402: Stow BLTouch pin (step 6.5). بدون پارامتر. اول صبر می‌کند حرکت‌ها تمام شوند.
 #include "gcode_handlers.h"
 #include "bltouch.h"
 #include "machine_state.h"

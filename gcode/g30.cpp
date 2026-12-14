@@ -1,4 +1,4 @@
-// G30: اندازه‌گیری ارتفاع بستر با پراب (بند ۶.۶).
+﻿// G30: Single point bed probe measurement (step 6.6).
 #include "gcode_handlers.h"
 #include "probe.h"
 

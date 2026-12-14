@@ -1,4 +1,4 @@
-// M20: فهرست فایل‌های کارت SD (بند ۱۲.۲).
+﻿// M20: List SD card files (step 12.2).
 #include "gcode_handlers.h"
 #include "hal_fs.h"
 #include "hal_sd.h"

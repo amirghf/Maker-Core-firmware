@@ -1,4 +1,4 @@
-// M27: گزارش موقعیت چاپ فایل SD (بند ۱۲.۳). M27 [S<ثانیه>]
+﻿// M27: Report SD print progress (step 12.3). M27 [S<ثانیه>]
 #include "gcode_handlers.h"
 #include "sd_print.h"
 #include "host_reply.h"

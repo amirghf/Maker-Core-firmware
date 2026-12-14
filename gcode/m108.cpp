@@ -1,4 +1,4 @@
-// M108 (بند ۹.۱): ادامه/لغو انتظار در دستورهای منتظر (تعویض فیلامنت).
+﻿// M108 (step 9.1): Break/resume wait in waiting commands (filament change).
 #include "gcode_handlers.h"
 #include "../core/filament_change.h"
 

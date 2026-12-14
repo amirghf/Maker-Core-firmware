@@ -1,4 +1,4 @@
-// M25: توقف موقت چاپ از فایل (بند ۱۲.۵).
+﻿// M25: Pause SD print (step 12.5).
 #include "gcode_handlers.h"
 #include "sd_print.h"
 #include "host_reply.h"

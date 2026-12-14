@@ -1,4 +1,4 @@
-// G90: حالت مطلق. مختصات بعدی نسبت به مبدأ حساب می‌شوند.
+﻿// G90: Absolute positioning mode. Coordinates are relative to origin.
 #include "gcode_handlers.h"
 #include "motion_modes.h"
 

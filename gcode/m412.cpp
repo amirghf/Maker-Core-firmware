@@ -1,4 +1,4 @@
-// M412 (بند ۹.۳): تنظیم یا گزارش وضعیت سنسور اتمام فیلامنت.
+﻿// M412 (step 9.3): Set or report filament runout sensor state.
 #include "gcode_handlers.h"
 #include "../core/filament_sensor.h"
 #include "../core/host_reply.h"

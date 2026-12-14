@@ -1,4 +1,4 @@
-// M290: بیبی‌استپ و آفست Z زنده (بند ۱۴.۵).
+﻿// M290: Live Z offset / Babystep (step 14.5).
 #include "gcode_handlers.h"
 #include "zcomp.h"
 #include "probe.h"
@@ -75,7 +75,7 @@ GcodeStatus mc_gcode_m290(const GcodeCommand& cmd, bool first_call) {
             return GcodeStatus::Error;
         }
 
-        // اگر دستگاه بیکار است و محورها هوم شده‌اند، یک حرکت Z کند بده تا نازل فوراً جا‌به‌جا شود
+        // If machine is idle and axes are homed, perform a slow Z move to apply offset immediately
         if (!mc_mq_busy() && !mc_print_active() && ((mc_homing_homed_mask() & 7U) == 7U) && !mc_is_killed()) {
             const float cur_x = mc_position_get(0U);
             const float cur_y = mc_position_get(1U);

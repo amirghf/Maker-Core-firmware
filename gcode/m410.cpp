@@ -1,10 +1,10 @@
-// M410: توقف سریع حرکت، پاک‌کردن صف‌ها، خاموش‌کردن هیترها و فن و غیرفعال‌کردن موتورها (بند ۸.۱۶.۵ و ۱۰.۱۴).
+﻿// M410: توقف سریع حرکت, پاک‌کردن صف‌ها, خاموش‌کردن هیترها و فن و غیرفعال‌کردن موتورها (step 8.16.5 و 10.14).
 #include "gcode_handlers.h"
 #include "quick_stop.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_486_qstop_cnt      = 0U;  // خواندنی: تعداد M410 اجراشده (بند ۱۰.۱۴)
-volatile uint32_t mc_dbg_487_qstop_busy_cnt = 0U;  // خواندنی: تعداد اجرا در حالت Busy (بند ۱۰.۱۴)
+volatile uint32_t mc_dbg_486_qstop_cnt      = 0U;  // Read-only: Count of executed M410 commands (step 10.14)
+volatile uint32_t mc_dbg_487_qstop_busy_cnt = 0U;  // Read-only: Count of executions during Busy state (step 10.14)
 }
 
 namespace mc {

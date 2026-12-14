@@ -1,4 +1,4 @@
-// G29: تراز خودکار بستر (شبکه مش با BLTouch) - بند ۱۴.۳.
+﻿// G29: Auto bed leveling (mesh grid with BLTouch) - step 14.3.
 #include "gcode_handlers.h"
 #include "bed_mesh.h"
 #include "zcomp.h"
@@ -73,7 +73,7 @@ void prepare_g0_move(float x, float y, float z, float feed_mm_min) {
     g_internal_move.cmd.param_count = 4U;
     g_internal_move.first_call = true;
     g_internal_move.active = true;
-    mc_dbg_624_ml_move_status = 1U;  // 1 = در حال اجرا
+    mc_dbg_624_ml_move_status = 1U;  // 1 = running
 }
 
 GcodeStatus drive_g0_move() {
@@ -89,22 +89,22 @@ GcodeStatus drive_g0_move() {
 
     if (s == GcodeStatus::Error) {
         g_internal_move.active = false;
-        mc_dbg_624_ml_move_status = 2U;  // 2 = خطا
+        mc_dbg_624_ml_move_status = 2U;  // 2 = error
         return GcodeStatus::Error;
     }
 
-    // s == GcodeStatus::Done: منتظر تمام شدن کامل حرکت فیزیکی در صف می‌مانیم
+    // s == GcodeStatus::Done: wait for physical motion in queue to complete
     if (mc_mq_busy()) {
         return GcodeStatus::Busy;
     }
 
     g_internal_move.active = false;
-    mc_dbg_624_ml_move_status = 0U;  // 0 = تمام شده / بیکار
+    mc_dbg_624_ml_move_status = 0U;  // 0 = finished / idle
     return GcodeStatus::Done;
 }
 
 GcodeStatus fail_g29(uint32_t res_code, const char* msg) {
-    mc_dbg_593_ml_state = 3U;  // 3 = خطا
+    mc_dbg_593_ml_state = 3U;  // 3 = error
     mc_dbg_594_ml_result = res_code;
     mc_dbg_603_ml_refused++;
     mc_probe_cap_set_mm(0.0f);
@@ -127,7 +127,7 @@ GcodeStatus fail_g29_point(uint32_t res_code, const char* prefix, uint8_t pt_1ba
 
 GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
     if (first_call) {
-        // ۱. بررسی پارامتر D (حالت خشک)
+        // 1. Check parameter D (dry run mode)
         if (mc_gcode_has(cmd, 'D')) {
             bool d_valid = false;
             bool is_dry_run = false;
@@ -214,7 +214,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
-        // ۲. بررسی شرط‌های اولیه G29 عادی
+        // 2. Check initial conditions for normal G29
         if (mc_is_killed()) {
             return fail_g29(3U, "G29: Machine killed");
         }
@@ -247,7 +247,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
         const float soft_min_y = mc_softlimit_min_get(1U);
         const float soft_max_y = mc_softlimit_max_get(1U);
 
-        // تولید مسیر S شکل و اعتبارسنجی تمام نقاط قبل از هر حرکت
+        // Generate S-pattern path and validate all points before any move
         uint8_t count = 0U;
         for (uint8_t iy = 0U; iy < ny; iy++) {
             const bool reverse_row = ((iy % 2U) != 0U);
@@ -277,11 +277,11 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
-        // آزادسازی جبران قبلی Z قبل از شروع
+        // Release previous Z compensation before starting
         mc_zcomp_release();
 
         g_point_idx = 0U;
-        mc_dbg_593_ml_state    = 1U;  // 1 = در حال پراب‌زنی
+        mc_dbg_593_ml_state    = 1U;  // 1 = probing
         mc_dbg_594_ml_result   = 0U;
         mc_dbg_595_ml_idx      = 0U;
         mc_dbg_597_ml_pts_done = 0U;
@@ -338,7 +338,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             return fail_g29_point(9U, "G29: move failed at point ", g_point_idx + 1U);
         }
 
-        // حرکت فیزیکی تمام شد؛ بررسی تحمل موقعیت قبل از G30
+        // Physical move completed; check position tolerance before G30
         const float tgt_x = g_pts_nx[g_point_idx];
         const float tgt_y = g_pts_ny[g_point_idx];
         const float pos_x = mc_position_get(0U);
@@ -390,8 +390,8 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
             return fail_g29_point(5U, "G29: probe failed at point ", g_point_idx + 1U);
         }
 
-        // ثبت ارتفاع بستر در مش: z_bed_mm مثبت یعنی بستر بالاتر است و نازل باید بالا رود.
-        // جهت zcomp مثبت با z_bed_mm مثبت هم‌جهت است (zcomp افزودن مقدار مثبت را به Z موتور اضافه می‌کند تا نازل بالا برود).
+        // Record bed height in mesh: positive z_bed_mm means bed is higher and nozzle must raise.
+        // Positive zcomp direction matches positive z_bed_mm (zcomp adds positive value to motor Z to raise nozzle).
         const int32_t corr_um = static_cast<int32_t>(lroundf(z_bed_mm * 1000.0f));
         mc_dbg_629_ml_bed_z_um = corr_um;
 
@@ -421,8 +421,8 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
         mc_mesh_grid_commit_valid();
         mc_mesh_enabled_set(true);
 
-        mc_dbg_593_ml_state  = 2U;  // 2 = پایان یافته
-        mc_dbg_594_ml_result = 1U;  // 1 = موفق
+        mc_dbg_593_ml_state  = 2U;  // 2 = finished
+        mc_dbg_594_ml_result = 1U;  // 1 = success
 
         g_state = G29State::Idle;
 

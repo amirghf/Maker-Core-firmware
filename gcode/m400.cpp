@@ -1,13 +1,13 @@
-// M400 (بند ۵.۱۲): صبر می‌کند تا همه حرکت‌های واقعی (بلوک‌های صف و بلوک در حال اجرا) تمام شوند.
-// تا آن موقع Busy برمی‌گرداند و ok نمی‌دهد. مدت انتظار برای تست در متغیر debug نوشته می‌شود.
+﻿// M400 (step 5.12): صبر می‌کند تا همه حرکت‌های واقعی (بلوک‌های صف و بلوک running) تمام شوند.
+// Returns Busy until motion queue is clear. Wait duration written to debug variable.
 #include "gcode_handlers.h"
 #include "hal_time.h"
 #include "machine_state.h"
 
-// متغیرهای debug؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// متغیرهای debug; در CubeIDE با Live Expressions دیده می‌شوند.
 extern "C" {
-volatile uint32_t mc_dbg_186_m400_runs    = 0;   // خواندنی: تعداد M400 هایی که تمام شدند (بند ۵.۱۲)
-volatile uint32_t mc_dbg_187_m400_wait_ms = 0;   // خواندنی: مدت انتظار آخرین M400 از شروع تا تمام شدن (میلی‌ثانیه) (بند ۵.۱۲)
+volatile uint32_t mc_dbg_186_m400_runs    = 0;   // Read-only: Count of completed M400 commands (step 5.12)
+volatile uint32_t mc_dbg_187_m400_wait_ms = 0;   // Read-only: مدت انتظار آخرین M400 از شروع تا تمام شدن (میلی‌ثانیه) (step 5.12)
 }
 
 namespace mc {

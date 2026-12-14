@@ -1,5 +1,5 @@
-// M190: هدف بستر را می‌گذارد و صبر می‌کند. S<درجه>: فقط گرم‌شدن.
-// R<درجه>: گرم و سردشدن. بدون S و R: کاری نمی‌کند. هدف ۰: هیتر خاموش و فوراً تمام.
+﻿// M190: Set bed target and wait. S<deg>: heat-up only.
+// R<deg>: heat-up or cool-down. Without S/R: noop. Target 0: turns off heater and completes instantly.
 #include "gcode_handlers.h"
 #include "heater_bed.h"
 #include "temp_wait.h"

@@ -1,4 +1,4 @@
-// M83: E نسبی.
+﻿// M83: Relative E mode.
 #include "gcode_handlers.h"
 #include "motion_modes.h"
 

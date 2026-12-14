@@ -1,4 +1,4 @@
-// M73: تنظیم درصد و زمان باقی‌مانده چاپ (بند ۱۲.۶). M73 P<درصد> R<دقیقه>
+﻿// M73: Set print progress percent and time remaining (step 12.6). M73 P<درصد> R<دقیقه>
 #include "gcode_handlers.h"
 #include "sd_print.h"
 #include "host_reply.h"

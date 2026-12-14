@@ -1,4 +1,4 @@
-// M593: تنظیم و گزارش Input Shaping (بند ۱۴.۴).
+﻿// M593: Set and report Input Shaping (step 14.4).
 #include "gcode_handlers.h"
 #include "input_shaper.h"
 #include "motion_queue.h"

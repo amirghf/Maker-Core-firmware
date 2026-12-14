@@ -1,4 +1,4 @@
-// M401: بیرون آوردن پین BLTouch (بند ۶.۵). بدون پارامتر. اول صبر می‌کند حرکت‌ها تمام شوند.
+﻿// M401: Deploy BLTouch pin (step 6.5). بدون پارامتر. اول صبر می‌کند حرکت‌ها تمام شوند.
 #include "gcode_handlers.h"
 #include "bltouch.h"
 #include "machine_state.h"

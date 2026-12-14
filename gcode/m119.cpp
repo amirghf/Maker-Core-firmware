@@ -1,13 +1,13 @@
-// M119: گزارش وضعیت اندستاپ‌ها (بند ۶.۴).
-// هیچ پارامتری ندارد. پارامتر اضافه نادیده گرفته می‌شود.
+﻿// M119: Endstop status report (step 6.4).
+// Takes no parameters. Extra parameters are ignored.
 #include "gcode_handlers.h"
 #include "endstop.h"
 #include "host_reply.h"
 #include "../core/filament_sensor.h"
 
-// متغیر دیباگ؛ در CubeIDE با Live Expressions دیده می‌شود.
+// متغیر دیباگ; در CubeIDE با Live Expressions دیده می‌شود.
 extern "C" {
-volatile uint32_t mc_dbg_215_m119_runs = 0;  // خواندنی: تعداد اجراهای دستور M119
+volatile uint32_t mc_dbg_215_m119_runs = 0;  // Read-only: Count of executions of command M119
 }
 
 namespace mc {

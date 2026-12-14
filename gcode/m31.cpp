@@ -1,4 +1,4 @@
-// M31: گزارش زمان سپری‌شده چاپ (بند ۱۲.۶).
+﻿// M31: Report print elapsed time (step 12.6).
 #include "gcode_handlers.h"
 #include "sd_print.h"
 #include "host_reply.h"

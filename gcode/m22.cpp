@@ -1,4 +1,4 @@
-// M22: آزادسازی (ان‌مانت) کارت SD (بند ۱۲.۲).
+﻿// M22: Release (unmount) SD card (step 12.2).
 #include "gcode_handlers.h"
 #include "hal_fs.h"
 #include "host_reply.h"

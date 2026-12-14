@@ -1,4 +1,4 @@
-// M205: تنظیمات پیشرفته حرکت (J = junction deviation به mm، S = حداقل سرعت mm/s، C = S-curve 0|1).
+﻿// M205: Advanced motion settings (J = junction deviation mm, S = min feedrate mm/s, C = S-curve 0|1).
 #include "gcode_handlers.h"
 #include "motion_limits.h"
 #include "planner.h"

@@ -1,4 +1,4 @@
-// M204: شتاب (mm/s²).
+﻿// M204: Set acceleration rates (mm/s2).
 #include "gcode_handlers.h"
 #include "motion_limits.h"
 #include "host_reply.h"

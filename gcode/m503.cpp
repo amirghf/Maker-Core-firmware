@@ -1,4 +1,4 @@
-// M503: گزارش تنظیمات فعلی از RAM (بند ۷.۳ + مرحله ۱۴).
+﻿// M503: Report current RAM settings (step 7.3 + stage 14).
 #include "gcode_handlers.h"
 #include "settings_data.h"
 #include "settings_boot.h"
@@ -29,7 +29,7 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     uint16_t n = 0U;
     const uint16_t cap = static_cast<uint16_t>(sizeof(buf));
 
-    // ۱. M92
+    // 1. M92
     n = 0U;
     n = mc_fmt_text(buf, cap, n, "M92 X");
     n = mc_fmt_float(buf, cap, n, mc_mode_spmm_get(0U), 2U);
@@ -41,7 +41,7 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_float(buf, cap, n, mc_mode_spmm_get(3U), 2U);
     mc_reply_line(buf);
 
-    // ۲. M203
+    // 2. M203
     n = 0U;
     n = mc_fmt_text(buf, cap, n, "M203 X");
     n = mc_fmt_float(buf, cap, n, mc_mlim_feed_get(0U), 2U);
@@ -53,7 +53,7 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_float(buf, cap, n, mc_mlim_feed_get(3U), 2U);
     mc_reply_line(buf);
 
-    // ۳. M204
+    // 3. M204
     n = 0U;
     n = mc_fmt_text(buf, cap, n, "M204 P");
     n = mc_fmt_float(buf, cap, n, mc_mlim_acc_get(0U), 2U);
@@ -63,7 +63,7 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_float(buf, cap, n, mc_mlim_acc_get(2U), 2U);
     mc_reply_line(buf);
 
-    // ۴. M205
+    // 4. M205
     n = 0U;
     n = mc_fmt_text(buf, cap, n, "M205 S");
     n = mc_fmt_float(buf, cap, n, mc_mlim_minfeed_get(), 2U);
@@ -72,12 +72,12 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_text(buf, cap, n, mc_scurve_enabled_get() ? " C1" : " C0");
     mc_reply_line(buf);
 
-    // ۵. M211
+    // 5. M211
     n = 0U;
     n = mc_fmt_text(buf, cap, n, mc_softlimit_enabled_get() ? "M211 S1" : "M211 S0");
     mc_reply_line(buf);
 
-    // ۶. M851
+    // 6. M851
     n = 0U;
     n = mc_fmt_text(buf, cap, n, "Probe Offset X:");
     n = mc_fmt_float(buf, cap, n, mc_probe_offset_get(0U), 2U);
@@ -87,14 +87,14 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_float(buf, cap, n, mc_probe_offset_get(2U), 2U);
     mc_reply_line(buf);
 
-    // ۷. M302
+    // 7. M302
     n = 0U;
     n = mc_fmt_text(buf, cap, n, "M302 S");
     n = mc_fmt_float(buf, cap, n, static_cast<float>(mc_extruder_min_temp_x10_get()) / 10.0f, 1U);
     n = mc_fmt_text(buf, cap, n, mc_extruder_cold_ok_get() ? " P1" : " P0");
     mc_reply_line(buf);
 
-    // ۸. PID
+    // 8. PID
     uint32_t kp = 0U, ki = 0U, kd = 0U;
     mc_heater_ex_get_gains_x100(kp, ki, kd);
     n = 0U;
@@ -106,13 +106,13 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_float(buf, cap, n, static_cast<float>(kd) / 100.0f, 2U);
     mc_reply_line(buf);
 
-    // ۹. M900 (Linear Advance)
+    // 9. M900 (Linear Advance)
     n = 0U;
     n = mc_fmt_text(buf, cap, n, "M900 K");
     n = mc_fmt_float(buf, cap, n, mc_la_k_get(), 3U);
     mc_reply_line(buf);
 
-    // ۱۰. M420 (Bed Mesh)
+    // 10. M420 (Bed Mesh)
     n = 0U;
     n = mc_fmt_text(buf, cap, n, "M420 ");
     n = mc_fmt_text(buf, cap, n, mc_mesh_enabled_get() ? "S1" : "S0");
@@ -120,7 +120,7 @@ GcodeStatus mc_gcode_m503(const GcodeCommand& cmd, bool first_call) {
     n = mc_fmt_float(buf, cap, n, mc_mesh_fade_get(), 2U);
     mc_reply_line(buf);
 
-    // ۱۱. M593 (Input Shaping)
+    // 11. M593 (Input Shaping)
     n = 0U;
     n = mc_fmt_text(buf, cap, n, "M593 X F");
     n = mc_fmt_float(buf, cap, n, mc_shaper_freq_get(0U), 1U);

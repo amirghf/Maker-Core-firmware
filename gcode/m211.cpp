@@ -1,16 +1,16 @@
-// M211: حدود نرم‌افزاری (بند ۶.۴).
-// M211 (بدون S): گزارش وضعیت و حدود نرم‌افزاری.
-// M211 S1: فعال‌کردن حدود نرم‌افزاری.
-// M211 S0: غیرفعال‌کردن حدود نرم‌افزاری.
+﻿// M211: Software endstops settings (step 6.4).
+// M211 (without S): Report software endstop status and limits.
+// M211 S1: Enable software endstops.
+// M211 S0: Disable software endstops.
 #include "gcode_handlers.h"
 #include "soft_limits.h"
 #include "host_reply.h"
 #include "text_format.h"
 #include <math.h>
 
-// متغیر دیباگ؛ در CubeIDE با Live Expressions دیده می‌شود.
+// متغیر دیباگ; در CubeIDE با Live Expressions دیده می‌شود.
 extern "C" {
-volatile uint32_t mc_dbg_216_m211_runs = 0;  // خواندنی: تعداد اجراهای موفق دستور M211
+volatile uint32_t mc_dbg_216_m211_runs = 0;  // Read-only: Count of successful executions of command M211
 }
 
 namespace mc {

@@ -1,4 +1,4 @@
-// M600 (بند ۹.۱): تعویض فیلامنت.
+﻿// M600 (step 9.1): Filament change.
 #include "gcode_handlers.h"
 #include "../core/filament_change.h"
 

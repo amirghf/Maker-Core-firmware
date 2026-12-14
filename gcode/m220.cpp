@@ -1,6 +1,6 @@
-// M220: تنظیم و گزارش ضریب سرعت (بند ۱۱.۳). M220 [S<درصد>]
-// بازه مجاز S از 10 تا 500 درصد. پیش‌فرض 100.
-// بدون S: چاپ FR:100%
+﻿// M220: Set and report speed factor percentage (step 11.3). M220 [S<درصد>]
+// Allowed range for S: 10 to 500 percent. Default 100.
+// Without S: prints FR:100%
 #include "gcode_handlers.h"
 #include "motion_cmd.h"
 #include "host_reply.h"

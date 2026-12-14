@@ -1,4 +1,4 @@
-// M24: شروع یا ادامه چاپ از فایل (بند ۱۲.۳).
+﻿// M24: Start or resume SD print (step 12.3).
 #include "gcode_handlers.h"
 #include "sd_print.h"
 #include "error.h"

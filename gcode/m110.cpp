@@ -1,5 +1,5 @@
-// M110 N<عدد>: شماره آخرین خط را روی عدد می‌گذارد. بدون N کاری نمی‌کند.
-// نکته: شکل «N100 M110*34» را بررسی خط (line_check) خودش قبل از رسیدن به اینجا انجام می‌دهد.
+﻿// M110 N<عدد>: Sets last line number to N. Without N: noop.
+// Note: Format like "N100 M110*34" is handled by line_check before reaching here.
 #include "gcode_handlers.h"
 #include "line_check.h"
 #include "../core/heat_recover.h"

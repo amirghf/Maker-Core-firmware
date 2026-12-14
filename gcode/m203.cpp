@@ -1,4 +1,4 @@
-// M203: حداکثر سرعت هر محور (mm/s).
+﻿// M203: Set maximum feedrate for axes (mm/s).
 #include "gcode_handlers.h"
 #include "motion_limits.h"
 #include "host_reply.h"

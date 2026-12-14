@@ -1,4 +1,4 @@
-// M18: غیرفعال کردن موتورها (همان رفتار M84).
+﻿// M18: Disable stepper motors (same behavior as M84).
 #include "gcode_handlers.h"
 #include "motion_cmd.h"
 #include "motion_queue.h"

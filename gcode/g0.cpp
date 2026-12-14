@@ -1,4 +1,4 @@
-// G0: حرکت سریع خطی.
+﻿// G0: Rapid linear move.
 #include "gcode_handlers.h"
 #include "motion_cmd.h"
 

@@ -1,6 +1,6 @@
-// M109: هدف اکسترودر را می‌گذارد و صبر می‌کند. S<درجه>: فقط گرم‌شدن (بالاتر از هدف هم «رسیده» است).
-// R<درجه>: گرم و سردشدن. بدون S و R: کاری نمی‌کند. هدف ۰ (بعد از محدودشدن): هیتر خاموش و فوراً تمام.
-// «رسیده» یعنی ۱۰ ثانیه پیوسته داخل پنجره ±۱ درجه (temp_wait.h). وسط صبر هر ۱ ثانیه گزارش دما فرستاده می‌شود.
+﻿// M109: Set extruder target and wait. S<deg>: heat-up only (reaching or exceeding target considered done).
+// R<deg>: heat-up or cool-down. Without S/R: noop. Target 0 (after clamp): turns off heater and completes instantly.
+// "Reached" means 10s continuously within +-1 C window (temp_wait.h). Reports temp every 1s while waiting.
 #include "gcode_handlers.h"
 #include "heater_ex.h"
 #include "temp_wait.h"

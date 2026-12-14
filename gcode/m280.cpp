@@ -1,6 +1,6 @@
-// M280: فرمان سروو BLTouch (بند ۶.۵). شکل: M280 P0 S<زاویه>
-// فقط P0 و زاویه‌های ۱۰ (بیرون)، ۹۰ (جمع)، ۱۲۰ (تست خود پراب)، ۱۶۰ (آزاد کردن آلارم) مجازند.
-// هر چیز دیگر رد می‌شود (زاویه‌های تنظیم دائمی BLTouch عمداً مجاز نیستند).
+﻿// M280: BLTouch servo command (step 6.5). شکل: M280 P0 S<زاویه>
+// Only P0 and angles 10 (deploy), 90 (stow), 120 (self-test), 160 (alarm clear) allowed.
+// All other angles rejected.
 #include "gcode_handlers.h"
 #include "bltouch.h"
 #include "machine_state.h"

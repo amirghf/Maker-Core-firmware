@@ -1,32 +1,32 @@
-#pragma once
-// نوع تابع‌های دستور و جدول دستورها. هر دستور G-code در یک فایل جدا در پوشه gcode است.
-// هیچ هدر ST اینجا include نمی‌شود.
+﻿#pragma once
+// Command handler function types and command table. Each G-code command lives in a separate file in gcode folder.
+// No ST headers included here.
 #include <stdint.h>
 #include "gcode_parser.h"
 
 namespace mc {
 
-// نتیجه اجرای یک دستور
+// Execution result of a command
 enum class GcodeStatus : uint8_t {
-    Done        = 0,   // دستور تمام شد
-    Busy        = 1,   // هنوز کار دارد؛ دفعه بعد دوباره صدا زده شود و دستور بعدی برداشته نشود
-    Error       = 2,   // شمرده و لاگ می‌شود و برای کامپیوتر Error:... و ok فرستاده می‌شود (بند ۳.۶)
-    DoneReplied = 3    // دستور تمام شد و خودش ok را (همراه متن) فرستاده؛ توزیع‌کننده ok جدا نمی‌فرستد
+    Done        = 0,   // Command completed
+    Busy        = 1,   // In progress; call again next cycle without fetching next command
+    Error       = 2,   // Counted, logged, sends Error:... and ok to host (step 3.6)
+    DoneReplied = 3    // Completed and replied ok directly; dispatcher skips sending extra ok
 };
 
-// تابع یک دستور. first_call فقط بار اول (برای هر دستور) true است؛ بعد از آن اگر Busy برگردانده
-// باشد دوباره با همان cmd و first_call = false صدا زده می‌شود.
-// تابع نباید منتظر بماند (حلقه نزند)؛ برای انتظار باید Busy برگرداند.
+// Command handler function. first_call is true on initial invocation only; if Busy returned,
+// called again with same cmd and first_call = false.
+// Handler must not block (no loops); return Busy to wait.
 using GcodeHandler = GcodeStatus (*)(const GcodeCommand& cmd, bool first_call);
 
 struct GcodeEntry {
-    char         letter;    // 'G' یا 'M' یا 'T'
-    uint16_t     number;    // مثلاً ۲۸
-    int8_t       sub;       // زیرکد (G38.2 ← ۲)، یا -۱ اگر زیرکد ندارد
+    char         letter;    // 'G', 'M', or 'T'
+    uint16_t     number;    // e.g. 28
+    int8_t       sub;       // Subcode (G38.2 -> 2), or -1 if no subcode
     GcodeHandler handler;
 };
 
-// دستور را در جدول (gcode_table.cpp) پیدا می‌کند. nullptr = دستور ناشناس.
+// Looks up command in table (gcode_table.cpp). nullptr = unknown command.
 const GcodeEntry* mc_gcode_find(char letter, uint16_t number, int8_t sub);
 
 GcodeStatus mc_gcode_g4(const GcodeCommand& cmd, bool first_call);
@@ -95,14 +95,14 @@ GcodeStatus mc_gcode_m702(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m412(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m999(const GcodeCommand& cmd, bool first_call);
 
-// امکانات پیشرفته (مرحله ۱۴)
+// امکانات پیشرفته (stage 14)
 GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m900(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m420(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m593(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m290(const GcodeCommand& cmd, bool first_call);
 
-// دستور تست این بند: M9999 (فایل m9999.cpp)
+// Test command for this step: M9999 (file m9999.cpp)
 GcodeStatus mc_gcode_m9999(const GcodeCommand& cmd, bool first_call);
 
 }  // namespace mc

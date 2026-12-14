@@ -1,4 +1,4 @@
-// M999: ریست کامل سخت‌افزاری برد (بند ۸.۱۶.۵).
+﻿// M999: Full hardware reset of board (step 8.16.5).
 #include "gcode_handlers.h"
 #include "hal_board.h"
 

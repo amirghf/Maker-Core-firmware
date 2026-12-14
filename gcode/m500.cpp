@@ -1,4 +1,4 @@
-// M500: ذخیره تنظیمات فعلی روی EEPROM (بند ۷.۳).
+﻿// M500: Save current settings to EEPROM (step 7.3).
 #include "gcode_handlers.h"
 #include "settings_store.h"
 #include "settings_data.h"

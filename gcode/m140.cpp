@@ -1,5 +1,5 @@
-// M140: دمای هدف بستر (بدون صبر). S<درجه>. بدون S تغییری نمی‌کند.
-// هدف بالاتر از سقف به سقف می‌رسد و هشدار لاگ می‌شود. در حالت تست هیتر (mc_dbg_06_hbed_arm برابر ۱) خطا می‌دهد.
+﻿// M140: Set bed target temperature (non-blocking). S<deg>. Without S: unchanged.
+// Target above max is clamped and logged. Returns error if bed test mode active (mc_dbg_06_hbed_arm == 1).
 #include "gcode_handlers.h"
 #include "heater_bed.h"
 #include "temp_param.h"
