@@ -2,17 +2,17 @@
 #include "adc_sampler.h"
 #include <string.h>
 
-// متغیرهای دیباگ؛ در CubeIDE با Live Expressions دیده می‌شوند.
+// Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile int32_t  mc_dbg_17_temp_ext_x10    = 0;   // دمای اکسترودر ×۱۰ (250 = 25.0 درجه)؛ ۰ وقتی وضعیت Ok نیست
-volatile int32_t  mc_dbg_19_temp_bed_x10    = 0;   // دمای بستر ×۱۰؛ ۰ وقتی وضعیت Ok نیست
-volatile uint32_t mc_dbg_18_temp_ext_status = 0;   // وضعیت اکسترودر: 0=NotReady 1=Ok 2=Open 3=Short
-volatile uint32_t mc_dbg_20_temp_bed_status = 0;   // وضعیت بستر: 0=NotReady 1=Ok 2=Open 3=Short
-volatile uint32_t mc_dbg_temp_ext_ohm    = 0;   // مقاومت محاسبه‌شده ترمیستور اکسترودر (اهم)؛ ۰ وقتی Ok نیست
-volatile uint32_t mc_dbg_temp_bed_ohm    = 0;   // مقاومت محاسبه‌شده ترمیستور بستر (اهم)؛ ۰ وقتی Ok نیست
-volatile uint32_t mc_dbg_temp_polls      = 0;   // تعداد دورهای تبدیل از شروع
-volatile uint32_t mc_dbg_02_temp_fake_ext   = 0;   // برای تست: عدد غیرصفر = میانگین ×۱۶ ساختگی برای اکسترودر (۰ = عادی)
-volatile uint32_t mc_dbg_05_temp_fake_bed   = 0;   // برای تست: عدد غیرصفر = میانگین ×۱۶ ساختگی برای بستر (۰ = عادی)
+volatile int32_t  mc_dbg_17_temp_ext_x10    = 0;   // Extruder temp x10 (250 = 25.0 C); 0 when status is not Ok
+volatile int32_t  mc_dbg_19_temp_bed_x10    = 0;   // Bed temp x10; 0 when status is not Ok
+volatile uint32_t mc_dbg_18_temp_ext_status = 0;   // Extruder status: 0=NotReady 1=Ok 2=Open 3=Short
+volatile uint32_t mc_dbg_20_temp_bed_status = 0;   // Bed status: 0=NotReady 1=Ok 2=Open 3=Short
+volatile uint32_t mc_dbg_temp_ext_ohm    = 0;   // Calculated thermistor resistance (ohms); 0 when not Ok
+volatile uint32_t mc_dbg_temp_bed_ohm    = 0;   // Calculated bed thermistor resistance (ohms); 0 when not Ok
+volatile uint32_t mc_dbg_temp_polls      = 0;   // Number of conversion loops since boot
+volatile uint32_t mc_dbg_02_temp_fake_ext   = 0;   // For testing: non-zero = fake average x16 for extruder (0 = normal)
+volatile uint32_t mc_dbg_05_temp_fake_bed   = 0;   // For testing: non-zero = fake average x16 for bed (0 = normal)
 }
 
 namespace mc {
@@ -23,13 +23,13 @@ constexpr uint8_t kChannelCount = static_cast<uint8_t>(AdcChannel::Count);
 TempStatus g_status[kChannelCount] = {};
 int32_t    g_temp_x10[kChannelCount] = {};
 
-// لگاریتم طبیعی بدون کتابخانه math (x باید بزرگ‌تر از صفر باشد).
-// x = m × 2^e با m بین 0.707 و 1.414، بعد ln(m) با سری 2×atanh(z) محاسبه می‌شود.
+// Natural logarithm without math library (x must be greater than zero).
+// x = m * 2^e with m between 0.707 and 1.414, then ln(m) calculated via 2*atanh(z) series.
 float mc_ln_f(float x) {
     uint32_t bits = 0U;
     memcpy(&bits, &x, sizeof(bits));
     int32_t e = static_cast<int32_t>((bits >> 23) & 0xFFU) - 127;
-    bits = (bits & 0x007FFFFFU) | 0x3F800000U;   // m بین ۱ و ۲
+    bits = (bits & 0x007FFFFFU) | 0x3F800000U;   // m between 1 and 2
     float m = 1.0f;
     memcpy(&m, &bits, sizeof(m));
     if (m > 1.41421356f) {
@@ -67,13 +67,13 @@ TempStatus mc_temp_convert(const ThermistorParams& p, uint16_t avg_x16, int32_t*
     if (avg_x16 <= kAdcShortX16) { return TempStatus::Short; }
 
     const float a   = static_cast<float>(avg_x16);
-    const float rth = p.pullup_ohm * a / (static_cast<float>(kAdcFullX16) - a);   // مقاومت ترمیستور
+    const float rth = p.pullup_ohm * a / (static_cast<float>(kAdcFullX16) - a);   // thermistor resistance
     const float inv_t = 1.0f / (p.t0_c + 273.15f) + mc_ln_f(rth / p.r0_ohm) / p.beta;
     if (inv_t <= 0.0f) { return TempStatus::Short; }
     const float t_c = 1.0f / inv_t - 273.15f;
 
     float v = t_c * 10.0f;
-    v = (v >= 0.0f) ? (v + 0.5f) : (v - 0.5f);    // گرد کردن
+    v = (v >= 0.0f) ? (v + 0.5f) : (v - 0.5f);    // rounding
     int32_t t10 = static_cast<int32_t>(v);
     if (t10 < kTempMinX10) { t10 = kTempMinX10; }
     if (t10 > kTempMaxX10) { t10 = kTempMaxX10; }

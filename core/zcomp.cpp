@@ -1,4 +1,4 @@
-// پیاده‌سازی ماژول مشترک جبران Z (بند ۱۴.۳ و ۱۴.۵) + متغیرهای دیباگ دیگه‌شده.
+// Implementation of shared Z-compensation module (steps 14.3 & 14.5) + debug variables.
 #include "zcomp.h"
 #include "bed_mesh.h"
 #include "machine_state.h"
@@ -8,23 +8,23 @@
 #include <algorithm>
 
 extern "C" {
-volatile int32_t  mc_dbg_600_ml_corr_um      = 0;  // جبران جاری اعمال‌شده روی Z (میکرومتر)
-volatile uint32_t mc_dbg_603_ml_refused      = 0;  // تعداد رد شدن‌ها و رسیدن به سقف ایمنی Z
-volatile int32_t  mc_dbg_612_bs_total_um     = 0;  // baby فعلی (میکرومتر)
-volatile int32_t  mc_dbg_613_bs_applied_um   = 0;  // بخشی از baby که روی موتور اعمال شده (میکرومتر)
-volatile int32_t  mc_dbg_614_bs_pending_steps = 0; // گام Z باقی‌مانده برای اعمال baby
-volatile uint32_t mc_dbg_615_bs_cmd_cnt     = 0;  // تعداد M290 و دکمه‌های UI پذیرفته‌شده
-volatile uint32_t mc_dbg_616_bs_refused     = 0;  // تعداد دستورهای M290 رد شده
-volatile uint32_t mc_dbg_617_bs_commit_cnt  = 0;  // تعداد M290 P1 موفق
+volatile int32_t  mc_dbg_600_ml_corr_um      = 0;  // Current Z compensation applied (micrometers)
+volatile uint32_t mc_dbg_603_ml_refused      = 0;  // Refusal count due to Z safety limit
+volatile int32_t  mc_dbg_612_bs_total_um     = 0;  // Current babystep total (micrometers)
+volatile int32_t  mc_dbg_613_bs_applied_um   = 0;  // Portion of babystep applied to motor (micrometers)
+volatile int32_t  mc_dbg_614_bs_pending_steps = 0; // Remaining Z steps for babystep application
+volatile uint32_t mc_dbg_615_bs_cmd_cnt     = 0;  // Accepted M290 and UI button count
+volatile uint32_t mc_dbg_616_bs_refused     = 0;  // Refused M290 command count
+volatile uint32_t mc_dbg_617_bs_commit_cnt  = 0;  // Successful M290 P1 count
 }
 
 namespace mc {
 namespace {
 
-float g_comp_applied = 0.0f;     // جبران اعمال‌شده جاری روی موتورها (میلی‌متر)
-float g_baby_total   = 0.0f;     // کل بیبی‌استپ درخواست‌شده (میلی‌متر)
-float g_baby_applied = 0.0f;     // بیبی‌استپ اعمال‌شده روی موتور (میلی‌متر)
-int32_t g_bs_pending_steps = 0;   // گام‌های Z در انتظار اعمال بیبی‌استپ
+float g_comp_applied = 0.0f;     // Current compensation applied to motors (mm)
+float g_baby_total   = 0.0f;     // Total requested babystep (mm)
+float g_baby_applied = 0.0f;     // Babystep applied to motor (mm)
+int32_t g_bs_pending_steps = 0;   // Pending Z steps for babystep application
 
 }  // namespace
 
@@ -57,9 +57,9 @@ float mc_zcomp_target(float x_nozzle, float y_nozzle, float z_logical) {
         }
     }
 
-    float total_comp = mesh_corr + g_baby_applied;  // جبران هدف فقط بیبی‌استپ اعمال‌شده را می‌گیرد.
+    float total_comp = mesh_corr + g_baby_applied;  // Target compensation takes only applied babystep.
 
-    // ۱) سقف ایمنی بیشینه قدر مطلق جبران کل
+    // 1) Safety limit for maximum absolute total compensation
     if (total_comp > MC_ZCOMP_MAX_MM) {
         total_comp = MC_ZCOMP_MAX_MM;
         mc_dbg_603_ml_refused++;
@@ -68,7 +68,7 @@ float mc_zcomp_target(float x_nozzle, float y_nozzle, float z_logical) {
         mc_dbg_603_ml_refused++;
     }
 
-    // ۲) سقف ایمنی پایین‌ترین Z فیزیکی
+    // 2) Safety limit for minimum physical Z
     if ((z_logical + total_comp) < MC_ZCOMP_MIN_PHYS_Z_MM) {
         total_comp = MC_ZCOMP_MIN_PHYS_Z_MM - z_logical;
         mc_dbg_603_ml_refused++;
@@ -136,7 +136,7 @@ bool mc_zcomp_baby_commit_to_probe() {
         return true;
     }
     if (g_bs_pending_steps != 0) {
-        // هنوز گام‌های بیبی‌استپ اجرا نشده؛ اول باید با یک حرکت اعمال شوند
+        // Pending babystep steps not executed yet; must be applied with a move first
         mc_dbg_616_bs_refused++;
         return false;
     }
@@ -148,7 +148,7 @@ bool mc_zcomp_baby_commit_to_probe() {
     }
     (void)mc_probe_offset_set(2U, new_offset_z);
 
-    // به‌روزرسانی Z منطقی تا موقعیت فیزیکی پرش نکند
+    // Update logical Z so physical position does not jump
     const float current_z_log = mc_position_get(2U);
     mc_position_set(2U, current_z_log + g_baby_total);
 

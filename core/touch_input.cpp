@@ -1,5 +1,5 @@
-// سرویس ورودی لمس هسته MakerCore (بند ۸.۱۵).
-// فقط از hal_touch.h، touch.h و hal_time.h استفاده می‌کند. هیچ هدر ST اینجا include نمی‌شود.
+// MakerCore touch input service (step 8.15).
+// Uses only hal_touch.h, touch.h, and hal_time.h. No ST headers included here.
 #include "touch_input.h"
 #include "touch.h"
 #include "hal_touch.h"
@@ -36,11 +36,11 @@ uint16_t g_last_pos_x        = 0U;
 uint16_t g_last_pos_y        = 0U;
 bool     g_pos_valid         = false;
 
-bool     g_press_pos_wait  = false;   // منتظر اولین مختصات معتبر بعد از فشردن
-bool     g_press_pos_valid = false;   // مختصات لحظه فشردن آماده است
+bool     g_press_pos_wait  = false;   // Waiting for first valid coordinate after touch down
+bool     g_press_pos_valid = false;   // Coordinates at press instant ready
 uint16_t g_press_x         = 0U;
 uint16_t g_press_y         = 0U;
-bool     g_last_pos_ever   = false;   // دست‌کم یک‌بار مختصات معتبر داشته‌ایم
+bool     g_last_pos_ever   = false;   // At least one valid coordinate recorded
 
 uint32_t g_down_cnt          = 0U;
 uint32_t g_up_cnt            = 0U;
@@ -79,7 +79,7 @@ void mc_touchin_poll() {
     uint16_t ry = 0U;
     bool pressed = false;
 
-    // کلید ایمن: اگر 0 باشد، هیچ SPI خوانده نمی‌شود و لمس رها حساب می‌شود
+    // Safety switch: if 0, no SPI read occurs and touch is treated as released
     if (mc_dbg_376_touch_enable != 0U) {
         pressed = mc_touch_read_raw(&rx, &ry);
     }
@@ -88,7 +88,7 @@ void mc_touchin_poll() {
         g_up_confirm_cnt = 0U;
         g_down_confirm_cnt = static_cast<uint8_t>(g_down_confirm_cnt + 1U);
 
-        // فیلتر ساده عدد صحیح: میانگین دو خواندن خام آخر
+        // Simple integer filter: average of last two raw readings
         if (g_has_prev_raw) {
             g_smooth_raw_x = static_cast<uint16_t>((rx + g_last_raw_x) / 2U);
             g_smooth_raw_y = static_cast<uint16_t>((ry + g_last_raw_y) / 2U);
@@ -110,7 +110,7 @@ void mc_touchin_poll() {
                 mc_dbg_372_touch_down_cnt = g_down_cnt;
             }
 
-            // تبدیل مختصات خام نرم‌شده به پیکسل
+            // Convert smoothed raw coordinates to pixel
             uint16_t px = 0U;
             uint16_t py = 0U;
             if (mc_touch_apply(g_smooth_raw_x, g_smooth_raw_y, &px, &py)) {
@@ -144,7 +144,7 @@ void mc_touchin_poll() {
         }
     }
 
-    // به‌روزرسانی متغیرهای دیباگ
+    // Update debug variables
     mc_dbg_364_touch_pressed = g_is_down ? 1U : 0U;
     if (g_is_down) {
         mc_dbg_365_touch_raw_x = g_smooth_raw_x;

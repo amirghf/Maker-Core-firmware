@@ -1,9 +1,9 @@
-// کالیبراسیون سه‌نقطه‌ای لمس: x_صفحه = A*rx + B*ry + C و y_صفحه = D*rx + E*ry + F
-// این روش جابه‌جایی یا برعکس بودن محورهای لمس را خودش درست می‌کند.
+// Three-point touch calibration: scr_x = A*rx + B*ry + C and scr_y = D*rx + E*ry + F
+// This method automatically handles offset and inverted touch axes.
 #include "touch.h"
 #include "hal_display.h"
 
-// متغیر دیباگ؛ ضرایب A تا F در CubeIDE با Live Expressions دیده می‌شوند (بند ۸.۱۵).
+// Debug variable; coefficients A to F visible in CubeIDE Live Expressions (step 8.15).
 extern "C" {
 volatile float mc_dbg_375_touch_coef[6] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 }
@@ -16,7 +16,7 @@ bool  g_calibrated = false;
 
 double abs_d(double v) { return (v < 0.0) ? -v : v; }
 
-// حل A*rx + B*ry + C = s برای سه نقطه با قانون کرامر. خروجی: out[0]=A، out[1]=B، out[2]=C
+// Solve A*rx + B*ry + C = s for three points using Cramer's rule. Output: out[0]=A, out[1]=B, out[2]=C
 void solve(const double rx[3], const double ry[3], const double s[3], double det, float* out) {
     const double da = (s[0] * (ry[1] - ry[2])) - (ry[0] * (s[1] - s[2])) + ((s[1] * ry[2]) - (s[2] * ry[1]));
     const double db = (rx[0] * (s[1] - s[2])) - (s[0] * (rx[1] - rx[2])) + ((rx[1] * s[2]) - (rx[2] * s[1]));
@@ -43,7 +43,7 @@ bool mc_touch_calibrate_3pt(const uint16_t raw_x[3], const uint16_t raw_y[3],
         sy[i] = static_cast<double>(scr_y[i]);
     }
     const double det = (rx[0] * (ry[1] - ry[2])) - (ry[0] * (rx[1] - rx[2])) + ((rx[1] * ry[2]) - (rx[2] * ry[1]));
-    if (abs_d(det) < 100000.0) {   // نقطه‌ها تقریباً روی یک خط‌اند
+    if (abs_d(det) < 100000.0) {   // points are nearly collinear
         g_calibrated = false;
         return false;
     }
@@ -93,7 +93,7 @@ bool mc_touch_get_coef(float out[6]) {
 
 bool mc_touch_set_coef(const float in[6]) {
     if (in == nullptr) { return false; }
-    // بررسی معقول بودن ضرایب: عدم وجود NaN، عدم مقادیر بی‌نهایت و صفر نبودن هم‌زمان ضرایب اصلی
+    // Coefficient validation: check for NaN, overflow, and non-zero primary terms
     for (int i = 0; i < 6; ++i) {
         if (in[i] != in[i]) { return false; } // NaN check
         if ((in[i] < -10000.0f) || (in[i] > 10000.0f)) { return false; }

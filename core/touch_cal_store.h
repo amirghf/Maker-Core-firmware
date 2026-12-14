@@ -1,31 +1,31 @@
 #pragma once
-// ذخیره و بارگذاری ضرایب کالیبراسیون لمس روی EEPROM (بند ۸.۱۵).
-// کالیبراسیون لمس مربوط به سخت‌افزار برد و نمایشگر است، نه تنظیمات چاپ؛
-// بنابراین M500 و M502 و بازگشت به کارخانه این رکورد را نمی‌خوانند، نمی‌نویسند و پاک نمی‌کنند.
-// هیچ هدر ST اینجا include نمی‌شود.
+// Save and load touch calibration coefficients to EEPROM (step 8.15).
+// Touch calibration is specific to board hardware and display, not print settings;
+// therefore M500, M502, and factory reset do not read, write, or erase this record.
+// No ST headers are included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
 namespace mc {
 
-constexpr uint16_t kTouchCalAddr = MC_TOUCH_CAL_ADDR; // آدرس ۵۱۲
+constexpr uint16_t kTouchCalAddr = MC_TOUCH_CAL_ADDR; // Address 512
 
 void mc_tcal_store_init();
-void mc_tcal_store_poll();   // ماشین حالت غیرمسدودکننده؛ هر دور فقط یک قدم
+void mc_tcal_store_poll();   // Non-blocking state machine; one step per tick
 
-// درخواست خواندن و اعمال ضرایب (با mc_touch_set_coef اگر CRC و magic و نسخه درست بود)
+// Request read and apply coefficients (via mc_touch_set_coef if CRC, magic, and version are valid)
 bool mc_tcal_store_load_start();
 
-// ذخیره ضرایب فعلی (mc_touch_get_coef)
+// Save current coefficients (mc_touch_get_coef)
 bool mc_tcal_store_save_start();
 
-// رکورد را نامعتبر می‌کند (magic را صفر می‌نویسد)
+// Invalidate record (writes zero magic)
 bool mc_tcal_store_clear_start();
 
-// وضعیت ماژول ذخیره: 0 بیکار، 1 در جریان، 2 موفق تمام شد، 3 خطا
+// Module storage state: 0 idle, 1 in progress, 2 success finished, 3 error
 uint8_t mc_tcal_store_state();
 
-// کد نتیجه: 0 هنوز کاری نشده، 1 موفق، 2 EEPROM جواب نداد یا خطا، 3 رکورد معتبر نیست، 4 verify ناموفق، 5 درخواست نامعتبر
+// Result code: 0 pending, 1 success, 2 EEPROM error/no response, 3 record invalid, 4 verify failed, 5 request invalid
 uint8_t mc_tcal_store_result();
 
 }  // namespace mc

@@ -1,6 +1,6 @@
 #pragma once
-// سرویس ورودی لمس هسته MakerCore (بند ۸.۱۵).
-// فقط از hal_touch.h، touch.h و hal_time.h استفاده می‌کند. هیچ هدر ST اینجا include نمی‌شود.
+// MakerCore touch input service (step 8.15).
+// Uses only hal_touch.h, touch.h, and hal_time.h. No ST headers included here.
 #include <stdint.h>
 #include "../config/mc_config.h"
 
@@ -8,49 +8,49 @@
 extern "C" {
 #endif
 
-// متغیرهای دیباگ سرویس لمس (بند ۸.۱۵)
-extern volatile uint32_t mc_dbg_364_touch_pressed;     // خواندنی: ۱ = صفحه الان (بعد از debounce) فشرده است
-extern volatile uint32_t mc_dbg_365_touch_raw_x;       // خواندنی: آخرین مختصات خام X
-extern volatile uint32_t mc_dbg_366_touch_raw_y;       // خواندنی: آخرین مختصات خام Y
-extern volatile uint32_t mc_dbg_367_touch_x;           // خواندنی: آخرین مختصات پیکسل X
-extern volatile uint32_t mc_dbg_368_touch_y;           // خواندنی: آخرین مختصات پیکسل Y
-extern volatile uint32_t mc_dbg_372_touch_down_cnt;    // خواندنی: تعداد رویدادهای فشردن
-extern volatile uint32_t mc_dbg_373_touch_up_cnt;      // خواندنی: تعداد رویدادهای رها شدن
-extern volatile uint32_t mc_dbg_376_touch_enable;      // نوشتنی: ۰ = سرویس لمس خاموش (پیش‌فرض ۱)
+// Touch service debug variables (step 8.15)
+extern volatile uint32_t mc_dbg_364_touch_pressed;     // Read-only: 1 = screen pressed after debounce
+extern volatile uint32_t mc_dbg_365_touch_raw_x;       // Read-only: last raw X coordinate
+extern volatile uint32_t mc_dbg_366_touch_raw_y;       // Read-only: last raw Y coordinate
+extern volatile uint32_t mc_dbg_367_touch_x;           // Read-only: last pixel X coordinate
+extern volatile uint32_t mc_dbg_368_touch_y;           // Read-only: last pixel Y coordinate
+extern volatile uint32_t mc_dbg_372_touch_down_cnt;    // Read-only: total press events count
+extern volatile uint32_t mc_dbg_373_touch_up_cnt;      // Read-only: total release events count
+extern volatile uint32_t mc_dbg_376_touch_enable;      // Write-only: 0 = touch service disabled (default 1)
 
 #ifdef __cplusplus
 }
 
 namespace mc {
 
-// راه‌اندازی سرویس ورودی لمس (و فراخوانی mc_touch_init)
+// Initialize touch input service (and calls mc_touch_init)
 void mc_touchin_init();
 
-// وظیفه زمان‌بند لمس (هر MC_TOUCH_POLL_MS میلی‌ثانیه)
+// Touch scheduler task (runs every MC_TOUCH_POLL_MS milliseconds)
 void mc_touchin_poll();
 
-// آیا انگشت الان (بعد از debounce) روی صفحه است؟
+// Is finger currently pressed on screen (after debounce)?
 bool mc_touchin_is_down();
 
-// تعداد کل رویدادهای فشردن لمس از روشن‌شدن (مصرف نمی‌شود) (بند ۸.۱۹)
+// Total touch press events count since boot (step 8.19)
 uint32_t mc_touchin_down_count();
 
-// آخرین مختصات خام معتبر وقتی انگشت روی صفحه است
+// Last valid raw coordinates while finger is down
 bool mc_touchin_raw(uint16_t* rx, uint16_t* ry);
 
-// مختصات پیکسل (بعد از mc_touch_apply)؛ false اگر انگشت نیست یا هنوز کالیبره نشده
+// Pixel coordinates (after mc_touch_apply); false if not pressed or not calibrated
 bool mc_touchin_pos(uint16_t* x, uint16_t* y);
 
-// رویداد فشردن (یک‌بار مصرف، بافر صفر می‌شود)
+// Press event (one-shot, clears pending state)
 bool mc_touchin_take_down();
 
-// رویداد رها شدن (یک‌بار مصرف، بافر صفر می‌شود)
+// Release event (one-shot, clears pending state)
 bool mc_touchin_take_up();
 
-// مختصات پیکسل لحظه فشردن (اولین نقطه معتبر بعد از تأیید فشردن). false اگر هنوز نیست.
+// Pixel coordinates at press instant (first valid point after press confirmation). false if not available.
 bool mc_touchin_press_pos(uint16_t* x, uint16_t* y);
 
-// آخرین مختصات پیکسل معتبر (حتی بعد از رها شدن انگشت). false اگر هیچ‌وقت معتبر نبوده.
+// Last valid pixel coordinates (persists after release). false if never valid.
 bool mc_touchin_last_pos(uint16_t* x, uint16_t* y);
 
 }  // namespace mc
