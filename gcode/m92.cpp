@@ -1,6 +1,6 @@
 ﻿// M92: Steps per mm for each axis. Example: M92 X80 Y80 Z400 E93
 // Without params: prints current values.
-// مقدار مجاز: 1 تا 10000. If any value is invalid (missing number or out of bounds), returns Error.
+// Allowed range: 1 to 10000. If any value is invalid (missing number or out of bounds), returns Error.
 // Waits while motion blocks are in queue or executing (Busy).
 #include "gcode_handlers.h"
 #include "host_reply.h"

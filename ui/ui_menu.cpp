@@ -1,5 +1,5 @@
-// لیست منو و پیمایش با انکودر (بند ۸.۷ - بازطراحی ظاهر و اسکرول یک‌جا).
-// هیچ هدر ST اینجا include نمی‌شود. فقط از hal و gfx و encoder استفاده می‌کند.
+﻿// لیست منو و پیمایش با انکودر (step 8.7 - بfromطراحی ظاهر و اسکرول یک‌جا).
+// No ST headers included here. Uses hal, gfx, and encoder only.
 #include "ui_menu.h"
 #include "ui_colors.h"
 #include "ui_icons.h"
@@ -11,11 +11,11 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_324_menu_sel_shown   = 0;  // خواندنی: اندیس آیتم هایلایت‌شده منو (۰ تا ۸)
-volatile uint32_t mc_dbg_325_menu_first_shown = 0;  // خواندنی: اندیس اولین ردیف قابل مشاهده (۰ تا ۴)
-volatile uint32_t mc_dbg_326_menu_enter_cnt   = 0;  // خواندنی: تعداد اینترهای منو روی آیتم‌های غیر BACK
-volatile uint32_t mc_dbg_327_menu_enter_idx   = 255; // خواندنی: اندیس آیتم آخرین اینتر (۲۵۵ = هنوز نشده)
-volatile uint32_t mc_dbg_328_menu_force       = 0;  // نوشتنی: ۰ = بی‌اثر؛ ۱ = ورود به منو؛ ۲ = برگشت به صفحه اصلی؛ ۳ تا ۱۱ = انتخاب آیتم
+volatile uint32_t mc_dbg_324_menu_sel_shown   = 0;  // خواندنی: اندیس آیتم هایلایت‌شده منو (0 to 8)
+volatile uint32_t mc_dbg_325_menu_first_shown = 0;  // خواندنی: اندیس اولین ردیف قابل مشاهده (0 to 4)
+volatile uint32_t mc_dbg_326_menu_enter_cnt   = 0;  // خواندنی: تعداد اینترهای منو on آیتم‌های غیر BACK
+volatile uint32_t mc_dbg_327_menu_enter_idx   = 255; // خواندنی: اندیس آیتم آخرین اینتر (255 = هنوز نشده)
+volatile uint32_t mc_dbg_328_menu_force       = 0;  // نوشتنی: 0 = بی‌اثر; 1 = ورود به منو; 2 = برگشت به صفحه اصلی; 3 to 11 = انتخاب آیتم
 }
 
 namespace mc {
@@ -26,27 +26,27 @@ struct MenuItemSpec {
     uint16_t    accent_color;
 };
 
-// پس‌زمینه تیره ردیف انتخاب‌شده (بند ۸.۷)
+// پس‌زمینه تیره ردیف انتخاب‌شده (step 8.7)
 constexpr uint16_t kSelBg = mc_rgb565(24, 38, 64);
 
-// لیست ۹ آیتم منو با ترتیب و اندیس دقیق (بند ۸.۷: آیتم اندیس ۲ برابر HOT BED است)
+// لیست 9 آیتم منو با ترتیب و اندیس دقیق (step 8.7: آیتم اندیس 2 برابر HOT BED است)
 static const MenuItemSpec kMenuItems[9] = {
-    { "MOVE",     mc_rgb565(80, 220, 120) },    // ۰: حرکت
-    { "EXTRUDER", kAccNozzle },                // ۱: اکسترودر
-    { "HOT BED",  kAccBed },                   // ۲: بستر داغ (بند ۸.۷)
-    { "SENSORS",  mc_rgb565(170, 120, 255) },  // ۳: سنسورها
-    { "SD CARD",  mc_rgb565(0, 200, 100) },    // ۴: کارت SD
-    { "USB OTG",  kYellowBusy },               // ۵: فلش USB
-    { "DISPLAY",  mc_rgb565(255, 90, 160) },   // ۶: تنظیمات نمایشگر (بند ۸.۲۱)
-    { "ABOUT",    kAccFan },                   // ۷: درباره منو (بند ۸.۱۸)
-    { "BACK",     kLabelGray }                 // ۸: بازگشت
+    { "MOVE",     mc_rgb565(80, 220, 120) },    // 0: حرکت
+    { "EXTRUDER", kAccNozzle },                // 1: اکسترودر
+    { "HOT BED",  kAccBed },                   // 2: بستر داغ (step 8.7)
+    { "SENSORS",  mc_rgb565(170, 120, 255) },  // 3: سنسورها
+    { "SD CARD",  mc_rgb565(0, 200, 100) },    // 4: کارت SD
+    { "USB OTG",  kYellowBusy },               // 5: فلش USB
+    { "DISPLAY",  mc_rgb565(255, 90, 160) },   // 6: تنظیمات نمایشگر (step 8.21)
+    { "ABOUT",    kAccFan },                   // 7: درباره منو (step 8.18)
+    { "BACK",     kLabelGray }                 // 8: بfromگشت
 };
 
-static uint8_t g_menu_sel   = 0U;   // اندیس آیتم انتخاب‌شده (۰ تا ۸)
-static uint8_t g_menu_first = 0U;   // اندیس اولین ردیف دیده‌شده (۰ تا ۴)
-static uint8_t g_menu_step  = 0U;   // گام نقاشی ورود به منو (۰ تا ۸، ۲۵۵ = کار عادی)
+static uint8_t g_menu_sel   = 0U;   // اندیس آیتم انتخاب‌شده (0 to 8)
+static uint8_t g_menu_first = 0U;   // اندیس اولین ردیف دیده‌شده (0 to 4)
+static uint8_t g_menu_step  = 0U;   // گام نقاشی ورود به منو (0 to 8, 255 = کار عادی)
 
-// رسم یک ردیف منو (row_idx = ۰ تا ۴)
+// رسم یک ردیف منو (row_idx = 0 to 4)
 static void draw_menu_row(uint8_t row_idx) {
     const uint8_t item_idx = static_cast<uint8_t>(g_menu_first + row_idx);
     if (item_idx >= 9U) { return; }
@@ -55,28 +55,28 @@ static void draw_menu_row(uint8_t row_idx) {
     const MenuItemSpec& spec = kMenuItems[item_idx];
     const bool is_sel = (item_idx == g_menu_sel);
 
-    // ۱. پس‌زمینه ردیف
+    // 1. پس‌زمینه ردیف
     const uint16_t bg = is_sel ? kSelBg : kScreenBg;
     mc_gfx_fill_rect(8U, ry, 448U, 44U, bg);
 
-    // ۲. نوار عمودی باریک ۴ پیکسلی سمت چپ برای ردیف انتخاب‌شده
+    // 2. نوار عمودی باریک 4 پیکسلی سمت چپ برای ردیف انتخاب‌شده
     if (is_sel) {
         mc_gfx_fill_rect(8U, ry, 4U, 44U, kAccentLine);
     }
 
-    // ۳. پاک‌سازی ناحیه خط جداکننده و رسم خط نازک زیر ردیف
+    // 3. پاک‌سfromی ناحیه خط جداکننده و رسم خط نfromک زیر ردیف
     mc_gfx_fill_rect(8U, static_cast<uint16_t>(ry + 44U), 448U, 6U, kScreenBg);
     mc_gfx_hline(14U, static_cast<uint16_t>(ry + 47U), 436U, kDividerGray);
 
-    // ۴. آیکون ۳۲ در ۳۲
+    // 4. آیکون 32 در 32
     const uint16_t icon_color = is_sel ? spec.accent_color : kIconBody;
     mc_icon_menu_item(20U, static_cast<uint16_t>(ry + 6U), item_idx, icon_color, bg);
 
-    // ۵. نام آیتم با scale 2
+    // 5. نام آیتم با scale 2
     const uint16_t text_color = is_sel ? kColorWhite : kLabelGray;
     mc_gfx_text(64U, static_cast<uint16_t>(ry + 15U), spec.label, text_color, bg, 2U);
 
-    // ۶. فلش نازک سمت راست با ضخامت ۲ پیکسل برای همه آیتم‌ها به جز BACK (اندیس ۸)
+    // 6. فلش نfromک سمت راست با ضخامت 2 پیکسل برای همه آیتم‌ها به جز BACK (اندیس 8)
     if (item_idx != 8U) {
         const uint16_t arrow_color = is_sel ? kAccentLine : kDividerGray;
         for (uint16_t i = 0U; i <= 5U; ++i) {
@@ -93,9 +93,9 @@ static void draw_menu_row(uint8_t row_idx) {
     }
 }
 
-// رسم نوار اسکرول باریک (۳ پیکسل در x=470)
+// رسم نوار اسکرول باریک (3 پیکسل در x=470)
 static void draw_scrollbar() {
-    mc_gfx_fill_rect(464U, 46U, 13U, 244U, kScreenBg);  // پاک‌سازی نوار قدیمی
+    mc_gfx_fill_rect(464U, 46U, 13U, 244U, kScreenBg);  // پاک‌سfromی نوار قدیمی
     mc_gfx_fill_rect(470U, 46U, 3U, 244U, kBarTrack);
 
     constexpr uint16_t thumb_h = (244U * 5U) / 9U;  // 135
@@ -120,13 +120,13 @@ static void apply_selection_change(uint8_t target_sel) {
     mc_dbg_325_menu_first_shown = g_menu_first;
 
     if (g_menu_first == old_first) {
-        // تغییر فقط در همان پنجره: بازنقاشی فوری ۲ ردیف قبلی و جدید
+        // تغییر فقط در همان پنجره: بfromنقاشی فوری 2 ردیف قبلی و جدید
         const uint8_t old_k = old_sel - old_first;
         const uint8_t new_k = g_menu_sel - g_menu_first;
         draw_menu_row(old_k);
         draw_menu_row(new_k);
     } else {
-        // تغییر پنجره: بازنقاشی فوری تمام ۵ ردیف و نوار اسکرول
+        // تغییر پنجره: بfromنقاشی فوری تمام 5 ردیف و نوار اسکرول
         for (uint8_t k = 0U; k < 5U; ++k) {
             draw_menu_row(k);
         }
@@ -162,7 +162,7 @@ MenuResult mc_ui_menu_poll() {
     (void)mc_dbg_326_menu_enter_cnt;
     (void)mc_dbg_327_menu_enter_idx;
 
-    // ۱. بررسی انتخاب اجباری با متغیر دیباگ mc_dbg_328_menu_force (۰ تا ۱۱)
+    // 1. بررسی انتخاب اجباری با متغیر دیباگ mc_dbg_328_menu_force (0 to 11)
     if (mc_dbg_328_menu_force != 0U) {
         const uint32_t force_val = mc_dbg_328_menu_force;
         mc_dbg_328_menu_force = 0U;
@@ -173,7 +173,7 @@ MenuResult mc_ui_menu_poll() {
             (void)mc_encoder_take_press();
             return MenuResult::Back;
         } else if ((force_val >= 3U) && (force_val <= 11U)) {
-            // انتخاب اجباری آیتم (مقدار - ۳)
+            // انتخاب اجباری آیتم (مقدار - 3)
             const uint8_t target_sel = static_cast<uint8_t>(force_val - 3U);
             if (target_sel != g_menu_sel) {
                 apply_selection_change(target_sel);
@@ -181,7 +181,7 @@ MenuResult mc_ui_menu_poll() {
         }
     }
 
-    // ۲. مراحل نقاشی اولیه‌ی ورود به منو (گام‌های ۰ تا ۸)
+    // 2. مراحل نقاشی اولیه‌ی ورود به منو (گام‌های 0 to 8)
     if (g_menu_step < 255U) {
         switch (g_menu_step) {
             case 0: // پس‌زمینه اصلی
@@ -203,7 +203,7 @@ MenuResult mc_ui_menu_poll() {
             case 3:
             case 4:
             case 5:
-            case 6: { // نقاشی ردیف k (۰ تا ۴)
+            case 6: { // نقاشی ردیف k (0 to 4)
                 const uint8_t k = static_cast<uint8_t>(g_menu_step - 2U);
                 draw_menu_row(k);
                 g_menu_step++;
@@ -225,7 +225,7 @@ MenuResult mc_ui_menu_poll() {
         }
     }
 
-    // ۳. پردازش کلیک‌های چرخش انکودر
+    // 3. پردfromش کلیک‌های چرخش انکودر
     const int32_t clicks = mc_encoder_take_clicks();
     if (clicks != 0) {
         int32_t new_idx = static_cast<int32_t>(g_menu_sel) + clicks;
@@ -241,11 +241,11 @@ MenuResult mc_ui_menu_poll() {
         }
     }
 
-    // ۳.۵ لمس (بند ۸.۱۶): ضربه روی ردیف = انتخاب و اینتر؛ کشیدن عمودی = اسکرول لیست
+    // 3.5 لمس (step 8.16): ضربه on ردیف = انتخاب و اینتر; کشیدن عمودی = اسکرول لیست
     bool touch_enter = false;
     {
         const TouchGesture tg = mc_ui_touch_poll();
-        const bool in_list = (tg.y >= 46U) && (tg.y < 296U);   // ناحیه ۵ ردیف (هر ردیف ۵۰ پیکسل از y=46)
+        const bool in_list = (tg.y >= 46U) && (tg.y < 296U);   // ناحیه 5 ردیف (هر ردیف 50 پیکسل from y=46)
         if ((tg.evt == TouchEvt::Tap) && in_list &&
             mc_ui_touch_in_rect(tg.x, tg.y, 8U, 46U, 448U, 250U)) {
             const uint8_t row  = static_cast<uint8_t>((tg.y - 46U) / 50U);
@@ -258,7 +258,7 @@ MenuResult mc_ui_menu_poll() {
                 touch_enter = true;
             }
         } else if (((tg.evt == TouchEvt::SwipeUp) || (tg.evt == TouchEvt::SwipeDown)) && in_list) {
-            // کشیدن به بالا = لیست به آخر می‌رود (first = 4)؛ کشیدن به پایین = لیست به اول می‌رود (first = 0)
+            // کشیدن به بالا = لیست به آخر می‌رود (first = 4); کشیدن به پایین = لیست به اول می‌رود (first = 0)
             const uint8_t new_first = (tg.evt == TouchEvt::SwipeUp) ? 4U : 0U;
             if (new_first != g_menu_first) {
                 g_menu_first = new_first;
@@ -278,56 +278,56 @@ MenuResult mc_ui_menu_poll() {
         }
     }
 
-    // ۴. پردازش دکمه انکودر (اینتر)
+    // 4. پردfromش دکمه انکودر (اینتر)
     const bool enc_enter = mc_encoder_take_press();
     if (touch_enter || enc_enter) {
         if (g_menu_sel == 8U) { // BACK
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
             return MenuResult::Back;
-        } else if (g_menu_sel == 0U) { // MOVE (بند ۸.۸)
+        } else if (g_menu_sel == 0U) { // MOVE (step 8.8)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 0U;
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
             return MenuResult::OpenMove;
-        } else if (g_menu_sel == 1U) { // EXTRUDER (بند ۸.۹)
+        } else if (g_menu_sel == 1U) { // EXTRUDER (step 8.9)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 1U;
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
             return MenuResult::OpenExtruder;
-        } else if (g_menu_sel == 2U) { // HOT BED (بند ۸.۱۰)
+        } else if (g_menu_sel == 2U) { // HOT BED (step 8.10)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 2U;
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
             return MenuResult::OpenBed;
-        } else if (g_menu_sel == 3U) { // SENSORS (بند ۸.۱۲)
+        } else if (g_menu_sel == 3U) { // SENSORS (step 8.12)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 3U;
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
             return MenuResult::OpenSensors;
-        } else if (g_menu_sel == 4U) { // SD CARD (بند ۸.۱۳)
+        } else if (g_menu_sel == 4U) { // SD CARD (step 8.13)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 4U;
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
             return MenuResult::OpenSd;
-        } else if (g_menu_sel == 5U) { // USB OTG (بند ۸.۱۴)
+        } else if (g_menu_sel == 5U) { // USB OTG (step 8.14)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 5U;
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
             return MenuResult::OpenOtg;
-        } else if (g_menu_sel == 6U) { // DISPLAY (بند ۸.۲۱)
+        } else if (g_menu_sel == 6U) { // DISPLAY (step 8.21)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 6U;
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
             return MenuResult::OpenDisplay;
-        } else if (g_menu_sel == 7U) { // ABOUT (بند ۸.۱۸)
+        } else if (g_menu_sel == 7U) { // ABOUT (step 8.18)
             mc_dbg_326_menu_enter_cnt = mc_dbg_326_menu_enter_cnt + 1U;
             mc_dbg_327_menu_enter_idx = 7U;
             (void)mc_encoder_take_clicks();

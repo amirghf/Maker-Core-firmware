@@ -1,4 +1,4 @@
-﻿// M300: Non-blocking buzzer beep (step 11.3). M300 [S<فرکانس>] [P<میلی‌ثانیه>]
+﻿// M300: Non-blocking buzzer beep (step 11.3). M300 [S<freq>] [P<ms>]
 // S ignored (active buzzer). P default MC_M300_DEFAULT_MS (200ms), max MC_M300_MAX_MS (1000ms).
 // Response: ok
 #include "gcode_handlers.h"

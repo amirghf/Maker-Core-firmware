@@ -8,7 +8,7 @@
 #include "text_format.h"
 #include <math.h>
 
-// متغیر دیباگ; در CubeIDE با Live Expressions دیده می‌شود.
+// Debug variable; visible in CubeIDE Live Expressions.
 extern "C" {
 volatile uint32_t mc_dbg_216_m211_runs = 0;  // Read-only: Count of successful executions of command M211
 }

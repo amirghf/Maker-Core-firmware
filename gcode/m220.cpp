@@ -1,4 +1,4 @@
-﻿// M220: Set and report speed factor percentage (step 11.3). M220 [S<درصد>]
+﻿// M220: Set and report speed factor percentage (step 11.3). M220 [S<pct>]
 // Allowed range for S: 10 to 500 percent. Default 100.
 // Without S: prints FR:100%
 #include "gcode_handlers.h"

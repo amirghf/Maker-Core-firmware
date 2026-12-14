@@ -5,7 +5,7 @@
 #include "host_reply.h"
 #include "../core/filament_sensor.h"
 
-// متغیر دیباگ; در CubeIDE با Live Expressions دیده می‌شود.
+// Debug variable; visible in CubeIDE Live Expressions.
 extern "C" {
 volatile uint32_t mc_dbg_215_m119_runs = 0;  // Read-only: Count of executions of command M119
 }

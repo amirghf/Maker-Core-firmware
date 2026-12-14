@@ -1,4 +1,4 @@
-﻿// M303: Extruder PID autotune (step 4.9). M303 [E0] [S<درجه>] [C<چرخه>] [U<0 یا 1>]
+﻿// M303: Extruder PID autotune (step 4.9). M303 [E0] [S<deg>] [C<cycle>] [U<0 or 1>]
 // S default 200 (allowed 50 to max target). C default 5 (clamped 3..20). U1: apply gains.
 // E0 only (bed has no PID). Returns Busy until done. Target set to 0 upon completion.
 #include "gcode_handlers.h"

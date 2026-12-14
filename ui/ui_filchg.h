@@ -1,6 +1,6 @@
-#pragma once
-// صفحه تعویض فیلامنت (بند ۹.۱).
-// هیچ هدر ST اینجا include نمی‌شود.
+﻿#pragma once
+// صفحه تعویض فیلامنت (step 9.1).
+// No ST headers included here.
 #include <stdint.h>
 
 namespace mc {

@@ -1,5 +1,5 @@
-// صفحه پیام‌های Error، Warning و Info (بند ۱۰.۱).
-// هیچ هدر ST اینجا include نمی‌شود.
+﻿// UI MESSAGE screen for Error, Warning, and Info (step 10.1).
+// No ST headers included here.
 #include "ui_msg.h"
 #include "ui_home.h"
 #include "ui_colors.h"
@@ -10,19 +10,19 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-extern volatile uint32_t mc_dbg_294_ui_state;   // خواندنی (تعریف در ui_home.cpp): وضعیت UI؛ 4 = کار عادی (بند ۱۰.۱)
+extern volatile uint32_t mc_dbg_294_ui_state;   // خواندنی (تعریف در ui_home.cpp): وضعیت UI; 4 = کار عادی (step 10.1)
 
-volatile uint32_t mc_dbg_464_msg_force          = 0;  // نوشتنی: 0 = بی‌اثر. 1 = Error نمونه، 2 = Warning نمونه، 3 = Info نمونه.
-volatile uint32_t mc_dbg_465_msg_sample         = 0;  // نوشتنی: شماره نمونه متن 0 تا 3.
-volatile uint32_t mc_dbg_466_msg_shown          = 0;  // خواندنی: 1 = صفحه پیام الان نمایش داده می‌شود، 0 = نه.
-volatile uint32_t mc_dbg_467_msg_type           = 0;  // خواندنی: نوع پیام فعلی: 0 = هیچ، 1 = Error، 2 = Warning، 3 = Info.
+volatile uint32_t mc_dbg_464_msg_force          = 0;  // نوشتنی: 0 = بی‌اثر. 1 = Error نمونه, 2 = Warning نمونه, 3 = Info نمونه.
+volatile uint32_t mc_dbg_465_msg_sample         = 0;  // نوشتنی: شماره نمونه متن 0 to 3.
+volatile uint32_t mc_dbg_466_msg_shown          = 0;  // خواندنی: 1 = صفحه پیام الان نمایش داده می‌شود, 0 = نه.
+volatile uint32_t mc_dbg_467_msg_type           = 0;  // خواندنی: نوع پیام فعلی: 0 = هیچ, 1 = Error, 2 = Warning, 3 = Info.
 volatile uint32_t mc_dbg_468_msg_show_cnt       = 0;  // خواندنی: تعداد دفعاتی که پیام نمایش داده شد.
 volatile uint32_t mc_dbg_469_msg_close_cnt      = 0;  // خواندنی: تعداد دفعاتی که پیام با OK یا انکودر بسته شد.
-volatile uint32_t mc_dbg_470_msg_close_src      = 0;  // خواندنی: منبع آخرین بستن: 0 = هنوز، 1 = دکمه انکودر، 2 = لمس دکمه OK.
+volatile uint32_t mc_dbg_470_msg_close_src      = 0;  // خواندنی: منبع آخرین بستن: 0 = هنوز, 1 = دکمه انکودر, 2 = لمس دکمه OK.
 volatile uint32_t mc_dbg_471_msg_refused        = 0;  // خواندنی: تعداد دفعاتی که درخواست نمایش پیام رد شد.
-volatile uint32_t mc_dbg_472_msg_refuse_reason  = 0;  // خواندنی: علت آخرین رد شدن: 0 = هنوز، 1 = صفحه فعال 0 نبود یا UI آماده نبود، 2 = نوع/نمونه نامعتبر.
-volatile uint32_t mc_dbg_494_msg_queue_depth    = 0;  // خواندنی: تعداد پیام‌های در انتظار و باز (بند ۱۰.۱۳)
-volatile uint32_t mc_dbg_495_msg_queue_drop_cnt = 0;  // خواندنی: تعداد پیام‌هایی که چون صف پر بود دور ریخته شدند (بند ۱۰.۱۳)
+volatile uint32_t mc_dbg_472_msg_refuse_reason  = 0;  // خواندنی: last refuse reason: 0 = هنوز, 1 = صفحه فعال 0 نبود یا UI آماده نبود, 2 = نوع/نمونه نامعتبر.
+volatile uint32_t mc_dbg_494_msg_queue_depth    = 0;  // خواندنی: تعداد پیام‌های در انتظار و بfrom (step 10.13)
+volatile uint32_t mc_dbg_495_msg_queue_drop_cnt = 0;  // خواندنی: تعداد پیام‌هایی که چون صف پر بود دور ریخته شدند (step 10.13)
 volatile uint32_t mc_dbg_564_msg_enable_mask =
     (MC_MSG_ERROR_ENABLE ? 1U : 0U) | (MC_MSG_WARNING_ENABLE ? 2U : 0U) | (MC_MSG_INFO_ENABLE ? 4U : 0U);
 volatile uint32_t mc_dbg_565_msg_blocked_cnt = 0U;
@@ -481,7 +481,7 @@ MsgUiResult mc_ui_msg_poll() {
     bool closed = false;
     uint32_t close_src = 0U;
 
-    // ۱) لمس (دکمه OK)
+    // 1) لمس (دکمه OK)
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if (tg.evt == TouchEvt::Tap) {
@@ -493,7 +493,7 @@ MsgUiResult mc_ui_msg_poll() {
         }
     }
 
-    // ۲) انکودر (فشردن دکمه)
+    // 2) انکودر (فشردن دکمه)
     if (!closed && mc_encoder_take_press()) {
         closed = true;
         close_src = 1U;
@@ -517,7 +517,7 @@ MsgUiResult mc_ui_msg_poll() {
         return MsgUiResult::Closed;
     }
 
-    // ۳) انکودر (چرخش در این صفحه کاری نمی‌کند)
+    // 3) انکودر (چرخش در این صفحه کاری نمی‌کند)
     (void)mc_encoder_take_clicks();
 
     return MsgUiResult::Stay;
@@ -526,10 +526,10 @@ MsgUiResult mc_ui_msg_poll() {
 void mc_ui_msg_abort() {
     if (mc_dbg_466_msg_shown != 0U) {
         if (g_msg_type == MsgType::Error) {
-            // پیام جاری Error است: در سر صف می‌ماند تا بعد از تعویض فیلامنت دوباره نشان داده شود
+            // پیام جاری Error است: در سر صف می‌ماند to بعد from تعویض فیلامنت دوباره نشان داده شود
             g_pending = true;
         } else {
-            // پیام جاری Warning یا Info است: از صف حذف می‌شود
+            // پیام جاری Warning یا Info است: from صف حذف می‌شود
             if (g_queue_count > 0U) {
                 g_queue_head = static_cast<uint8_t>((g_queue_head + 1U) % MC_UI_MSG_QUEUE_LEN);
                 g_queue_count--;

@@ -1,4 +1,4 @@
-﻿// M221: Set and report extrusion flow percentage (step 11.3). M221 [S<درصد>]
+﻿// M221: Set and report extrusion flow percentage (step 11.3). M221 [S<pct>]
 // Allowed range for S: 10 to 200 percent. Default 100.
 // Without S: prints Flow:100%
 #include "gcode_handlers.h"

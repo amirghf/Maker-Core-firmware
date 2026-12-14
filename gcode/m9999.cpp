@@ -1,4 +1,4 @@
-﻿// دستور تست M9999 برای step 3.5 (موقت; دستورهای واقعی از step 3.7 می‌آیند).
+﻿// M9999 test command for step 3.5 (temporary; real commands come from step 3.7).
 // Format: M9999 X<num> P<ms> E<0|1>
 //   X is for debug variable inspection. P is Busy duration in ms.
 //   E non-zero forces error return (for testing step 3.6).
@@ -11,7 +11,7 @@
 
 // Debug variables; visible in CubeIDE Live Expressions.
 extern "C" {
-volatile uint32_t mc_dbg_m9999_runs = 0;    // Count of times M9999 اجرا شد
+volatile uint32_t mc_dbg_m9999_runs = 0;    // Count of M9999 executions
 volatile float    mc_dbg_m9999_x    = 0;    // X value of last M9999 (-999 if omitted)
 }
 

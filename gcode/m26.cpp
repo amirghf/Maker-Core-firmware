@@ -1,4 +1,4 @@
-﻿// M26: Set SD file position (step 12.3). M26 S<موقعیت بایت>
+﻿// M26: Set SD file position (step 12.3). M26 S<byte_offset>
 #include "gcode_handlers.h"
 #include "sd_print.h"
 #include "host_reply.h"

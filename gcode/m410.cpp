@@ -1,4 +1,4 @@
-﻿// M410: توقف سریع حرکت, پاک‌کردن صف‌ها, خاموش‌کردن هیترها و فن و غیرفعال‌کردن موتورها (step 8.16.5 و 10.14).
+﻿// M410: Quick stop motion, clear queues, turn off heaters/fan, disable motors (step 8.16.5 & 10.14).
 #include "gcode_handlers.h"
 #include "quick_stop.h"
 

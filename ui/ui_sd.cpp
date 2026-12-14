@@ -1,5 +1,5 @@
-// صفحه SD CARD رابط کاربری (بند ۸.۱۳ و ۱۲.۸).
-// هیچ هدر ST اینجا include نمی‌شود. فقط از hal و gfx و encoder استفاده می‌کند.
+﻿// UI SD CARD screen (step 8.13 & 12.8).
+// No ST headers included here. Uses hal, gfx, and encoder only.
 #include "ui_sd.h"
 #include "ui_fsel.h"
 #include "ui_home.h"
@@ -12,25 +12,25 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_349_sd_sel_shown = 2;   // خواندنی: اندیس مورد فوکوس‌شده (۰ تا ۲)
-volatile uint32_t mc_dbg_350_sd_enter_cnt = 0;   // خواندنی: تعداد اینترها روی مورد غیر BACK
-volatile uint32_t mc_dbg_351_sd_enter_idx = 255; // خواندنی: اندیس مورد آخرین اینتر (۲۵۵ = هنوز نشده)
-volatile uint32_t mc_dbg_352_sd_force     = 0;   // نوشتنی: ۰ = بی‌اثر؛ ۱ = باز کردن صفحه؛ ۲ = برگشت به منو؛ ۳ تا ۵ = فوکوس روی مورد (مقدار - ۳)
-volatile uint32_t mc_dbg_353_sd_fake      = 0;   // نوشتنی: حالت ساختگی ظاهر صفحه SD CARD (بیت ۷ = فعال‌سازی)
+volatile uint32_t mc_dbg_349_sd_sel_shown = 2;   // خواندنی: اندیس مورد فوکوس‌شده (0 to 2)
+volatile uint32_t mc_dbg_350_sd_enter_cnt = 0;   // خواندنی: تعداد اینترها on مورد غیر BACK
+volatile uint32_t mc_dbg_351_sd_enter_idx = 255; // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
+volatile uint32_t mc_dbg_352_sd_force     = 0;   // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه; 2 = برگشت به منو; 3 to 5 = فوکوس on مورد (مقدار - 3)
+volatile uint32_t mc_dbg_353_sd_fake      = 0;   // نوشتنی: حالت ساختگی ظاهر صفحه SD CARD (Bit 7 = activation)
 }
 
 namespace mc {
 namespace {
 
 constexpr uint16_t kSelBg    = mc_rgb565(24, 38, 64);
-constexpr uint16_t kAccMedia = mc_rgb565(0, 200, 100); // رنگ شاخص SD CARD در منو
+constexpr uint16_t kAccMedia = mc_rgb565(0, 200, 100); // SD CARD accent color in menu
 
-static uint8_t g_sd_sel        = 2U; // فوکوس اولیه روی BACK (اندیس ۲)
-static uint8_t g_sd_step       = 0U; // گام نقاشی ورود (۰ تا ۵، ۲۵۵ = کار عادی)
-static uint8_t g_sd_live_cycle = 0U; // چرخه‌گیری به‌روزرسانی زنده (۰ تا ۱)
+static uint8_t g_sd_sel        = 2U; // Initial focus on BACK (index 2)
+static uint8_t g_sd_step       = 0U; // Entry render step (0 to 5, 255 = normal operation)
+static uint8_t g_sd_live_cycle = 0U; // Live update cycle (0 to 1)
 static uint8_t g_cached_status_code = 255U;
 
-// 0 = وجود ندارد، 1 = آماده، 2 = خطا، 3 = مشغول
+// 0 = not present, 1 = ready, 2 = error, 3 = busy
 static uint8_t read_sd_fake_status_code() {
     const uint32_t fake = mc_dbg_353_sd_fake;
     const bool present = (fake & 0x01U) != 0U;
@@ -179,7 +179,7 @@ static void draw_fake_sd_item(uint8_t item_idx) {
             const uint16_t hw = static_cast<uint16_t>(2U * width_idx + 1U);
             mc_gfx_hline(hx, hy, hw, tri_col);
         }
-    } else if (item_idx == 2U) { // دکمه بازگشت
+    } else if (item_idx == 2U) { // دکمه بfromگشت
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
         constexpr uint16_t bw = 148U;

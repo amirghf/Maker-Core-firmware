@@ -1,4 +1,4 @@
-// صفحه خطای قابل ادامه گرمایش (بند ۱۳.۴). هیچ هدر ST اینجا include نمی‌شود.
+﻿// صفحه خطای قابل ادامه گرمایش (step 13.4). No ST headers included here.
 #include "ui_hrec.h"
 #include "ui_home.h"
 #include "ui_colors.h"
@@ -32,11 +32,11 @@ constexpr uint16_t kErrBar    = mc_rgb565(150, 25, 25);
 constexpr uint16_t kErrAcc    = kAccBed;
 
 static uint8_t  g_hrec_sel          = 0U; // 0 = CONTINUE, 1 = RESET
-static uint8_t  g_hrec_step         = 0U; // گام نقاشی ورود (۰ تا ۴، ۲۵۵ = کار عادی)
+static uint8_t  g_hrec_step         = 0U; // Entry render step (0 to 4, 255 = normal operation)
 
 static uint32_t g_cached_code       = 255U;
-static char     g_shown_ex[20]      = {0};  // متن دمای نازل که الان روی صفحه است
-static char     g_shown_bed[20]     = {0};  // متن دمای بستر که الان روی صفحه است
+static char     g_shown_ex[20]      = {0};  // متن دمای نfromل که الان on صفحه است
+static char     g_shown_bed[20]     = {0};  // متن دمای بستر که الان on صفحه است
 static uint32_t g_last_temp_ms      = 0U;   // زمان آخرین به‌روزرسانی دما
 
 static const char* code_to_text(uint32_t code) {
@@ -174,7 +174,7 @@ static void draw_temp_values() {
 }
 
 static void draw_buttons() {
-    // ۰: دکمه ادامه
+    // 0: دکمه ادامه
     {
         constexpr uint16_t bx = 50U;
         constexpr uint16_t by = 236U;
@@ -199,7 +199,7 @@ static void draw_buttons() {
         mc_gfx_text(tx, ty, "CONTINUE", fg_col, bg_col, 2U);
     }
 
-    // ۱: دکمه ریست
+    // 1: دکمه ریست
     {
         constexpr uint16_t bx = 270U;
         constexpr uint16_t by = 236U;
@@ -282,7 +282,7 @@ HrecUiResult mc_ui_hrec_poll() {
         }
     }
 
-    // ۱) ورودی لمس
+    // 1) ورودی لمس
     bool touch_enter = false;
     {
         const TouchGesture tg = mc_ui_touch_poll();
@@ -299,7 +299,7 @@ HrecUiResult mc_ui_hrec_poll() {
         }
     }
 
-    // ۲) ورودی انکودر
+    // 2) ورودی انکودر
     const int32_t clicks = mc_encoder_take_clicks();
     if (clicks != 0) {
         g_hrec_sel = (g_hrec_sel == 0U) ? 1U : 0U;
@@ -317,7 +317,7 @@ HrecUiResult mc_ui_hrec_poll() {
         }
     }
 
-    // ۳) به‌روزرسانی زنده
+    // 3) به‌روزرسانی زنده
     if (mc_dbg_572_hrec_code != g_cached_code) {
         draw_info_card();
     }

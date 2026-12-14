@@ -1,4 +1,4 @@
-﻿// M110 N<عدد>: Sets last line number to N. Without N: noop.
+﻿// M110 N<num>: Sets last line number to N. Without N: noop.
 // Note: Format like "N100 M110*34" is handled by line_check before reaching here.
 #include "gcode_handlers.h"
 #include "line_check.h"

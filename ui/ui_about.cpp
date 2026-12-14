@@ -1,5 +1,5 @@
-// صفحه ABOUT رابط کاربری (بند ۸.۱۸).
-// هیچ هدر ST اینجا include نمی‌شود. فقط از hal و gfx و encoder استفاده می‌کند.
+﻿// UI ABOUT screen (step 8.18).
+// No ST headers included here. Uses hal, gfx, and encoder only.
 #include "ui_about.h"
 #include "ui_home.h"
 #include "ui_colors.h"
@@ -12,20 +12,20 @@
 #include "../config/mc_version.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_360_about_sel_shown = 0; // خواندنی: اندیس مورد فوکوس‌شده (همیشه ۰ = BACK)
-volatile uint32_t mc_dbg_361_about_force     = 0; // نوشتنی: ۰ = بی‌اثر؛ ۱ = باز کردن صفحه؛ ۲ = برگشت به منو
+volatile uint32_t mc_dbg_360_about_sel_shown = 0; // خواندنی: اندیس مورد فوکوس‌شده (همیشه 0 = BACK)
+volatile uint32_t mc_dbg_361_about_force     = 0; // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه; 2 = برگشت به منو
 }
 
 namespace mc {
 namespace {
 
 constexpr uint16_t kSelBg      = mc_rgb565(24, 38, 64);
-constexpr uint16_t kAccAbout   = kAccFan;                // همان رنگ آیتم ABOUT در منو (0, 200, 230)
+constexpr uint16_t kAccAbout   = kAccFan;                // Same color as ABOUT item in menu (0, 200, 230)
 constexpr uint16_t kLogoBg     = mc_rgb565(22, 30, 48);
 constexpr uint16_t kLogoOrange = mc_rgb565(255, 145, 25);
 constexpr uint16_t kLogoWhite  = kColorWhite;
 
-static uint8_t g_about_step = 0U; // گام نقاشی ورود (۰ تا ۵، ۲۵۵ = کار عادی)
+static uint8_t g_about_step = 0U; // Entry render step (0 to 5, 255 = normal operation)
 
 // محاسبه جذر صحیح (بدون float)
 static int16_t isqrt(int32_t n) {
@@ -84,7 +84,7 @@ static void draw_top_bar() {
     mc_gfx_text(tx, 10U, "ABOUT", kColorWhite, kTopBarBg, 2U);
 }
 
-// رسم کارت اطلاعات و ۵ ردیف آن
+// رسم کارت اطلاعات و 5 ردیف آن
 static void draw_info_card() {
     constexpr uint16_t bx = 152U;
     constexpr uint16_t by = 46U;
@@ -121,14 +121,14 @@ static void draw_info_card() {
         // مقدار scale 2
         mc_gfx_text(166U, static_cast<uint16_t>(row_top + 15U), kValues[i], kColorWhite, kCardBg, 2U);
 
-        // خط جداکننده برای ردیف‌های ۰ تا ۳
+        // خط جداکننده برای ردیف‌های 0 to 3
         if (i < 4U) {
             mc_gfx_hline(160U, static_cast<uint16_t>(row_top + 36U), 304U, kCardBorder);
         }
     }
 }
 
-// رسم بخش اول آیکون: زمینه، شش‌ضلعی و گره‌های رأس
+// رسم بخش اول آیکون: زمینه, شش‌ضلعی و گره‌های رأس
 static void draw_icon_part1() {
     constexpr int16_t ox = 20;
     constexpr int16_t oy = 89;
@@ -139,7 +139,7 @@ static void draw_icon_part1() {
         3U,  3U,  2U,  2U,  1U, 1U, 1U, 1U, 1U, 1U, 1U
     };
 
-    // ردیف‌های ۰ تا ۲۱
+    // ردیف‌های 0 to 21
     for (uint8_t y = 0U; y < 22U; ++y) {
         const uint8_t inset = kInsets[y];
         const uint16_t hx = static_cast<uint16_t>(ox + inset);
@@ -148,10 +148,10 @@ static void draw_icon_part1() {
         mc_gfx_hline(hx, hy, hw, kLogoBg);
     }
 
-    // ردیف‌های ۲۲ تا ۸۹ کل عرض ۰ تا ۱۱۱ یک‌جا
+    // ردیف‌های 22 to 89 کل عرض 0 to 111 یک‌جا
     mc_gfx_fill_rect(static_cast<uint16_t>(ox), static_cast<uint16_t>(oy + 22), 112U, 68U, kLogoBg);
 
-    // ردیف‌های ۹۰ تا ۱۱۱ قرینه بالا
+    // ردیف‌های 90 to 111 قرینه بالا
     for (uint8_t y = 90U; y < 112U; ++y) {
         const uint8_t top_y = static_cast<uint8_t>(111U - y);
         const uint8_t inset = kInsets[top_y];
@@ -161,7 +161,7 @@ static void draw_icon_part1() {
         mc_gfx_hline(hx, hy, hw, kLogoBg);
     }
 
-    // ب) شش‌ضلعی: رأس‌ها P0 تا P5
+    // ب) شش‌ضلعی: رأس‌ها P0 to P5
     static const int16_t kPx[6] = { 56, 92, 92, 56, 20, 20 };
     static const int16_t kPy[6] = { 14, 35, 77, 98, 77, 35 };
 
@@ -172,7 +172,7 @@ static void draw_icon_part1() {
                         1, kLogoOrange);
     }
 
-    // پ) گره‌های رأس: دیسک نارنجی به شعاع ۳ در هر شش رأس
+    // پ) گره‌های رأس: دیسک نارنجی به شعاع 3 در هر شش رأس
     for (uint8_t i = 0U; i < 6U; ++i) {
         draw_disc(ox + kPx[i], oy + kPy[i], 3, kLogoOrange);
     }
@@ -184,23 +184,23 @@ static void draw_icon_part2() {
     constexpr int16_t oy = 89;
 
     // ت) حرف M سفید:
-    // ساق چپ عمودی از (33,43) تا (33,72)
+    // ساق چپ عمودی from (33,43) to (33,72)
     mc_gfx_fill_rect(static_cast<uint16_t>(ox + 33 - 3), static_cast<uint16_t>(oy + 43), 7U, 30U, kLogoWhite);
-    // ساق راست عمودی از (79,43) تا (79,72)
+    // ساق راست عمودی from (79,43) to (79,72)
     mc_gfx_fill_rect(static_cast<uint16_t>(ox + 79 - 3), static_cast<uint16_t>(oy + 43), 7U, 30U, kLogoWhite);
 
-    // دو قطر: از (33,43) تا (56,61) و از (56,61) تا (79,43) با half=2 (ضخامت ۵)
+    // دو قطر: from (33,43) to (56,61) و from (56,61) to (79,43) با half=2 (ضخامت 5)
     draw_thick_line(ox + 33, oy + 43, ox + 56, oy + 61, 2, kLogoWhite);
     draw_thick_line(ox + 56, oy + 61, ox + 79, oy + 43, 2, kLogoWhite);
 
-    // دیسک سفید شعاع ۳ در سر و ته ساق‌ها و رأس وسط برای گرد شدن
+    // دیسک سفید شعاع 3 در سر و ته ساق‌ها و رأس وسط برای گرد شدن
     draw_disc(ox + 33, oy + 43, 3, kLogoWhite);
     draw_disc(ox + 33, oy + 72, 3, kLogoWhite);
     draw_disc(ox + 79, oy + 43, 3, kLogoWhite);
     draw_disc(ox + 79, oy + 72, 3, kLogoWhite);
     draw_disc(ox + 56, oy + 61, 3, kLogoWhite);
 
-    // ث) نقطه وسط: دیسک نارنجی شعاع ۴ در (56,63)، بعد از M
+    // ث) نقطه وسط: دیسک نارنجی شعاع 4 در (56,63), بعد from M
     draw_disc(ox + 56, oy + 63, 4, kLogoOrange);
 }
 
@@ -290,7 +290,7 @@ AboutResult mc_ui_about_poll() {
         }
     }
 
-    // لمس (بند ۸.۱۶): ضربه روی دکمه BACK مثل اینتر روی BACK است
+    // لمس (step 8.16): ضربه on دکمه BACK مثل اینتر on BACK است
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if ((tg.evt == TouchEvt::Tap) && mc_ui_touch_in_rect(tg.x, tg.y, 324U, 258U, 148U, 44U)) {

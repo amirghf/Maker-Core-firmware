@@ -1,5 +1,5 @@
-// صفحه سنسورها رابط کاربری (بند ۸.۱۲).
-// هیچ هدر ST اینجا include نمی‌شود. فقط از hal و gfx و encoder و endstop و bltouch و hal_gpio استفاده می‌کند.
+﻿// UI SENSORS screen (step 8.12).
+// No ST headers included here. Uses hal, gfx, encoder, endstop, bltouch, and hal_gpio.
 #include "ui_sensors.h"
 #include "ui_home.h"
 #include "ui_colors.h"
@@ -24,16 +24,16 @@
 extern "C" {
 extern volatile uint32_t mc_dbg_297_ui_fake_on;
 
-volatile uint32_t mc_dbg_344_sen_sel_shown     = 4;   // خواندنی: اندیس مورد فوکوس‌شده (۰ تا ۴)
-volatile uint32_t mc_dbg_345_sen_enter_cnt     = 0;   // خواندنی: تعداد اینترها روی مورد غیر BACK
-volatile uint32_t mc_dbg_346_sen_enter_idx     = 255; // خواندنی: اندیس مورد آخرین اینتر (۲۵۵ = هنوز نشده)
-volatile uint32_t mc_dbg_347_sen_force         = 0;   // نوشتنی: ۰ = بی‌اثر؛ ۱ = باز کردن صفحه سنسورها؛ ۲ = برگشت به منو؛ ۳ تا ۷ = فوکوس روی مورد (مقدار - ۳)
+volatile uint32_t mc_dbg_344_sen_sel_shown     = 4;   // خواندنی: اندیس مورد فوکوس‌شده (0 to 4)
+volatile uint32_t mc_dbg_345_sen_enter_cnt     = 0;   // خواندنی: تعداد اینترها on مورد غیر BACK
+volatile uint32_t mc_dbg_346_sen_enter_idx     = 255; // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
+volatile uint32_t mc_dbg_347_sen_force         = 0;   // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه سنسورها; 2 = برگشت به منو; 3 to 7 = فوکوس on مورد (مقدار - 3)
 volatile uint32_t mc_dbg_348_sen_fake          = 0;   // نوشتنی: حالت ساختگی ظاهر صفحه سنسورها
 volatile uint32_t mc_dbg_401_sen_act_cnt       = 0;   // خواندنی: تعداد دفعاتی که دکمه‌ها واقعاً کاری انجام دادند
-volatile uint32_t mc_dbg_402_sen_act_last      = 255; // خواندنی: اندیس آخرین دکمه موفق (0 = DEPLOY، 1 = STOW، 2 = TEST، 3 = ALM CLR؛ 255 = هنوز نشده)
+volatile uint32_t mc_dbg_402_sen_act_last      = 255; // خواندنی: اندیس آخرین دکمه موفق (0 = DEPLOY, 1 = STOW, 2 = TEST, 3 = ALM CLR; 255 = هنوز نشده)
 volatile uint32_t mc_dbg_403_sen_act_refused   = 0;   // خواندنی: تعداد دفعاتی که دکمه رد شد
-volatile uint32_t mc_dbg_404_sen_act_en        = 1;   // نوشتنی: 0 = دکمه‌ها هیچ کاری نمی‌کنند (پیش‌فرض 1)
-volatile uint32_t mc_dbg_405_sen_refuse_reason = 0;   // خواندنی: علت آخرین رد شدن
+volatile uint32_t mc_dbg_404_sen_act_en        = 1;   // نوشتنی: 0 = buttons do nothing (default 1)
+volatile uint32_t mc_dbg_405_sen_refuse_reason = 0;   // خواندنی: last refuse reason
 }
 
 namespace mc {
@@ -45,17 +45,17 @@ constexpr uint16_t kAxisY  = mc_rgb565(90, 200, 110);
 constexpr uint16_t kAxisZ  = mc_rgb565(90, 150, 255);
 constexpr uint16_t kWarn   = mc_rgb565(255, 170, 0);
 
-static uint8_t g_sen_sel        = 4U; // فوکوس اولیه روی BACK (اندیس ۴)
-static uint8_t g_sen_step       = 0U; // گام نقاشی ورود (۰ تا ۵، ۲۵۵ = کار عادی)
-static uint8_t g_sen_live_cycle = 0U; // چرخه‌گیری به‌روزرسانی ۵ بخش در حالت عادی (۰ تا ۴)
+static uint8_t g_sen_sel        = 4U; // Initial focus on BACK (index 4)
+static uint8_t g_sen_step       = 0U; // Entry render step (0 to 5, 255 = normal operation)
+static uint8_t g_sen_live_cycle = 0U; // Live update cycle for 5 sections in normal mode (0 to 4)
 
 static bool    g_cached_endstop_hit[3] = { false, false, false };
 static bool    g_cached_bltouch_busy   = false;
 static uint8_t g_cached_bltouch_pin    = 255U;
 static bool    g_cached_fil_empty      = false;
 
-static bool     g_msg_shown    = false;   // پیام علت رد شدن به‌جای عنوان نوار بالا
-static uint32_t g_msg_start_ms = 0U;      // زمان شروع نمایش پیام
+static bool     g_msg_shown    = false;   // Refuse reason message in place of top bar title
+static uint32_t g_msg_start_ms = 0U;      // Message display start time
 
 static void draw_dot(uint16_t cx, uint16_t cy, uint16_t color) {
     mc_gfx_fill_rect(static_cast<uint16_t>(cx - 2U), static_cast<uint16_t>(cy - 4U), 5U, 9U, color);
@@ -63,20 +63,20 @@ static void draw_dot(uint16_t cx, uint16_t cy, uint16_t color) {
     mc_gfx_fill_rect(static_cast<uint16_t>(cx - 4U), static_cast<uint16_t>(cy - 2U), 9U, 5U, color);
 }
 
-// توابع خواندن داده‌ها (با در نظر گرفتن حالت ساختگی)
+// Data read functions (considering fake mode)
 static bool read_endstop_hit(uint8_t axis) {
     const uint32_t fake = mc_dbg_348_sen_fake;
-    if ((fake & 0x80U) != 0U) { // بیت ۷ = فعال بودن fake
+    if ((fake & 0x80U) != 0U) { // Bit 7 = fake active
         return (fake & (1U << axis)) != 0U;
     }
-    // اندستاپ‌ها NC هستند: true یعنی فشرده یا قطع‌سیم
+    // Endstops are NC: true means pressed or wire disconnected
     return mc_endstop_triggered(axis);
 }
 
 static bool read_bltouch_busy() {
     const uint32_t fake = mc_dbg_348_sen_fake;
     if ((fake & 0x80U) != 0U) {
-        return (fake & 0x40U) != 0U; // بیت ۶
+        return (fake & 0x40U) != 0U; // Bit 6
     }
     return mc_bltouch_busy();
 }
@@ -84,7 +84,7 @@ static bool read_bltouch_busy() {
 static uint8_t read_bltouch_pin_code() {
     const uint32_t fake = mc_dbg_348_sen_fake;
     if ((fake & 0x80U) != 0U) {
-        return static_cast<uint8_t>((fake >> 4U) & 0x03U); // بیت ۴ و ۵
+        return static_cast<uint8_t>((fake >> 4U) & 0x03U); // Bits 4 and 5
     }
     const BltouchPin st = mc_bltouch_pin_state();
     return static_cast<uint8_t>(st);
@@ -93,13 +93,13 @@ static uint8_t read_bltouch_pin_code() {
 static bool read_filament_empty() {
     const uint32_t fake = mc_dbg_348_sen_fake;
     if ((fake & 0x80U) != 0U) {
-        return (fake & 0x08U) != 0U; // بیت ۳
+        return (fake & 0x08U) != 0U; // Bit 3
     }
     return mc_filament_empty();
 }
 
-// ۱. کارت‌های اندستاپ (غیرقابل انتخاب)
-// اندستاپ‌ها NC هستند. TRIG یعنی فشرده یا قطع‌سیم، FREE یعنی آزاد (بند ۸.۱۲)
+// 1. Endstop cards (non-selectable)
+// Endstops are NC. TRIG means pressed/disconnected, FREE means open (step 8.12)
 static void draw_endstop_card(uint8_t axis) {
     if (axis >= 3U) { return; }
 
@@ -119,11 +119,11 @@ static void draw_endstop_card(uint8_t axis) {
     mc_gfx_fill_rect(cx, cy, cw, ch, kCardBg);
     mc_gfx_rect(cx, cy, cw, ch, kCardBorder);
 
-    // حرف محور
+    // Axis letter
     mc_gfx_text(static_cast<uint16_t>(cx + 12U), static_cast<uint16_t>(cy + 12U),
                 kAxisLabel[axis], kAxisColor[axis], kCardBg, 3U);
 
-    // متن وضعیت راست‌چین
+    // Right-aligned status text
     const uint16_t tw = mc_gfx_text_width(st_text, 2U);
     const uint16_t tx = static_cast<uint16_t>(cx + cw - 10U - tw);
     const uint16_t ty = static_cast<uint16_t>(cy + 15U);
@@ -132,7 +132,7 @@ static void draw_endstop_card(uint8_t axis) {
     g_cached_endstop_hit[axis] = hit;
 }
 
-// ۲. برچسب و نشان وضعیت BLTouch
+// 2. Label and BLTouch badge
 static void draw_bltouch_badge() {
     mc_gfx_text(20U, 104U, "BLTOUCH", kLabelGray, kScreenBg, 2U);
 
@@ -147,7 +147,7 @@ static void draw_bltouch_badge() {
         st_text = "BUSY";
         bg_col  = kYellowBusy;
         fg_col  = kScreenBg;
-    } else if (pin_code == 1U) { // سوزن باز شده
+    } else if (pin_code == 1U) { // سوزن بfrom شده
         st_text = "DEPLOYED";
         bg_col  = kYellowBusy;
         fg_col  = kScreenBg;
@@ -177,7 +177,7 @@ static void draw_bltouch_badge() {
     g_cached_bltouch_pin  = pin_code;
 }
 
-// ۳. ردیف فیلامنت (غیرقابل انتخاب)
+// 3. Filament row (non-selectable)
 static void draw_filament_row() {
     constexpr uint16_t bx = 8U;
     constexpr uint16_t by = 182U;
@@ -203,7 +203,7 @@ static void draw_filament_row() {
     g_cached_fil_empty = empty;
 }
 
-// ۴. دکمه‌های قابل فوکوس
+// 4. Focusable buttons
 static void draw_sen_item(uint8_t item_idx) {
     if (item_idx >= 5U) { return; }
     const bool focused = (item_idx == g_sen_sel);
@@ -221,7 +221,7 @@ static void draw_sen_item(uint8_t item_idx) {
         uint16_t fg_col     = focused ? kColorWhite : kLabelGray;
         uint16_t border_col = focused ? kAccentLine : kCardBorder;
 
-        // سبک ویژه برای دکمه ALM CLR (اندیس ۳)
+        // Special style for ALM CLR button (index 3)
         if (item_idx == 3U) {
             bg_col     = focused ? mc_rgb565(60, 40, 8) : kCardBg;
             fg_col     = focused ? kColorWhite : kWarn;
@@ -275,7 +275,7 @@ static void apply_sen_selection(uint8_t target_sel) {
     }
 }
 
-// بند ۸.۱۶: پیام علت رد شدن به‌جای عنوان نوار بالا و بوق بلند
+// step 8.16: Refuse reason message in top bar title and loud beep
 static void sen_refuse_feedback(uint32_t reason) {
     const char* txt = "REFUSED";
     switch (reason) {
@@ -292,10 +292,10 @@ static void sen_refuse_feedback(uint32_t reason) {
     mc_gfx_text(tx, 10U, txt, kWarn, kTopBarBg, 2U);
     g_msg_shown    = true;
     g_msg_start_ms = mc_millis();
-    mc_buzzer_click(MC_UI_REFUSE_BEEP_MS);   // غیرمسدودکننده؛ بوق کوتاه لمس یا انکودر را با بوق بلند عوض می‌کند
+    mc_buzzer_click(MC_UI_REFUSE_BEEP_MS);   // non-blocking; replaces short touch/encoder beep with loud beep
 }
 
-// بعد از MC_UI_SEN_MSG_MS میلی‌ثانیه عنوان SENSORS را برمی‌گرداند
+// Restores SENSORS title after MC_UI_SEN_MSG_MS ms
 static void sen_msg_poll() {
     if (g_msg_shown && ((mc_millis() - g_msg_start_ms) >= static_cast<uint32_t>(MC_UI_SEN_MSG_MS))) {
         mc_gfx_fill_rect(0U, 0U, 480U, 36U, kTopBarBg);
@@ -331,7 +331,7 @@ static bool sen_job_busy() {
 static void sen_run_action(uint8_t item_idx) {
     if (item_idx > 3U) { return; }
 
-    // شرط‌های رد شدن به ترتیب
+    // Refusal conditions in order
     if (mc_is_killed()) {
         sen_note_refuse(2U);
         return;
@@ -371,7 +371,7 @@ static void sen_run_action(uint8_t item_idx) {
 }  // namespace
 
 void mc_ui_sensors_open() {
-    g_sen_sel        = 4U; // فوکوس اولیه روی BACK (اندیس ۴)
+    g_sen_sel        = 4U; // Initial focus on BACK (index 4)
     g_sen_step       = 0U;
     g_sen_live_cycle = 0U;
     g_msg_shown      = false;
@@ -473,7 +473,7 @@ SensorsResult mc_ui_sensors_poll() {
     }
 
     bool touch_enter = false;
-    // لمس (بند ۸.۱۶): ضربه روی دکمه‌های صفحه سنسورها
+    // Touch (step 8.16): Tap on sensors screen buttons
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if (tg.evt == TouchEvt::Tap) {
@@ -484,7 +484,7 @@ SensorsResult mc_ui_sensors_poll() {
                 return SensorsResult::Back;
             }
 
-            int32_t hit = -1;   // اندیس دکمه عملیاتی (0 تا 3)
+            int32_t hit = -1;   // Action button index (0 to 3)
             if (mc_ui_touch_in_rect(tg.x, tg.y, 8U, 128U, 110U, 40U)) {
                 hit = 0;   // DEPLOY
             } else if (mc_ui_touch_in_rect(tg.x, tg.y, 126U, 128U, 110U, 40U)) {
@@ -538,19 +538,19 @@ SensorsResult mc_ui_sensors_poll() {
     const uint8_t cycle = g_sen_live_cycle;
     g_sen_live_cycle = static_cast<uint8_t>((g_sen_live_cycle + 1U) % 5U);
 
-    if (cycle <= 2U) { // لیمیت‌سوئیچ‌های X, Y, Z
+    if (cycle <= 2U) { // Endstops X, Y, Z
         const uint8_t axis = cycle;
         const bool hit = read_endstop_hit(axis);
         if (hit != g_cached_endstop_hit[axis]) {
             draw_endstop_card(axis);
         }
-    } else if (cycle == 3U) { // نشان وضعیت BLTouch
+    } else if (cycle == 3U) { // BLTouch badge
         const bool busy = read_bltouch_busy();
         const uint8_t pin_code = read_bltouch_pin_code();
         if ((busy != g_cached_bltouch_busy) || (pin_code != g_cached_bltouch_pin)) {
             draw_bltouch_badge();
         }
-    } else if (cycle == 4U) { // ردیف سنسور فیلامنت
+    } else if (cycle == 4U) { // Filament sensor row
         const bool empty = read_filament_empty();
         if (empty != g_cached_fil_empty) {
             draw_filament_row();

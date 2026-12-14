@@ -1,4 +1,4 @@
-﻿// M23: Select SD file for printing (step 12.3). M23 <نام فایل>
+﻿// M23: Select SD file for printing (step 12.3). M23 <filename>
 #include "gcode_handlers.h"
 #include "hal_fs.h"
 #include "sd_print.h"

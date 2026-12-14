@@ -1,5 +1,5 @@
-// صفحه حرکت رابط کاربری (بند ۸.۸).
-// هیچ هدر ST اینجا include نمی‌شود. فقط از hal و gfx و encoder و machine_state استفاده می‌کند.
+﻿// UI MOVE screen (step 8.8).
+// No ST headers included here. Uses hal, gfx, encoder, and machine_state only.
 #include "ui_move.h"
 #include "ui_home.h"
 #include "ui_colors.h"
@@ -24,18 +24,18 @@
 extern "C" {
 extern volatile uint32_t mc_dbg_80_mv_arm;
 
-volatile uint32_t mc_dbg_329_move_sel_shown  = 12;  // خواندنی: اندیس مورد فوکوس‌شده (۰ تا ۱۲)
-volatile uint32_t mc_dbg_330_move_enter_cnt  = 0;   // خواندنی: تعداد اینترها روی مورد غیر BACK و غیر STEP
-volatile uint32_t mc_dbg_331_move_enter_idx  = 255; // خواندنی: اندیس مورد آخرین اینتر (۲۵۵ = هنوز نشده)
-volatile uint32_t mc_dbg_332_move_force      = 0;   // نوشتنی: ۰ = بی‌اثر؛ ۱ = باز کردن صفحه حرکت؛ ۲ = برگشت به منو؛ ۳ تا ۱۵ = فوکوس روی مورد (مقدار - ۳)
-volatile uint32_t mc_dbg_333_move_step_shown = 1;   // خواندنی: گام نمایشی: ۰ = ۰.۱، ۱ = ۱ (پیش‌فرض)، ۲ = ۱۰
+volatile uint32_t mc_dbg_329_move_sel_shown  = 12;  // خواندنی: اندیس مورد فوکوس‌شده (0 to 12)
+volatile uint32_t mc_dbg_330_move_enter_cnt  = 0;   // خواندنی: تعداد اینترها on مورد غیر BACK و غیر STEP
+volatile uint32_t mc_dbg_331_move_enter_idx  = 255; // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
+volatile uint32_t mc_dbg_332_move_force      = 0;   // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه حرکت; 2 = برگشت به منو; 3 to 15 = فوکوس on مورد (مقدار - 3)
+volatile uint32_t mc_dbg_333_move_step_shown = 1;   // خواندنی: Display step: 0 = 0.1, 1 = 1 (default), 2 = 10
 volatile uint32_t mc_dbg_395_mv_act_cnt        = 0;   // خواندنی: تعداد دفعاتی که دکمه‌ها واقعاً کاری انجام دادند
-volatile uint32_t mc_dbg_396_mv_act_last       = 255; // خواندنی: اندیس آخرین دکمه موفق (0 تا 11؛ 255 = هنوز نشده)
+volatile uint32_t mc_dbg_396_mv_act_last       = 255; // خواندنی: اندیس آخرین دکمه موفق (0 to 11; 255 = هنوز نشده)
 volatile uint32_t mc_dbg_397_mv_act_refused    = 0;   // خواندنی: تعداد دفعاتی که دکمه رد شد
-volatile uint32_t mc_dbg_398_mv_act_en         = 1;   // نوشتنی: 0 = دکمه‌ها هیچ کاری نمی‌کنند (پیش‌فرض 1)
-volatile uint32_t mc_dbg_399_mv_refuse_reason  = 0;   // خواندنی: علت آخرین رد شدن
-volatile int32_t  mc_dbg_400_mv_jog_last_um    = 0;   // خواندنی: آخرین حرکت دکمه‌های ± محورها، علامت‌دار، به میکرومتر
-volatile uint32_t mc_dbg_555_ui_jog_block_cnt = 0U;  // خواندنی: تعداد حرکت دستی ردشده به‌خاطر چاپ (بند ۱۲.۱۲)
+volatile uint32_t mc_dbg_398_mv_act_en         = 1;   // نوشتنی: 0 = buttons do nothing (default 1)
+volatile uint32_t mc_dbg_399_mv_refuse_reason  = 0;   // خواندنی: last refuse reason
+volatile int32_t  mc_dbg_400_mv_jog_last_um    = 0;   // خواندنی: آخرین حرکت دکمه‌های ± محورها, علامت‌دار, به میکرومتر
+volatile uint32_t mc_dbg_555_ui_jog_block_cnt = 0U;  // خواندنی: تعداد حرکت دستی ردشده به‌خاطر چاپ (step 12.12)
 }
 
 namespace mc {
@@ -49,13 +49,13 @@ constexpr uint16_t kAxisOff       = mc_rgb565(70, 80, 100);
 constexpr uint16_t kWarn          = mc_rgb565(255, 170, 0);
 constexpr uint16_t kWarnFocusBg   = mc_rgb565(60, 40, 8);
 
-static uint8_t g_move_sel        = 12U; // فوکوس اولیه روی BACK (اندیس ۱۲)
-static uint8_t g_move_step_idx   = 1U;  // گام نمایشی پیش‌فرض (۱ = 1 mm)
-static uint8_t g_move_step       = 0U;  // گام نقاشی ورود (۰ تا ۶، ۲۵۵ = کار عادی)
-static uint8_t g_move_axis_cycle = 0U;  // چرخه‌گیری به‌روزرسانی ۳ محور در حالت عادی (۰ تا ۲)
+static uint8_t g_move_sel        = 12U; // Initial focus on BACK (index 12)
+static uint8_t g_move_step_idx   = 1U;  // گام نمایشی پیش‌فرض (1 = 1 mm)
+static uint8_t g_move_step       = 0U;  // گام نقاشی ورود (0 to 6, 255 = کار عادی)
+static uint8_t g_move_axis_cycle = 0U;  // Live update cycle for 3 axes in normal mode (0 to 2)
 
-static bool     g_msg_shown    = false;   // پیام علت رد شدن به‌جای عنوان نوار بالا نمایش داده می‌شود
-static uint32_t g_msg_start_ms = 0U;      // زمان شروع نمایش پیام
+static bool     g_msg_shown    = false;   // Refuse reason message in place of top bar title نمایش داده می‌شود
+static uint32_t g_msg_start_ms = 0U;      // Message display start time
 
 static int32_t g_cached_pos_x10[3] = { -99999, -99999, -99999 };
 static bool    g_cached_axis_en[3]  = { false, false, false };
@@ -223,7 +223,7 @@ static void draw_move_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "MOTORS OFF", fg_col, bg_col, 2U);
-    } else if (item_idx == 12U) { // دکمه بازگشت
+    } else if (item_idx == 12U) { // دکمه بfromگشت
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 244U;
         constexpr uint16_t bw = 148U;
@@ -262,7 +262,7 @@ static void apply_move_selection(uint8_t target_sel) {
 // گام هر چیپ STEP به دهم میلی‌متر (0.1 و 1 و 10 میلی‌متر). با kChipTexts در draw_move_item هماهنگ است.
 static const int32_t kMoveStepX10[3] = { 1, 10, 100 };
 
-// بند ۸.۱۶: پیام علت رد شدن به‌جای عنوان نوار بالا و بوق بلند
+// step 8.16: Refuse reason message in top bar title and loud beep
 static void move_refuse_feedback(uint32_t reason) {
     const char* txt = "REFUSED";
     switch (reason) {
@@ -282,10 +282,10 @@ static void move_refuse_feedback(uint32_t reason) {
     mc_gfx_text(tx, 10U, txt, kWarn, kTopBarBg, 2U);
     g_msg_shown    = true;
     g_msg_start_ms = mc_millis();
-    mc_buzzer_click(MC_UI_REFUSE_BEEP_MS);   // غیرمسدودکننده؛ بوق کوتاه لمس یا انکودر را با بوق بلند عوض می‌کند
+    mc_buzzer_click(MC_UI_REFUSE_BEEP_MS);   // non-blocking; replaces short touch/encoder beep with loud beep
 }
 
-// بعد از MC_UI_MOVE_MSG_MS عنوان MOVE را برمی‌گرداند
+// Restores MOVE title after MC_UI_MOVE_MSG_MS ms
 static void move_msg_poll() {
     if (g_msg_shown && ((mc_millis() - g_msg_start_ms) >= static_cast<uint32_t>(MC_UI_MOVE_MSG_MS))) {
         mc_gfx_fill_rect(0U, 0U, 480U, 36U, kTopBarBg);
@@ -308,14 +308,14 @@ static void move_note_ok(uint8_t item_idx) {
     mc_dbg_399_mv_refuse_reason = 0U;
 }
 
-// یک خط G-code را تجزیه می‌کند و به صف دستورها می‌دهد. false = شکست
+// Parses a G-code line and adds to command queue. false = fail
 static bool move_push_line(const char* line) {
-    static GcodeCommand cmd;   // static چون حدود 240 بایت است
+    static GcodeCommand cmd;   // static as it is approx 240 bytes
     if (mc_gcode_parse(line, cmd) != GcodeResult::Ok) { return false; }
     return mc_cmdq_push(cmd);
 }
 
-// آیا کار قبلی (صف دستور، اجرای دستور، حرکت یا هومینگ) هنوز تمام نشده؟
+// Is previous task (command queue, command execution, motion, or homing) still active?
 static bool move_job_busy() {
     return (!mc_cmdq_empty()) || mc_dispatch_busy() || mc_motion_busy();
 }
@@ -325,15 +325,15 @@ static void move_run_action(uint8_t item_idx) {
     const bool is_all  = (item_idx == 10U);
     const bool is_jog  = (item_idx <= 8U) && ((item_idx % 3U) != 2U);
     const bool is_home = is_all || ((item_idx <= 8U) && ((item_idx % 3U) == 2U));
-    if (!(is_off || is_all || is_jog || is_home)) { return; }   // اندیس 9 و 12 و بزرگ‌تر: کاری ندارند
+    if (!(is_off || is_all || is_jog || is_home)) { return; }   // Indices 9, 12, and larger have no action
 
-    // ۱) شرط‌های رد شدن، به این ترتیب (اولین شرط برقرار، دکمه را رد می‌کند)
-    // MOTORS OFF عمل ایمن است: kill و arm برایش بررسی نمی‌شود.
+    // 1) Refusal conditions in order (first met condition refuses button)
+    // MOTORS OFF is safe: kill and arm are not checked.
     if ((!is_off) && mc_is_killed())            { move_note_refuse(2U); return; }
     if (mc_dbg_297_ui_fake_on != 0U)            { move_note_refuse(3U); return; }
     if (mc_dbg_398_mv_act_en == 0U)             { move_note_refuse(4U); return; }
     if ((!is_off) && (mc_dbg_80_mv_arm != 1U))  { move_note_refuse(6U); return; }
-    // قفل حرکت دستی هنگام چاپ قبل از شرط مشغول بودن بررسی می‌شود (بند ۱۲.۱۲)
+    // قفل حرکت دستی هنگام چاپ قبل from شرط مشغول بودن بررسی می‌شود (step 12.12)
     if (is_jog && (MC_UI_BLOCK_JOG_WHILE_PRINT != 0) && (mc_sdprint_state() == SdPrintState::Printing)) {
         mc_dbg_555_ui_jog_block_cnt = mc_dbg_555_ui_jog_block_cnt + 1U;
         move_note_refuse(10U);
@@ -343,7 +343,7 @@ static void move_run_action(uint8_t item_idx) {
 
     char line[48];
 
-    // ۲) MOTORS OFF
+    // 2) MOTORS OFF
     if (is_off) {
         (void)mc_fmt_text(line, sizeof(line), 0U, "M84");
         if (!move_push_line(line)) { move_note_refuse(8U); return; }
@@ -353,7 +353,7 @@ static void move_run_action(uint8_t item_idx) {
 
     static const char kLetters[3] = { 'X', 'Y', 'Z' };
 
-    // ۳) HOME ALL و HOME هر محور (فقط از مسیر G28؛ ایمنی هومینگ را خود G28 دارد)
+    // 3) HOME ALL and axis HOME (via G28 path; homing safety handled by G28)
     if (is_home) {
         uint16_t p = mc_fmt_text(line, sizeof(line), 0U, "G28");
         if (!is_all) {
@@ -367,14 +367,14 @@ static void move_run_action(uint8_t item_idx) {
         return;
     }
 
-    // ۴) حرکت ± یک محور. مستقل از G90/G91: در حالت مطلق، مقصد = موقعیت فعلی + گام
+    // 4) Axis +- move. Independent of G90/G91: in absolute mode, target = current position + step
     const uint8_t axis = static_cast<uint8_t>(item_idx / 3U);
     const bool    plus = ((item_idx % 3U) == 1U);
     const int32_t step_x10 = kMoveStepX10[g_move_step_idx % 3U];
     const float   delta  = (plus ? 1.0f : -1.0f) * (static_cast<float>(step_x10) / 10.0f);
     const float   target = mc_position_get(axis) + delta;
 
-    // پیش‌بررسی حد نرم‌افزاری تا خطا همین‌جا و روی صفحه دیده شود
+    // پیش‌بررسی حد نرم‌افزاری to خطا همین‌جا و on صفحه دیده شود
     if (!mc_softlimit_allows(axis, target)) {
         mc_softlimit_note_refused();
         move_note_refuse(9U);
@@ -390,7 +390,7 @@ static void move_run_action(uint8_t item_idx) {
     }
     const float old_feed = mc_mode_feed_get_mmin();
 
-    // خط اول: حرکت (مثل G1 X1.000 F3000). خط دوم: برگرداندن فید قبلی دستگاه (G1 F1800.00)
+    // Line 1: move (e.g. G1 X1.000 F3000). Line 2: restore previous feedrate (G1 F1800.00)
     {
         const char ax[2] = { kLetters[axis], '\0' };
         uint16_t p = mc_fmt_text(line, sizeof(line), 0U, "G1 ");
@@ -526,7 +526,7 @@ MoveResult mc_ui_move_poll() {
     }
 
     bool touch_enter = false;
-    // لمس (بند ۸.۱۶): ضربه روی دکمه‌های صفحه حرکت
+    // Touch (step 8.16): Tap on MOVE screen buttons
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if (tg.evt == TouchEvt::Tap) {
@@ -537,7 +537,7 @@ MoveResult mc_ui_move_poll() {
                 return MoveResult::Back;
             }
 
-            int32_t hit = -1;   // اندیس دکمه عملیاتی (0 تا 8 و 10 و 11)
+            int32_t hit = -1;   // Action button index (0 to 8, 10, 11)
             for (uint8_t i = 0U; i < 9U; ++i) {
                 const uint8_t  r  = static_cast<uint8_t>(i / 3U);
                 const uint8_t  t  = static_cast<uint8_t>(i % 3U);
@@ -558,7 +558,7 @@ MoveResult mc_ui_move_poll() {
             }
 
             if (hit >= 0) {
-                uint32_t id = static_cast<uint32_t>(50 + hit);   // 50 تا 58
+                uint32_t id = static_cast<uint32_t>(50 + hit);   // 50 to 58
                 if (hit == 10) { id = 63U; }
                 if (hit == 11) { id = 64U; }
                 mc_ui_touch_accept(id);
@@ -567,7 +567,7 @@ MoveResult mc_ui_move_poll() {
                 }
                 touch_enter = true;
             } else {
-                // چیپ‌های گام: ضربه روی هر چیپ آن را مستقیم فعال می‌کند (اینتر نمی‌زند)
+                // STEP chips: Tap on chip activates it directly without enter
                 static const uint16_t kChipTapX[3] = { 190U, 270U, 350U };
                 for (uint8_t c = 0U; c < 3U; ++c) {
                     if (mc_ui_touch_in_rect(tg.x, tg.y, kChipTapX[c], 198U, 72U, 28U)) {

@@ -30,7 +30,7 @@ GcodeStatus mc_gcode_m851(const GcodeCommand& cmd, bool first_call) {
         return GcodeStatus::Done;
     }
 
-    // اول همه مقدارها بررسی می‌شوند
+    // Validate all parameters first
     float x_val = 0.0f;
     float y_val = 0.0f;
     float z_val = 0.0f;
@@ -71,7 +71,7 @@ GcodeStatus mc_gcode_m851(const GcodeCommand& cmd, bool first_call) {
         }
     }
 
-    // همه معتبر بودند, اعمال کن
+    // All parameters valid, apply changes
     if (has_x) { (void)mc_probe_offset_set(0U, x_val); }
     if (has_y) { (void)mc_probe_offset_set(1U, y_val); }
     if (has_z) { (void)mc_probe_offset_set(2U, z_val); }

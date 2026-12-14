@@ -1,4 +1,4 @@
-﻿// M117: Display message on screen (step 11.3). M117 <متن>
+﻿// M117: Display message on screen (step 11.3). M117 <text>
 // Clamped to MC_M117_TEXT_MAX (40) characters.
 // Response: ok
 #include "gcode_handlers.h"

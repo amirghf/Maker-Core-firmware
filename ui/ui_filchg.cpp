@@ -1,5 +1,5 @@
-// صفحه تعویض فیلامنت رابط کاربری (بند ۹.۱).
-// هیچ هدر ST اینجا include نمی‌شود.
+﻿// صفحه تعویض فیلامنت رابط کاربری (step 9.1).
+// No ST headers included here.
 #include "ui_filchg.h"
 #include "ui_home.h"
 #include "ui_colors.h"
@@ -28,10 +28,10 @@ namespace {
 
 constexpr uint16_t kSelBg      = mc_rgb565(24, 38, 64);
 constexpr uint16_t kWarn       = mc_rgb565(255, 170, 0);
-constexpr uint16_t kOrangeTgt  = mc_rgb565(255, 140, 0);   // رنگ نارنجی وضعیت گرم‌شدن (بند ۹.۱؛ همان رنگ ui_home.cpp)
+constexpr uint16_t kOrangeTgt  = mc_rgb565(255, 140, 0);   // رنگ نارنجی وضعیت گرم‌شدن (step 9.1; همان رنگ ui_home.cpp)
 
 static uint8_t  g_fc_sel          = 0U; // 0 = CONTINUE, 1 = STOP
-static uint8_t  g_fc_step         = 0U; // گام نقاشی ورود (۰ تا ۵، ۲۵۵ = کار عادی)
+static uint8_t  g_fc_step         = 0U; // Entry render step (0 to 5, 255 = normal operation)
 static uint32_t g_last_refused_cnt = 0U;
 static bool     g_not_det_msg     = false;
 static uint32_t g_not_det_start_ms = 0U;
@@ -166,7 +166,7 @@ static void draw_not_det_msg(bool show) {
 static void draw_buttons() {
     const bool can_resume = mc_filchg_can_resume();
 
-    // ۰: دکمه ادامه
+    // 0: دکمه ادامه
     {
         constexpr uint16_t bx = 20U;
         constexpr uint16_t by = 236U;
@@ -191,7 +191,7 @@ static void draw_buttons() {
         mc_gfx_text(tx, ty, "CONTINUE", fg_col, bg_col, 2U);
     }
 
-    // ۱: دکمه توقف
+    // 1: دکمه توقف
     {
         constexpr uint16_t bx = 250U;
         constexpr uint16_t by = 236U;
@@ -282,7 +282,7 @@ FilChgUiResult mc_ui_filchg_poll() {
         }
     }
 
-    // ۱) بررسی تغییرات رد شدن به‌خاطر سنسور
+    // 1) بررسی تغییرات رد شدن به‌خاطر سنسور
     if (mc_dbg_439_fchg_resume_refused != g_last_refused_cnt) {
         g_last_refused_cnt = mc_dbg_439_fchg_resume_refused;
         g_not_det_msg = true;
@@ -294,7 +294,7 @@ FilChgUiResult mc_ui_filchg_poll() {
         draw_not_det_msg(false);
     }
 
-    // ۲) ورودی لمس
+    // 2) ورودی لمس
     bool touch_enter = false;
     {
         const TouchGesture tg = mc_ui_touch_poll();
@@ -313,7 +313,7 @@ FilChgUiResult mc_ui_filchg_poll() {
         }
     }
 
-    // ۳) ورودی انکودر
+    // 3) ورودی انکودر
     const int32_t clicks = mc_encoder_take_clicks();
     if (clicks != 0) {
         if (mc_filchg_can_resume()) {
@@ -335,7 +335,7 @@ FilChgUiResult mc_ui_filchg_poll() {
         }
     }
 
-    // ۴) به‌روزرسانی زنده
+    // 4) به‌روزرسانی زنده
     if (mc_filchg_phase() != g_cached_phase) {
         draw_status_card();
     }
@@ -348,7 +348,7 @@ FilChgUiResult mc_ui_filchg_poll() {
     if (mc_dbg_297_ui_fake_on != 0U) {
         cur_x10 = mc_dbg_298_ui_fake_noz_x10;
     } else {
-        (void)mc_temp_get_x10(AdcChannel::TempExtruder, &cur_x10); // مقدار برگشتی نیاز نیست، cur_x10 پایین‌تر چک می‌شود
+        (void)mc_temp_get_x10(AdcChannel::TempExtruder, &cur_x10); // مقدار برگشتی نیfrom نیست, cur_x10 پایین‌تر چک می‌شود
     }
 
     int32_t tgt_x10 = 0;

@@ -1,5 +1,5 @@
-// صفحه داغ رابط کاربری (بند ۸.۱۰).
-// هیچ هدر ST اینجا include نمی‌شود. فقط از hal و gfx و encoder و thermistor و heater_bed استفاده می‌کند.
+﻿// UI HOT BED screen (step 8.10).
+// No ST headers included here. Uses hal, gfx, encoder, thermistor, and heater_bed only.
 #include "ui_bed.h"
 #include "ui_home.h"
 #include "ui_colors.h"
@@ -14,15 +14,15 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_340_bed_sel_shown      = 3;   // خواندنی: اندیس مورد فوکوس‌شده (۰ تا ۳)
-volatile uint32_t mc_dbg_341_bed_enter_cnt      = 0;   // خواندنی: تعداد اینترها روی مورد غیر BACK
-volatile uint32_t mc_dbg_342_bed_enter_idx      = 255; // خواندنی: اندیس مورد آخرین اینتر (۲۵۵ = هنوز نشده)
-volatile uint32_t mc_dbg_343_bed_force          = 0;   // نوشتنی: ۰ = بی‌اثر؛ ۱ = باز کردن صفحه داغ؛ ۲ = برگشت به منو؛ ۳ تا ۶ = فوکوس روی مورد (مقدار - ۳)
+volatile uint32_t mc_dbg_340_bed_sel_shown      = 3;   // خواندنی: اندیس مورد فوکوس‌شده (0 to 3)
+volatile uint32_t mc_dbg_341_bed_enter_cnt      = 0;   // خواندنی: تعداد اینترها on مورد غیر BACK
+volatile uint32_t mc_dbg_342_bed_enter_idx      = 255; // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
+volatile uint32_t mc_dbg_343_bed_force          = 0;   // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه داغ; 2 = برگشت به منو; 3 to 6 = فوکوس on مورد (مقدار - 3)
 volatile uint32_t mc_dbg_384_bed_act_cnt        = 0;   // خواندنی: تعداد دفعاتی که دکمه‌ها واقعاً هدف هیتر بستر را عوض کردند
-volatile uint32_t mc_dbg_385_bed_act_last_c     = 0;   // خواندنی: آخرین هدف (درجه سانتی‌گراد) که دکمه‌ها گذاشتند
+volatile uint32_t mc_dbg_385_bed_act_last_c     = 0;   // خواندنی: last target (C) set by buttons
 volatile uint32_t mc_dbg_386_bed_act_refused    = 0;   // خواندنی: تعداد دفعاتی که دکمه به‌خاطر شرط ایمنی رد شد
-volatile uint32_t mc_dbg_387_bed_act_en         = 1;   // نوشتنی: 0 = دکمه‌ها هیتر را عوض نمی‌کنند (پیش‌فرض 1)
-volatile uint32_t mc_dbg_388_bed_refuse_reason  = 0;   // خواندنی: علت آخرین رد شدن
+volatile uint32_t mc_dbg_387_bed_act_en         = 1;   // نوشتنی: 0 = buttons do not modify heater (default 1)
+volatile uint32_t mc_dbg_388_bed_refuse_reason  = 0;   // خواندنی: last refuse reason
 }
 
 namespace mc {
@@ -31,9 +31,9 @@ namespace {
 constexpr uint16_t kSelBg    = mc_rgb565(24, 38, 64);
 constexpr uint16_t kCoolBlue = mc_rgb565(60, 140, 255);
 
-static uint8_t g_bed_sel        = 3U; // فوکوس اولیه روی BACK (اندیس ۳)
-static uint8_t g_bed_step       = 0U; // گام نقاشی ورود (۰ تا ۴، ۲۵۵ = کار عادی)
-static uint8_t g_bed_live_cycle = 0U; // چرخه‌گیری به‌روزرسانی ۲ بخش در حالت عادی (۰ تا ۱)
+static uint8_t g_bed_sel        = 3U; // Initial focus on BACK (index 3)
+static uint8_t g_bed_step       = 0U; // Entry render step (0 to 4, 255 = normal operation)
+static uint8_t g_bed_live_cycle = 0U; // Live update cycle for 2 sections in normal mode (0 to 1)
 
 static int32_t g_cached_cur_temp_x10 = -99999;
 static int32_t g_cached_tgt_temp_x10 = -99999;
@@ -159,7 +159,7 @@ static void draw_bed_item(uint8_t item_idx) {
         tgt_temp_x10 = mc_heater_bed_target_x10();
     }
 
-    if (item_idx == 0U) { // دکمه پیش‌تنظیم گرمایش ۱
+    if (item_idx == 0U) { // دکمه پیش‌تنظیم گرمایش 1
         constexpr uint16_t bx = 8U;
         constexpr uint16_t by = 130U;
         constexpr uint16_t bw = 150U;
@@ -188,7 +188,7 @@ static void draw_bed_item(uint8_t item_idx) {
         mc_gfx_text(tx, ty, text_buf, fg_col, bg_col, 2U);
 
         g_cached_heat1_active = is_active;
-    } else if (item_idx == 1U) { // دکمه پیش‌تنظیم گرمایش ۲
+    } else if (item_idx == 1U) { // دکمه پیش‌تنظیم گرمایش 2
         constexpr uint16_t bx = 166U;
         constexpr uint16_t by = 130U;
         constexpr uint16_t bw = 150U;
@@ -217,7 +217,7 @@ static void draw_bed_item(uint8_t item_idx) {
         mc_gfx_text(tx, ty, text_buf, fg_col, bg_col, 2U);
 
         g_cached_heat2_active = is_active;
-    } else if (item_idx == 2U) { // دکمه خنک‌سازی
+    } else if (item_idx == 2U) { // دکمه خنک‌سfromی
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 130U;
         constexpr uint16_t bw = 148U;
@@ -238,7 +238,7 @@ static void draw_bed_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "COOL", fg_col, bg_col, 2U);
-    } else if (item_idx == 3U) { // دکمه بازگشت
+    } else if (item_idx == 3U) { // دکمه بfromگشت
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
         constexpr uint16_t bw = 148U;
@@ -277,7 +277,7 @@ static void apply_bed_selection(uint8_t target_sel) {
 static void bed_run_action(uint8_t item_idx) {
     if (item_idx >= 3U) { return; }
 
-    // ۱) بررسی شرط‌های رد شدن به ترتیب
+    // 1) بررسی Refusal conditions in order
     if (mc_heater_bed_test_mode()) {
         mc_dbg_386_bed_act_refused = mc_dbg_386_bed_act_refused + 1U;
         mc_dbg_388_bed_refuse_reason = 1U;
@@ -299,7 +299,7 @@ static void bed_run_action(uint8_t item_idx) {
         return;
     }
 
-    // ۲) اگر هیچ شرطی برقرار نبود، هدف اعمال می‌شود
+    // 2) اگر هیچ شرطی برقرار نبود, هدف اعمال می‌شود
     int32_t want_c = 0;
     if (item_idx == 0U) {
         want_c = MC_UI_BED_PRESET_1_C;
@@ -320,7 +320,7 @@ static void bed_run_action(uint8_t item_idx) {
 }  // namespace
 
 void mc_ui_bed_open() {
-    g_bed_sel        = 3U; // فوکوس اولیه روی BACK (اندیس ۳)
+    g_bed_sel        = 3U; // Initial focus on BACK (index 3)
     g_bed_step       = 0U;
     g_bed_live_cycle = 0U;
 
@@ -410,7 +410,7 @@ BedResult mc_ui_bed_poll() {
     }
 
     bool touch_enter = false;
-    // لمس (بند ۸.۱۶): ضربه روی دکمه‌های عملیاتی و دکمه BACK
+    // لمس (step 8.16): ضربه on دکمه‌های عملیاتی و دکمه BACK
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if (tg.evt == TouchEvt::Tap) {

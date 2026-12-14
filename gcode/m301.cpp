@@ -10,7 +10,7 @@
 #include <cmath>
 
 extern "C" {
-volatile uint32_t mc_dbg_500_m301_cnt = 0U; // Read-only: Count of times M301 با موفقیت ضرایب را اعمال کرد (step 11.1)
+volatile uint32_t mc_dbg_500_m301_cnt = 0U; // Read-only: Count of times M301 successfully applied gains (step 11.1)
 }
 
 namespace mc {

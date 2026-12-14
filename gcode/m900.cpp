@@ -30,7 +30,7 @@ GcodeStatus mc_gcode_m900(const GcodeCommand& cmd, bool first_call) {
         return GcodeStatus::Done;
     }
 
-    // بدون پارامتر: گزارش K فعلی
+    // Without params: report current K value
     char buf[64];
     uint16_t n = 0U;
     const uint16_t cap = static_cast<uint16_t>(sizeof(buf));

@@ -1,4 +1,4 @@
-﻿// M401: Deploy BLTouch pin (step 6.5). بدون پارامتر. اول صبر می‌کند حرکت‌ها تمام شوند.
+﻿// M401: Deploy BLTouch pin (step 6.5). Takes no parameters. Waits for motion completion first.
 #include "gcode_handlers.h"
 #include "bltouch.h"
 #include "machine_state.h"

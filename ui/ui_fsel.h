@@ -1,6 +1,6 @@
-#pragma once
-// موتور مشترک انتخاب فایل (بند ۱۲.۸).
-// فقط از هدرهای core و hal استفاده می‌کند. هیچ هدر ST اینجا include نمی‌شود.
+﻿#pragma once
+// موتور مشترک انتخاب فایل (step 12.8).
+// Uses core and hal headers only. No ST headers included here.
 #include <stdint.h>
 #include "../hal/hal_fs.h"
 
@@ -8,12 +8,12 @@
 extern "C" {
 #endif
 
-// متغیرهای دیباگ موتور انتخاب فایل (بند ۱۲.۸)
+// متغیرهای دیباگ موتور انتخاب فایل (step 12.8)
 extern volatile uint32_t mc_dbg_539_fsel_total;     // خواندنی: تعداد فایل‌های G-code فهرست جاری
-extern volatile uint32_t mc_dbg_540_fsel_cursor;    // خواندنی: اندیس فایل هایلایت‌شده (از 0)؛ 255 = BACK
+extern volatile uint32_t mc_dbg_540_fsel_cursor;    // خواندنی: اندیس فایل هایلایت‌شده (from 0); 255 = BACK
 extern volatile uint32_t mc_dbg_541_fsel_pick_cnt;  // خواندنی: تعداد انتخاب‌های موفق فایل
-extern volatile uint32_t mc_dbg_542_fsel_pick_res;  // خواندنی: نتیجه آخرین انتخاب: 0 هنوز نشده، 1 موفق، 2 باز نشد، 3 درایو مانت نیست، 4 چاپ فعال است
-extern volatile uint32_t mc_dbg_543_fsel_vol;       // خواندنی: درایو صفحه باز: 0 هیچ، 1 SD، 2 USB
+extern volatile uint32_t mc_dbg_542_fsel_pick_res;  // خواندنی: نتیجه آخرین انتخاب: 0 هنوز نشده, 1 موفق, 2 بfrom نشد, 3 درایو مانت نیست, 4 چاپ فعال است
+extern volatile uint32_t mc_dbg_543_fsel_vol;       // خواندنی: درایو صفحه بfrom: 0 هیچ, 1 SD, 2 USB
 
 #ifdef __cplusplus
 }

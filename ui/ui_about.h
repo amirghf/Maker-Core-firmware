@@ -1,15 +1,15 @@
-#pragma once
-// صفحه ABOUT رابط کاربری (بند ۸.۱۸).
-// فقط از هدرهای core و hal استفاده می‌کند. هیچ هدر ST اینجا include نمی‌شود.
+﻿#pragma once
+// UI ABOUT screen (step 8.18).
+// Uses core and hal headers only. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// متغیرهای دیباگ صفحه ABOUT (بند ۸.۱۸)
-extern volatile uint32_t mc_dbg_360_about_sel_shown; // خواندنی: اندیس مورد فوکوس‌شده (همیشه ۰ = BACK)
-extern volatile uint32_t mc_dbg_361_about_force;     // نوشتنی: ۰ = بی‌اثر؛ ۱ = باز کردن صفحه؛ ۲ = برگشت به منو
+// ABOUT screen debug variables (step 8.18)
+extern volatile uint32_t mc_dbg_360_about_sel_shown; // خواندنی: اندیس مورد فوکوس‌شده (همیشه 0 = BACK)
+extern volatile uint32_t mc_dbg_361_about_force;     // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه; 2 = برگشت به منو
 
 #ifdef __cplusplus
 }
@@ -21,10 +21,10 @@ enum class AboutResult : uint8_t {
     Back = 1
 };
 
-// شروع نقاشی مرحله‌ای ورود و دور ریختن کلیک‌ها و اینترهای قدیمی.
+// Start staged entry render and discard old clicks/enters.
 void mc_ui_about_open();
 
-// وظیفه زمان‌بند صفحه ABOUT: در هر دور یک تکه کوچک نقاشی کرده یا ورودی انکودر را می‌خواند.
+// وظیفه زمان‌بند صفحه ABOUT: Renders a small piece per cycle or reads encoder input.
 AboutResult mc_ui_about_poll();
 
 }  // namespace mc

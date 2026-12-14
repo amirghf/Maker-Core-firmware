@@ -1,6 +1,6 @@
-#pragma once
-// رنگ‌های عمومی و مشترک رابط کاربری (بند ۸.۷).
-// هیچ هدر ST یا HAL اینجا include نمی‌شود.
+﻿#pragma once
+// رنگ‌های عمومی و مشترک رابط کاربری (step 8.7).
+// No ST or HAL headers included here.
 #include "../core/gfx.h"
 
 namespace mc {

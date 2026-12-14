@@ -1,18 +1,18 @@
-#pragma once
-// صفحه کالیبراسیون لمس (TOUCH CAL - صفحه ۹) (بند ۸.۱۵).
-// فقط از هدرهای core و hal استفاده می‌کند. هیچ هدر ST اینجا include نمی‌شود.
+﻿#pragma once
+// Touch calibration screen (TOUCH CAL - screen 9) (step 8.15).
+// Uses core and hal headers only. No ST headers included here.
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// متغیرهای دیباگ صفحه کالیبراسیون لمس (بند ۸.۱۵)
-extern volatile uint32_t mc_dbg_362_touch_cal_force;   // نوشتنی: ۰ بی‌اثر، ۱ شروع، ۲ لغو، ۳ پاک‌کردن
-extern volatile uint32_t mc_dbg_363_touch_state;       // خواندنی: ۰ بیکار، ۱ تا ۳ انتظار نقطه، ۴ محاسبه، ۵ آزمون، ۶ ذخیره، ۷ پایان
-extern volatile int      mc_dbg_369_touch_cal_ok;      // خواندنی: ۱- هنوز، ۱ موفق، ۰ ناموفق
-extern volatile uint32_t mc_dbg_370_touch_cal_src;     // خواندنی: ۰ کالیبره نیست، ۱ از EEPROM، ۲ تازه کالیبره
-extern volatile uint32_t mc_dbg_371_touch_save_result; // خواندنی: ۰ هنوز، ۱ موفق، ۲ ناموفق
+// Touch calibration screen debug variables (step 8.15)
+extern volatile uint32_t mc_dbg_362_touch_cal_force;   // نوشتنی: 0 بی‌اثر, 1 شروع, 2 لغو, 3 پاک‌کردن
+extern volatile uint32_t mc_dbg_363_touch_state;       // خواندنی: 0 idle, 1 to 3 wait point, 4 calculate, 5 test, 6 save, 7 done
+extern volatile int      mc_dbg_369_touch_cal_ok;      // خواندنی: 1- pending, 1 success, 0 failed
+extern volatile uint32_t mc_dbg_370_touch_cal_src;     // خواندنی: 0 not calibrated, 1 from EEPROM, 2 just calibrated
+extern volatile uint32_t mc_dbg_371_touch_save_result; // خواندنی: 0 pending, 1 success, 2 failed
 
 #ifdef __cplusplus
 }
@@ -25,10 +25,10 @@ enum class TcalResult : uint8_t {
     Cancelled = 2
 };
 
-// شروع و راه‌اندازی صفحه کالیبراسیون
+// Start and initialize calibration screen
 void mc_ui_tcal_open();
 
-// وظیفه زمان‌بند صفحه کالیبراسیون (غیرمسدودکننده)
+// Calibration screen scheduler task (non-blocking)
 TcalResult mc_ui_tcal_poll();
 
 }  // namespace mc
