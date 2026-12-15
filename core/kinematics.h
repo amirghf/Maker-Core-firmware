@@ -23,8 +23,11 @@ enum class Mechanism : uint8_t {
 // Number of mechanism ids
 constexpr uint8_t kMechCount = 10U;
 
-// Is the math of this mechanism available? (Cartesian and the Core family (ids 0 to 3 and 7 to 9))
+// Is the math of this mechanism available? (Cartesian, the Core family (ids 0 to 3 and 7 to 9) and Delta (id 4))
 bool mc_kin_implemented(Mechanism m);
+// Is the motor-to-Cartesian map of this mechanism linear? (Cartesian and Core: true. Delta, SCARA, Polar: false.)
+// A non-linear mechanism needs every G0/G1 split into short segments.
+bool mc_kin_is_linear(Mechanism m);
 // Mechanism in use now: the test selection while virtual mode is on (if a valid one is set), otherwise MC_KINEMATICS.
 Mechanism mc_kin_active();
 // Cartesian (X, Y, Z mm) to motor (A, B, C mm-equivalent). false if the mechanism is not implemented or a value is NaN or infinite.

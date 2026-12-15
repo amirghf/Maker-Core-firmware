@@ -39,6 +39,8 @@ extern volatile uint32_t mc_dbg_80_mv_arm;
 extern volatile uint32_t mc_dbg_112_mq_run;
 extern volatile uint32_t mc_dbg_602_ml_seg_cnt;
 volatile int32_t mc_dbg_630_ml_mid_corr_um = 0;  // Read-only: Z compensation at end of middle segment of last split move (micrometers)
+volatile uint32_t mc_dbg_657_kin_last_segs  = 0;  // Read-only: segment count of the last G0/G1 that was split into segments (0 = last move was not split)
+volatile uint32_t mc_dbg_658_kin_last_maxst = 0;  // Read-only: largest step count of one axis in one segment block of that move
 }
 
 namespace mc {
@@ -65,6 +67,15 @@ struct MoveStateCtx {
     float    last_frac;    // Traveled fraction up to last queued segment
     float    last_comp;    // Compensation of last queued segment
     uint32_t hit_seq;   // Step 6.2: endstop hit count at start of this command
+    bool      kin_split;       // This move is split into segments because the mechanism is non-linear (step 15.4)
+    Mechanism kin;             // Mechanism used to plan this move
+    float     v_req_mms;       // Requested feedrate (mm/s) after the M220 speed factor and before axis limits
+    uint8_t   kind;            // Acceleration kind of the whole move (0 extrude move, 1 E only, 2 travel)
+    float     cart_start[3];   // Cartesian start point including Z compensation
+    float     cart_target[3];  // Cartesian target point including Z compensation
+    float     cart_prev[3];    // Cartesian end point of the last computed segment
+    int32_t   m_start_abs[3];  // Absolute motor steps at the start point
+    int32_t   m_prev_abs[3];   // Absolute motor steps at the end of the last computed segment
 };
 
 MoveStateCtx g_move = {};
@@ -78,8 +89,118 @@ int32_t to_um(float mm) {
     return lroundf(mm * 1000.0f);
 }
 
+// Step 15.4: Cartesian end point of segment k1 (1 to n) on the straight line s to t. The last segment is exactly t.
+void seg_point(const float s[3], const float t[3], uint32_t k1, uint32_t n, float out[3]) {
+    if (k1 >= n) {
+        for (uint8_t i = 0U; i < 3U; ++i) { out[i] = t[i]; }
+        return;
+    }
+    const float f = static_cast<float>(k1) / static_cast<float>(n);
+    for (uint8_t i = 0U; i < 3U; ++i) {
+        out[i] = s[i] + ((t[i] - s[i]) * f);
+    }
+}
+
+// Step 15.4: absolute motor steps of a Cartesian point. false if the point cannot be reached.
+bool seg_abs_steps(Mechanism kin, const float cart[3], const float spmm[4], int32_t abs_steps[3]) {
+    float motor[3];
+    if (!mc_kin_inverse(kin, cart, motor)) { return false; }
+    for (uint8_t i = 0U; i < 3U; ++i) {
+        abs_steps[i] = lroundf(motor[i] * spmm[i]);
+    }
+    return true;
+}
+
+// Step 15.4: largest step count of one axis in one block when the move is split into n segments.
+// false if some point on the path cannot be reached.
+bool seg_worst_steps(Mechanism kin, const float cs[3], const float ct[3], const float spmm[4],
+                     const int32_t start_abs[3], uint32_t e_total, uint32_t n, uint32_t& worst) {
+    int32_t prev[3] = { start_abs[0], start_abs[1], start_abs[2] };
+    uint32_t w = (e_total + n - 1U) / n;
+    for (uint32_t k = 1U; k <= n; ++k) {
+        float p[3];
+        int32_t cur[3];
+        seg_point(cs, ct, k, n, p);
+        if (!seg_abs_steps(kin, p, spmm, cur)) { return false; }
+        for (uint8_t i = 0U; i < 3U; ++i) {
+            const uint32_t d = static_cast<uint32_t>(labs(cur[i] - prev[i]));
+            if (d > w) { w = d; }
+            prev[i] = cur[i];
+        }
+    }
+    worst = w;
+    return true;
+}
+
+// Step 15.4: speed and acceleration of one segment block. Same rules as the whole-move calculation in mc_gmove_run
+// but with the Cartesian length of this segment. false if the length is zero.
+bool seg_rates(const uint32_t steps[4], const float spmm[4], float cart_len_mm, float v_req_mms, uint8_t kind_xyz,
+               uint32_t& start_hz, uint32_t& cruise_hz, uint32_t& accel_sps2) {
+    const bool has_xyz = (steps[0] != 0U) || (steps[1] != 0U) || (steps[2] != 0U);
+    float   len_mm = cart_len_mm;
+    uint8_t kind   = kind_xyz;
+    if (!has_xyz) {
+        len_mm = static_cast<float>(steps[3]) / spmm[3];
+        kind   = 1U;
+    }
+    if (!(len_mm > 0.0f)) { return false; }
+
+    uint8_t master = 0U;
+    for (uint8_t i = 1U; i < 4U; ++i) {
+        if (steps[i] > steps[master]) { master = i; }
+    }
+    const float hz_per_mms = static_cast<float>(steps[master]) / len_mm;
+
+    float v_mms = v_req_mms;
+    if (has_xyz) {
+        for (uint8_t i = 0U; i < 4U; ++i) {
+            if (steps[i] != 0U) {
+                const float axis_mm = static_cast<float>(steps[i]) / spmm[i];
+                const float max_v   = mc_mlim_feed_get(i) * (len_mm / axis_mm);
+                if (v_mms > max_v) { v_mms = max_v; }
+            }
+        }
+    } else {
+        const float max_e_v = mc_mlim_feed_get(3U);
+        if (v_mms > max_e_v) { v_mms = max_e_v; }
+    }
+
+    uint32_t c = static_cast<uint32_t>(lroundf(v_mms * hz_per_mms));
+    if (c > kAxisMoveMaxRateHz) { c = kAxisMoveMaxRateHz; }
+    if (c < 1U) { c = 1U; }
+
+    uint32_t s = static_cast<uint32_t>(lroundf(mc_mlim_minfeed_get() * hz_per_mms));
+    if (s < kStepTimerMinHz) { s = kStepTimerMinHz; }
+    if (s > c) { s = c; }
+
+    uint32_t a = static_cast<uint32_t>(lroundf(mc_mlim_acc_get(kind) * hz_per_mms));
+    if (a < kAxisAccelMinSps2) { a = kAxisAccelMinSps2; }
+    if (a > kAxisAccelMaxSps2) { a = kAxisAccelMaxSps2; }
+
+    start_hz = s;
+    cruise_hz = c;
+    accel_sps2 = a;
+    return true;
+}
+
 // When move is interrupted mid-execution, restores logical position based on queued steps
 void restore_partial_position() {
+    if (g_move.kin_split) {
+        // Non-linear mechanism: rebuild the Cartesian position from the motor steps that were queued
+        float motor[3];
+        float cart[3];
+        for (uint8_t i = 0U; i < 3U; ++i) {
+            motor[i] = static_cast<float>(g_move.m_start_abs[i] + g_move.queued_steps[i]) / g_move.spmm[i];
+        }
+        if (mc_kin_forward(g_move.kin, motor, cart)) {
+            mc_position_set(0U, cart[0]);
+            mc_position_set(1U, cart[1]);
+            mc_position_set(2U, cart[2] - g_move.last_comp);
+        }
+        mc_position_set(3U, g_move.start_pos[3] + (static_cast<float>(g_move.queued_steps[3]) / g_move.spmm[3]));
+        mc_zcomp_commit(g_move.last_comp);
+        return;
+    }
     for (uint8_t i = 0U; i < 4U; ++i) {
         const float added_mm = static_cast<float>(g_move.queued_steps[i]) / g_move.spmm[i];
         mc_position_set(i, g_move.start_pos[i] + added_mm);
@@ -125,6 +246,8 @@ void mc_gmove_init() {
     mc_dbg_183_mt_refused  = 0U;
     mc_dbg_501_speed_factor_pct = MC_SPEED_FACTOR_DEFAULT_PCT;
     mc_dbg_502_flow_factor_pct  = MC_FLOW_FACTOR_DEFAULT_PCT;
+    mc_dbg_657_kin_last_segs  = 0U;
+    mc_dbg_658_kin_last_maxst = 0U;
 }
 
 void mc_gmove_poll() {
@@ -248,6 +371,12 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
 
         // Step 15.1: Cartesian position (with Z compensation) to motor position through the kinematics layer
         const Mechanism kin = mc_kin_active();
+        const bool nonlinear = !mc_kin_is_linear(kin);
+        if (nonlinear && mc_mesh_enabled_get()) {
+            record_refuse(9U);   // Bed mesh with a non-linear mechanism is added in step 15.7
+            return GcodeStatus::Error;
+        }
+
         const float cart_target[3] = { target_pos[0], target_pos[1], target_pos[2] + comp_target };
         const float cart_start[3]  = { current_pos[0], current_pos[1], current_pos[2] + comp_start };
         float motor_target[3];
@@ -257,12 +386,14 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             return GcodeStatus::Error;
         }
 
+        int32_t start_abs[3] = { 0, 0, 0 };
         for (uint8_t i = 0U; i < 4U; ++i) {
             spmm[i] = mc_mode_spmm_get(i);
             int32_t target_s, pos_s;
             if (i < 3U) {
                 target_s = lroundf(motor_target[i] * spmm[i]);
                 pos_s    = lroundf(motor_start[i] * spmm[i]);
+                start_abs[i] = pos_s;
             } else {
                 target_s = lroundf(target_pos[i] * spmm[i]);
                 pos_s    = lroundf(current_pos[i] * spmm[i]);
@@ -322,26 +453,38 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         float len_mm = 0.0f;
 
         if (has_xyz) {
-            // Step 15.3: length of the Cartesian displacement produced by the rounded motor steps.
-            // For the Cartesian mechanism this is identical to the old motor-length formula.
-            float motor_mm[3];
-            for (uint8_t i = 0U; i < 3U; ++i) {
-                motor_mm[i] = static_cast<float>(delta[i]) / spmm[i];
-            }
-            float cart_mm[3];
-            float len2 = 0.0f;
-            if (mc_kin_forward(kin, motor_mm, cart_mm)) {
-                for (uint8_t i = 0U; i < 3U; ++i) {
-                    len2 += cart_mm[i] * cart_mm[i];
+            if (nonlinear) {
+                // Non-linear mechanism: the Cartesian length is the straight-line distance between start and target
+                const float cdx = cart_target[0] - cart_start[0];
+                const float cdy = cart_target[1] - cart_start[1];
+                const float cdz = cart_target[2] - cart_start[2];
+                len_mm = sqrtf((cdx * cdx) + (cdy * cdy) + (cdz * cdz));
+                if (!(len_mm > 0.0f)) {
+                    record_refuse(9U);
+                    return GcodeStatus::Error;
                 }
             } else {
-                record_refuse(9U);
-                return GcodeStatus::Error;
-            }
-            len_mm = sqrtf(len2);
-            if (!(len_mm > 0.0f)) {
-                record_refuse(9U);
-                return GcodeStatus::Error;
+                // Step 15.3: length of the Cartesian displacement produced by the rounded motor steps.
+                // For the Cartesian mechanism this is identical to the old motor-length formula.
+                float motor_mm[3];
+                for (uint8_t i = 0U; i < 3U; ++i) {
+                    motor_mm[i] = static_cast<float>(delta[i]) / spmm[i];
+                }
+                float cart_mm[3];
+                float len2 = 0.0f;
+                if (mc_kin_forward(kin, motor_mm, cart_mm)) {
+                    for (uint8_t i = 0U; i < 3U; ++i) {
+                        len2 += cart_mm[i] * cart_mm[i];
+                    }
+                } else {
+                    record_refuse(9U);
+                    return GcodeStatus::Error;
+                }
+                len_mm = sqrtf(len2);
+                if (!(len_mm > 0.0f)) {
+                    record_refuse(9U);
+                    return GcodeStatus::Error;
+                }
             }
         } else {
             len_mm = static_cast<float>(labs(delta[3])) / spmm[3];
@@ -362,6 +505,8 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         if (speed_pct != 100U) {
             v_mms = v_mms * (static_cast<float>(speed_pct) / 100.0f);
         }
+
+        const float v_req_mms = v_mms;   // Step 15.4: requested speed for each segment
 
         bool clamped = false;
 
@@ -444,6 +589,36 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
+        bool     kin_split = false;
+        uint32_t kin_worst = 0U;
+        if (nonlinear && has_xyz && (xy_len_mm > 0.0f)) {
+            kin_split = true;
+            const float n_f = ceilf(len_mm / MC_KIN_SEG_MM);
+            uint32_t n_seg = 1U;
+            if (n_f > static_cast<float>(MC_KIN_MAX_SEGMENTS)) {
+                n_seg = MC_KIN_MAX_SEGMENTS;
+            } else if (n_f > 1.0f) {
+                n_seg = static_cast<uint32_t>(n_f);
+            }
+            const uint32_t e_total = static_cast<uint32_t>(labs(delta[3]));
+            bool fits = false;
+            for (uint8_t attempt = 0U; attempt < 3U; ++attempt) {
+                if (!seg_worst_steps(kin, cart_start, cart_target, spmm, start_abs, e_total, n_seg, kin_worst)) {
+                    record_refuse(9U);   // Some point on the path cannot be reached
+                    return GcodeStatus::Error;
+                }
+                if (kin_worst <= kAxisMoveMaxSteps) { fits = true; break; }
+                // Too many steps in one block: use more (shorter) segments
+                const uint64_t more = ((static_cast<uint64_t>(n_seg) * kin_worst) + kAxisMoveMaxSteps - 1U) / kAxisMoveMaxSteps;
+                n_seg = (more > MC_KIN_MAX_SEGMENTS) ? MC_KIN_MAX_SEGMENTS : static_cast<uint32_t>(more);
+            }
+            if (!fits) {
+                record_refuse(7U);   // Move too large for the block size limit
+                return GcodeStatus::Error;
+            }
+            num_blocks = n_seg;
+        }
+
         g_move.max_delta       = max_delta;
         g_move.num_blocks      = num_blocks;
         g_move.current_block_k = 0U;
@@ -457,6 +632,19 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         g_move.last_comp  = comp_start;
         g_move.last_frac  = 0.0f;
         g_move.z_prev_abs = static_cast<int32_t>(lroundf((current_pos[2] + comp_start) * spmm[2]));
+        g_move.kin_split  = kin_split;
+        g_move.kin        = kin;
+        g_move.v_req_mms  = v_req_mms;
+        g_move.kind       = kind;
+        for (uint8_t i = 0U; i < 3U; ++i) {
+            g_move.cart_start[i]  = cart_start[i];
+            g_move.cart_target[i] = cart_target[i];
+            g_move.cart_prev[i]   = cart_start[i];
+            g_move.m_start_abs[i] = start_abs[i];
+            g_move.m_prev_abs[i]  = start_abs[i];
+        }
+        mc_dbg_657_kin_last_segs  = kin_split ? num_blocks : 0U;
+        mc_dbg_658_kin_last_maxst = kin_split ? kin_worst : 0U;
 
         for (uint8_t i = 0U; i < 4U; ++i) {
             g_move.total_delta[i]  = delta[i];
@@ -539,6 +727,47 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             }
         }
 
+        float kin_comp = 0.0f;
+        float kin_frac = 0.0f;
+        if (g_move.kin_split) {
+            float   seg_cart[3];
+            int32_t seg_abs[3];
+            seg_point(g_move.cart_start, g_move.cart_target, k + 1U, n, seg_cart);
+            if (!seg_abs_steps(g_move.kin, seg_cart, g_move.spmm, seg_abs)) {
+                restore_partial_position();
+                record_refuse(9U);
+                return GcodeStatus::Error;
+            }
+            const float sdx = seg_cart[0] - g_move.cart_prev[0];
+            const float sdy = seg_cart[1] - g_move.cart_prev[1];
+            const float sdz = seg_cart[2] - g_move.cart_prev[2];
+            const float seg_len_mm = sqrtf((sdx * sdx) + (sdy * sdy) + (sdz * sdz));
+            for (uint8_t i = 0U; i < 3U; ++i) { g_move.cart_prev[i] = seg_cart[i]; }
+
+            uint8_t dir = static_cast<uint8_t>(b.dir_mask & 0x08U);   // keep only the E direction bit
+            for (uint8_t i = 0U; i < 3U; ++i) {
+                const int32_t d = seg_abs[i] - g_move.m_prev_abs[i];
+                b.steps[i] = static_cast<uint32_t>(labs(d));
+                if (d > 0) { dir = static_cast<uint8_t>(dir | (1U << i)); }
+                g_move.m_prev_abs[i] = seg_abs[i];
+            }
+            b.dir_mask = dir;
+
+            kin_frac = ((k + 1U) >= n) ? 1.0f : (static_cast<float>(k + 1U) / static_cast<float>(n));
+            kin_comp = ((k + 1U) >= n) ? g_move.comp_target
+                                       : (g_move.comp_start + ((g_move.comp_target - g_move.comp_start) * kin_frac));
+
+            block_has_steps = (b.steps[0] != 0U) || (b.steps[1] != 0U) || (b.steps[2] != 0U) || (b.steps[3] != 0U);
+            if (block_has_steps) {
+                if (!seg_rates(b.steps, g_move.spmm, seg_len_mm, g_move.v_req_mms, g_move.kind,
+                               b.start_hz, b.cruise_hz, b.accel_sps2)) {
+                    restore_partial_position();
+                    record_refuse(9U);
+                    return GcodeStatus::Error;
+                }
+            }
+        }
+
         if (!block_has_steps) {
             g_move.current_block_k++;
             continue;
@@ -565,11 +794,16 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
 
         for (uint8_t i = 0U; i < 4U; ++i) {
             if (b.steps[i] != 0U) {
-                const bool positive = (g_move.mesh_split && (i == 2U)) ? (seg_z_delta > 0)
-                                                                      : (g_move.total_delta[i] >= 0);
+                const bool positive = g_move.kin_split ? (((b.dir_mask >> i) & 1U) != 0U)
+                                    : ((g_move.mesh_split && (i == 2U)) ? (seg_z_delta > 0) : (g_move.total_delta[i] >= 0));
                 g_move.queued_steps[i] += positive ? static_cast<int32_t>(b.steps[i])
                                                    : -static_cast<int32_t>(b.steps[i]);
             }
+        }
+
+        if (g_move.kin_split) {
+            g_move.last_frac = kin_frac;
+            g_move.last_comp = kin_comp;
         }
 
         if (g_move.mesh_split) {

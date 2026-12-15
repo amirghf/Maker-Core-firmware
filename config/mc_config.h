@@ -543,6 +543,20 @@
 #error "MC_KINEMATICS: only MC_KIN_CARTESIAN can be selected for the real machine for now (other mechanisms are enabled in step 15.7)."
 #endif
 
+// ---- Delta kinematics (step 15.4). Used only when the Delta mechanism is selected. ----
+#define MC_DELTA_DIAGONAL_ROD       250.0f   // Length of each diagonal rod (mm), joint center to joint center
+#define MC_DELTA_RADIUS             120.0f   // Horizontal distance from the bed center to each tower carriage joint, at the effector joint plane (mm)
+#define MC_DELTA_HEIGHT             300.0f   // Nozzle Z (mm) when all carriages are at the homed (top) position. Used by homing in step 15.7
+#define MC_DELTA_PRINTABLE_RADIUS   80.0f    // Radius of the printable circle around the center (mm). Used by soft limits in step 15.7
+#define MC_DELTA_TOWER_ANGLE_A      210.0f   // Angle of tower A (motor A) in degrees (0 = +X axis, counter-clockwise)
+#define MC_DELTA_TOWER_ANGLE_B      330.0f   // Angle of tower B (motor B) in degrees
+#define MC_DELTA_TOWER_ANGLE_C      90.0f    // Angle of tower C (motor C) in degrees
+#define MC_DELTA_RADIUS_TRIM_A      0.0f     // Radius correction of tower A (mm), added to MC_DELTA_RADIUS
+#define MC_DELTA_RADIUS_TRIM_B      0.0f     // Radius correction of tower B (mm), added to MC_DELTA_RADIUS
+#define MC_DELTA_RADIUS_TRIM_C      0.0f     // Radius correction of tower C (mm), added to MC_DELTA_RADIUS
+#define MC_KIN_SEG_MM               2.0f     // Max length of one straight segment for non-linear mechanisms (Delta, later SCARA and Polar) (mm)
+#define MC_KIN_MAX_SEGMENTS         1000U    // Max segments of one G0/G1 move. A longer move gets longer segments
+
 // ===================== 33. Serial Log Default Level =====================
 // Serial log default level after boot: 0 Error only, 1 up to Warn, 2 up to Info, 3 up to Debug.
 // Can be changed temporarily by writing a different number to mc_dbg_log_level in debugger.

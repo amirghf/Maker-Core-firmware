@@ -8,6 +8,7 @@
 #include "error.h"
 #include "bed_mesh.h"
 #include "zcomp.h"
+#include "motion_modes.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -35,6 +36,9 @@ volatile int32_t  mc_dbg_650_kin_vsteps_b    = 0;   // Read-only: signed virtual
 volatile int32_t  mc_dbg_651_kin_vsteps_c    = 0;   // Read-only: signed virtual steps motor C
 volatile int32_t  mc_dbg_652_kin_vsteps_e    = 0;   // Read-only: signed virtual steps extruder E
 volatile uint32_t mc_dbg_653_kin_vblocks     = 0;   // Read-only: virtual motion block count
+volatile int32_t  mc_dbg_654_kin_vpos_x_um = 0;   // Read-only: Cartesian X in um rebuilt from the virtual step counters (forward kinematics of the active mechanism). 0 when virtual mode is off
+volatile int32_t  mc_dbg_655_kin_vpos_y_um = 0;   // Read-only: Cartesian Y in um, same rule
+volatile int32_t  mc_dbg_656_kin_vpos_z_um = 0;   // Read-only: Cartesian Z in um, same rule
 }
 
 namespace mc {
@@ -54,6 +58,120 @@ bool finite3(const float cart[3]) {
 
 int32_t to_um(float mm) {
     return lroundf(mm * 1000.0f);
+}
+
+// ---- Delta (step 15.4) ----
+constexpr float kDegToRad = 0.01745329252f;
+static_assert(MC_DELTA_DIAGONAL_ROD > MC_DELTA_RADIUS, "MC_DELTA_DIAGONAL_ROD must be longer than MC_DELTA_RADIUS");
+static_assert(MC_KIN_SEG_MM > 0.0f, "MC_KIN_SEG_MM must be positive");
+static_assert(MC_KIN_MAX_SEGMENTS >= 1U, "MC_KIN_MAX_SEGMENTS must be at least 1");
+
+float g_tower_x[3]   = { 0.0f, 0.0f, 0.0f };   // Tower XY positions (mm), filled once by delta_prepare()
+float g_tower_y[3]   = { 0.0f, 0.0f, 0.0f };
+bool  g_tower_ready  = false;
+float g_vorigin[3]   = { 0.0f, 0.0f, 0.0f };   // Cartesian XYZ at the start of virtual step counting (set when virtual mode starts and on counter reset)
+
+void delta_prepare() {
+    if (g_tower_ready) { return; }
+    const float ang[3]  = { MC_DELTA_TOWER_ANGLE_A, MC_DELTA_TOWER_ANGLE_B, MC_DELTA_TOWER_ANGLE_C };
+    const float trim[3] = { MC_DELTA_RADIUS_TRIM_A, MC_DELTA_RADIUS_TRIM_B, MC_DELTA_RADIUS_TRIM_C };
+    for (uint8_t i = 0U; i < 3U; ++i) {
+        const float r = MC_DELTA_RADIUS + trim[i];
+        g_tower_x[i] = r * cosf(ang[i] * kDegToRad);
+        g_tower_y[i] = r * sinf(ang[i] * kDegToRad);
+    }
+    g_tower_ready = true;
+}
+
+// Cartesian (x, y, z) to carriage heights. motor[i] = z + sqrt(rod^2 - dx^2 - dy^2). false if a rod cannot reach.
+bool delta_inverse(const float cart[3], float motor[3]) {
+    delta_prepare();
+    const float rod2 = MC_DELTA_DIAGONAL_ROD * MC_DELTA_DIAGONAL_ROD;
+    for (uint8_t i = 0U; i < 3U; ++i) {
+        const float dx = cart[0] - g_tower_x[i];
+        const float dy = cart[1] - g_tower_y[i];
+        const float r2 = rod2 - (dx * dx) - (dy * dy);
+        if (!(r2 > 1.0e-4f)) { return false; }
+        motor[i] = cart[2] + sqrtf(r2);
+    }
+    return true;
+}
+
+// Carriage heights to Cartesian (x, y, z): intersection of three spheres (radius = rod length) centered at the three carriage joints. The lower solution is the nozzle.
+bool delta_forward(const float motor[3], float cart[3]) {
+    delta_prepare();
+    const float rod2 = MC_DELTA_DIAGONAL_ROD * MC_DELTA_DIAGONAL_ROD;
+    const float p1[3] = { g_tower_x[0], g_tower_y[0], motor[0] };
+    const float p2[3] = { g_tower_x[1], g_tower_y[1], motor[1] };
+    const float p3[3] = { g_tower_x[2], g_tower_y[2], motor[2] };
+
+    float v21[3] = { p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2] };
+    const float d = sqrtf((v21[0] * v21[0]) + (v21[1] * v21[1]) + (v21[2] * v21[2]));
+    if (!(d > 1.0e-3f)) { return false; }
+    const float ex[3] = { v21[0] / d, v21[1] / d, v21[2] / d };
+
+    const float v31[3] = { p3[0] - p1[0], p3[1] - p1[1], p3[2] - p1[2] };
+    const float i_val = (ex[0] * v31[0]) + (ex[1] * v31[1]) + (ex[2] * v31[2]);
+    float t[3] = { v31[0] - (i_val * ex[0]), v31[1] - (i_val * ex[1]), v31[2] - (i_val * ex[2]) };
+    const float tn = sqrtf((t[0] * t[0]) + (t[1] * t[1]) + (t[2] * t[2]));
+    if (!(tn > 1.0e-3f)) { return false; }
+    const float ey[3] = { t[0] / tn, t[1] / tn, t[2] / tn };
+    const float ez[3] = { (ex[1] * ey[2]) - (ex[2] * ey[1]),
+                          (ex[2] * ey[0]) - (ex[0] * ey[2]),
+                          (ex[0] * ey[1]) - (ex[1] * ey[0]) };
+    const float j_val = (ey[0] * v31[0]) + (ey[1] * v31[1]) + (ey[2] * v31[2]);
+
+    const float x = d * 0.5f;                                                   // all three spheres have the same radius
+    const float y = ((i_val * i_val) + (j_val * j_val) - (2.0f * i_val * x)) / (2.0f * j_val);
+    const float z2 = rod2 - (x * x) - (y * y);
+    if (!(z2 > 1.0e-4f)) { return false; }
+    const float z = sqrtf(z2);
+
+    float base[3];
+    for (uint8_t k = 0U; k < 3U; ++k) {
+        base[k] = p1[k] + (x * ex[k]) + (y * ey[k]);
+    }
+    const float up   = base[2] + (z * ez[2]);
+    const float down = base[2] - (z * ez[2]);
+    const float sgn  = (up < down) ? 1.0f : -1.0f;   // pick the lower solution (nozzle is below the carriages)
+    for (uint8_t k = 0U; k < 3U; ++k) {
+        cart[k] = base[k] + (sgn * z * ez[k]);
+    }
+    return true;
+}
+
+// Rebuilds Cartesian XYZ from the virtual step counters (debug variables 654 to 656).
+void update_vpos() {
+    if (!g_virtual) {
+        mc_dbg_654_kin_vpos_x_um = 0;
+        mc_dbg_655_kin_vpos_y_um = 0;
+        mc_dbg_656_kin_vpos_z_um = 0;
+        return;
+    }
+    const Mechanism m = mc_kin_active();
+    float start_motor[3];
+    float motor_now[3];
+    float cart_now[3];
+    if (!mc_kin_inverse(m, g_vorigin, start_motor)) {
+        mc_dbg_654_kin_vpos_x_um = 0;
+        mc_dbg_655_kin_vpos_y_um = 0;
+        mc_dbg_656_kin_vpos_z_um = 0;
+        return;
+    }
+    for (uint8_t i = 0U; i < 3U; ++i) {
+        const float spmm = mc_mode_spmm_get(i);
+        const int32_t s0 = lroundf(start_motor[i] * spmm);
+        motor_now[i] = static_cast<float>(s0 + g_vsteps[i]) / spmm;
+    }
+    if (!mc_kin_forward(m, motor_now, cart_now)) {
+        mc_dbg_654_kin_vpos_x_um = 0;
+        mc_dbg_655_kin_vpos_y_um = 0;
+        mc_dbg_656_kin_vpos_z_um = 0;
+        return;
+    }
+    mc_dbg_654_kin_vpos_x_um = to_um(cart_now[0]);
+    mc_dbg_655_kin_vpos_y_um = to_um(cart_now[1]);
+    mc_dbg_656_kin_vpos_z_um = to_um(cart_now[2]);
 }
 
 void publish() {
@@ -87,6 +205,9 @@ bool try_enter() {
         g_saved_pos[i] = mc_position_get(i);
         g_vsteps[i]    = 0;
     }
+    g_vorigin[0] = g_saved_pos[0];
+    g_vorigin[1] = g_saved_pos[1];
+    g_vorigin[2] = g_saved_pos[2];
     g_vblocks = 0U;
     mc_motor_disable_all();
     g_virtual = true;
@@ -161,6 +282,22 @@ bool mc_kin_implemented(Mechanism m) {
         case Mechanism::CoreXYInv:
         case Mechanism::CoreXZInv:
         case Mechanism::CoreYZInv:
+        case Mechanism::Delta:
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool mc_kin_is_linear(Mechanism m) {
+    switch (m) {
+        case Mechanism::Cartesian:
+        case Mechanism::CoreXY:
+        case Mechanism::CoreXZ:
+        case Mechanism::CoreYZ:
+        case Mechanism::CoreXYInv:
+        case Mechanism::CoreXZInv:
+        case Mechanism::CoreYZInv:
             return true;
         default:
             return false;
@@ -176,6 +313,7 @@ Mechanism mc_kin_active() {
 
 bool mc_kin_inverse(Mechanism m, const float cart[3], float motor[3]) {
     if (!mc_kin_implemented(m) || !finite3(cart)) { return false; }
+    if (m == Mechanism::Delta) { return delta_inverse(cart, motor); }
     const float x = cart[0];
     const float y = cart[1];
     const float z = cart[2];
@@ -194,6 +332,7 @@ bool mc_kin_inverse(Mechanism m, const float cart[3], float motor[3]) {
 
 bool mc_kin_forward(Mechanism m, const float motor[3], float cart[3]) {
     if (!mc_kin_implemented(m) || !finite3(motor)) { return false; }
+    if (m == Mechanism::Delta) { return delta_forward(motor, cart); }
     const float a = motor[0];
     const float b = motor[1];
     const float c = motor[2];
@@ -245,10 +384,16 @@ void mc_kin_init() {
     mc_dbg_644_kin_back_z_um   = 0;
     mc_dbg_645_kin_rt_err_um   = 0U;
     mc_dbg_648_kin_result      = 0U;
+    mc_dbg_654_kin_vpos_x_um   = 0;
+    mc_dbg_655_kin_vpos_y_um   = 0;
+    mc_dbg_656_kin_vpos_z_um   = 0;
 
     g_virtual     = false;
     g_sel_applied = kTestSelNone;
     g_vblocks     = 0U;
+    g_vorigin[0]  = 0.0f;
+    g_vorigin[1]  = 0.0f;
+    g_vorigin[2]  = 0.0f;
     for (uint8_t i = 0U; i < 4U; ++i) {
         g_vsteps[i]    = 0;
         g_saved_pos[i] = 0.0f;
@@ -294,6 +439,9 @@ void mc_kin_poll() {
             g_vsteps[i] = 0;
         }
         g_vblocks = 0U;
+        g_vorigin[0] = mc_position_get(0U);
+        g_vorigin[1] = mc_position_get(1U);
+        g_vorigin[2] = mc_position_get(2U);
         mc_dbg_634_kin_reset = 0U;
         mc_dbg_648_kin_result = 1U;
     } else if (mc_dbg_634_kin_reset > 1U) {
@@ -310,6 +458,7 @@ void mc_kin_poll() {
     }
 
     // 5) publish
+    update_vpos();
     publish();
 }
 
