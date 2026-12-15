@@ -8,8 +8,8 @@ namespace mc {
 
 template <typename T, uint16_t N>
 class RingBuffer {
-    static_assert(N >= 2U, "N باید حداقل ۲ باشد");
-    static_assert((N & (N - 1U)) == 0U, "N باید توان ۲ باشد");
+    static_assert(N >= 2U, "N must be at least 2");
+    static_assert((N & (N - 1U)) == 0U, "N must be a power of 2");
 
 public:
     // Pushes an element. false = buffer is full (element not added).

@@ -34,7 +34,7 @@ constexpr uint16_t kPayloadVersionV2 = MC_CFG_PAYLOAD_VERSION;  // 2
 constexpr uint16_t kPayloadLenV1 = 86U;
 constexpr uint16_t kPayloadLenV2 = 208U;
 
-static_assert(kPayloadLenV2 <= kSettingsPayloadMax, "طول payload از حداکثر ظرفیت اسلات بیشتر است");
+static_assert(kPayloadLenV2 <= kSettingsPayloadMax, "payload length exceeds the slot capacity");
 
 void put16(uint8_t* p, uint16_t v) { p[0] = static_cast<uint8_t>(v & 0xFFU); p[1] = static_cast<uint8_t>(v >> 8U); }
 void put32(uint8_t* p, uint32_t v) {
@@ -50,14 +50,14 @@ uint32_t get32(const uint8_t* p) {
 }
 
 void put_float(uint8_t* p, float v) {
-    static_assert(sizeof(float) == 4, "float باید 4 بایت باشد");
+    static_assert(sizeof(float) == 4, "float must be 4 bytes");
     uint32_t u = 0U;
     std::memcpy(&u, &v, sizeof(u));
     put32(p, u);
 }
 
 float get_float(const uint8_t* p) {
-    static_assert(sizeof(float) == 4, "float باید 4 بایت باشد");
+    static_assert(sizeof(float) == 4, "float must be 4 bytes");
     uint32_t u = get32(p);
     float v = 0.0f;
     std::memcpy(&v, &u, sizeof(v));

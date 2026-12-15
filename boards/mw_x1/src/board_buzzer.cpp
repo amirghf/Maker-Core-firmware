@@ -93,10 +93,10 @@ void mc_buzzer_play(Sound sound) {
 
 }  // namespace mc
 
-static_assert(MC_SOUND_BOOT    == static_cast<int>(mc::Sound::Boot),    "MC_SOUND_BOOT با enum یکی نیست");
-static_assert(MC_SOUND_OK      == static_cast<int>(mc::Sound::Ok),      "MC_SOUND_OK با enum یکی نیست");
-static_assert(MC_SOUND_WARNING == static_cast<int>(mc::Sound::Warning), "MC_SOUND_WARNING با enum یکی نیست");
-static_assert(MC_SOUND_ERROR   == static_cast<int>(mc::Sound::Error),   "MC_SOUND_ERROR با enum یکی نیست");
+static_assert(MC_SOUND_BOOT    == static_cast<int>(mc::Sound::Boot),    "MC_SOUND_BOOT does not match the enum");
+static_assert(MC_SOUND_OK      == static_cast<int>(mc::Sound::Ok),      "MC_SOUND_OK does not match the enum");
+static_assert(MC_SOUND_WARNING == static_cast<int>(mc::Sound::Warning), "MC_SOUND_WARNING does not match the enum");
+static_assert(MC_SOUND_ERROR   == static_cast<int>(mc::Sound::Error),   "MC_SOUND_ERROR does not match the enum");
 
 extern "C" void mc_buzzer_play_c(int sound_id) {
     if (sound_id < MC_SOUND_BOOT || sound_id > MC_SOUND_ERROR) { return; }

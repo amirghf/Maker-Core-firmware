@@ -40,7 +40,7 @@ const PinDef kPins[] = {
 
 constexpr unsigned kPinCount = sizeof(kPins) / sizeof(kPins[0]);
 static_assert(kPinCount == static_cast<unsigned>(PinId::Count),
-              "تعداد kPins باید با PinId::Count برابر باشد");
+              "kPins count must equal PinId::Count");
 
 inline bool valid(PinId p) {
     return static_cast<unsigned>(p) < kPinCount;

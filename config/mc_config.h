@@ -111,7 +111,7 @@
 #define MC_SD_FAST_PRESCALER     8       // SPI3 high-speed prescaler (8 = approx 5.25 Mbps at 42 MHz APB1 clock)
 
 #else
-#error "MC_BOARD_SELECTED: پروفایل این برد در config/mc_config.h تعریف نشده است."
+#error "MC_BOARD_SELECTED: board profile is not defined in config/mc_config.h."
 #endif
 
 // ===================== 1. Kinematics (step 5.8) =====================
@@ -180,7 +180,7 @@
 #define MC_Z_SENSOR_ENDSTOP     2
 #define MC_Z_HOME_SENSOR        MC_Z_SENSOR_BLTOUCH
 #if (MC_Z_HOME_SENSOR != MC_Z_SENSOR_BLTOUCH)
-#error "MC_Z_HOME_SENSOR: فعلاً فقط BLTouch پشتیبانی می‌شود (مقدار 1)."
+#error "MC_Z_HOME_SENSOR: only BLTouch is supported for now (value 1)."
 #endif
 
 // ===================== 5. BLTouch Probe and G30 (step 6.5 and 6.6) =====================

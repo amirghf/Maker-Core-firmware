@@ -42,10 +42,10 @@ constexpr uint16_t kOffLen     = 6U;   // 2 bytes: Data length
 constexpr uint16_t kOffSeq     = 8U;   // 4 bytes: Sequence number
 constexpr uint16_t kOffCrc     = 12U;  // 4 bytes: CRC32 (over header with zeroed CRC + data)
 
-static_assert(MC_SETTINGS_HEADER_BYTES == 16, "سرآیند باید 16 بایت باشد");
-static_assert(MC_SETTINGS_TEST_PAYLOAD_LEN <= (MC_SETTINGS_SLOT_BYTES - MC_SETTINGS_HEADER_BYTES), "داده آزمایشی در اسلات جا نمی‌شود");
-static_assert(MC_SETTINGS_SLOT_B_ADDR >= (MC_SETTINGS_SLOT_A_ADDR + MC_SETTINGS_SLOT_BYTES), "اسلات B با A هم‌پوشانی دارد");
-static_assert((MC_SETTINGS_SLOT_B_ADDR + MC_SETTINGS_SLOT_BYTES) <= 4032, "اسلات‌ها با ناحیه تست EEPROM هم‌پوشانی دارند");
+static_assert(MC_SETTINGS_HEADER_BYTES == 16, "header must be 16 bytes");
+static_assert(MC_SETTINGS_TEST_PAYLOAD_LEN <= (MC_SETTINGS_SLOT_BYTES - MC_SETTINGS_HEADER_BYTES), "test payload does not fit in the slot");
+static_assert(MC_SETTINGS_SLOT_B_ADDR >= (MC_SETTINGS_SLOT_A_ADDR + MC_SETTINGS_SLOT_BYTES), "slot B overlaps slot A");
+static_assert((MC_SETTINGS_SLOT_B_ADDR + MC_SETTINGS_SLOT_BYTES) <= 4032, "slots overlap the EEPROM test area");
 
 enum class Mode : uint8_t { Load = 0, Save = 1, SaveBroken = 2, FlipA = 3, FlipB = 4, EraseBoth = 5 };
 enum class Step : uint8_t { Idle = 0, ReadA = 1, ReadB = 2, WriteSlot = 3, VerifyRead = 4 };

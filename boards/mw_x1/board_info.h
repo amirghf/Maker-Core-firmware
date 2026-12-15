@@ -5,5 +5,5 @@
 
 #include "../../config/mc_config.h"
 #if (MC_BOARD_SELECTED != MC_BOARD_ID_MW_X1)
-#error "config/mc_config.h برای برد دیگری تنظیم شده است؛ MC_BOARD_SELECTED با این پروژه (MW-X1) نمی‌خواند."
+#error "config/mc_config.h is set for another board; MC_BOARD_SELECTED does not match this project (MW-X1)."
 #endif
