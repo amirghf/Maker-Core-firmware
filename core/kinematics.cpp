@@ -1,0 +1,286 @@
+// Kinematics layer and virtual test mode (steps 15.1 and 15.2).
+// Converts Cartesian position (X, Y, Z mm) to motor position (A, B, C mm) and back.
+// Axis E is not part of kinematics. No ST headers included here.
+#include "kinematics.h"
+#include "machine_state.h"
+#include "motion_queue.h"
+#include "stepper_out.h"
+#include "error.h"
+#include "bed_mesh.h"
+#include "zcomp.h"
+#include <math.h>
+#include <stdlib.h>
+
+// Debug variables; visible in CubeIDE with Live Expressions.
+extern "C" {
+volatile uint32_t mc_dbg_632_kin_virtual_req = 0;   // Write-only: 1 = enable virtual mode, 0 = disable
+volatile uint32_t mc_dbg_633_kin_test_sel    = 255; // Write-only: test mechanism ID (0..6 or 255 = default MC_KINEMATICS)
+volatile uint32_t mc_dbg_634_kin_reset       = 0;   // Write-only: 1 = reset virtual step counters and block count
+volatile uint32_t mc_dbg_635_kin_calc_req    = 0;   // Write-only: 1 = perform cartesian to motor and back math test
+volatile int32_t  mc_dbg_636_kin_in_x_um     = 0;   // Write-only: calculation input X in um
+volatile int32_t  mc_dbg_637_kin_in_y_um     = 0;   // Write-only: calculation input Y in um
+volatile int32_t  mc_dbg_638_kin_in_z_um     = 0;   // Write-only: calculation input Z in um
+volatile int32_t  mc_dbg_639_kin_out_a_um    = 0;   // Read-only: calculation output motor A in um
+volatile int32_t  mc_dbg_640_kin_out_b_um    = 0;   // Read-only: calculation output motor B in um
+volatile int32_t  mc_dbg_641_kin_out_c_um    = 0;   // Read-only: calculation output motor C in um
+volatile int32_t  mc_dbg_642_kin_back_x_um   = 0;   // Read-only: round-trip forward output X in um
+volatile int32_t  mc_dbg_643_kin_back_y_um   = 0;   // Read-only: round-trip forward output Y in um
+volatile int32_t  mc_dbg_644_kin_back_z_um   = 0;   // Read-only: round-trip forward output Z in um
+volatile uint32_t mc_dbg_645_kin_rt_err_um   = 0;   // Read-only: max round-trip absolute error in um
+volatile uint32_t mc_dbg_646_kin_active      = 0;   // Read-only: active mechanism ID (0 to 6)
+volatile uint32_t mc_dbg_647_kin_virtual_on  = 0;   // Read-only: 1 = virtual test mode active
+volatile uint32_t mc_dbg_648_kin_result      = 0;   // Read-only: request result (0 none, 1 success, 2 motion busy, 3 killed, 4 mesh/zcomp active, 5 not implemented, 6 invalid param)
+volatile int32_t  mc_dbg_649_kin_vsteps_a    = 0;   // Read-only: signed virtual steps motor A
+volatile int32_t  mc_dbg_650_kin_vsteps_b    = 0;   // Read-only: signed virtual steps motor B
+volatile int32_t  mc_dbg_651_kin_vsteps_c    = 0;   // Read-only: signed virtual steps motor C
+volatile int32_t  mc_dbg_652_kin_vsteps_e    = 0;   // Read-only: signed virtual steps extruder E
+volatile uint32_t mc_dbg_653_kin_vblocks     = 0;   // Read-only: virtual motion block count
+}
+
+namespace mc {
+namespace {
+
+constexpr uint32_t kTestSelNone = 255U;
+
+bool     g_virtual     = false;
+uint32_t g_sel_applied = kTestSelNone;
+int32_t  g_vsteps[4]   = { 0, 0, 0, 0 };
+uint32_t g_vblocks     = 0U;
+float    g_saved_pos[4]= { 0.0f, 0.0f, 0.0f, 0.0f };
+
+bool finite3(const float cart[3]) {
+    return isfinite(cart[0]) && isfinite(cart[1]) && isfinite(cart[2]);
+}
+
+int32_t to_um(float mm) {
+    return lroundf(mm * 1000.0f);
+}
+
+void publish() {
+    mc_dbg_646_kin_active     = static_cast<uint32_t>(mc_kin_active());
+    mc_dbg_647_kin_virtual_on = g_virtual ? 1U : 0U;
+    mc_dbg_649_kin_vsteps_a   = g_vsteps[0];
+    mc_dbg_650_kin_vsteps_b   = g_vsteps[1];
+    mc_dbg_651_kin_vsteps_c   = g_vsteps[2];
+    mc_dbg_652_kin_vsteps_e   = g_vsteps[3];
+    mc_dbg_653_kin_vblocks    = g_vblocks;
+}
+
+bool try_enter() {
+    if (mc_is_killed()) {
+        mc_dbg_632_kin_virtual_req = 0U;
+        mc_dbg_648_kin_result = 3U;   // Refused: killed
+        return false;
+    }
+    if (mc_motion_busy() || mc_mq_busy()) {
+        mc_dbg_632_kin_virtual_req = 0U;
+        mc_dbg_648_kin_result = 2U;   // Refused: motion busy
+        return false;
+    }
+    if (mc_mesh_enabled_get() || (mc_zcomp_applied() != 0.0f) || (mc_zcomp_baby_pending_steps() != 0)) {
+        mc_dbg_632_kin_virtual_req = 0U;
+        mc_dbg_648_kin_result = 4U;   // Refused: bed mesh or Z comp active
+        return false;
+    }
+
+    for (uint8_t i = 0U; i < 4U; ++i) {
+        g_saved_pos[i] = mc_position_get(i);
+        g_vsteps[i]    = 0;
+    }
+    g_vblocks = 0U;
+    mc_motor_disable_all();
+    g_virtual = true;
+    mc_dbg_648_kin_result = 1U;   // Success
+    return true;
+}
+
+void leave() {
+    for (uint8_t i = 0U; i < 4U; ++i) {
+        mc_position_set(i, g_saved_pos[i]);
+    }
+    g_virtual = false;
+    mc_dbg_648_kin_result = 1U;   // Success
+}
+
+void do_calc() {
+    mc_dbg_635_kin_calc_req = 0U;
+    Mechanism m;
+    if (mc_dbg_633_kin_test_sel < kMechCount) {
+        m = static_cast<Mechanism>(mc_dbg_633_kin_test_sel);
+    } else if (mc_dbg_633_kin_test_sel == kTestSelNone) {
+        m = static_cast<Mechanism>(MC_KINEMATICS);
+    } else {
+        mc_dbg_648_kin_result = 6U;
+        return;
+    }
+
+    if (!mc_kin_implemented(m)) {
+        mc_dbg_648_kin_result = 5U;
+        return;
+    }
+
+    const float cart_in[3] = {
+        static_cast<float>(mc_dbg_636_kin_in_x_um) / 1000.0f,
+        static_cast<float>(mc_dbg_637_kin_in_y_um) / 1000.0f,
+        static_cast<float>(mc_dbg_638_kin_in_z_um) / 1000.0f
+    };
+    float motor_out[3];
+    float cart_back[3];
+
+    if (!mc_kin_inverse(m, cart_in, motor_out) || !mc_kin_forward(m, motor_out, cart_back)) {
+        mc_dbg_648_kin_result = 5U;
+        return;
+    }
+
+    mc_dbg_639_kin_out_a_um  = to_um(motor_out[0]);
+    mc_dbg_640_kin_out_b_um  = to_um(motor_out[1]);
+    mc_dbg_641_kin_out_c_um  = to_um(motor_out[2]);
+    mc_dbg_642_kin_back_x_um = to_um(cart_back[0]);
+    mc_dbg_643_kin_back_y_um = to_um(cart_back[1]);
+    mc_dbg_644_kin_back_z_um = to_um(cart_back[2]);
+
+    const int32_t err_x = labs(mc_dbg_642_kin_back_x_um - mc_dbg_636_kin_in_x_um);
+    const int32_t err_y = labs(mc_dbg_643_kin_back_y_um - mc_dbg_637_kin_in_y_um);
+    const int32_t err_z = labs(mc_dbg_644_kin_back_z_um - mc_dbg_638_kin_in_z_um);
+    int32_t max_err = err_x;
+    if (err_y > max_err) { max_err = err_y; }
+    if (err_z > max_err) { max_err = err_z; }
+
+    mc_dbg_645_kin_rt_err_um = static_cast<uint32_t>(max_err);
+    mc_dbg_648_kin_result = 1U;
+}
+
+}  // namespace
+
+bool mc_kin_implemented(Mechanism m) {
+    return m == Mechanism::Cartesian;
+}
+
+Mechanism mc_kin_active() {
+    if (g_virtual && (g_sel_applied < kMechCount)) {
+        return static_cast<Mechanism>(g_sel_applied);
+    }
+    return static_cast<Mechanism>(MC_KINEMATICS);
+}
+
+bool mc_kin_inverse(Mechanism m, const float cart[3], float motor[3]) {
+    if (!mc_kin_implemented(m) || !finite3(cart)) { return false; }
+    // Cartesian: each motor follows its own axis
+    motor[0] = cart[0];
+    motor[1] = cart[1];
+    motor[2] = cart[2];
+    return true;
+}
+
+bool mc_kin_forward(Mechanism m, const float motor[3], float cart[3]) {
+    if (!mc_kin_implemented(m) || !finite3(motor)) { return false; }
+    cart[0] = motor[0];
+    cart[1] = motor[1];
+    cart[2] = motor[2];
+    return true;
+}
+
+bool mc_kin_virtual_get() {
+    return g_virtual;
+}
+
+void mc_kin_virtual_account(const uint32_t steps[4], uint8_t dir_mask) {
+    if (!g_virtual) { return; }
+    for (uint8_t i = 0U; i < 4U; ++i) {
+        if (steps[i] != 0U) {
+            const bool pos = ((dir_mask & (1U << i)) != 0U);
+            if (pos) {
+                g_vsteps[i] += static_cast<int32_t>(steps[i]);
+            } else {
+                g_vsteps[i] -= static_cast<int32_t>(steps[i]);
+            }
+        }
+    }
+    g_vblocks += 1U;
+}
+
+void mc_kin_init() {
+    mc_dbg_632_kin_virtual_req = 0U;
+    mc_dbg_633_kin_test_sel    = kTestSelNone;
+    mc_dbg_634_kin_reset       = 0U;
+    mc_dbg_635_kin_calc_req    = 0U;
+    mc_dbg_636_kin_in_x_um     = 0;
+    mc_dbg_637_kin_in_y_um     = 0;
+    mc_dbg_638_kin_in_z_um     = 0;
+    mc_dbg_639_kin_out_a_um    = 0;
+    mc_dbg_640_kin_out_b_um    = 0;
+    mc_dbg_641_kin_out_c_um    = 0;
+    mc_dbg_642_kin_back_x_um   = 0;
+    mc_dbg_643_kin_back_y_um   = 0;
+    mc_dbg_644_kin_back_z_um   = 0;
+    mc_dbg_645_kin_rt_err_um   = 0U;
+    mc_dbg_648_kin_result      = 0U;
+
+    g_virtual     = false;
+    g_sel_applied = kTestSelNone;
+    g_vblocks     = 0U;
+    for (uint8_t i = 0U; i < 4U; ++i) {
+        g_vsteps[i]    = 0;
+        g_saved_pos[i] = 0.0f;
+    }
+    publish();
+}
+
+void mc_kin_poll() {
+    // 1) mc_dbg_632_kin_virtual_req
+    if (mc_dbg_632_kin_virtual_req > 1U) {
+        mc_dbg_632_kin_virtual_req = g_virtual ? 1U : 0U;
+        mc_dbg_648_kin_result = 6U;
+    } else if ((mc_dbg_632_kin_virtual_req == 1U) && !g_virtual) {
+        try_enter();
+    } else if ((mc_dbg_632_kin_virtual_req == 0U) && g_virtual) {
+        leave();
+    }
+
+    // 2) mc_dbg_633_kin_test_sel
+    if (mc_dbg_633_kin_test_sel != g_sel_applied) {
+        const uint32_t sel = mc_dbg_633_kin_test_sel;
+        if (sel == kTestSelNone) {
+            g_sel_applied = sel;
+            mc_dbg_648_kin_result = 1U;
+        } else if (sel < kMechCount) {
+            const Mechanism m = static_cast<Mechanism>(sel);
+            if (mc_kin_implemented(m)) {
+                g_sel_applied = sel;
+                mc_dbg_648_kin_result = 1U;
+            } else {
+                mc_dbg_633_kin_test_sel = g_sel_applied;
+                mc_dbg_648_kin_result = 5U;
+            }
+        } else {
+            mc_dbg_633_kin_test_sel = g_sel_applied;
+            mc_dbg_648_kin_result = 6U;
+        }
+    }
+
+    // 3) mc_dbg_634_kin_reset
+    if (mc_dbg_634_kin_reset == 1U) {
+        for (uint8_t i = 0U; i < 4U; ++i) {
+            g_vsteps[i] = 0;
+        }
+        g_vblocks = 0U;
+        mc_dbg_634_kin_reset = 0U;
+        mc_dbg_648_kin_result = 1U;
+    } else if (mc_dbg_634_kin_reset > 1U) {
+        mc_dbg_634_kin_reset = 0U;
+        mc_dbg_648_kin_result = 6U;
+    }
+
+    // 4) mc_dbg_635_kin_calc_req
+    if (mc_dbg_635_kin_calc_req == 1U) {
+        do_calc();
+    } else if (mc_dbg_635_kin_calc_req > 1U) {
+        mc_dbg_635_kin_calc_req = 0U;
+        mc_dbg_648_kin_result = 6U;
+    }
+
+    // 5) publish
+    publish();
+}
+
+}  // namespace mc

@@ -527,6 +527,19 @@
 #define MC_BABY_RESET_ON_PRINT_START    1       // 1 = Reset baby at print start
 #define MC_UI_BABY_STEP_MM              0.02f   // Baby step change per UI Move screen Z button tap (mm)
 
+// ===================== 32A. Mechanism and Kinematics (step 15.1 and 15.2) =====================
+#define MC_KIN_CARTESIAN   0   // Mechanism id: Cartesian (motor A, B, C move X, Y, Z directly)
+#define MC_KIN_COREXY      1   // Mechanism id: CoreXY
+#define MC_KIN_COREXZ      2   // Mechanism id: CoreXZ
+#define MC_KIN_COREYZ      3   // Mechanism id: CoreYZ
+#define MC_KIN_DELTA       4   // Mechanism id: Delta
+#define MC_KIN_SCARA       5   // Mechanism id: SCARA
+#define MC_KIN_POLAR       6   // Mechanism id: Polar
+#define MC_KINEMATICS      MC_KIN_CARTESIAN   // Real mechanism of this machine. Only MC_KIN_CARTESIAN is implemented until steps 15.3 to 15.6.
+#if (MC_KINEMATICS != MC_KIN_CARTESIAN)
+#error "MC_KINEMATICS: only MC_KIN_CARTESIAN is implemented for now (steps 15.3 to 15.6)."
+#endif
+
 // ===================== 33. Serial Log Default Level =====================
 // Serial log default level after boot: 0 Error only, 1 up to Warn, 2 up to Info, 3 up to Debug.
 // Can be changed temporarily by writing a different number to mc_dbg_log_level in debugger.

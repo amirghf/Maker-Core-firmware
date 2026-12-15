@@ -15,12 +15,13 @@
 #include "print_state.h"     // Step 9.4
 #include "zcomp.h"           // Step 14
 #include "bed_mesh.h"        // Step 14
+#include "kinematics.h"      // Step 15.1
 #include <math.h>
 #include <stdlib.h>
 
 // Debug variables; visible in CubeIDE via Live Expressions. Numbers are permanent.
 extern "C" {
-volatile uint32_t mc_dbg_164_gm_result   = 0;  // Read-only: last G0/G1 result (0 none, 1 accepted, 2 invalid parameter, 3 soft limit, 4 kill or not armed, 5 cold extrusion, 6 entry error, 7 move too large, 8 endstop hit (step 6.2))
+volatile uint32_t mc_dbg_164_gm_result   = 0;  // Read-only: last G0/G1 result (0 none, 1 accepted, 2 invalid parameter, 3 soft limit, 4 kill or not armed, 5 cold extrusion, 6 entry error, 7 move too large, 8 endstop hit (step 6.2), 9 kinematics refused (step 15.1))
 volatile uint32_t mc_dbg_165_gm_accepted = 0;  // Read-only: accepted G0/G1 count
 volatile uint32_t mc_dbg_166_gm_refused  = 0;  // Read-only: refused G0/G1 count
 volatile uint32_t mc_dbg_167_gm_segments = 0;  // Read-only: total blocks pushed to queue
@@ -245,12 +246,23 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         const float comp_target = mc_zcomp_target(target_pos[0], target_pos[1], target_pos[2]);
         g_move.comp_target = comp_target;
 
+        // Step 15.1: Cartesian position (with Z compensation) to motor position through the kinematics layer
+        const Mechanism kin = mc_kin_active();
+        const float cart_target[3] = { target_pos[0], target_pos[1], target_pos[2] + comp_target };
+        const float cart_start[3]  = { current_pos[0], current_pos[1], current_pos[2] + comp_start };
+        float motor_target[3];
+        float motor_start[3];
+        if (!mc_kin_inverse(kin, cart_target, motor_target) || !mc_kin_inverse(kin, cart_start, motor_start)) {
+            record_refuse(9U);
+            return GcodeStatus::Error;
+        }
+
         for (uint8_t i = 0U; i < 4U; ++i) {
             spmm[i] = mc_mode_spmm_get(i);
             int32_t target_s, pos_s;
-            if (i == 2U) {
-                target_s = lroundf((target_pos[2] + comp_target) * spmm[2]);
-                pos_s    = lroundf((current_pos[2] + comp_start) * spmm[2]);
+            if (i < 3U) {
+                target_s = lroundf(motor_target[i] * spmm[i]);
+                pos_s    = lroundf(motor_start[i] * spmm[i]);
             } else {
                 target_s = lroundf(target_pos[i] * spmm[i]);
                 pos_s    = lroundf(current_pos[i] * spmm[i]);
@@ -517,7 +529,14 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             continue;
         }
 
-        if (!mc_mq_push(b)) {
+        const bool virt = mc_kin_virtual_get();   // Step 15.2
+        bool pushed = true;
+        if (virt) {
+            mc_kin_virtual_account(b.steps, b.dir_mask);
+        } else {
+            pushed = mc_mq_push(b);
+        }
+        if (!pushed) {
             restore_partial_position();
             record_refuse(6U);
             return GcodeStatus::Error;
@@ -525,7 +544,9 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
 
         g_move.current_block_k++;
         mc_dbg_167_gm_segments += 1U;
-        mc_dbg_112_mq_run = 1U;
+        if (!virt) {
+            mc_dbg_112_mq_run = 1U;
+        }
 
         for (uint8_t i = 0U; i < 4U; ++i) {
             if (b.steps[i] != 0U) {

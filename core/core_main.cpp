@@ -70,6 +70,7 @@
 #include "zcomp.h"
 #include "bed_mesh.h"
 #include "input_shaper.h"
+#include "kinematics.h"
 #include "heat_recover.h"
 #include "print_prep.h"
 #include "../ui/ui_home.h"
@@ -479,6 +480,7 @@ extern "C" void mc_core_init_c(void) {
     mc::mc_softlimit_init();   // Step 5.10
     mc::mc_mlim_init();   // Step 5.11
     mc::mc_gmove_init();  // Step 5.11
+    mc::mc_kin_init();    // Step 15.1
     mc::mc_endstop_init();   // Step 6.1
     mc::mc_eguard_init();   // Step 6.2
     mc::mc_homing_init();   // Step 6.3
@@ -548,6 +550,7 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::mc_scurve_poll, 100U); // Step 14.2
     mc::g_main.add(mc::mc_mesh_poll, 100U);   // Step 14.3
     mc::g_main.add(mc::mc_shaper_poll, 100U); // Step 14.4
+    mc::g_main.add(mc::mc_kin_poll, 100U);    // Step 15.1 and 15.2
 
     mc::g_main.add(mc::mc_endstop_poll, mc::kEndstopPollMs);   // Step 6.1: Read endstops every 1 ms
     mc::g_main.add(mc::mc_eguard_poll, mc::kEguardPollMs);   // Step 6.2: Endstop stop processing
