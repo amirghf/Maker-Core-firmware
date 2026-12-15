@@ -5,6 +5,7 @@
 #include "hal_time.h"
 #include "error.h"
 #include "homing.h"
+#include "kinematics.h"   // Step 15.2
 
 // Debug variables; viewed with Live Expressions in CubeIDE.
 extern "C" {
@@ -55,6 +56,7 @@ void mc_stepper_out_init() {
 
 bool mc_motor_enable(StepAxis axis, bool on) {
     if (mc_is_killed()) { return false; }
+    if (on && mc_kin_virtual_get()) { return false; }   // Step 15.2: drivers cannot be enabled in virtual mode
     const uint8_t idx = static_cast<uint8_t>(axis);
     if (idx >= static_cast<uint8_t>(StepAxis::Count)) { return false; }
     mc_stepper_enable(axis, on);
@@ -113,7 +115,7 @@ void mc_stepper_out_poll() {
         const StepAxis axis = static_cast<StepAxis>(mc_dbg_57_st_axis);
 
         // 6) Apply mc_dbg_58_st_enable to selected axis
-        if (mc_dbg_58_st_enable == 1U) {
+        if ((mc_dbg_58_st_enable == 1U) && !mc_kin_virtual_get()) {
             if (!mc_stepper_is_enabled(axis)) {
                 mc_stepper_enable(axis, true);
                 g_last_activity_ms = mc_millis();
