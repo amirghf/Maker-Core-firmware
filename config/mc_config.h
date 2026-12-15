@@ -535,9 +535,12 @@
 #define MC_KIN_DELTA       4   // Mechanism id: Delta
 #define MC_KIN_SCARA       5   // Mechanism id: SCARA
 #define MC_KIN_POLAR       6   // Mechanism id: Polar
-#define MC_KINEMATICS      MC_KIN_CARTESIAN   // Real mechanism of this machine. Only MC_KIN_CARTESIAN is implemented until steps 15.3 to 15.6.
+#define MC_KIN_COREXY_INV  7   // Mechanism id: CoreXY inverted (roles of motor A and B swapped)
+#define MC_KIN_COREXZ_INV  8   // Mechanism id: CoreXZ inverted (roles of motor A and C swapped)
+#define MC_KIN_COREYZ_INV  9   // Mechanism id: CoreYZ inverted (roles of motor B and C swapped)
+#define MC_KINEMATICS      MC_KIN_CARTESIAN   // Real mechanism of this machine. Only MC_KIN_CARTESIAN can be selected for the real machine for now (other mechanisms are enabled in step 15.7).
 #if (MC_KINEMATICS != MC_KIN_CARTESIAN)
-#error "MC_KINEMATICS: only MC_KIN_CARTESIAN is implemented for now (steps 15.3 to 15.6)."
+#error "MC_KINEMATICS: only MC_KIN_CARTESIAN can be selected for the real machine for now (other mechanisms are enabled in step 15.7)."
 #endif
 
 // ===================== 33. Serial Log Default Level =====================

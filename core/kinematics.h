@@ -14,13 +14,16 @@ enum class Mechanism : uint8_t {
     CoreYZ    = 3,
     Delta     = 4,
     Scara     = 5,
-    Polar     = 6
+    Polar     = 6,
+    CoreXYInv = 7,
+    CoreXZInv = 8,
+    CoreYZInv = 9
 };
 
 // Number of mechanism ids
-constexpr uint8_t kMechCount = 7U;
+constexpr uint8_t kMechCount = 10U;
 
-// Is the math of this mechanism available? (step 15.1: Cartesian only)
+// Is the math of this mechanism available? (Cartesian and the Core family (ids 0 to 3 and 7 to 9))
 bool mc_kin_implemented(Mechanism m);
 // Mechanism in use now: the test selection while virtual mode is on (if a valid one is set), otherwise MC_KINEMATICS.
 Mechanism mc_kin_active();

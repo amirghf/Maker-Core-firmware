@@ -322,12 +322,27 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         float len_mm = 0.0f;
 
         if (has_xyz) {
-            float len2 = 0.0f;
+            // Step 15.3: length of the Cartesian displacement produced by the rounded motor steps.
+            // For the Cartesian mechanism this is identical to the old motor-length formula.
+            float motor_mm[3];
             for (uint8_t i = 0U; i < 3U; ++i) {
-                const float mm_i = static_cast<float>(labs(delta[i])) / spmm[i];
-                len2 += mm_i * mm_i;
+                motor_mm[i] = static_cast<float>(delta[i]) / spmm[i];
+            }
+            float cart_mm[3];
+            float len2 = 0.0f;
+            if (mc_kin_forward(kin, motor_mm, cart_mm)) {
+                for (uint8_t i = 0U; i < 3U; ++i) {
+                    len2 += cart_mm[i] * cart_mm[i];
+                }
+            } else {
+                record_refuse(9U);
+                return GcodeStatus::Error;
             }
             len_mm = sqrtf(len2);
+            if (!(len_mm > 0.0f)) {
+                record_refuse(9U);
+                return GcodeStatus::Error;
+            }
         } else {
             len_mm = static_cast<float>(labs(delta[3])) / spmm[3];
         }

@@ -1,7 +1,0 @@
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/boards/mw_x1/cubemx/../../../hal/hal_time.h:27:13:bool mc::mc_time_elapsed_ms(uint32_t, uint32_t)	16	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/host_stop.cpp:23:6:bool mc::{anonymous}::is_blocked(const mc::GcodeCommand&)	16	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/host_stop.cpp:40:6:void mc::mc_host_stop_note_cmd(const GcodeCommand&)	24	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/host_stop.cpp:49:6:bool mc::mc_host_stop_is_active()	8	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/host_stop.cpp:56:6:void mc::mc_host_stop_latch(uint32_t)	24	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/host_stop.cpp:69:6:bool mc::mc_host_stop_filter(const GcodeCommand&)	16	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/core/host_stop.cpp:83:6:void mc::mc_host_stop_poll()	8	static

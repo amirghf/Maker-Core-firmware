@@ -14,7 +14,7 @@
 // Debug variables; visible in CubeIDE with Live Expressions.
 extern "C" {
 volatile uint32_t mc_dbg_632_kin_virtual_req = 0;   // Write-only: 1 = enable virtual mode, 0 = disable
-volatile uint32_t mc_dbg_633_kin_test_sel    = 255; // Write-only: test mechanism ID (0..6 or 255 = default MC_KINEMATICS)
+volatile uint32_t mc_dbg_633_kin_test_sel    = 255; // Write-only: test mechanism ID (0..9 or 255 = default MC_KINEMATICS)
 volatile uint32_t mc_dbg_634_kin_reset       = 0;   // Write-only: 1 = reset virtual step counters and block count
 volatile uint32_t mc_dbg_635_kin_calc_req    = 0;   // Write-only: 1 = perform cartesian to motor and back math test
 volatile int32_t  mc_dbg_636_kin_in_x_um     = 0;   // Write-only: calculation input X in um
@@ -27,7 +27,7 @@ volatile int32_t  mc_dbg_642_kin_back_x_um   = 0;   // Read-only: round-trip for
 volatile int32_t  mc_dbg_643_kin_back_y_um   = 0;   // Read-only: round-trip forward output Y in um
 volatile int32_t  mc_dbg_644_kin_back_z_um   = 0;   // Read-only: round-trip forward output Z in um
 volatile uint32_t mc_dbg_645_kin_rt_err_um   = 0;   // Read-only: max round-trip absolute error in um
-volatile uint32_t mc_dbg_646_kin_active      = 0;   // Read-only: active mechanism ID (0 to 6)
+volatile uint32_t mc_dbg_646_kin_active      = 0;   // Read-only: active mechanism ID (0 to 9)
 volatile uint32_t mc_dbg_647_kin_virtual_on  = 0;   // Read-only: 1 = virtual test mode active
 volatile uint32_t mc_dbg_648_kin_result      = 0;   // Read-only: request result (0 none, 1 success, 2 motion busy, 3 killed, 4 mesh/zcomp active, 5 not implemented, 6 invalid param)
 volatile int32_t  mc_dbg_649_kin_vsteps_a    = 0;   // Read-only: signed virtual steps motor A
@@ -153,7 +153,18 @@ void do_calc() {
 }  // namespace
 
 bool mc_kin_implemented(Mechanism m) {
-    return m == Mechanism::Cartesian;
+    switch (m) {
+        case Mechanism::Cartesian:
+        case Mechanism::CoreXY:
+        case Mechanism::CoreXZ:
+        case Mechanism::CoreYZ:
+        case Mechanism::CoreXYInv:
+        case Mechanism::CoreXZInv:
+        case Mechanism::CoreYZInv:
+            return true;
+        default:
+            return false;
+    }
 }
 
 Mechanism mc_kin_active() {
@@ -165,18 +176,37 @@ Mechanism mc_kin_active() {
 
 bool mc_kin_inverse(Mechanism m, const float cart[3], float motor[3]) {
     if (!mc_kin_implemented(m) || !finite3(cart)) { return false; }
-    // Cartesian: each motor follows its own axis
-    motor[0] = cart[0];
-    motor[1] = cart[1];
-    motor[2] = cart[2];
+    const float x = cart[0];
+    const float y = cart[1];
+    const float z = cart[2];
+    switch (m) {
+        case Mechanism::Cartesian: motor[0] = x;     motor[1] = y;     motor[2] = z;     break;
+        case Mechanism::CoreXY:    motor[0] = x + y; motor[1] = x - y; motor[2] = z;     break;
+        case Mechanism::CoreXZ:    motor[0] = x + z; motor[1] = y;     motor[2] = x - z; break;
+        case Mechanism::CoreYZ:    motor[0] = x;     motor[1] = y + z; motor[2] = y - z; break;
+        case Mechanism::CoreXYInv: motor[0] = x - y; motor[1] = x + y; motor[2] = z;     break;
+        case Mechanism::CoreXZInv: motor[0] = x - z; motor[1] = y;     motor[2] = x + z; break;
+        case Mechanism::CoreYZInv: motor[0] = x;     motor[1] = y - z; motor[2] = y + z; break;
+        default: return false;
+    }
     return true;
 }
 
 bool mc_kin_forward(Mechanism m, const float motor[3], float cart[3]) {
     if (!mc_kin_implemented(m) || !finite3(motor)) { return false; }
-    cart[0] = motor[0];
-    cart[1] = motor[1];
-    cart[2] = motor[2];
+    const float a = motor[0];
+    const float b = motor[1];
+    const float c = motor[2];
+    switch (m) {
+        case Mechanism::Cartesian: cart[0] = a;                cart[1] = b;                cart[2] = c;                break;
+        case Mechanism::CoreXY:    cart[0] = (a + b) * 0.5f;   cart[1] = (a - b) * 0.5f;   cart[2] = c;                break;
+        case Mechanism::CoreXZ:    cart[0] = (a + c) * 0.5f;   cart[1] = b;                cart[2] = (a - c) * 0.5f;   break;
+        case Mechanism::CoreYZ:    cart[0] = a;                cart[1] = (b + c) * 0.5f;   cart[2] = (b - c) * 0.5f;   break;
+        case Mechanism::CoreXYInv: cart[0] = (a + b) * 0.5f;   cart[1] = (b - a) * 0.5f;   cart[2] = c;                break;
+        case Mechanism::CoreXZInv: cart[0] = (a + c) * 0.5f;   cart[1] = b;                cart[2] = (c - a) * 0.5f;   break;
+        case Mechanism::CoreYZInv: cart[0] = a;                cart[1] = (b + c) * 0.5f;   cart[2] = (c - b) * 0.5f;   break;
+        default: return false;
+    }
     return true;
 }
 

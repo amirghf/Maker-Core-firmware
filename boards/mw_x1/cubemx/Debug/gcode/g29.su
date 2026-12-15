@@ -1,6 +1,0 @@
-C:\ST\STM32CubeIDE_2.2.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740\tools\bin/../lib/gcc/arm-none-eabi/14.3.1/../../../../arm-none-eabi/include/c++/14.3.1/bits/std_abs.h:75:3:constexpr float std::abs(float)	16	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/g29.cpp:64:6:void mc::{anonymous}::prepare_g0_move(float, float, float, float)	24	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/g29.cpp:79:13:mc::GcodeStatus mc::{anonymous}::drive_g0_move()	16	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/g29.cpp:106:13:mc::GcodeStatus mc::{anonymous}::fail_g29(uint32_t, const char*)	16	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/g29.cpp:119:13:mc::GcodeStatus mc::{anonymous}::fail_g29_point(uint32_t, const char*, uint8_t)	96	static
-K:/Projects/1405/01-Multi_Works_Machine/Codes/Printer 3D/My_Framware/Maker Core firmware/gcode/g29.cpp:128:13:mc::GcodeStatus mc::mc_gcode_g29(const GcodeCommand&, bool)	376	static
