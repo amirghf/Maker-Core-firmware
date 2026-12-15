@@ -24,18 +24,18 @@
 extern "C" {
 extern volatile uint32_t mc_dbg_80_mv_arm;
 
-volatile uint32_t mc_dbg_329_move_sel_shown  = 12;  // خواندنی: اندیس مورد فوکوس‌شده (0 to 12)
-volatile uint32_t mc_dbg_330_move_enter_cnt  = 0;   // خواندنی: تعداد اینترها on مورد غیر BACK و غیر STEP
-volatile uint32_t mc_dbg_331_move_enter_idx  = 255; // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
-volatile uint32_t mc_dbg_332_move_force      = 0;   // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه حرکت; 2 = برگشت به منو; 3 to 15 = فوکوس on مورد (مقدار - 3)
-volatile uint32_t mc_dbg_333_move_step_shown = 1;   // خواندنی: Display step: 0 = 0.1, 1 = 1 (default), 2 = 10
-volatile uint32_t mc_dbg_395_mv_act_cnt        = 0;   // خواندنی: تعداد دفعاتی که دکمه‌ها واقعاً کاری انجام دادند
-volatile uint32_t mc_dbg_396_mv_act_last       = 255; // خواندنی: اندیس آخرین دکمه موفق (0 to 11; 255 = هنوز نشده)
-volatile uint32_t mc_dbg_397_mv_act_refused    = 0;   // خواندنی: تعداد دفعاتی که دکمه رد شد
-volatile uint32_t mc_dbg_398_mv_act_en         = 1;   // نوشتنی: 0 = buttons do nothing (default 1)
-volatile uint32_t mc_dbg_399_mv_refuse_reason  = 0;   // خواندنی: last refuse reason
-volatile int32_t  mc_dbg_400_mv_jog_last_um    = 0;   // خواندنی: آخرین حرکت دکمه‌های ± محورها, علامت‌دار, به میکرومتر
-volatile uint32_t mc_dbg_555_ui_jog_block_cnt = 0U;  // خواندنی: تعداد حرکت دستی ردشده به‌خاطر چاپ (step 12.12)
+volatile uint32_t mc_dbg_329_move_sel_shown  = 12;  // Read-only: Focused item index (0 to 12)
+volatile uint32_t mc_dbg_330_move_enter_cnt  = 0;   // Read-only: Count of  on item  BACK and  STEP
+volatile uint32_t mc_dbg_331_move_enter_idx  = 255; // Read-only: Last enter item index (255 = and failed)
+volatile uint32_t mc_dbg_332_move_force      = 0;   // Write-only: 0 = no effect; 1 = from  MOVE screen; 2 = return to menu; 3 to 15 = andand on item (value - 3)
+volatile uint32_t mc_dbg_333_move_step_shown = 1;   // Read-only: Display step: 0 = 0.1, 1 = 1 (default), 2 = 10
+volatile uint32_t mc_dbg_395_mv_act_cnt        = 0;   // Read-only: Count of times buttons executed action
+volatile uint32_t mc_dbg_396_mv_act_last       = 255; // Read-only: Last successful button index (0 to 11; 255 = and failed)
+volatile uint32_t mc_dbg_397_mv_act_refused    = 0;   // Read-only: Count of times button refused
+volatile uint32_t mc_dbg_398_mv_act_en         = 1;   // Write-only: 0 = buttons do nothing (default 1)
+volatile uint32_t mc_dbg_399_mv_refuse_reason  = 0;   // Read-only: last refuse reason
+volatile int32_t  mc_dbg_400_mv_jog_last_um    = 0;   // Read-only:  move buttons ± and, ‌, to and
+volatile uint32_t mc_dbg_555_ui_jog_block_cnt = 0U;  // Read-only: Count of rejected manual moves during print (step 12.12)
 }
 
 namespace mc {
@@ -50,11 +50,11 @@ constexpr uint16_t kWarn          = mc_rgb565(255, 170, 0);
 constexpr uint16_t kWarnFocusBg   = mc_rgb565(60, 40, 8);
 
 static uint8_t g_move_sel        = 12U; // Initial focus on BACK (index 12)
-static uint8_t g_move_step_idx   = 1U;  // گام نمایشی پیش‌فرض (1 = 1 mm)
-static uint8_t g_move_step       = 0U;  // گام نقاشی ورود (0 to 6, 255 = کار عادی)
+static uint8_t g_move_step_idx   = 1U;  // step display default (1 = 1 mm)
+static uint8_t g_move_step       = 0U;  // step  entry (0 to 6, 255 =  )
 static uint8_t g_move_axis_cycle = 0U;  // Live update cycle for 3 axes in normal mode (0 to 2)
 
-static bool     g_msg_shown    = false;   // Refuse reason message in place of top bar title نمایش داده می‌شود
+static bool     g_msg_shown    = false;   // Refuse reason message in place of top bar title display  ‌and
 static uint32_t g_msg_start_ms = 0U;      // Message display start time
 
 static int32_t g_cached_pos_x10[3] = { -99999, -99999, -99999 };
@@ -138,13 +138,13 @@ static void draw_move_item(uint8_t item_idx) {
             const uint16_t cx_v = static_cast<uint16_t>(bx + (bw - 3U) / 2U);
             const uint16_t cy_v = static_cast<uint16_t>(by + (bh - 16U) / 2U);
             mc_gfx_fill_rect(cx_v, cy_v, 3U, 16U, fg_col);
-        } else { // دکمه هوم محور
+        } else { // Axis HOME button
             const uint16_t tw = mc_gfx_text_width("HOME", 2U);
             const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
             const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
             mc_gfx_text(tx, ty, "HOME", fg_col, bg_col, 2U);
         }
-    } else if (item_idx == 9U) { // ردیف گام
+    } else if (item_idx == 9U) { //  step
         const uint16_t bg_row = focused ? kSelBg : kScreenBg;
         mc_gfx_fill_rect(8U, 194U, 464U, 36U, bg_row);
 
@@ -181,7 +181,7 @@ static void draw_move_item(uint8_t item_idx) {
                 mc_gfx_text(tx, ty, kChipTexts[c], kLabelGray, kCardBg, 2U);
             }
         }
-    } else if (item_idx == 10U) { // دکمه هوم همه محورها
+    } else if (item_idx == 10U) { // HOME ALL button
         constexpr uint16_t bx = 8U;
         constexpr uint16_t by = 244U;
         constexpr uint16_t bw = 150U;
@@ -202,7 +202,7 @@ static void draw_move_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "HOME ALL", fg_col, bg_col, 2U);
-    } else if (item_idx == 11U) { // دکمه خاموش کردن موتورها
+    } else if (item_idx == 11U) { // MOTORS OFF button
         constexpr uint16_t bx = 166U;
         constexpr uint16_t by = 244U;
         constexpr uint16_t bw = 150U;
@@ -223,7 +223,7 @@ static void draw_move_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "MOTORS OFF", fg_col, bg_col, 2U);
-    } else if (item_idx == 12U) { // دکمه بfromگشت
+    } else if (item_idx == 12U) { // button from
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 244U;
         constexpr uint16_t bw = 148U;
@@ -259,7 +259,7 @@ static void apply_move_selection(uint8_t target_sel) {
     }
 }
 
-// گام هر چیپ STEP به دهم میلی‌متر (0.1 و 1 و 10 میلی‌متر). با kChipTexts در draw_move_item هماهنگ است.
+// step  chip STEP to  ‌ (0.1 and 1 and 10 ‌). with kChipTexts in draw_move_item  .
 static const int32_t kMoveStepX10[3] = { 1, 10, 100 };
 
 // step 8.16: Refuse reason message in top bar title and loud beep
@@ -333,7 +333,7 @@ static void move_run_action(uint8_t item_idx) {
     if (mc_dbg_297_ui_fake_on != 0U)            { move_note_refuse(3U); return; }
     if (mc_dbg_398_mv_act_en == 0U)             { move_note_refuse(4U); return; }
     if ((!is_off) && (mc_dbg_80_mv_arm != 1U))  { move_note_refuse(6U); return; }
-    // قفل حرکت دستی هنگام چاپ قبل from شرط مشغول بودن بررسی می‌شود (step 12.12)
+    // lock move  step print  from  and and  ‌and (step 12.12)
     if (is_jog && (MC_UI_BLOCK_JOG_WHILE_PRINT != 0) && (mc_sdprint_state() == SdPrintState::Printing)) {
         mc_dbg_555_ui_jog_block_cnt = mc_dbg_555_ui_jog_block_cnt + 1U;
         move_note_refuse(10U);
@@ -374,7 +374,7 @@ static void move_run_action(uint8_t item_idx) {
     const float   delta  = (plus ? 1.0f : -1.0f) * (static_cast<float>(step_x10) / 10.0f);
     const float   target = mc_position_get(axis) + delta;
 
-    // پیش‌بررسی حد نرم‌افزاری to خطا همین‌جا و on صفحه دیده شود
+    // ‌ limit software to error here and on screen seen and
     if (!mc_softlimit_allows(axis, target)) {
         mc_softlimit_note_refused();
         move_note_refuse(9U);

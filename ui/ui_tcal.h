@@ -8,11 +8,11 @@ extern "C" {
 #endif
 
 // Touch calibration screen debug variables (step 8.15)
-extern volatile uint32_t mc_dbg_362_touch_cal_force;   // نوشتنی: 0 بی‌اثر, 1 شروع, 2 لغو, 3 پاک‌کردن
-extern volatile uint32_t mc_dbg_363_touch_state;       // خواندنی: 0 idle, 1 to 3 wait point, 4 calculate, 5 test, 6 save, 7 done
-extern volatile int      mc_dbg_369_touch_cal_ok;      // خواندنی: 1- pending, 1 success, 0 failed
-extern volatile uint32_t mc_dbg_370_touch_cal_src;     // خواندنی: 0 not calibrated, 1 from EEPROM, 2 just calibrated
-extern volatile uint32_t mc_dbg_371_touch_save_result; // خواندنی: 0 pending, 1 success, 2 failed
+extern volatile uint32_t mc_dbg_362_touch_cal_force;   // Write-only: 0 no effect, 1 and, 2 and, 3 ‌
+extern volatile uint32_t mc_dbg_363_touch_state;       // Read-only: 0 idle, 1 to 3 wait point, 4 calculate, 5 test, 6 save, 7 done
+extern volatile int      mc_dbg_369_touch_cal_ok;      // Read-only: 1- pending, 1 success, 0 failed
+extern volatile uint32_t mc_dbg_370_touch_cal_src;     // Read-only: 0 not calibrated, 1 from EEPROM, 2 just calibrated
+extern volatile uint32_t mc_dbg_371_touch_save_result; // Read-only: 0 pending, 1 success, 2 failed
 
 #ifdef __cplusplus
 }

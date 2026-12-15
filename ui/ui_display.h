@@ -1,5 +1,5 @@
 ﻿#pragma once
-// صفحه DISPLAY رابط کاربری (step 8.21): تنظیم زمان خاموشی نمایشگر و زمان خروج خودکار from منو.
+// UI DISPLAY screen (step 8.21): setting  and display and  and and from and.
 // Uses core and hal headers only. No ST headers included here.
 #include <stdint.h>
 
@@ -8,14 +8,14 @@ extern "C" {
 #endif
 
 // DISPLAY screen debug variables (step 8.21)
-extern volatile uint32_t mc_dbg_424_disp_force;         // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه; 2 = برگشت به منو
-extern volatile uint32_t mc_dbg_425_disp_sel_shown;     // خواندنی: مورد فوکوس‌شده (0 = SCREEN OFF, 1 = MENU EXIT, 2 = BACK)
-extern volatile uint32_t mc_dbg_426_disp_scr_off_s;     // خواندنی: مقدار فعلی زمان خاموشی نمایشگر به ثانیه (0 = هیچ‌وقت)
-extern volatile uint32_t mc_dbg_427_disp_menu_exit_s;   // خواندنی: مقدار فعلی زمان خروج خودکار from منو به ثانیه (0 = هیچ‌وقت)
-extern volatile uint32_t mc_dbg_430_disp_store_state;   // خواندنی: وضعیت ذخیره (0 بیکار, 1 در جریان, 2 موفق, 3 خطا)
-extern volatile uint32_t mc_dbg_431_disp_store_result;  // خواندنی: کد نتیجه ذخیره یا بارگذاری (0 هیچ, 1 موفق, 2 خطای EEPROM, 3 رکورد نامعتبر, 4 verify ناموفق)
-extern volatile uint32_t mc_dbg_432_disp_boot_src;      // خواندنی: منبع مقدارها هنگام بوت (0 = پیش‌فرض چون رکوردی نبود, 1 = from EEPROM, 2 = خطای خواندن)
-extern volatile uint32_t mc_dbg_433_disp_clear_force;   // نوشتنی: 1 = رکورد EEPROM نامعتبر شود (برای تست; بعد خودش صفر می‌شود)
+extern volatile uint32_t mc_dbg_424_disp_force;         // Write-only: 0 = no effect; 1 = from  screen; 2 = return to menu
+extern volatile uint32_t mc_dbg_425_disp_sel_shown;     // Read-only: item andand‌ (0 = SCREEN OFF, 1 = MENU EXIT, 2 = BACK)
+extern volatile uint32_t mc_dbg_426_disp_scr_off_s;     // Read-only: value   and display to  (0 = ‌and)
+extern volatile uint32_t mc_dbg_427_disp_menu_exit_s;   // Read-only: value   and and from and to  (0 = ‌and)
+extern volatile uint32_t mc_dbg_430_disp_store_state;   // Read-only: and save (0 idle, 1 in or, 2 and, 3 error)
+extern volatile uint32_t mc_dbg_431_disp_store_result;  // Read-only:  result save or load (0 , 1 and, 2 error EEPROM, 3 and invalid, 4 verify and)
+extern volatile uint32_t mc_dbg_432_disp_boot_src;      // Read-only: source values step and (0 = default and and and, 1 = from EEPROM, 2 = error and)
+extern volatile uint32_t mc_dbg_433_disp_clear_force;   // Write-only: 1 = and EEPROM invalid and (for ;  and  ‌and)
 
 #ifdef __cplusplus
 }
@@ -27,13 +27,13 @@ enum class DisplayResult : uint8_t {
     Back = 1
 };
 
-// شروع نقاشی مرحله‌ای ورود, خواندن مقدارهای فعلی و دور ریختن کلیک‌ها و اینترهای قدیمی.
+// and  ‌ entry, and values  and and  ‌ and  .
 void mc_ui_display_open();
 
-// وظیفه صفحه DISPLAY: Renders a small piece per cycle or reads encoder and touch input.
+// and screen DISPLAY: Renders a small piece per cycle or reads encoder and touch input.
 DisplayResult mc_ui_display_poll();
 
-// در هر دور mc_ui_poll صدا زده می‌شود (در هر صفحه‌ای): متغیرهای نمایشی را toزه می‌کند و ذخیره‌های معلق را انجام می‌دهد.
+// in  and mc_ui_poll call made ‌and (in  screen‌):  display  to ‌ and save‌    ‌.
 void mc_ui_display_bg_poll();
 
 }  // namespace mc

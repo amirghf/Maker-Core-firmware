@@ -36,7 +36,7 @@ void mc_ui_touch_reset() {
 
 TouchGesture mc_ui_touch_poll() {
     TouchGesture g = { TouchEvt::None, 0U, 0U };
-    (void)mc_dbg_381_uitouch_beep_en;   // خواندن برای جلوگیری from حذف توسط لینکر
+    (void)mc_dbg_381_uitouch_beep_en;   // and for and from deleted and 
 
     if (g_wait_release) {
         (void)mc_touchin_take_down();

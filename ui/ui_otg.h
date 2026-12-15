@@ -8,11 +8,11 @@ extern "C" {
 #endif
 
 // USB OTG screen debug variables (step 8.14)
-extern volatile uint32_t mc_dbg_354_otg_sel_shown;   // خواندنی: اندیس مورد فوکوس‌شده (0 to 2)
-extern volatile uint32_t mc_dbg_355_otg_enter_cnt;   // خواندنی: تعداد اینترها on مورد غیر BACK
-extern volatile uint32_t mc_dbg_356_otg_enter_idx;   // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
-extern volatile uint32_t mc_dbg_357_otg_force;       // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه; 2 = برگشت به منو; 3 to 5 = فوکوس on مورد (مقدار - 3)
-extern volatile uint32_t mc_dbg_358_otg_fake;        // نوشتنی: حالت ساختگی ظاهر صفحه USB OTG (Bit 7 = activation)
+extern volatile uint32_t mc_dbg_354_otg_sel_shown;   // Read-only: Focused item index (0 to 2)
+extern volatile uint32_t mc_dbg_355_otg_enter_cnt;   // Read-only: Count of  on item  BACK
+extern volatile uint32_t mc_dbg_356_otg_enter_idx;   // Read-only: Last enter item index (255 = and failed)
+extern volatile uint32_t mc_dbg_357_otg_force;       // Write-only: 0 = no effect; 1 = from  screen; 2 = return to menu; 3 to 5 = andand on item (value - 3)
+extern volatile uint32_t mc_dbg_358_otg_fake;        // Write-only:    screen USB OTG (Bit 7 = activation)
 
 #ifdef __cplusplus
 }
@@ -28,7 +28,7 @@ enum class OtgResult : uint8_t {
 // Start staged entry render and discard old clicks/enters.
 void mc_ui_otg_open();
 
-// وظیفه زمان‌بند صفحه USB OTG: Renders a small piece per cycle or reads encoder input.
+// and ‌step screen USB OTG: Renders a small piece per cycle or reads encoder input.
 OtgResult mc_ui_otg_poll();
 
 }  // namespace mc

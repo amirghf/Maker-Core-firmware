@@ -8,16 +8,16 @@
 extern "C" {
 #endif
 
-extern volatile uint32_t mc_dbg_417_scr_sleep_en;     // نوشتنی: 0 = never turn off screen (default 1)
-extern volatile uint32_t mc_dbg_418_scr_state;        // خواندنی: 0 = screen on, 1 = screen off (backlight off)
-extern volatile uint32_t mc_dbg_419_scr_idle_ms;      // خواندنی: Idle duration since last encoder rotation/press or touch (ms)
-extern volatile uint32_t mc_dbg_420_scr_timeout_s;    // نوشتنی: Idle timeout to screen off in seconds (for testing). 0 = DISPLAY setting (default 60s)
-extern volatile uint32_t mc_dbg_421_scr_sleep_cnt;    // خواندنی: تعداد دفعاتی که نمایشگر خاموش شد
-extern volatile uint32_t mc_dbg_422_scr_wake_cnt;     // خواندنی: تعداد دفعاتی که نمایشگر روشن شد
-extern volatile uint32_t mc_dbg_423_scr_wake_src;     // خواندنی: Last wake source (0 = no input / sleep cleared, 1 = encoder, 2 = touch)
+extern volatile uint32_t mc_dbg_417_scr_sleep_en;     // Write-only: 0 = never turn off screen (default 1)
+extern volatile uint32_t mc_dbg_418_scr_state;        // Read-only: 0 = screen on, 1 = screen off (backlight off)
+extern volatile uint32_t mc_dbg_419_scr_idle_ms;      // Read-only: Idle duration since last encoder rotation/press or touch (ms)
+extern volatile uint32_t mc_dbg_420_scr_timeout_s;    // Write-only: Idle timeout to screen off in seconds (for testing). 0 = DISPLAY setting (default 60s)
+extern volatile uint32_t mc_dbg_421_scr_sleep_cnt;    // Read-only: Count of times screen turned off
+extern volatile uint32_t mc_dbg_422_scr_wake_cnt;     // Read-only: Count of times screen turned on
+extern volatile uint32_t mc_dbg_423_scr_wake_src;     // Read-only: Last wake source (0 = no input / sleep cleared, 1 = encoder, 2 = touch)
 
-extern volatile uint32_t mc_dbg_428_scr_menu_tmo_s;   // نوشتنی: Idle timeout to auto menu exit in seconds (for testing). 0 = DISPLAY setting (default 30s)
-extern volatile uint32_t mc_dbg_429_scr_exit_cnt;     // خواندنی: تعداد دفعاتی که UI خودکار from منو یا صفحه داخلی به صفحه اصلی برگشت
+extern volatile uint32_t mc_dbg_428_scr_menu_tmo_s;   // Write-only: Idle timeout to auto menu exit in seconds (for testing). 0 = DISPLAY setting (default 30s)
+extern volatile uint32_t mc_dbg_429_scr_exit_cnt;     // Read-only: Count of times that UI and from and or subscreen to HOME screen return
 
 #ifdef __cplusplus
 }

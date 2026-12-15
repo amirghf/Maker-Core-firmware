@@ -14,15 +14,15 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_340_bed_sel_shown      = 3;   // خواندنی: اندیس مورد فوکوس‌شده (0 to 3)
-volatile uint32_t mc_dbg_341_bed_enter_cnt      = 0;   // خواندنی: تعداد اینترها on مورد غیر BACK
-volatile uint32_t mc_dbg_342_bed_enter_idx      = 255; // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
-volatile uint32_t mc_dbg_343_bed_force          = 0;   // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه داغ; 2 = برگشت به منو; 3 to 6 = فوکوس on مورد (مقدار - 3)
-volatile uint32_t mc_dbg_384_bed_act_cnt        = 0;   // خواندنی: تعداد دفعاتی که دکمه‌ها واقعاً هدف هیتر بستر را عوض کردند
-volatile uint32_t mc_dbg_385_bed_act_last_c     = 0;   // خواندنی: last target (C) set by buttons
-volatile uint32_t mc_dbg_386_bed_act_refused    = 0;   // خواندنی: تعداد دفعاتی که دکمه به‌خاطر شرط ایمنی رد شد
-volatile uint32_t mc_dbg_387_bed_act_en         = 1;   // نوشتنی: 0 = buttons do not modify heater (default 1)
-volatile uint32_t mc_dbg_388_bed_refuse_reason  = 0;   // خواندنی: last refuse reason
+volatile uint32_t mc_dbg_340_bed_sel_shown      = 3;   // Read-only: Focused item index (0 to 3)
+volatile uint32_t mc_dbg_341_bed_enter_cnt      = 0;   // Read-only: Count of  on item  BACK
+volatile uint32_t mc_dbg_342_bed_enter_idx      = 255; // Read-only: Last enter item index (255 = and failed)
+volatile uint32_t mc_dbg_343_bed_force          = 0;   // Write-only: 0 = no effect; 1 = from  HOT BED screen; 2 = return to menu; 3 to 6 = andand on item (value - 3)
+volatile uint32_t mc_dbg_384_bed_act_cnt        = 0;   // Read-only: Count of times buttons modified bed heater target
+volatile uint32_t mc_dbg_385_bed_act_last_c     = 0;   // Read-only: last target (C) set by buttons
+volatile uint32_t mc_dbg_386_bed_act_refused    = 0;   // Read-only: Count of times button refused due to safety condition
+volatile uint32_t mc_dbg_387_bed_act_en         = 1;   // Write-only: 0 = buttons do not modify heater (default 1)
+volatile uint32_t mc_dbg_388_bed_refuse_reason  = 0;   // Read-only: last refuse reason
 }
 
 namespace mc {
@@ -159,7 +159,7 @@ static void draw_bed_item(uint8_t item_idx) {
         tgt_temp_x10 = mc_heater_bed_target_x10();
     }
 
-    if (item_idx == 0U) { // دکمه پیش‌تنظیم گرمایش 1
+    if (item_idx == 0U) { // HEAT Preset 1 button
         constexpr uint16_t bx = 8U;
         constexpr uint16_t by = 130U;
         constexpr uint16_t bw = 150U;
@@ -188,7 +188,7 @@ static void draw_bed_item(uint8_t item_idx) {
         mc_gfx_text(tx, ty, text_buf, fg_col, bg_col, 2U);
 
         g_cached_heat1_active = is_active;
-    } else if (item_idx == 1U) { // دکمه پیش‌تنظیم گرمایش 2
+    } else if (item_idx == 1U) { // HEAT Preset 2 button
         constexpr uint16_t bx = 166U;
         constexpr uint16_t by = 130U;
         constexpr uint16_t bw = 150U;
@@ -217,7 +217,7 @@ static void draw_bed_item(uint8_t item_idx) {
         mc_gfx_text(tx, ty, text_buf, fg_col, bg_col, 2U);
 
         g_cached_heat2_active = is_active;
-    } else if (item_idx == 2U) { // دکمه خنک‌سfromی
+    } else if (item_idx == 2U) { // button ‌from
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 130U;
         constexpr uint16_t bw = 148U;
@@ -238,7 +238,7 @@ static void draw_bed_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "COOL", fg_col, bg_col, 2U);
-    } else if (item_idx == 3U) { // دکمه بfromگشت
+    } else if (item_idx == 3U) { // button from
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
         constexpr uint16_t bw = 148U;
@@ -277,7 +277,7 @@ static void apply_bed_selection(uint8_t target_sel) {
 static void bed_run_action(uint8_t item_idx) {
     if (item_idx >= 3U) { return; }
 
-    // 1) بررسی Refusal conditions in order
+    // 1)  Refusal conditions in order
     if (mc_heater_bed_test_mode()) {
         mc_dbg_386_bed_act_refused = mc_dbg_386_bed_act_refused + 1U;
         mc_dbg_388_bed_refuse_reason = 1U;
@@ -299,7 +299,7 @@ static void bed_run_action(uint8_t item_idx) {
         return;
     }
 
-    // 2) اگر هیچ شرطی برقرار نبود, هدف اعمال می‌شود
+    // 2)     and,   ‌and
     int32_t want_c = 0;
     if (item_idx == 0U) {
         want_c = MC_UI_BED_PRESET_1_C;
@@ -410,7 +410,7 @@ BedResult mc_ui_bed_poll() {
     }
 
     bool touch_enter = false;
-    // لمس (step 8.16): ضربه on دکمه‌های عملیاتی و دکمه BACK
+    //  (step 8.16): to on buttons or and button BACK
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if (tg.evt == TouchEvt::Tap) {

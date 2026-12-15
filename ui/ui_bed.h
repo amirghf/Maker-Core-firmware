@@ -8,17 +8,17 @@ extern "C" {
 #endif
 
 // HOT BED screen debug variables (step 8.10)
-extern volatile uint32_t mc_dbg_340_bed_sel_shown;   // خواندنی: اندیس مورد فوکوس‌شده (0 to 3)
-extern volatile uint32_t mc_dbg_341_bed_enter_cnt;   // خواندنی: تعداد اینترها on مورد غیر BACK
-extern volatile uint32_t mc_dbg_342_bed_enter_idx;   // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
-extern volatile uint32_t mc_dbg_343_bed_force;       // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه داغ; 2 = برگشت به منو; 3 to 6 = فوکوس on مورد (مقدار - 3)
+extern volatile uint32_t mc_dbg_340_bed_sel_shown;   // Read-only: Focused item index (0 to 3)
+extern volatile uint32_t mc_dbg_341_bed_enter_cnt;   // Read-only: Count of  on item  BACK
+extern volatile uint32_t mc_dbg_342_bed_enter_idx;   // Read-only: Last enter item index (255 = and failed)
+extern volatile uint32_t mc_dbg_343_bed_force;       // Write-only: 0 = no effect; 1 = from  HOT BED screen; 2 = return to menu; 3 to 6 = andand on item (value - 3)
 
 // HOT BED screen action debug variables (step 8.16)
-extern volatile uint32_t mc_dbg_384_bed_act_cnt;        // خواندنی: تعداد دفعاتی که دکمه‌ها واقعاً هدف هیتر بستر را عوض کردند
-extern volatile uint32_t mc_dbg_385_bed_act_last_c;     // خواندنی: last target (C) set by buttons
-extern volatile uint32_t mc_dbg_386_bed_act_refused;    // خواندنی: تعداد دفعاتی که دکمه به‌خاطر شرط ایمنی رد شد
-extern volatile uint32_t mc_dbg_387_bed_act_en;         // نوشتنی: 0 = buttons do not modify heater (default 1)
-extern volatile uint32_t mc_dbg_388_bed_refuse_reason;  // خواندنی: last refuse reason (0 = ندارد, 1 = حالت تست هیتر, 2 = kill, 3 = حالت fake روشن, 4 = کلید 387 صفر)
+extern volatile uint32_t mc_dbg_384_bed_act_cnt;        // Read-only: Count of times buttons modified bed heater target
+extern volatile uint32_t mc_dbg_385_bed_act_last_c;     // Read-only: last target (C) set by buttons
+extern volatile uint32_t mc_dbg_386_bed_act_refused;    // Read-only: Count of times button refused due to safety condition
+extern volatile uint32_t mc_dbg_387_bed_act_en;         // Write-only: 0 = buttons do not modify heater (default 1)
+extern volatile uint32_t mc_dbg_388_bed_refuse_reason;  // Read-only: last refuse reason (0 = , 1 =   , 2 = kill, 3 =  fake and, 4 =  387 )
 
 #ifdef __cplusplus
 }
@@ -33,7 +33,7 @@ enum class BedResult : uint8_t {
 // Start staged entry render and discard old clicks/enters.
 void mc_ui_bed_open();
 
-// وظیفه زمان‌بند صفحه داغ: Renders a small piece per cycle or reads encoder input.
+// and ‌step HOT BED screen: Renders a small piece per cycle or reads encoder input.
 BedResult mc_ui_bed_poll();
 
 }  // namespace mc

@@ -6,13 +6,13 @@
 extern "C" {
 #endif
 
-extern volatile uint32_t mc_dbg_377_uitouch_tap_cnt;    // خواندنی: تعداد ضربه‌های کامل تشخیص‌داده‌شده
-extern volatile uint32_t mc_dbg_378_uitouch_tap_x;      // خواندنی: X آخرین ضربه (پیکسل)
-extern volatile uint32_t mc_dbg_379_uitouch_tap_y;      // خواندنی: Y آخرین ضربه (پیکسل)
-extern volatile uint32_t mc_dbg_380_uitouch_swipe_cnt;  // خواندنی: تعداد کشیدن‌های عمودی تشخیص‌داده‌شده
-extern volatile uint32_t mc_dbg_381_uitouch_beep_en;    // نوشتنی: 0 = بوق لمس خاموش (پیش‌فرض 1)
-extern volatile uint32_t mc_dbg_382_uitouch_beep_cnt;   // خواندنی: تعداد بوق‌های لمس
-extern volatile uint32_t mc_dbg_383_uitouch_hit_id;     // خواندنی: Target of last tap. 0 = empty space, 1..5 = HOME screen buttons (START, PAUSE, STOP, RESET, MENU), 10..18 = menu items with index 0..8 (10 + index), 20 = subscreen BACK button, 30..32 = HEAT 1, HEAT 2, COOL on HOT BED screen, 40..43 = HEAT, COOL, FEED-, FEED+ on EXTRUDER screen, 44..46 = 3 FEED step chips, 47 = HOT RULE card, 48 = FAN card on EXTRUDER screen, 50..58 = -, +, HOME for 3 axes on MOVE screen (50 + item index), 60..62 = 3 STEP step chips, 63 = HOME ALL, 64 = MOTORS OFF, 70..73 = DEPLOY, STOW, TEST, ALM CLR on SENSORS screen, 80..85 = -, +, 2 setting cards on DISPLAY screen, 90 = OK button on MESSAGE screen (step 10.1)
+extern volatile uint32_t mc_dbg_377_uitouch_tap_cnt;    // Read-only: Count of detected full taps
+extern volatile uint32_t mc_dbg_378_uitouch_tap_x;      // Read-only: X  to (pixel)
+extern volatile uint32_t mc_dbg_379_uitouch_tap_y;      // Read-only: Y  to (pixel)
+extern volatile uint32_t mc_dbg_380_uitouch_swipe_cnt;  // Read-only: Count of detected vertical swipes
+extern volatile uint32_t mc_dbg_381_uitouch_beep_en;    // Write-only: 0 = touch beep off (default 1)
+extern volatile uint32_t mc_dbg_382_uitouch_beep_cnt;   // Read-only: Count of touch beeps
+extern volatile uint32_t mc_dbg_383_uitouch_hit_id;     // Read-only: Target of last tap. 0 = empty space, 1..5 = HOME screen buttons (START, PAUSE, STOP, RESET, MENU), 10..18 = menu items with index 0..8 (10 + index), 20 = subscreen BACK button, 30..32 = HEAT 1, HEAT 2, COOL on HOT BED screen, 40..43 = HEAT, COOL, FEED-, FEED+ on EXTRUDER screen, 44..46 = 3 FEED step chips, 47 = HOT RULE card, 48 = FAN card on EXTRUDER screen, 50..58 = -, +, HOME for 3 axes on MOVE screen (50 + item index), 60..62 = 3 STEP step chips, 63 = HOME ALL, 64 = MOTORS OFF, 70..73 = DEPLOY, STOW, TEST, ALM CLR on SENSORS screen, 80..85 = -, +, 2 setting cards on DISPLAY screen, 90 = OK button on MESSAGE screen (step 10.1)
 
 #ifdef __cplusplus
 }

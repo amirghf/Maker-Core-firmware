@@ -1,4 +1,4 @@
-﻿// موتور مشترک انتخاب فایل (step 12.8).
+﻿// andand  select file (step 12.8).
 // No ST headers included here.
 #include "ui_fsel.h"
 #include "ui_colors.h"
@@ -13,11 +13,11 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_539_fsel_total    = 0U; // خواندنی: تعداد فایل‌های G-code
-volatile uint32_t mc_dbg_540_fsel_cursor   = 255U; // خواندنی: اندیس فایل هایلایت‌شده; 255 = BACK
-volatile uint32_t mc_dbg_541_fsel_pick_cnt = 0U; // خواندنی: تعداد انتخاب‌های موفق
-volatile uint32_t mc_dbg_542_fsel_pick_res = 0U; // خواندنی: نتیجه آخرین انتخاب
-volatile uint32_t mc_dbg_543_fsel_vol      = 0U; // خواندنی: درایو صفحه بfrom
+volatile uint32_t mc_dbg_539_fsel_total    = 0U; // Read-only: Count of G-code files
+volatile uint32_t mc_dbg_540_fsel_cursor   = 255U; // Read-only: index file highlighted; 255 = BACK
+volatile uint32_t mc_dbg_541_fsel_pick_cnt = 0U; // Read-only: Count of successful selections
+volatile uint32_t mc_dbg_542_fsel_pick_res = 0U; // Read-only: result  select
+volatile uint32_t mc_dbg_543_fsel_vol      = 0U; // Read-only: inand screen from
 }
 
 namespace mc {
@@ -108,7 +108,7 @@ static uint32_t fsel_scan_and_count() {
     return count;
 }
 
-// کلید وضعیت درایو برای تشخیص تغییرات وضعیت کارت/فلش (step 12.8)
+//  and inand for  change and /USB / arrow (step 12.8)
 static uint8_t fsel_status_key() {
     uint8_t key = 0U;
     if (mc_fs_is_mounted(g_fsel_vol))    { key |= 1U; }
@@ -345,7 +345,7 @@ static void draw_file_list_area() {
 }
 
 static void draw_fsel_buttons() {
-    // دکمه بالا (0)
+    // UP button (0)
     {
         constexpr uint16_t bx = 396U;
         constexpr uint16_t by = 112U;
@@ -365,7 +365,7 @@ static void draw_fsel_buttons() {
         }
     }
 
-    // دکمه پایین (1)
+    // DOWN button (1)
     {
         constexpr uint16_t bx = 396U;
         constexpr uint16_t by = 180U;
@@ -386,7 +386,7 @@ static void draw_fsel_buttons() {
         }
     }
 
-    // دکمه بfromگشت (2)
+    // button from (2)
     {
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
@@ -530,7 +530,7 @@ FselResult mc_ui_fsel_poll() {
         }
     }
 
-    // ورودی لمس
+    // entry 
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if (tg.evt == TouchEvt::Tap) {
@@ -577,15 +577,15 @@ FselResult mc_ui_fsel_poll() {
         }
     }
 
-    // ورودی انکودر
+    // entry andin
     const int32_t clicks = mc_encoder_take_clicks();
     if (clicks != 0) {
         if (g_fsel_total_files == 0U) {
             g_fsel_cursor = 255U;
         } else {
-            // گزینه‌ها: 0 to (total_files - 1) برای فایل‌ها, و 255 برای BACK
-            // ترتیب حلقه: 0 -> 1 -> ... -> (total_files - 1) -> 255 -> 0
-            const uint32_t max_pos = g_fsel_total_files; // 255 به عنوان موقعیت max_pos نگاشت می‌شود
+            // neither‌: 0 to (total_files - 1) for file‌, and 255 for BACK
+            // order loop: 0 -> 1 -> ... -> (total_files - 1) -> 255 -> 0
+            const uint32_t max_pos = g_fsel_total_files; // 255 to and and max_pos mapped ‌and
             uint32_t cur_pos = (g_fsel_cursor == 255U) ? max_pos : g_fsel_cursor;
 
             if (clicks > 0) {
@@ -615,7 +615,7 @@ FselResult mc_ui_fsel_poll() {
         }
     }
 
-    // به‌روزرسانی زنده وضعیت کارت (step 12.8)
+    // to‌and  and  (step 12.8)
     g_fsel_live_cycle = static_cast<uint8_t>((g_fsel_live_cycle + 1U) % 2U);
     if (g_fsel_live_cycle == 0U) {
         const uint32_t new_total = fsel_scan_and_count();

@@ -12,8 +12,8 @@
 #include "../config/mc_version.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_360_about_sel_shown = 0; // خواندنی: اندیس مورد فوکوس‌شده (همیشه 0 = BACK)
-volatile uint32_t mc_dbg_361_about_force     = 0; // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه; 2 = برگشت به منو
+volatile uint32_t mc_dbg_360_about_sel_shown = 0; // Read-only: Focused item index (always 0 = BACK)
+volatile uint32_t mc_dbg_361_about_force     = 0; // Write-only: 0 = no effect; 1 = from  screen; 2 = return to menu
 }
 
 namespace mc {
@@ -27,7 +27,7 @@ constexpr uint16_t kLogoWhite  = kColorWhite;
 
 static uint8_t g_about_step = 0U; // Entry render step (0 to 5, 255 = normal operation)
 
-// محاسبه جذر صحیح (بدون float)
+// to   (and float)
 static int16_t isqrt(int32_t n) {
     if (n <= 0) { return 0; }
     int32_t x = 0;
@@ -37,7 +37,7 @@ static int16_t isqrt(int32_t n) {
     return static_cast<int16_t>(x);
 }
 
-// رسم دیسک پر با قطر 2*r+1
+//  disk filled with diameter 2*r+1
 static void draw_disc(int16_t cx, int16_t cy, int16_t r, uint16_t color) {
     for (int16_t dy = -r; dy <= r; ++dy) {
         const int16_t dx = isqrt(static_cast<int32_t>(r * r - dy * dy));
@@ -48,7 +48,7 @@ static void draw_disc(int16_t cx, int16_t cy, int16_t r, uint16_t color) {
     }
 }
 
-// رسم خط ضخیم با الگوریتم صحیح Bresenham (بدون float) که در هر نقطه یک مربع (2*half+1)x(2*half+1) می‌گذارد
+//    with and  Bresenham (and float) that in    square (2*half+1)x(2*half+1) ‌
 static void draw_thick_line(int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t half, uint16_t color) {
     int16_t dx = (x0 < x1) ? (x1 - x0) : (x0 - x1);
     int16_t dy = (y0 < y1) ? (y1 - y0) : (y0 - y1);
@@ -75,7 +75,7 @@ static void draw_thick_line(int16_t x0, int16_t y0, int16_t x1, int16_t y1, int1
     }
 }
 
-// رسم نوار بالا
+//  and with
 static void draw_top_bar() {
     mc_gfx_fill_rect(0U, 0U, 480U, 36U, kTopBarBg);
     mc_gfx_fill_rect(0U, 36U, 480U, 2U, kAccentLine);
@@ -84,7 +84,7 @@ static void draw_top_bar() {
     mc_gfx_text(tx, 10U, "ABOUT", kColorWhite, kTopBarBg, 2U);
 }
 
-// رسم کارت اطلاعات و 5 ردیف آن
+//   info and 5  
 static void draw_info_card() {
     constexpr uint16_t bx = 152U;
     constexpr uint16_t by = 46U;
@@ -94,7 +94,7 @@ static void draw_info_card() {
     mc_gfx_fill_rect(bx, by, bw, bh, kCardBg);
     mc_gfx_rect(bx, by, bw, bh, kCardBorder);
 
-    // نوار رنگی سمت چپ
+    // and  side left
     mc_gfx_fill_rect(bx, by, 4U, bh, kAccAbout);
 
     static const char* const kLabels[5] = {
@@ -116,30 +116,30 @@ static void draw_info_card() {
     for (uint8_t i = 0U; i < 5U; ++i) {
         const uint16_t row_top = static_cast<uint16_t>(50U + 38U * i);
 
-        // برچسب scale 1
+        // label scale 1
         mc_gfx_text(166U, static_cast<uint16_t>(row_top + 3U), kLabels[i], kLabelGray, kCardBg, 1U);
-        // مقدار scale 2
+        // value scale 2
         mc_gfx_text(166U, static_cast<uint16_t>(row_top + 15U), kValues[i], kColorWhite, kCardBg, 2U);
 
-        // خط جداکننده برای ردیف‌های 0 to 3
+        //  separator for ‌ 0 to 3
         if (i < 4U) {
             mc_gfx_hline(160U, static_cast<uint16_t>(row_top + 36U), 304U, kCardBorder);
         }
     }
 }
 
-// رسم بخش اول آیکون: زمینه, شش‌ضلعی و گره‌های رأس
+//   and and: neither, ‌ and ‌ 
 static void draw_icon_part1() {
     constexpr int16_t ox = 20;
     constexpr int16_t oy = 89;
 
-    // الف) زمینه: مربع گوشه‌گرد 112 در 112
+    // ) neither: square and‌ 112 in 112
     static const uint8_t kInsets[22] = {
         18U, 15U, 12U, 11U, 9U, 8U, 7U, 6U, 5U, 4U, 4U,
         3U,  3U,  2U,  2U,  1U, 1U, 1U, 1U, 1U, 1U, 1U
     };
 
-    // ردیف‌های 0 to 21
+    // ‌ 0 to 21
     for (uint8_t y = 0U; y < 22U; ++y) {
         const uint8_t inset = kInsets[y];
         const uint16_t hx = static_cast<uint16_t>(ox + inset);
@@ -148,10 +148,10 @@ static void draw_icon_part1() {
         mc_gfx_hline(hx, hy, hw, kLogoBg);
     }
 
-    // ردیف‌های 22 to 89 کل عرض 0 to 111 یک‌جا
+    // ‌ 22 to 89   0 to 111 ‌
     mc_gfx_fill_rect(static_cast<uint16_t>(ox), static_cast<uint16_t>(oy + 22), 112U, 68U, kLogoBg);
 
-    // ردیف‌های 90 to 111 قرینه بالا
+    // ‌ 90 to 111 neither with
     for (uint8_t y = 90U; y < 112U; ++y) {
         const uint8_t top_y = static_cast<uint8_t>(111U - y);
         const uint8_t inset = kInsets[top_y];
@@ -161,7 +161,7 @@ static void draw_icon_part1() {
         mc_gfx_hline(hx, hy, hw, kLogoBg);
     }
 
-    // ب) شش‌ضلعی: رأس‌ها P0 to P5
+    // ) ‌: ‌ P0 to P5
     static const int16_t kPx[6] = { 56, 92, 92, 56, 20, 20 };
     static const int16_t kPy[6] = { 14, 35, 77, 98, 77, 35 };
 
@@ -172,39 +172,39 @@ static void draw_icon_part1() {
                         1, kLogoOrange);
     }
 
-    // پ) گره‌های رأس: دیسک نارنجی به شعاع 3 در هر شش رأس
+    // ) ‌ : disk  to radius 3 in   
     for (uint8_t i = 0U; i < 6U; ++i) {
         draw_disc(ox + kPx[i], oy + kPy[i], 3, kLogoOrange);
     }
 }
 
-// رسم بخش دوم آیکون: حرف M سفید و نقطه وسط
+//   and and:  M  and  and
 static void draw_icon_part2() {
     constexpr int16_t ox = 20;
     constexpr int16_t oy = 89;
 
-    // ت) حرف M سفید:
-    // ساق چپ عمودی from (33,43) to (33,72)
+    // )  M :
+    //  left vertical from (33,43) to (33,72)
     mc_gfx_fill_rect(static_cast<uint16_t>(ox + 33 - 3), static_cast<uint16_t>(oy + 43), 7U, 30U, kLogoWhite);
-    // ساق راست عمودی from (79,43) to (79,72)
+    //   vertical from (79,43) to (79,72)
     mc_gfx_fill_rect(static_cast<uint16_t>(ox + 79 - 3), static_cast<uint16_t>(oy + 43), 7U, 30U, kLogoWhite);
 
-    // دو قطر: from (33,43) to (56,61) و from (56,61) to (79,43) با half=2 (ضخامت 5)
+    // and diameter: from (33,43) to (56,61) and from (56,61) to (79,43) with half=2 ( 5)
     draw_thick_line(ox + 33, oy + 43, ox + 56, oy + 61, 2, kLogoWhite);
     draw_thick_line(ox + 56, oy + 61, ox + 79, oy + 43, 2, kLogoWhite);
 
-    // دیسک سفید شعاع 3 در سر و ته ساق‌ها و رأس وسط برای گرد شدن
+    // disk  radius 3 in  and  ‌ and  and for  
     draw_disc(ox + 33, oy + 43, 3, kLogoWhite);
     draw_disc(ox + 33, oy + 72, 3, kLogoWhite);
     draw_disc(ox + 79, oy + 43, 3, kLogoWhite);
     draw_disc(ox + 79, oy + 72, 3, kLogoWhite);
     draw_disc(ox + 56, oy + 61, 3, kLogoWhite);
 
-    // ث) نقطه وسط: دیسک نارنجی شعاع 4 در (56,63), بعد from M
+    // )  and: disk  radius 4 in (56,63),  from M
     draw_disc(ox + 56, oy + 63, 4, kLogoOrange);
 }
 
-// رسم دکمه BACK
+//  button BACK
 static void draw_back_button() {
     constexpr uint16_t bx = 324U;
     constexpr uint16_t by = 258U;
@@ -290,7 +290,7 @@ AboutResult mc_ui_about_poll() {
         }
     }
 
-    // لمس (step 8.16): ضربه on دکمه BACK مثل اینتر on BACK است
+    //  (step 8.16): to on button BACK   on BACK 
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if ((tg.evt == TouchEvt::Tap) && mc_ui_touch_in_rect(tg.x, tg.y, 324U, 258U, 148U, 44U)) {

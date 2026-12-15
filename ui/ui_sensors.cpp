@@ -24,16 +24,16 @@
 extern "C" {
 extern volatile uint32_t mc_dbg_297_ui_fake_on;
 
-volatile uint32_t mc_dbg_344_sen_sel_shown     = 4;   // خواندنی: اندیس مورد فوکوس‌شده (0 to 4)
-volatile uint32_t mc_dbg_345_sen_enter_cnt     = 0;   // خواندنی: تعداد اینترها on مورد غیر BACK
-volatile uint32_t mc_dbg_346_sen_enter_idx     = 255; // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
-volatile uint32_t mc_dbg_347_sen_force         = 0;   // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه سنسورها; 2 = برگشت به منو; 3 to 7 = فوکوس on مورد (مقدار - 3)
-volatile uint32_t mc_dbg_348_sen_fake          = 0;   // نوشتنی: حالت ساختگی ظاهر صفحه سنسورها
-volatile uint32_t mc_dbg_401_sen_act_cnt       = 0;   // خواندنی: تعداد دفعاتی که دکمه‌ها واقعاً کاری انجام دادند
-volatile uint32_t mc_dbg_402_sen_act_last      = 255; // خواندنی: اندیس آخرین دکمه موفق (0 = DEPLOY, 1 = STOW, 2 = TEST, 3 = ALM CLR; 255 = هنوز نشده)
-volatile uint32_t mc_dbg_403_sen_act_refused   = 0;   // خواندنی: تعداد دفعاتی که دکمه رد شد
-volatile uint32_t mc_dbg_404_sen_act_en        = 1;   // نوشتنی: 0 = buttons do nothing (default 1)
-volatile uint32_t mc_dbg_405_sen_refuse_reason = 0;   // خواندنی: last refuse reason
+volatile uint32_t mc_dbg_344_sen_sel_shown     = 4;   // Read-only: Focused item index (0 to 4)
+volatile uint32_t mc_dbg_345_sen_enter_cnt     = 0;   // Read-only: Count of  on item  BACK
+volatile uint32_t mc_dbg_346_sen_enter_idx     = 255; // Read-only: Last enter item index (255 = and failed)
+volatile uint32_t mc_dbg_347_sen_force         = 0;   // Write-only: 0 = no effect; 1 = from  SENSORS screen; 2 = return to menu; 3 to 7 = andand on item (value - 3)
+volatile uint32_t mc_dbg_348_sen_fake          = 0;   // Write-only:    SENSORS screen
+volatile uint32_t mc_dbg_401_sen_act_cnt       = 0;   // Read-only: Count of times buttons executed action
+volatile uint32_t mc_dbg_402_sen_act_last      = 255; // Read-only: Last successful button index (0 = DEPLOY, 1 = STOW, 2 = TEST, 3 = ALM CLR; 255 = and failed)
+volatile uint32_t mc_dbg_403_sen_act_refused   = 0;   // Read-only: Count of times button refused
+volatile uint32_t mc_dbg_404_sen_act_en        = 1;   // Write-only: 0 = buttons do nothing (default 1)
+volatile uint32_t mc_dbg_405_sen_refuse_reason = 0;   // Read-only: last refuse reason
 }
 
 namespace mc {
@@ -147,15 +147,15 @@ static void draw_bltouch_badge() {
         st_text = "BUSY";
         bg_col  = kYellowBusy;
         fg_col  = kScreenBg;
-    } else if (pin_code == 1U) { // سوزن بfrom شده
+    } else if (pin_code == 1U) { // pin from 
         st_text = "DEPLOYED";
         bg_col  = kYellowBusy;
         fg_col  = kScreenBg;
-    } else if (pin_code == 2U) { // سوزن جمع شده
+    } else if (pin_code == 2U) { // Stowed
         st_text = "STOWED";
         bg_col  = kColorGreen;
         fg_col  = kScreenBg;
-    } else { // نامشخص
+    } else { // Unknown
         st_text = "UNKNOWN";
         bg_col  = kCardBg;
         fg_col  = kLabelGray;

@@ -8,19 +8,19 @@
 extern "C" {
 #endif
 
-extern volatile uint32_t mc_dbg_464_msg_force;         // نوشتنی: 0 = بی‌اثر. 1 = Error نمونه, 2 = Warning نمونه, 3 = Info نمونه. UI مقدار را 0 می‌کند.
-extern volatile uint32_t mc_dbg_465_msg_sample;        // نوشتنی: شماره نمونه متن 0 to 3 (پیش‌فرض 0).
-extern volatile uint32_t mc_dbg_466_msg_shown;         // خواندنی: 1 = صفحه پیام الان نمایش داده می‌شود, 0 = نه.
-extern volatile uint32_t mc_dbg_467_msg_type;          // خواندنی: نوع پیام فعلی: 0 = هیچ, 1 = Error, 2 = Warning, 3 = Info.
-extern volatile uint32_t mc_dbg_468_msg_show_cnt;      // خواندنی: تعداد دفعاتی که پیام نمایش داده شد.
-extern volatile uint32_t mc_dbg_469_msg_close_cnt;     // خواندنی: تعداد دفعاتی که پیام با OK یا انکودر بسته شد.
-extern volatile uint32_t mc_dbg_470_msg_close_src;     // خواندنی: منبع آخرین بستن: 0 = هنوز, 1 = دکمه انکودر, 2 = لمس دکمه OK.
-extern volatile uint32_t mc_dbg_471_msg_refused;       // خواندنی: تعداد دفعاتی که درخواست نمایش پیام رد شد.
-extern volatile uint32_t mc_dbg_472_msg_refuse_reason; // خواندنی: last refuse reason: 0 = هنوز, 1 = صفحه فعال 0 نبود یا UI آماده نبود, 2 = نوع/نمونه نامعتبر.
-extern volatile uint32_t mc_dbg_494_msg_queue_depth;   // خواندنی: تعداد پیام‌های در انتظار و بfrom (step 10.13)
-extern volatile uint32_t mc_dbg_495_msg_queue_drop_cnt; // خواندنی: تعداد پیام‌هایی که چون صف پر بود دور ریخته شدند (step 10.13)
-extern volatile uint32_t mc_dbg_564_msg_enable_mask; // نوشتنی: بیت0 خطا, بیت1 هشدار, بیت2 اطلاعات
-extern volatile uint32_t mc_dbg_565_msg_blocked_cnt; // خواندنی: تعداد پیام مسدودشده
+extern volatile uint32_t mc_dbg_464_msg_force;         // Write-only: 0 = no effect. 1 = Error andneither, 2 = Warning andneither, 3 = Info andneither. UI value  0 ‌.
+extern volatile uint32_t mc_dbg_465_msg_sample;        // Write-only:  andneither text 0 to 3 (default 0).
+extern volatile uint32_t mc_dbg_466_msg_shown;         // Read-only: 1 = MESSAGE screen now display  ‌and, 0 = neither.
+extern volatile uint32_t mc_dbg_467_msg_type;          // Read-only: and message : 0 = , 1 = Error, 2 = Warning, 3 = Info.
+extern volatile uint32_t mc_dbg_468_msg_show_cnt;      // Read-only: Count of times message was displayed.
+extern volatile uint32_t mc_dbg_469_msg_close_cnt;     // Read-only: Count of times message was closed via OK or encoder.
+extern volatile uint32_t mc_dbg_470_msg_close_src;     // Read-only: source  : 0 = and, 1 = button andin, 2 =  button OK.
+extern volatile uint32_t mc_dbg_471_msg_refused;       // Read-only: Count of times message display request was rejected.
+extern volatile uint32_t mc_dbg_472_msg_refuse_reason; // Read-only: last refuse reason: 0 = and, 1 = screen  0 and or UI  and, 2 = and/andneither invalid.
+extern volatile uint32_t mc_dbg_494_msg_queue_depth;   // Read-only: Count of messages in  and from (step 10.13)
+extern volatile uint32_t mc_dbg_495_msg_queue_drop_cnt; // Read-only: Count of dropped messages due to full queue (step 10.13)
+extern volatile uint32_t mc_dbg_564_msg_enable_mask; // Write-only: 0 error, 1 , 2 info
+extern volatile uint32_t mc_dbg_565_msg_blocked_cnt; // Read-only: Count of blocked messages
 
 #ifdef __cplusplus
 }
@@ -31,21 +31,21 @@ enum class MsgType : uint8_t { None = 0, Error = 1, Warning = 2, Info = 3 };
 bool mc_ui_msg_enabled(MsgType type);
 enum class MsgUiResult : uint8_t { Stay = 0, Closed = 1 };
 
-// پیام را آماده نمایش می‌کند. متن‌ها را داخل بافرهای ثابت داخلی کپی می‌کند (بدون حافظه پویا).
+// message   display ‌. text‌   with    ‌ (and  andor).
 void mc_ui_msg_show(MsgType type, const char* text, const char* detail);
-// گام‌های نقاشی را from اول شروع می‌کند و ورودی‌های قدیمی لمس را دور می‌ریزد.
+// step‌   from and and ‌ and entry‌    and ‌.
 void mc_ui_msg_open();
-// هر دور mc_ui_poll وقتی صفحه 12 فعال است یک بار صدا زده می‌شود.
+//  and mc_ui_poll and screen 12    with call made ‌and.
 MsgUiResult mc_ui_msg_poll();
-// پیام را بدون هیچ خطا لغو می‌کند.
+// message  and  error and ‌.
 void mc_ui_msg_abort();
-// نوع پیام فعلی (None اگر پیامی نیست).
+// and message  (None  message is not).
 MsgType mc_ui_msg_type();
-// مقدار اولیه متغیرها (from mc_ui_init صدا زده شود).
+// value and  (from mc_ui_init call made and).
 void mc_ui_msg_init();
-// بخش متغیر debug تست. هر دور mc_ui_poll صدا زده می‌شود.
+//   debug .  and mc_ui_poll call made ‌and.
 void mc_ui_msg_test_poll();
-// آیا پیام آماده بfrom شدن on صفحه اصلی است؟
+// or message  from  on HOME screen 
 bool mc_ui_msg_pending();
 
 }  // namespace mc

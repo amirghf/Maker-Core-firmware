@@ -12,11 +12,11 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-volatile uint32_t mc_dbg_354_otg_sel_shown = 2;   // خواندنی: اندیس مورد فوکوس‌شده (0 to 2)
-volatile uint32_t mc_dbg_355_otg_enter_cnt = 0;   // خواندنی: تعداد اینترها on مورد غیر BACK
-volatile uint32_t mc_dbg_356_otg_enter_idx = 255; // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
-volatile uint32_t mc_dbg_357_otg_force     = 0;   // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه; 2 = برگشت به منو; 3 to 5 = فوکوس on مورد (مقدار - 3)
-volatile uint32_t mc_dbg_358_otg_fake      = 0;   // نوشتنی: حالت ساختگی ظاهر صفحه USB OTG (Bit 7 = activation)
+volatile uint32_t mc_dbg_354_otg_sel_shown = 2;   // Read-only: Focused item index (0 to 2)
+volatile uint32_t mc_dbg_355_otg_enter_cnt = 0;   // Read-only: Count of  on item  BACK
+volatile uint32_t mc_dbg_356_otg_enter_idx = 255; // Read-only: Last enter item index (255 = and failed)
+volatile uint32_t mc_dbg_357_otg_force     = 0;   // Write-only: 0 = no effect; 1 = from  screen; 2 = return to menu; 3 to 5 = andand on item (value - 3)
+volatile uint32_t mc_dbg_358_otg_fake      = 0;   // Write-only:    screen USB OTG (Bit 7 = activation)
 }
 
 namespace mc {
@@ -157,7 +157,7 @@ static void draw_fake_otg_item(uint8_t item_idx) {
             const uint16_t hw = static_cast<uint16_t>(2U * i + 1U);
             mc_gfx_hline(hx, hy, hw, tri_col);
         }
-    } else if (item_idx == 1U) { // دکمه پایین
+    } else if (item_idx == 1U) { // DOWN button
         constexpr uint16_t bx = 396U;
         constexpr uint16_t by = 180U;
         constexpr uint16_t bw = 76U;
@@ -179,7 +179,7 @@ static void draw_fake_otg_item(uint8_t item_idx) {
             const uint16_t hw = static_cast<uint16_t>(2U * width_idx + 1U);
             mc_gfx_hline(hx, hy, hw, tri_col);
         }
-    } else if (item_idx == 2U) { // دکمه بfromگشت
+    } else if (item_idx == 2U) { // button from
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
         constexpr uint16_t bw = 148U;
@@ -241,7 +241,7 @@ OtgResult mc_ui_otg_poll() {
         return OtgResult::Stay;
     }
 
-    // حالت fake
+    //  fake
     if (mc_dbg_357_otg_force != 0U) {
         const uint32_t force_val = mc_dbg_357_otg_force;
         mc_dbg_357_otg_force = 0U;
@@ -302,7 +302,7 @@ OtgResult mc_ui_otg_poll() {
         }
     }
 
-    // لمس
+    // 
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if ((tg.evt == TouchEvt::Tap) && mc_ui_touch_in_rect(tg.x, tg.y, 324U, 258U, 148U, 44U)) {

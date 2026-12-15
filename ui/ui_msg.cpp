@@ -10,19 +10,19 @@
 #include "../config/mc_config.h"
 
 extern "C" {
-extern volatile uint32_t mc_dbg_294_ui_state;   // خواندنی (تعریف در ui_home.cpp): وضعیت UI; 4 = کار عادی (step 10.1)
+extern volatile uint32_t mc_dbg_294_ui_state;   // Read-only ( in ui_home.cpp): and UI; 4 =   (step 10.1)
 
-volatile uint32_t mc_dbg_464_msg_force          = 0;  // نوشتنی: 0 = بی‌اثر. 1 = Error نمونه, 2 = Warning نمونه, 3 = Info نمونه.
-volatile uint32_t mc_dbg_465_msg_sample         = 0;  // نوشتنی: شماره نمونه متن 0 to 3.
-volatile uint32_t mc_dbg_466_msg_shown          = 0;  // خواندنی: 1 = صفحه پیام الان نمایش داده می‌شود, 0 = نه.
-volatile uint32_t mc_dbg_467_msg_type           = 0;  // خواندنی: نوع پیام فعلی: 0 = هیچ, 1 = Error, 2 = Warning, 3 = Info.
-volatile uint32_t mc_dbg_468_msg_show_cnt       = 0;  // خواندنی: تعداد دفعاتی که پیام نمایش داده شد.
-volatile uint32_t mc_dbg_469_msg_close_cnt      = 0;  // خواندنی: تعداد دفعاتی که پیام با OK یا انکودر بسته شد.
-volatile uint32_t mc_dbg_470_msg_close_src      = 0;  // خواندنی: منبع آخرین بستن: 0 = هنوز, 1 = دکمه انکودر, 2 = لمس دکمه OK.
-volatile uint32_t mc_dbg_471_msg_refused        = 0;  // خواندنی: تعداد دفعاتی که درخواست نمایش پیام رد شد.
-volatile uint32_t mc_dbg_472_msg_refuse_reason  = 0;  // خواندنی: last refuse reason: 0 = هنوز, 1 = صفحه فعال 0 نبود یا UI آماده نبود, 2 = نوع/نمونه نامعتبر.
-volatile uint32_t mc_dbg_494_msg_queue_depth    = 0;  // خواندنی: تعداد پیام‌های در انتظار و بfrom (step 10.13)
-volatile uint32_t mc_dbg_495_msg_queue_drop_cnt = 0;  // خواندنی: تعداد پیام‌هایی که چون صف پر بود دور ریخته شدند (step 10.13)
+volatile uint32_t mc_dbg_464_msg_force          = 0;  // Write-only: 0 = no effect. 1 = Error andneither, 2 = Warning andneither, 3 = Info andneither.
+volatile uint32_t mc_dbg_465_msg_sample         = 0;  // Write-only:  andneither text 0 to 3.
+volatile uint32_t mc_dbg_466_msg_shown          = 0;  // Read-only: 1 = MESSAGE screen now display  ‌and, 0 = neither.
+volatile uint32_t mc_dbg_467_msg_type           = 0;  // Read-only: and message : 0 = , 1 = Error, 2 = Warning, 3 = Info.
+volatile uint32_t mc_dbg_468_msg_show_cnt       = 0;  // Read-only: Count of times message was displayed.
+volatile uint32_t mc_dbg_469_msg_close_cnt      = 0;  // Read-only: Count of times message was closed via OK or encoder.
+volatile uint32_t mc_dbg_470_msg_close_src      = 0;  // Read-only: source  : 0 = and, 1 = button andin, 2 =  button OK.
+volatile uint32_t mc_dbg_471_msg_refused        = 0;  // Read-only: Count of times message display request was rejected.
+volatile uint32_t mc_dbg_472_msg_refuse_reason  = 0;  // Read-only: last refuse reason: 0 = and, 1 = screen  0 and or UI  and, 2 = and/andneither invalid.
+volatile uint32_t mc_dbg_494_msg_queue_depth    = 0;  // Read-only: Count of messages in  and from (step 10.13)
+volatile uint32_t mc_dbg_495_msg_queue_drop_cnt = 0;  // Read-only: Count of dropped messages due to full queue (step 10.13)
 volatile uint32_t mc_dbg_564_msg_enable_mask =
     (MC_MSG_ERROR_ENABLE ? 1U : 0U) | (MC_MSG_WARNING_ENABLE ? 2U : 0U) | (MC_MSG_INFO_ENABLE ? 4U : 0U);
 volatile uint32_t mc_dbg_565_msg_blocked_cnt = 0U;
@@ -70,7 +70,7 @@ static uint8_t g_line_count = 0U;
 static uint8_t g_msg_step   = 255U;
 static bool    g_pending    = false;
 
-// محاسبه جذر صحیح (بدون float)
+// to   (and float)
 static int16_t isqrt(int32_t n) {
     if (n <= 0) { return 0; }
     int32_t x = 0;
@@ -80,7 +80,7 @@ static int16_t isqrt(int32_t n) {
     return static_cast<int16_t>(x);
 }
 
-// رسم دیسک پر با قطر 2*r+1
+//  disk filled with diameter 2*r+1
 static void draw_disc(int16_t cx, int16_t cy, int16_t r, uint16_t color) {
     for (int16_t dy = -r; dy <= r; ++dy) {
         const int16_t dx = isqrt(static_cast<int32_t>(r * r - dy * dy));
@@ -91,7 +91,7 @@ static void draw_disc(int16_t cx, int16_t cy, int16_t r, uint16_t color) {
     }
 }
 
-// رسم خط ضخیم با الگوریتم صحیح Bresenham (بدون float)
+//    with and  Bresenham (and float)
 static void draw_thick_line(int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t half, uint16_t color) {
     int16_t dx = (x0 < x1) ? (x1 - x0) : (x0 - x1);
     int16_t dy = (y0 < y1) ? (y1 - y0) : (y0 - y1);
@@ -117,7 +117,7 @@ static void draw_thick_line(int16_t x0, int16_t y0, int16_t x1, int16_t y1, int1
     }
 }
 
-// شکستن متن اصلی به سطرها با کلمه-شکست و برش سه نقطه
+// fail text  to  with -fail and   
 static void format_text_lines() {
     g_lines[0][0] = '\0';
     g_lines[1][0] = '\0';
@@ -352,10 +352,10 @@ void mc_ui_msg_show(MsgType type, const char* text, const char* detail) {
     }
     up_detail[i] = '\0';
 
-    // سرریز صف: اگر صف پر است
+    // overflow :   filled 
     if (g_queue_count >= MC_UI_MSG_QUEUE_LEN) {
         if (type == MsgType::Error) {
-            // پیام جدید Error است: قدیمی‌ترین Warning یا Info حذف می‌شود
+            // message new Error : ‌ Warning or Info deleted ‌and
             int16_t drop_idx = -1;
             for (uint8_t k = 0U; k < g_queue_count; ++k) {
                 const uint8_t idx = static_cast<uint8_t>((g_queue_head + k) % MC_UI_MSG_QUEUE_LEN);
@@ -375,18 +375,18 @@ void mc_ui_msg_show(MsgType type, const char* text, const char* detail) {
                 g_queue_count--;
                 mc_dbg_495_msg_queue_drop_cnt = mc_dbg_495_msg_queue_drop_cnt + 1U;
             } else {
-                // همه پیام‌های صف Error هستند: پیام جدید دور ریخته می‌شود
+                //  messages  Error : message new and  ‌and
                 mc_dbg_495_msg_queue_drop_cnt = mc_dbg_495_msg_queue_drop_cnt + 1U;
                 return;
             }
         } else {
-            // پیام جدید Warning یا Info است: پیام جدید دور ریخته می‌شود
+            // message new Warning or Info : message new and  ‌and
             mc_dbg_495_msg_queue_drop_cnt = mc_dbg_495_msg_queue_drop_cnt + 1U;
             return;
         }
     }
 
-    // افزودن پیام به انتهای صف
+    // and message to  
     const uint8_t tail = static_cast<uint8_t>((g_queue_head + g_queue_count) % MC_UI_MSG_QUEUE_LEN);
     g_queue[tail].type = type;
 
@@ -481,7 +481,7 @@ MsgUiResult mc_ui_msg_poll() {
     bool closed = false;
     uint32_t close_src = 0U;
 
-    // 1) لمس (دکمه OK)
+    // 1)  (button OK)
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if (tg.evt == TouchEvt::Tap) {
@@ -493,7 +493,7 @@ MsgUiResult mc_ui_msg_poll() {
         }
     }
 
-    // 2) انکودر (فشردن دکمه)
+    // 2) andin ( button)
     if (!closed && mc_encoder_take_press()) {
         closed = true;
         close_src = 1U;
@@ -512,12 +512,12 @@ MsgUiResult mc_ui_msg_poll() {
         mc_ui_touch_reset();
 
         if (g_queue_count > 0U) {
-            g_pending = true;  // پیام بعدی صف دوباره pending می‌شود
+            g_pending = true;  // message   andwith pending ‌and
         }
         return MsgUiResult::Closed;
     }
 
-    // 3) انکودر (چرخش در این صفحه کاری نمی‌کند)
+    // 3) andin ( in  screen  ‌)
     (void)mc_encoder_take_clicks();
 
     return MsgUiResult::Stay;
@@ -526,10 +526,10 @@ MsgUiResult mc_ui_msg_poll() {
 void mc_ui_msg_abort() {
     if (mc_dbg_466_msg_shown != 0U) {
         if (g_msg_type == MsgType::Error) {
-            // پیام جاری Error است: در سر صف می‌ماند to بعد from تعویض فیلامنت دوباره نشان داده شود
+            // message current Error : in   ‌ to  from and filament andwith show  and
             g_pending = true;
         } else {
-            // پیام جاری Warning یا Info است: from صف حذف می‌شود
+            // message current Warning or Info : from  deleted ‌and
             if (g_queue_count > 0U) {
                 g_queue_head = static_cast<uint8_t>((g_queue_head + 1U) % MC_UI_MSG_QUEUE_LEN);
                 g_queue_count--;

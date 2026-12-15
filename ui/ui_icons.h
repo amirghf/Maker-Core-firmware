@@ -1,55 +1,55 @@
 ﻿#pragma once
-// آیکون‌ها و ابزارهای ترسیم کارت و نوار پیشرفت رابط کاربری (step 8.7).
-// همه با ابزار گرافیکی gfx کشیده می‌شوند (بدون عکس و بدون float).
+// and‌ and tool   and and    (step 8.7).
+//  with tool  gfx drawn ‌and (and image and and float).
 // No ST headers included here.
 #include <stdint.h>
 
 namespace mc {
 
-// دایره پر با مرکز (cx, cy) و شعاع r. فقط با عدد صحیح محاسبه می‌شود.
+// circle filled with  (cx, cy) and radius r.  with   to ‌and.
 void mc_ui_fill_circle(uint16_t cx, uint16_t cy, uint16_t r, uint16_t color);
 
-// مستطیل پر با گوشه گرد شعاع r. محاسبه فقط با عدد صحیح.
+// rectangle filled with and  radius r. to  with  .
 void mc_ui_fill_rrect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t r, uint16_t color);
 
-// کارت یا دکمه گوشه‌گرد با حاشیه border و رنگ داخل fill.
+//  or button and‌ with border border and   fill.
 void mc_ui_card(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t r, uint16_t fill, uint16_t border);
 
-// مثلث پر بین سه نقطه با محاسبه edge function به صورت عدد صحیح int32_t.
+// triangle filled    with to edge function to and   int32_t.
 void mc_ui_fill_triangle(int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t x2, int16_t y2, uint16_t color);
 
-// نوار پیشرفت افقی: بخش پر با fill_color و بقیه با track_color.
+// and  horizontal:  filled with fill_color and  with track_color.
 void mc_ui_progress(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t fill_px, uint16_t fill_color, uint16_t track_color);
 
-// آیکون جهت حرکت موتور (جعبه 12 در 12). positive = true (مثلث رو به بالا), positive = false (مثلث رو به پایین).
+// and  move andand (to 12 in 12). positive = true (triangle and to with), positive = false (triangle and to ).
 void mc_icon_dir(uint16_t x, uint16_t y, bool positive, uint16_t color);
 
-// آیکون جفت‌مثلث جهت موتور بدون دم (جعبه 14 در 22). active: 0 = هر دو کم‌رنگ, 1 = مثلث بالا (مثبت), 2 = مثلث پایین (منفی) (step 8.7).
+// and ‌triangle  andand and  (to 14 in 22). active: 0 =  and ‌, 1 = triangle with (positive), 2 = triangle  (negative) (step 8.7).
 void mc_icon_dir_pair(uint16_t x, uint16_t y, uint8_t active, uint16_t active_color, uint16_t dim_color);
 
-// جفت‌مثلث عمودی (جعبه 14 در 22): mode: 0 = هر دو کم‌رنگ, 1 = مثلث بالا روشن, 2 = مثلث پایین روشن, 3 = هر دو روشن.
+// ‌triangle vertical (to 14 in 22): mode: 0 =  and ‌, 1 = triangle with and, 2 = triangle  and, 3 =  and and.
 void mc_icon_dir_pair_v(uint16_t x, uint16_t y, uint8_t mode, uint16_t top_color, uint16_t bottom_color, uint16_t dim_color);
 
-// جفت‌مثلث افقی (جعبه 22 در 14): mode: 0 = هر دو کم‌رنگ, 1 = مثلث راست روشن, 2 = مثلث چپ روشن, 3 = هر دو روشن.
+// ‌triangle horizontal (to 22 in 14): mode: 0 =  and ‌, 1 = triangle  and, 2 = triangle left and, 3 =  and and.
 void mc_icon_dir_pair_h(uint16_t x, uint16_t y, uint8_t mode, uint16_t right_color, uint16_t left_color, uint16_t dim_color);
 
-// آیکون‌های کوچک (24 در 24). پارامتر bg رنگ پس‌زمینه است و برای بریدگی‌ها استفاده می‌شود.
+// and‌ andcheck (24 in 24).  bg  ‌neither  and for ‌  ‌and.
 void mc_icon_sd(uint16_t x, uint16_t y, uint16_t color, uint16_t bg);
 void mc_icon_usb(uint16_t x, uint16_t y, uint16_t color, uint16_t bg);
 void mc_icon_menu(uint16_t x, uint16_t y, uint16_t color);
 
-// آیکون‌های 32 در 32 دورنگ برای کارت‌های هیتر و فن
+// and‌ 32 in 32 and for ‌  and 
 void mc_icon_nozzle(uint16_t x, uint16_t y, uint16_t accent, uint16_t body);
 void mc_icon_fan(uint16_t x, uint16_t y, uint16_t accent, uint16_t body, uint16_t bg);
 void mc_icon_bed(uint16_t x, uint16_t y, uint16_t accent, uint16_t body);
 
-// آیکون‌های دکمه (32 در 32)
+// and‌ button (32 in 32)
 void mc_icon_play(uint16_t x, uint16_t y, uint16_t color);
 void mc_icon_pause(uint16_t x, uint16_t y, uint16_t color);
 void mc_icon_stop(uint16_t x, uint16_t y, uint16_t color);
 void mc_icon_reset(uint16_t x, uint16_t y, uint16_t color);
 
-// آیکون آیتم منو در جعبه 32 در 32 (step 8.7). id = 0 to 8.
+// and  and in to 32 in 32 (step 8.7). id = 0 to 8.
 void mc_icon_menu_item(uint16_t x, uint16_t y, uint8_t id, uint16_t color, uint16_t bg);
 
 }  // namespace mc

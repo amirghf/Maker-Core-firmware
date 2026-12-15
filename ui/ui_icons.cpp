@@ -1,4 +1,4 @@
-﻿// آیکون‌ها و توابع ترسیمی گرافیکی رابط کاربری (step 8.7). No ST headers included here.
+﻿// and‌ and and drawing    (step 8.7). No ST headers included here.
 #include "ui_icons.h"
 #include "../core/gfx.h"
 
@@ -21,7 +21,7 @@ void mc_ui_fill_circle(uint16_t cx, uint16_t cy, uint16_t r, uint16_t color) {
     }
 }
 
-// مستطیل پر با گوشه گرد شعاع r. فقط با عدد صحیح.
+// rectangle filled with and  radius r.  with  .
 void mc_ui_fill_rrect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t r, uint16_t color) {
     if ((w == 0U) || (h == 0U)) {
         return;
@@ -57,7 +57,7 @@ void mc_ui_fill_rrect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t r
     }
 }
 
-// کارت گوشه‌گرد
+//  and‌
 void mc_ui_card(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t r, uint16_t fill, uint16_t border) {
     mc_ui_fill_rrect(x, y, w, h, r, border);
     if ((w > 2U) && (h > 2U)) {
@@ -66,7 +66,7 @@ void mc_ui_card(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t r, uint
     }
 }
 
-// مثلث پر با محاسبات عدد صحیح int32_t (edge function)
+// triangle filled with with   int32_t (edge function)
 void mc_ui_fill_triangle(int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t x2, int16_t y2, uint16_t color) {
     int16_t min_x = x0;
     if (x1 < min_x) { min_x = x1; }
@@ -123,7 +123,7 @@ void mc_ui_fill_triangle(int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t
     }
 }
 
-// نوار پیشرفت
+// and 
 void mc_ui_progress(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t fill_px, uint16_t fill_color, uint16_t track_color) {
     if (fill_px > w) {
         fill_px = w;
@@ -136,32 +136,32 @@ void mc_ui_progress(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t fil
     }
 }
 
-// آیکون جهت موتور (جعبه 12 در 12)
+// and  andand (to 12 in 12)
 void mc_icon_dir(uint16_t x, uint16_t y, bool positive, uint16_t color) {
     if (positive) {
-        // مثلث رو به بالا
+        // triangle and to with
         mc_ui_fill_triangle(static_cast<int16_t>(x + 6U), static_cast<int16_t>(y + 1U),
                             static_cast<int16_t>(x + 1U), static_cast<int16_t>(y + 10U),
                             static_cast<int16_t>(x + 11U), static_cast<int16_t>(y + 10U), color);
     } else {
-        // مثلث رو به پایین
+        // triangle and to 
         mc_ui_fill_triangle(static_cast<int16_t>(x + 1U), static_cast<int16_t>(y + 2U),
                             static_cast<int16_t>(x + 11U), static_cast<int16_t>(y + 2U),
                             static_cast<int16_t>(x + 6U), static_cast<int16_t>(y + 11U), color);
     }
 }
 
-// آیکون جفت‌مثلث جهت موتور بدون دم (جعبه 14 در 22, step 8.7)
+// and ‌triangle  andand and  (to 14 in 22, step 8.7)
 void mc_icon_dir_pair(uint16_t x, uint16_t y, uint8_t active, uint16_t active_color, uint16_t dim_color) {
     const uint16_t top_color    = (active == 1U) ? active_color : dim_color;
     const uint16_t bottom_color = (active == 2U) ? active_color : dim_color;
 
-    // مثلث بالا (جهت مثبت): نقاط (x, y+9), (x+14, y+9), (x+7, y)
+    // triangle with ( positive):  (x, y+9), (x+14, y+9), (x+7, y)
     mc_ui_fill_triangle(static_cast<int16_t>(x), static_cast<int16_t>(y + 9U),
                         static_cast<int16_t>(x + 14U), static_cast<int16_t>(y + 9U),
                         static_cast<int16_t>(x + 7U), static_cast<int16_t>(y), top_color);
 
-    // مثلث پایین (جهت منفی): نقاط (x, y+12), (x+14, y+12), (x+7, y+21)
+    // triangle  ( negative):  (x, y+12), (x+14, y+12), (x+7, y+21)
     mc_ui_fill_triangle(static_cast<int16_t>(x), static_cast<int16_t>(y + 12U),
                         static_cast<int16_t>(x + 14U), static_cast<int16_t>(y + 12U),
                         static_cast<int16_t>(x + 7U), static_cast<int16_t>(y + 21U), bottom_color);
@@ -171,12 +171,12 @@ void mc_icon_dir_pair_v(uint16_t x, uint16_t y, uint8_t mode, uint16_t top_color
     const uint16_t top_col = ((mode & 1U) != 0U) ? top_color : dim_color;
     const uint16_t bot_col = ((mode & 2U) != 0U) ? bottom_color : dim_color;
 
-    // مثلث بالا (جهت مثبت): نقاط (x, y+9), (x+14, y+9), (x+7, y)
+    // triangle with ( positive):  (x, y+9), (x+14, y+9), (x+7, y)
     mc_ui_fill_triangle(static_cast<int16_t>(x), static_cast<int16_t>(y + 9U),
                         static_cast<int16_t>(x + 14U), static_cast<int16_t>(y + 9U),
                         static_cast<int16_t>(x + 7U), static_cast<int16_t>(y), top_col);
 
-    // مثلث پایین (جهت منفی): نقاط (x, y+12), (x+14, y+12), (x+7, y+21)
+    // triangle  ( negative):  (x, y+12), (x+14, y+12), (x+7, y+21)
     mc_ui_fill_triangle(static_cast<int16_t>(x), static_cast<int16_t>(y + 12U),
                         static_cast<int16_t>(x + 14U), static_cast<int16_t>(y + 12U),
                         static_cast<int16_t>(x + 7U), static_cast<int16_t>(y + 21U), bot_col);
@@ -186,19 +186,19 @@ void mc_icon_dir_pair_h(uint16_t x, uint16_t y, uint8_t mode, uint16_t right_col
     const uint16_t right_col = ((mode & 1U) != 0U) ? right_color : dim_color;
     const uint16_t left_col  = ((mode & 2U) != 0U) ? left_color : dim_color;
 
-    // مثلث چپ (جهت منفی): نقاط (x+9, y), (x+9, y+14), (x, y+7)
+    // triangle left ( negative):  (x+9, y), (x+9, y+14), (x, y+7)
     mc_ui_fill_triangle(static_cast<int16_t>(x + 9U), static_cast<int16_t>(y),
                         static_cast<int16_t>(x + 9U), static_cast<int16_t>(y + 14U),
                         static_cast<int16_t>(x), static_cast<int16_t>(y + 7U), left_col);
 
-    // مثلث راست (جهت مثبت): نقاط (x+12, y), (x+12, y+14), (x+21, y+7)
+    // triangle  ( positive):  (x+12, y), (x+12, y+14), (x+21, y+7)
     mc_ui_fill_triangle(static_cast<int16_t>(x + 12U), static_cast<int16_t>(y),
                         static_cast<int16_t>(x + 12U), static_cast<int16_t>(y + 14U),
                         static_cast<int16_t>(x + 21U), static_cast<int16_t>(y + 7U), right_col);
 }
 
 
-// کارت SD: بدنه با گوشه بریده بالا-راست و سه شیار تماس
+//  SD: neither with and  with- and  or 
 void mc_icon_sd(uint16_t x, uint16_t y, uint16_t color, uint16_t bg) {
     mc_gfx_fill_rect(x + 4U, y + 2U, 16U, 20U, color);
     for (uint16_t r = 0U; r < 4U; ++r) {
@@ -209,7 +209,7 @@ void mc_icon_sd(uint16_t x, uint16_t y, uint16_t color, uint16_t bg) {
     mc_gfx_fill_rect(x + 14U, y + 3U, 1U, 6U, bg);
 }
 
-// دوشاخه USB: سر دوشاخه با دو سوراخ, بدنه و کابل
+// and USB:  and with and and, neither and 
 void mc_icon_usb(uint16_t x, uint16_t y, uint16_t color, uint16_t bg) {
     mc_gfx_fill_rect(x + 7U, y + 2U, 10U, 8U, color);
     mc_gfx_fill_rect(x + 9U, y + 4U, 2U, 2U, bg);
@@ -218,45 +218,45 @@ void mc_icon_usb(uint16_t x, uint16_t y, uint16_t color, uint16_t bg) {
     mc_gfx_fill_rect(x + 10U, y + 20U, 4U, 3U, color);
 }
 
-// منو: سه خط افقی
+// and:   horizontal
 void mc_icon_menu(uint16_t x, uint16_t y, uint16_t color) {
     mc_gfx_fill_rect(x + 3U, y + 5U, 18U, 3U, color);
     mc_gfx_fill_rect(x + 3U, y + 10U, 18U, 3U, color);
     mc_gfx_fill_rect(x + 3U, y + 15U, 18U, 3U, color);
 }
 
-// نfromل اکسترودر (32 در 32 دورنگ)
+// from andin (32 in 32 and)
 void mc_icon_nozzle(uint16_t x, uint16_t y, uint16_t accent, uint16_t body) {
-    // بدنه هیتر
+    // neither 
     mc_ui_fill_rrect(x + 9U, y + 2U, 14U, 12U, 2U, body);
-    // دو پره گرما
+    // and filled heat
     mc_gfx_fill_rect(x + 11U, y + 5U, 10U, 2U, accent);
     mc_gfx_fill_rect(x + 11U, y + 9U, 10U, 2U, accent);
-    // گردن
+    // 
     mc_gfx_fill_rect(x + 13U, y + 14U, 6U, 4U, body);
-    // نوک مخروطی
+    // and and
     mc_ui_fill_triangle(static_cast<int16_t>(x + 11U), static_cast<int16_t>(y + 18U),
                         static_cast<int16_t>(x + 21U), static_cast<int16_t>(y + 18U),
                         static_cast<int16_t>(x + 16U), static_cast<int16_t>(y + 28U), accent);
-    // قطره
+    // diameter
     mc_ui_fill_circle(x + 16U, y + 30U, 1U, accent);
 }
 
-// فن (32 در 32 دورنگ, طرح جدید)
+//  (32 in 32 and, design new)
 void mc_icon_fan(uint16_t x, uint16_t y, uint16_t accent, uint16_t body, uint16_t bg) {
-    // 1. قاب
+    // 1. 
     mc_ui_fill_rrect(x, y, 32U, 32U, 6U, body);
-    // 2. چهار پیچ گوشه‌ها
+    // 2.   and‌
     mc_gfx_fill_rect(x + 3U, y + 3U, 2U, 2U, bg);
     mc_gfx_fill_rect(x + 27U, y + 3U, 2U, 2U, bg);
     mc_gfx_fill_rect(x + 3U, y + 27U, 2U, 2U, bg);
     mc_gfx_fill_rect(x + 27U, y + 27U, 2U, 2U, bg);
-    // 3. حلقه رنگی
+    // 3. loop 
     mc_ui_fill_circle(x + 16U, y + 16U, 14U, accent);
     mc_ui_fill_circle(x + 16U, y + 16U, 13U, body);
-    // 4. دیسک داخلی
+    // 4. disk 
     mc_ui_fill_circle(x + 16U, y + 16U, 12U, bg);
-    // 5. چهار پره
+    // 5.  filled
     mc_ui_fill_triangle(static_cast<int16_t>(x + 16U), static_cast<int16_t>(y + 16U),
                         static_cast<int16_t>(x + 15U), static_cast<int16_t>(y + 5U),
                         static_cast<int16_t>(x + 25U), static_cast<int16_t>(y + 9U), accent);
@@ -269,19 +269,19 @@ void mc_icon_fan(uint16_t x, uint16_t y, uint16_t accent, uint16_t body, uint16_
     mc_ui_fill_triangle(static_cast<int16_t>(x + 16U), static_cast<int16_t>(y + 16U),
                         static_cast<int16_t>(x + 5U), static_cast<int16_t>(y + 17U),
                         static_cast<int16_t>(x + 9U), static_cast<int16_t>(y + 7U), accent);
-    // 6. هاب
+    // 6. 
     mc_ui_fill_circle(x + 16U, y + 16U, 4U, 0xFFFFU);
     mc_ui_fill_circle(x + 16U, y + 16U, 1U, body);
 }
 
-// بستر داغ (32 در 32 دورنگ)
+//   (32 in 32 and)
 void mc_icon_bed(uint16_t x, uint16_t y, uint16_t accent, uint16_t body) {
-    // صفحه
+    // screen
     mc_ui_fill_rrect(x + 2U, y + 18U, 28U, 6U, 2U, body);
-    // دو پایه
+    // and base
     mc_gfx_fill_rect(x + 6U, y + 24U, 4U, 6U, body);
     mc_gfx_fill_rect(x + 22U, y + 24U, 4U, 6U, body);
-    // سه موج گرما
+    //  and heat
     for (uint16_t i = 0U; i < 3U; ++i) {
         const uint16_t bx = static_cast<uint16_t>(x + 8U + i * 7U);
         mc_gfx_fill_rect(bx + 1U, y + 3U, 2U, 4U, accent);
@@ -290,7 +290,7 @@ void mc_icon_bed(uint16_t x, uint16_t y, uint16_t accent, uint16_t body) {
     }
 }
 
-// play: مثلث رو به راست (جعبه 32 در 32)
+// play: triangle and to  (to 32 in 32)
 void mc_icon_play(uint16_t x, uint16_t y, uint16_t color) {
     for (uint16_t row = 2U; row <= 30U; ++row) {
         const int32_t dy = (row >= 16U) ? static_cast<int32_t>(row - 16U) : static_cast<int32_t>(16U - row);
@@ -302,18 +302,18 @@ void mc_icon_play(uint16_t x, uint16_t y, uint16_t color) {
     }
 }
 
-// pause: دو میله عمودی
+// pause: and bar vertical
 void mc_icon_pause(uint16_t x, uint16_t y, uint16_t color) {
     mc_gfx_fill_rect(x + 7U, y + 4U, 7U, 24U, color);
     mc_gfx_fill_rect(x + 18U, y + 4U, 7U, 24U, color);
 }
 
-// stop: مربع پر
+// stop: square filled
 void mc_icon_stop(uint16_t x, uint16_t y, uint16_t color) {
     mc_gfx_fill_rect(x + 6U, y + 6U, 20U, 20U, color);
 }
 
-// reset: حلقه با دهانه بالا-راست و سر پیکان رو به راست
+// reset: loop with neither with- and  arrow and to 
 void mc_icon_reset(uint16_t x, uint16_t y, uint16_t color) {
     for (int32_t py = 0; py < 32; ++py) {
         const int32_t dy = py - 16;
@@ -337,7 +337,7 @@ void mc_icon_reset(uint16_t x, uint16_t y, uint16_t color) {
             }
         }
     }
-    // سر پیکان
+    //  arrow
     for (uint16_t row = 1U; row <= 11U; ++row) {
         const int32_t dy = (row >= 6U) ? static_cast<int32_t>(row - 6U) : static_cast<int32_t>(6U - row);
         int32_t w = (8 * (6 - dy)) / 6;
@@ -350,7 +350,7 @@ void mc_icon_reset(uint16_t x, uint16_t y, uint16_t color) {
 
 void mc_icon_menu_item(uint16_t x, uint16_t y, uint8_t id, uint16_t color, uint16_t bg) {
     switch (id) {
-        case 0: // MOVE: چهار مثلث به چهار جهت دور یک نقطه در جعبه 32 در 32
+        case 0: // MOVE:  triangle to   and   in to 32 in 32
             mc_ui_fill_circle(x + 16U, y + 16U, 2U, color);
             mc_ui_fill_triangle(static_cast<int16_t>(x + 16U), static_cast<int16_t>(y + 3U),
                                 static_cast<int16_t>(x + 10U), static_cast<int16_t>(y + 11U),
@@ -374,7 +374,7 @@ void mc_icon_menu_item(uint16_t x, uint16_t y, uint8_t id, uint16_t color, uint1
             mc_icon_bed(x, y, color, mc_rgb565(120, 135, 165));
             break;
 
-        case 3: // SENSORS: دایره پر در پایین و میله عمودی شبیه دماسنج
+        case 3: // SENSORS: circle filled in  and bar vertical  
             mc_ui_fill_circle(x + 16U, y + 23U, 5U, color);
             mc_gfx_fill_rect(x + 14U, y + 5U, 5U, 15U, color);
             mc_gfx_hline(x + 21U, y + 8U, 4U, color);
@@ -382,28 +382,28 @@ void mc_icon_menu_item(uint16_t x, uint16_t y, uint8_t id, uint16_t color, uint1
             mc_gfx_hline(x + 21U, y + 18U, 4U, color);
             break;
 
-        case 4: // SD CARD: آیکون 24 در 24 با جابه‌جایی +4 در جعبه 32
+        case 4: // SD CARD: and 24 in 24 with to‌ +4 in to 32
             mc_icon_sd(x + 4U, y + 4U, color, bg);
             break;
 
-        case 5: // USB OTG: آیکون 24 در 24 با جابه‌جایی +4
+        case 5: // USB OTG: and 24 in 24 with to‌ +4
             mc_icon_usb(x + 4U, y + 4U, color, bg);
             break;
 
-        case 6: // DISPLAY: قاب مانیتور با پایه
+        case 6: // DISPLAY:  and with base
             mc_gfx_fill_rect(x + 3U, y + 5U, 26U, 18U, color);
             mc_gfx_fill_rect(x + 6U, y + 8U, 20U, 12U, bg);
             mc_gfx_fill_rect(x + 14U, y + 23U, 4U, 4U, color);
             mc_gfx_fill_rect(x + 9U, y + 27U, 14U, 3U, color);
             break;
 
-        case 7: // ABOUT: دایره توپر و حرف i داخلش
+        case 7: // ABOUT: circle filled and  i inside
             mc_ui_fill_circle(x + 16U, y + 16U, 13U, color);
             mc_gfx_fill_rect(x + 14U, y + 7U, 4U, 4U, bg);
             mc_gfx_fill_rect(x + 14U, y + 14U, 4U, 11U, bg);
             break;
 
-        case 8: // BACK: مثلث رو به چپ
+        case 8: // BACK: triangle and to left
             mc_ui_fill_triangle(static_cast<int16_t>(x + 8U), static_cast<int16_t>(y + 16U),
                                 static_cast<int16_t>(x + 24U), static_cast<int16_t>(y + 6U),
                                 static_cast<int16_t>(x + 24U), static_cast<int16_t>(y + 26U), color);

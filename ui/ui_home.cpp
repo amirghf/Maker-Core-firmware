@@ -1,4 +1,4 @@
-﻿// صفحه اصلی رابط کاربری (step 8.2).
+﻿// UI HOME screen (step 8.2).
 // No ST headers included here.
 #include "ui_home.h"
 #include "ui_colors.h"
@@ -50,45 +50,45 @@
 #include "../core/encoder.h"
 
 
-// متغیرهای دیباگ (CubeIDE Live Expressions)
+//  with (CubeIDE Live Expressions)
 extern "C" {
-volatile uint32_t mc_dbg_293_ui_request         = 0;  // نوشتنی. اگر 1 شود صفحه اصلی دوباره نقاشی می‌شود (بدون مکث) و خودش 0 می‌شود
-volatile uint32_t mc_dbg_294_ui_state           = 0;  // خواندنی. وضعیت UI (0 شروع‌نشده, 1 منتظر اسپلش, 2 مکث, 3 نقاشی قاب ثابت, 4 کار عادی, 5 غیرفعال)
-volatile uint32_t mc_dbg_295_ui_draw_cnt        = 0;  // خواندنی. تعداد نقاشی‌های فیلد و مرحله قاب ثابت from روشن‌شدن
-volatile uint32_t mc_dbg_296_ui_max_tick_us     = 0;  // خواندنی. بیشترین زمان یک بار اجرای mc_ui_poll (میکروثانیه)
-volatile uint32_t mc_dbg_297_ui_fake_on         = 0;  // نوشتنی. 1 = مقدارهای ساختگی دما, هدف و وضعیت به‌جای واقعی
-volatile int32_t  mc_dbg_298_ui_fake_noz_x10     = 0;  // نوشتنی. دمای فعلی اکسترودر ×10 (فقط وقتی fake روشن است). -9999 = سنسور خراب
-volatile int32_t  mc_dbg_299_ui_fake_bed_x10     = 0;  // نوشتنی. دمای فعلی بستر ×10. -9999 = سنسور خراب
-volatile int32_t  mc_dbg_300_ui_fake_noz_tgt_x10 = 0;  // نوشتنی. هدف اکسترودر ×10
-volatile int32_t  mc_dbg_301_ui_fake_bed_tgt_x10 = 0;  // نوشتنی. هدف بستر ×10
-volatile uint32_t mc_dbg_302_ui_fake_status     = 0;  // نوشتنی. 0 = واقعی, 1 = READY, 2 = BUSY, 3 = KILLED, 4 = PRINTING, 5 = PAUSED (فقط ظاهر, با fake)
-volatile uint32_t mc_dbg_303_ui_fake_media      = 0;  // نوشتنی. بیت 0 = SD, بیت 1 = OTG (فقط وقتی fake روشن است)
-volatile uint32_t mc_dbg_304_ui_fake_fan_pct    = 0;  // نوشتنی. درصد فن 0 to 100 (فقط وقتی fake روشن است)
-volatile uint32_t mc_dbg_305_ui_fake_axis_en    = 0;  // نوشتنی. بیت 0 to 3 = X, Y, Z, E (فقط وقتی fake روشن است)
-volatile uint32_t mc_dbg_306_ui_media_shown     = 0;  // خواندنی. بیت 0 = SD موجود, بیت 1 = OTG موجود
-volatile uint32_t mc_dbg_307_ui_fake_axis_dir   = 0;  // نوشتنی. بیت 0 to 3 = جهت X, Y, Z, E (1 = مثبت, 0 = منفی). فقط وقتی fake روشن است
-volatile uint32_t mc_dbg_308_ui_dir_shown        = 0;  // خواندنی. بیت 0 to 3 = جهتی که الان برای X, Y, Z, E نشان داده می‌شود (1 = مثبت)
-volatile uint32_t mc_dbg_311_ui_fake_src         = 0;  // نوشتنی. 0 = واقعی, 1 = USB, 2 = USB OTG, 3 = SD CARD. فقط وقتی fake روشن است
-volatile uint32_t mc_dbg_312_ui_src_shown        = 0;  // خواندنی. کد منبعی که الان نشان داده می‌شود (1 to 3)
-volatile uint32_t mc_dbg_318_ui_axis_white_shown = 0;  // خواندنی. بیت 0 to 3 = سلول X, Y, Z, E الان سفید (فعال) نشان داده می‌شود
-volatile uint32_t mc_dbg_319_ui_sel_shown        = 0;  // خواندنی. اندیس گزینه‌ای که الان هایلایت دارد (0 = START, 1 = PAUSE, 2 = STOP, 3 = RESET, 4 = منو)
-volatile uint32_t mc_dbg_320_ui_enter_cnt        = 0;  // خواندنی. تعداد دفعات فشردن دکمه انکودر (اینتر) در صفحه اصلی
-volatile uint32_t mc_dbg_321_ui_enter_idx        = 255; // خواندنی. اندیس گزینه در آخرین اینتر (255 = هنوز نشده)
-volatile uint32_t mc_dbg_322_ui_sel_force        = 0;  // نوشتنی. 0 = بی‌اثر; 1 to 5 = گزینه (مقدار - 1) را انتخاب کن و خودش 0 می‌شود
-volatile uint32_t mc_dbg_323_ui_page             = 0;  // خواندنی. 0 = صفحه اصلی, 1 = منو, 2 = حرکت, 3 = اکسترودر, 4 = داغ, 5 = سنسورها, 6 = SD CARD, 7 = USB OTG, 8 = ABOUT, 9 = TOUCH CAL, 10 = DISPLAY, 11 = FILAMENT CHANGE
-volatile uint32_t mc_dbg_359_ui_fake_print_pct  = 0;  // نوشتنی. درصد ساختگی چاپ, 0 to 100 (فقط وقتی fake روشن است) (step 8.6)
-volatile uint32_t mc_dbg_409_home_act_en        = 1;  // نوشتنی: 0 = دکمه‌های START و PAUSE و STOP و RESET هیچ کاری نمی‌کنند (پیش‌فرض 1)
-volatile uint32_t mc_dbg_410_home_act_cnt       = 0;  // خواندنی: تعداد دفعاتی که دکمه‌ها واقعاً کاری انجام دادند
-volatile uint32_t mc_dbg_411_home_act_last      = 255; // خواندنی: اندیس آخرین دکمه موفق (0 = START, 1 = PAUSE, 2 = STOP, 3 = RESET; 255 = هنوز نشده)
-volatile uint32_t mc_dbg_412_home_act_refused   = 0;  // خواندنی: تعداد دفعاتی که دکمه رد شد
-volatile uint32_t mc_dbg_413_home_refuse_reason = 0;  // خواندنی: last refuse reason
-volatile uint32_t mc_dbg_414_home_reset_dry    = 0;  // نوشتنی: 1 = دکمه RESET همه کار را می‌کند ولی ریست سخت‌افزاری نمی‌زند
-volatile uint32_t mc_dbg_415_home_moving_mask  = 0;  // خواندنی: بیت 0 to 3 = حرکت واقعی (یا fake) محور X, Y, Z, E
-volatile uint32_t mc_dbg_416_home_fake_move    = 0;  // نوشتنی: بیت 0 to 3 = حرکت ساختگی X, Y, Z, E
-volatile uint32_t mc_dbg_544_home_title_mode   = 0U; // خواندنی: عنوان نوار بالا: 0 نام دستگاه, 1 نام فایل
-volatile uint32_t mc_dbg_545_home_pct_shown     = 0U; // خواندنی: آخرین درصد نقاشی‌شده در صفحه اصلی
-// متغیرهای دیباگ صفحه TOUCH CAL (mc_dbg_362/370/371) طبق اصل «یک define در فایل صاحب»
-// در ui_tcal.cpp تعریف می‌شوند و اعلانشان در ui_tcal.h است.
+volatile uint32_t mc_dbg_293_ui_request         = 0;  // Write-only.  1 and HOME screen andwith  ‌and (and dwell) and and 0 ‌and
+volatile uint32_t mc_dbg_294_ui_state           = 0;  // Read-only. and UI (0 and‌failed, 1  splash, 2 dwell, 3   , 4  , 5 disabled)
+volatile uint32_t mc_dbg_295_ui_draw_cnt        = 0;  // Read-only. Count of ‌  and    from and‌
+volatile uint32_t mc_dbg_296_ui_max_tick_us     = 0;  // Read-only.    with  mc_ui_poll (and)
+volatile uint32_t mc_dbg_297_ui_fake_on         = 0;  // Write-only. 1 = values  ,  and and to‌ and
+volatile int32_t  mc_dbg_298_ui_fake_noz_x10     = 0;  // Write-only.   andin ×10 ( and fake and ). -9999 = and 
+volatile int32_t  mc_dbg_299_ui_fake_bed_x10     = 0;  // Write-only.    ×10. -9999 = and 
+volatile int32_t  mc_dbg_300_ui_fake_noz_tgt_x10 = 0;  // Write-only.  andin ×10
+volatile int32_t  mc_dbg_301_ui_fake_bed_tgt_x10 = 0;  // Write-only.   ×10
+volatile uint32_t mc_dbg_302_ui_fake_status     = 0;  // Write-only. 0 = and, 1 = READY, 2 = BUSY, 3 = KILLED, 4 = PRINTING, 5 = PAUSED ( , with fake)
+volatile uint32_t mc_dbg_303_ui_fake_media      = 0;  // Write-only.  0 = SD,  1 = OTG ( and fake and )
+volatile uint32_t mc_dbg_304_ui_fake_fan_pct    = 0;  // Write-only. in  0 to 100 ( and fake and )
+volatile uint32_t mc_dbg_305_ui_fake_axis_en    = 0;  // Write-only.  0 to 3 = X, Y, Z, E ( and fake and )
+volatile uint32_t mc_dbg_306_ui_media_shown     = 0;  // Read-only.  0 = SD andand,  1 = OTG andand
+volatile uint32_t mc_dbg_307_ui_fake_axis_dir   = 0;  // Write-only.  0 to 3 =  X, Y, Z, E (1 = positive, 0 = negative).  and fake and 
+volatile uint32_t mc_dbg_308_ui_dir_shown        = 0;  // Read-only.  0 to 3 =  that now for X, Y, Z, E show  ‌and (1 = positive)
+volatile uint32_t mc_dbg_311_ui_fake_src         = 0;  // Write-only. 0 = and, 1 = USB, 2 = USB OTG, 3 = SD CARD.  and fake and 
+volatile uint32_t mc_dbg_312_ui_src_shown        = 0;  // Read-only.  source that now show  ‌and (1 to 3)
+volatile uint32_t mc_dbg_318_ui_axis_white_shown = 0;  // Read-only.  0 to 3 = and X, Y, Z, E now  () show  ‌and
+volatile uint32_t mc_dbg_319_ui_sel_shown        = 0;  // Read-only. index neither‌ that now   (0 = START, 1 = PAUSE, 2 = STOP, 3 = RESET, 4 = and)
+volatile uint32_t mc_dbg_320_ui_enter_cnt        = 0;  // Read-only. Count of   button andin () in HOME screen
+volatile uint32_t mc_dbg_321_ui_enter_idx        = 255; // Read-only. index neither in   (255 = and failed)
+volatile uint32_t mc_dbg_322_ui_sel_force        = 0;  // Write-only. 0 = no effect; 1 to 5 = neither (value - 1)  select  and and 0 ‌and
+volatile uint32_t mc_dbg_323_ui_page             = 0;  // Read-only. 0 = HOME screen, 1 = and, 2 = move, 3 = andin, 4 = , 5 = and, 6 = SD CARD, 7 = USB OTG, 8 = ABOUT, 9 = TOUCH CAL, 10 = DISPLAY, 11 = FILAMENT CHANGE
+volatile uint32_t mc_dbg_359_ui_fake_print_pct  = 0;  // Write-only. in  print, 0 to 100 ( and fake and ) (step 8.6)
+volatile uint32_t mc_dbg_409_home_act_en        = 1;  // Write-only: 0 = buttons START and PAUSE and STOP and RESET   ‌ (default 1)
+volatile uint32_t mc_dbg_410_home_act_cnt       = 0;  // Read-only: Count of times buttons executed action
+volatile uint32_t mc_dbg_411_home_act_last      = 255; // Read-only: Last successful button index (0 = START, 1 = PAUSE, 2 = STOP, 3 = RESET; 255 = and failed)
+volatile uint32_t mc_dbg_412_home_act_refused   = 0;  // Read-only: Count of times button refused
+volatile uint32_t mc_dbg_413_home_refuse_reason = 0;  // Read-only: last refuse reason
+volatile uint32_t mc_dbg_414_home_reset_dry    = 0;  // Write-only: 1 = button RESET    ‌ and  ‌ beeps
+volatile uint32_t mc_dbg_415_home_moving_mask  = 0;  // Read-only:  0 to 3 = move and (or fake) and X, Y, Z, E
+volatile uint32_t mc_dbg_416_home_fake_move    = 0;  // Write-only:  0 to 3 = move  X, Y, Z, E
+volatile uint32_t mc_dbg_544_home_title_mode   = 0U; // Read-only: and and with: 0  machine, 1  file
+volatile uint32_t mc_dbg_545_home_pct_shown     = 0U; // Read-only:  in ‌ in HOME screen
+//  with screen TOUCH CAL (mc_dbg_362/370/371)   « define in file »
+// in ui_tcal.cpp  ‌and and show in ui_tcal.h .
 }
 
 namespace mc {
@@ -96,40 +96,40 @@ bool g_enc_pressed_at_boot = false;
 
 namespace {
 
-constexpr uint16_t kScreenBg            = mc_rgb565(8, 10, 16);       // پس‌زمینه اصلی صفحه
-constexpr uint16_t kTopBarBg            = mc_rgb565(16, 44, 104);     // نوار بالا
-constexpr uint16_t kAccentLine          = mc_rgb565(0, 200, 230);     // خط زیر نوار بالا
-constexpr uint16_t kCardBg              = mc_rgb565(22, 27, 38);      // پس‌زمینه کارت‌ها و دکمه‌ها
-constexpr uint16_t kCardBorder          = mc_rgb565(48, 58, 80);      // حاشیه کارت‌ها
-constexpr uint16_t kBarTrack            = mc_rgb565(44, 52, 70);      // شیار نوار پیشرفت
-constexpr uint16_t kBtnBg               = mc_rgb565(10, 30, 70);      // پس‌زمینه دکمه منو
-constexpr uint16_t kBtnBorder           = mc_rgb565(60, 110, 200);    // حاشیه دکمه منو
-constexpr uint16_t kAccNozzle           = mc_rgb565(255, 120, 30);    // رنگ شاخص اکسترودر
-constexpr uint16_t kAccFan              = mc_rgb565(0, 200, 230);     // رنگ شاخص فن
-constexpr uint16_t kAccBed              = mc_rgb565(240, 70, 70);     // رنگ شاخص بستر
-constexpr uint16_t kIconBody            = mc_rgb565(120, 135, 165);   // بدنه آیکون‌ها
-constexpr uint16_t kFanBody             = mc_rgb565(46, 58, 82);      // بدنه قاب آیکون فن
-constexpr uint16_t kFanDisk             = mc_rgb565(10, 18, 28);      // دیسک داخلی آیکون فن
-constexpr uint16_t kAxisX               = mc_rgb565(255, 80, 80);     // رنگ محور X
-constexpr uint16_t kAxisY               = mc_rgb565(80, 220, 120);    // رنگ محور Y
-constexpr uint16_t kAxisZ               = mc_rgb565(90, 150, 255);    // رنگ محور Z
-constexpr uint16_t kAxisE               = mc_rgb565(255, 200, 60);    // رنگ محور E
+constexpr uint16_t kScreenBg            = mc_rgb565(8, 10, 16);       // ‌neither  screen
+constexpr uint16_t kTopBarBg            = mc_rgb565(16, 44, 104);     // and with
+constexpr uint16_t kAccentLine          = mc_rgb565(0, 200, 230);     // Line below top bar
+constexpr uint16_t kCardBg              = mc_rgb565(22, 27, 38);      // ‌neither ‌ and buttons
+constexpr uint16_t kCardBorder          = mc_rgb565(48, 58, 80);      // Cards border
+constexpr uint16_t kBarTrack            = mc_rgb565(44, 52, 70);      // Progress bar track
+constexpr uint16_t kBtnBg               = mc_rgb565(10, 30, 70);      // MENU button background
+constexpr uint16_t kBtnBorder           = mc_rgb565(60, 110, 200);    // MENU button border
+constexpr uint16_t kAccNozzle           = mc_rgb565(255, 120, 30);    // Extruder accent color
+constexpr uint16_t kAccFan              = mc_rgb565(0, 200, 230);     // Fan accent color
+constexpr uint16_t kAccBed              = mc_rgb565(240, 70, 70);     // Bed accent color
+constexpr uint16_t kIconBody            = mc_rgb565(120, 135, 165);   // Icon body
+constexpr uint16_t kFanBody             = mc_rgb565(46, 58, 82);      // Fan icon frame body
+constexpr uint16_t kFanDisk             = mc_rgb565(10, 18, 28);      // Fan icon inner disk
+constexpr uint16_t kAxisX               = mc_rgb565(255, 80, 80);     //  and X
+constexpr uint16_t kAxisY               = mc_rgb565(80, 220, 120);    //  and Y
+constexpr uint16_t kAxisZ               = mc_rgb565(90, 150, 255);    //  and Z
+constexpr uint16_t kAxisE               = mc_rgb565(255, 200, 60);    //  and E
 
-constexpr uint16_t kActiveBorder        = mc_rgb565(200, 205, 215);   // حاشیه سلول فعال
-constexpr uint16_t kAxisXDark           = mc_rgb565(200, 30, 30);     // حرف X تیره on پس‌زمینه سفید
-constexpr uint16_t kAxisYDark           = mc_rgb565(20, 150, 70);     // حرف Y تیره on پس‌زمینه سفید
-constexpr uint16_t kAxisZDark           = mc_rgb565(30, 90, 210);     // حرف Z تیره on پس‌زمینه سفید
-constexpr uint16_t kAxisEDark           = mc_rgb565(190, 130, 0);     // حرف E تیره on پس‌زمینه سفید
-constexpr uint16_t kActiveStatus        = mc_rgb565(0, 120, 50);      // متن ON تیره on پس‌زمینه سفید
-constexpr uint16_t kAxisPosDark         = mc_rgb565(20, 24, 34);      // رنگ مقدار موقعیت محور وقتی سلول سفید است (محور فعال)
-constexpr uint16_t kDirDimInact         = mc_rgb565(60, 70, 90);      // فلش کم‌رنگ on پس‌زمینه toریک
-constexpr uint16_t kDirDimActive        = mc_rgb565(190, 196, 208);   // فلش کم‌رنگ on پس‌زمینه سفید
-constexpr uint16_t kDirPosActive        = mc_rgb565(0, 170, 60);      // فلش پررنگ جهت مثبت
-constexpr uint16_t kDirNegActive        = mc_rgb565(240, 120, 0);     // فلش پررنگ جهت منفی
+constexpr uint16_t kActiveBorder        = mc_rgb565(200, 205, 215);   // border and 
+constexpr uint16_t kAxisXDark           = mc_rgb565(200, 30, 30);     //  X dark on ‌neither 
+constexpr uint16_t kAxisYDark           = mc_rgb565(20, 150, 70);     //  Y dark on ‌neither 
+constexpr uint16_t kAxisZDark           = mc_rgb565(30, 90, 210);     //  Z dark on ‌neither 
+constexpr uint16_t kAxisEDark           = mc_rgb565(190, 130, 0);     //  E dark on ‌neither 
+constexpr uint16_t kActiveStatus        = mc_rgb565(0, 120, 50);      // text ON dark on ‌neither 
+constexpr uint16_t kAxisPosDark         = mc_rgb565(20, 24, 34);      //  value and and and and   (and )
+constexpr uint16_t kDirDimInact         = mc_rgb565(60, 70, 90);      // USB / arrow ‌ on ‌neither to
+constexpr uint16_t kDirDimActive        = mc_rgb565(190, 196, 208);   // USB / arrow ‌ on ‌neither 
+constexpr uint16_t kDirPosActive        = mc_rgb565(0, 170, 60);      // USB / arrow filled  positive
+constexpr uint16_t kDirNegActive        = mc_rgb565(240, 120, 0);     // USB / arrow filled  negative
 
-constexpr uint16_t kIconOff             = mc_rgb565(100, 120, 160);   // آیکون SD/OTG وقتی غیرفعال است
-constexpr uint16_t kCoolBlue            = mc_rgb565(100, 180, 255);   // حالت COOL
-constexpr uint16_t kCyanPrint           = mc_rgb565(0, 220, 220);     // حالت PRINTING
+constexpr uint16_t kIconOff             = mc_rgb565(100, 120, 160);   // and SD/OTG and disabled 
+constexpr uint16_t kCoolBlue            = mc_rgb565(100, 180, 255);   //  COOL
+constexpr uint16_t kCyanPrint           = mc_rgb565(0, 220, 220);     //  PRINTING
 constexpr uint16_t kLabelGray           = mc_rgb565(180, 180, 180);
 constexpr uint16_t kDividerGray         = mc_rgb565(80, 80, 80);
 constexpr uint16_t kYellowBusy          = mc_rgb565(255, 220, 0);
@@ -144,11 +144,11 @@ struct OptionRect {
 };
 
 static const OptionRect kOptionRects[5] = {
-    {   8U, 236U, 110U, 56U, kScreenBg },  // 0: شروع
-    { 126U, 236U, 110U, 56U, kScreenBg },  // 1: مکث
-    { 244U, 236U, 110U, 56U, kScreenBg },  // 2: توقف
-    { 362U, 236U, 110U, 56U, kScreenBg },  // 3: ریست
-    { 432U,   4U,  40U, 28U, kTopBarBg }   // 4: منو
+    {   8U, 236U, 110U, 56U, kScreenBg },  // 0: and
+    { 126U, 236U, 110U, 56U, kScreenBg },  // 1: dwell
+    { 244U, 236U, 110U, 56U, kScreenBg },  // 2: and
+    { 362U, 236U, 110U, 56U, kScreenBg },  // 3: 
+    { 432U,   4U,  40U, 28U, kTopBarBg }   // 4: and
 };
 
 static void draw_option_highlight(uint8_t opt_idx, uint16_t color) {
@@ -158,20 +158,20 @@ static void draw_option_highlight(uint8_t opt_idx, uint16_t color) {
     const uint16_t fy = static_cast<uint16_t>(opt.y - 2U);
     const uint16_t fw = static_cast<uint16_t>(opt.w + 4U);
 
-    // بالای قاب (2 پیکسل)
+    // with  (2 pixel)
     mc_gfx_fill_rect(fx, fy, fw, 2U, color);
-    // پایین قاب (2 پیکسل)
+    //   (2 pixel)
     mc_gfx_fill_rect(fx, static_cast<uint16_t>(opt.y + opt.h), fw, 2U, color);
-    // چپ قاب (2 پیکسل)
+    // left  (2 pixel)
     mc_gfx_fill_rect(fx, opt.y, 2U, opt.h, color);
-    // راست قاب (2 پیکسل)
+    //   (2 pixel)
     mc_gfx_fill_rect(static_cast<uint16_t>(opt.x + opt.w), opt.y, 2U, opt.h, color);
 }
 
 struct FieldSpec {
     uint16_t x;
     uint16_t y;
-    uint8_t  width;   // تعداد کاراکتر
+    uint8_t  width;   // Count of 
     uint8_t  scale;
     uint16_t bg_color;
 };
@@ -179,31 +179,31 @@ struct FieldSpec {
 constexpr uint8_t kFieldCount = 25U;
 
 static const FieldSpec kFields[kFieldCount] = {
-    {  10U,   6U,  0U, 0U, kTopBarBg },  //  0: آیکون SD
-    {  46U,   6U,  0U, 0U, kTopBarBg },  //  1: آیکون USB
-    {  54U,  68U,  5U, 2U, kCardBg },    //  2: وضعیت اکسترودر
-    {  16U,  90U,  5U, 2U, kCardBg },    //  3: دمای فعلی اکسترودر
-    {  90U,  90U,  3U, 2U, kCardBg },    //  4: دمای هدف اکسترودر
-    {  16U, 110U,  0U, 0U, kCardBg },    //  5: نوار پیشرفت اکسترودر
-    { 211U,  68U,  5U, 2U, kCardBg },    //  6: وضعیت فن
-    { 235U,  84U,  4U, 3U, kCardBg },    //  7: درصد فن (راست‌چین)
-    { 173U, 110U,  0U, 0U, kCardBg },    //  8: نوار پیشرفت فن
-    { 368U,  68U,  5U, 2U, kCardBg },    //  9: وضعیت بستر
-    { 330U,  90U,  5U, 2U, kCardBg },    // 10: دمای فعلی بستر
-    { 404U,  90U,  3U, 2U, kCardBg },    // 11: دمای هدف بستر
-    { 330U, 110U,  0U, 0U, kCardBg },    // 12: نوار پیشرفت بستر
-    {  40U, 140U,  3U, 2U, kCardBg },    // 13: سلول محور X
-    { 158U, 140U,  3U, 2U, kCardBg },    // 14: سلول محور Y
-    { 276U, 140U,  3U, 2U, kCardBg },    // 15: سلول محور Z
-    { 394U, 140U,  3U, 2U, kCardBg },    // 16: سلول محور E
-    {  16U, 166U,  8U, 2U, kCardBg },    // 17: موقعیت محور X
-    { 134U, 166U,  8U, 2U, kCardBg },    // 18: موقعیت محور Y
-    { 252U, 166U,  8U, 2U, kCardBg },    // 19: موقعیت محور Z
-    { 370U, 166U,  8U, 2U, kCardBg },    // 20: موقعیت محور E
-    { 126U, 204U, 10U, 2U, kCardBg },    // 21: متن وضعیت پرینتر
-    { 366U, 204U,  7U, 2U, kCardBg },    // 22: متن منبع ورودی
-    {   8U, 302U,  0U, 0U, kScreenBg },  // 23: نوار پیشرفت چاپ
-    { 416U, 299U,  4U, 2U, kScreenBg }   // 24: درصد پیشرفت چاپ
+    {  10U,   6U,  0U, 0U, kTopBarBg },  //  0: and SD
+    {  46U,   6U,  0U, 0U, kTopBarBg },  //  1: and USB
+    {  54U,  68U,  5U, 2U, kCardBg },    //  2: and andin
+    {  16U,  90U,  5U, 2U, kCardBg },    //  3:   andin
+    {  90U,  90U,  3U, 2U, kCardBg },    //  4:   andin
+    {  16U, 110U,  0U, 0U, kCardBg },    //  5: and  andin
+    { 211U,  68U,  5U, 2U, kCardBg },    //  6: and 
+    { 235U,  84U,  4U, 3U, kCardBg },    //  7: in  (‌)
+    { 173U, 110U,  0U, 0U, kCardBg },    //  8: and  
+    { 368U,  68U,  5U, 2U, kCardBg },    //  9: and 
+    { 330U,  90U,  5U, 2U, kCardBg },    // 10:   
+    { 404U,  90U,  3U, 2U, kCardBg },    // 11:   
+    { 330U, 110U,  0U, 0U, kCardBg },    // 12: and  
+    {  40U, 140U,  3U, 2U, kCardBg },    // 13: and and X
+    { 158U, 140U,  3U, 2U, kCardBg },    // 14: and and Y
+    { 276U, 140U,  3U, 2U, kCardBg },    // 15: and and Z
+    { 394U, 140U,  3U, 2U, kCardBg },    // 16: and and E
+    {  16U, 166U,  8U, 2U, kCardBg },    // 17: and and X
+    { 134U, 166U,  8U, 2U, kCardBg },    // 18: and and Y
+    { 252U, 166U,  8U, 2U, kCardBg },    // 19: and and Z
+    { 370U, 166U,  8U, 2U, kCardBg },    // 20: and and E
+    { 126U, 204U, 10U, 2U, kCardBg },    // 21: text and filled
+    { 366U, 204U,  7U, 2U, kCardBg },    // 22: text source entry
+    {   8U, 302U,  0U, 0U, kScreenBg },  // 23: and  print
+    { 416U, 299U,  4U, 2U, kScreenBg }   // 24: in  print
 };
 
 struct FieldCache {
@@ -280,7 +280,7 @@ static void home_refuse_feedback(uint32_t reason) {
     mc_buzzer_click(MC_UI_REFUSE_BEEP_MS);
 }
 
-// بعد from MC_UI_HOME_MSG_MS میلی‌ثانیه عنوان اصلی را برمی‌گرداند
+//  from MC_UI_HOME_MSG_MS ‌ and   ‌
 static void home_msg_poll() {
     if (g_home_msg_shown && ((mc_millis() - g_home_msg_start_ms) >= static_cast<uint32_t>(MC_UI_HOME_MSG_MS))) {
         g_home_msg_shown = false;
@@ -329,28 +329,28 @@ static void home_run_action(uint8_t idx) {
         return;
     }
 
-    if (idx == 0U) { // دکمه شروع
+    if (idx == 0U) { // START button
         const PctlResult res = mc_pctl_start(PctlFrom::Screen);
         if (res == PctlResult::Ok) {
             home_note_ok(0U);
         } else {
             home_note_refuse(pctl_res_to_home_reason(res, 0U));
         }
-    } else if (idx == 1U) { // دکمه مکث
+    } else if (idx == 1U) { // PAUSE button
         const PctlResult res = mc_pctl_pause(PctlFrom::Screen);
         if (res == PctlResult::Ok) {
             home_note_ok(1U);
         } else {
             home_note_refuse(pctl_res_to_home_reason(res, 1U));
         }
-    } else if (idx == 2U) { // دکمه توقف
+    } else if (idx == 2U) { // STOP button
         const PctlResult res = mc_pctl_stop(PctlFrom::Screen);
         if (res == PctlResult::Ok) {
             home_note_ok(2U);
         } else {
             home_note_refuse(pctl_res_to_home_reason(res, 2U));
         }
-    } else if (idx == 3U) { // دکمه ریست
+    } else if (idx == 3U) { // RESET button
         if (mc_dbg_414_home_reset_dry != 0U) {
             home_note_ok(3U);
             mc_buzzer_click(MC_ENC_PRESS_BEEP_MS);
@@ -419,7 +419,7 @@ static uint32_t print_pct_real() {
     return 0U;
 }
 
-// بررسی فعال بودن یک محور (با پشتیبانی from حالت fake)
+//   and  and (with with from  fake)
 static bool is_axis_enabled(uint8_t axis_idx) {
     const bool fake = (mc_dbg_297_ui_fake_on != 0U);
     if (fake) {
@@ -428,7 +428,7 @@ static bool is_axis_enabled(uint8_t axis_idx) {
     return mc_stepper_is_enabled(static_cast<StepAxis>(axis_idx));
 }
 
-// پر کردن متن to عرض ثابت با فاصله (space)
+// filled  text to   with  (space)
 void pad_and_copy(char* dst, uint16_t cap, const char* src, uint8_t target_width) {
     uint16_t pos = 0U;
     while ((src[pos] != '\0') && (pos < target_width) && (pos + 1U < cap)) {
@@ -442,7 +442,7 @@ void pad_and_copy(char* dst, uint16_t cap, const char* src, uint8_t target_width
     dst[pos] = '\0';
 }
 
-// راست‌چین کردن متن در عرض target_width با فاصله (space)
+// ‌  text in  target_width with  (space)
 void right_and_copy(char* dst, uint16_t cap, const char* src, uint8_t target_width) {
     uint16_t len = 0U;
     while ((src[len] != '\0') && (len < target_width)) {
@@ -460,7 +460,7 @@ void right_and_copy(char* dst, uint16_t cap, const char* src, uint8_t target_wid
     dst[pos] = '\0';
 }
 
-// تولید متن و رنگ فیلدهای متنی
+// and text and   text
 void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
     char raw[16];
     raw[0] = '\0';
@@ -469,7 +469,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
     const FieldSpec& spec = kFields[idx];
 
     switch (idx) {
-        case 2: { // وضعیت اکسترودر
+        case 2: { // and andin
             int32_t cur_x10 = 0;
             int32_t tgt_x10 = 0;
             bool sensor_ok = false;
@@ -502,7 +502,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 3: { // دمای فعلی اکسترودر
+        case 3: { //   andin
             if (fake) {
                 if (mc_dbg_298_ui_fake_noz_x10 == -9999) {
                     mc_fmt_text(raw, sizeof(raw), 0U, "---");
@@ -527,7 +527,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 4: { // هدف اکسترودر
+        case 4: { //  andin
             const int32_t tgt_x10 = fake ? mc_dbg_300_ui_fake_noz_tgt_x10 : mc_heater_ex_target_x10();
             if (tgt_x10 <= 0) {
                 mc_fmt_text(raw, sizeof(raw), 0U, "0");
@@ -541,7 +541,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 6: { // وضعیت فن
+        case 6: { // and 
             uint32_t pct = 0U;
             if (fake) {
                 pct = (mc_dbg_304_ui_fake_fan_pct > 100U) ? 100U : mc_dbg_304_ui_fake_fan_pct;
@@ -559,7 +559,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 7: { // درصد فن (راست‌چین)
+        case 7: { // in  (‌)
             uint32_t pct = 0U;
             if (fake) {
                 pct = (mc_dbg_304_ui_fake_fan_pct > 100U) ? 100U : mc_dbg_304_ui_fake_fan_pct;
@@ -576,7 +576,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 9: { // وضعیت بستر
+        case 9: { // and 
             int32_t cur_x10 = 0;
             int32_t tgt_x10 = 0;
             bool sensor_ok = false;
@@ -609,7 +609,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 10: { // دمای فعلی بستر
+        case 10: { //   
             if (fake) {
                 if (mc_dbg_299_ui_fake_bed_x10 == -9999) {
                     mc_fmt_text(raw, sizeof(raw), 0U, "---");
@@ -634,7 +634,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 11: { // هدف بستر
+        case 11: { //  
             const int32_t tgt_x10 = fake ? mc_dbg_301_ui_fake_bed_tgt_x10 : mc_heater_bed_target_x10();
             if (tgt_x10 <= 0) {
                 mc_fmt_text(raw, sizeof(raw), 0U, "0");
@@ -651,7 +651,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
         case 17:
         case 18:
         case 19:
-        case 20: { // موقعیت محورها X, Y, Z, E
+        case 20: { // and and X, Y, Z, E
             const uint8_t axis_code = idx - 17U;
             const float pos = mc_position_get(axis_code);
             const bool enabled = is_axis_enabled(axis_code);
@@ -662,7 +662,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 21: { // وضعیت پرینتر
+        case 21: { // and filled
             uint32_t st_code = 0U;
             if (fake && (mc_dbg_302_ui_fake_status != 0U)) {
                 st_code = mc_dbg_302_ui_fake_status;
@@ -700,7 +700,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 22: { // منبع ورودی (USB / USB OTG / SD CARD)
+        case 22: { // source entry (USB / USB OTG / SD CARD)
             uint32_t src_code = 1U;
             if (fake && (mc_dbg_311_ui_fake_src != 0U)) {
                 src_code = mc_dbg_311_ui_fake_src;
@@ -724,7 +724,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
             break;
         }
 
-        case 24: { // درصد پیشرفت چاپ (راست‌چین)
+        case 24: { // in  print (‌)
             uint32_t pct = 0U;
             if (fake) {
                 pct = (mc_dbg_359_ui_fake_print_pct > 100U) ? 100U : mc_dbg_359_ui_fake_print_pct;
@@ -747,7 +747,7 @@ void format_field(uint8_t idx, char* out_buf, uint16_t cap, uint16_t& out_fg) {
     }
 }
 
-// نقاشی یک مرحله from قاب ثابت (17 مرحله, 0 to 16)
+//    from   (17 , 0 to 16)
 void draw_static_step(uint8_t step) {
     switch (step) {
         case 0:
@@ -764,7 +764,7 @@ void draw_static_step(uint8_t step) {
         case 3:
             draw_home_title();
             break;
-        case 4: // کارت اکسترودر
+        case 4: //  andin
             mc_ui_card(8U, 44U, 150U, 80U, 8U, kCardBg, kCardBorder);
             mc_gfx_fill_rect(18U, 45U, 130U, 2U, kAccNozzle);
             mc_icon_nozzle(16U, 52U, kAccNozzle, kIconBody);
@@ -773,14 +773,14 @@ void draw_static_step(uint8_t step) {
             mc_gfx_text(130U, 90U, "C", kColorWhite, kCardBg, 2U);
             mc_gfx_fill_rect(16U, 110U, 134U, 6U, kBarTrack);
             break;
-        case 5: // کارت فن
+        case 5: //  
             mc_ui_card(165U, 44U, 150U, 80U, 8U, kCardBg, kCardBorder);
             mc_gfx_fill_rect(175U, 45U, 130U, 2U, kAccFan);
             mc_icon_fan(173U, 52U, kAccFan, kFanBody, kFanDisk);
             mc_gfx_text(211U, 54U, "FAN", kLabelGray, kCardBg, 1U);
             mc_gfx_fill_rect(173U, 110U, 134U, 6U, kBarTrack);
             break;
-        case 6: // کارت بستر
+        case 6: //  
             mc_ui_card(322U, 44U, 150U, 80U, 8U, kCardBg, kCardBorder);
             mc_gfx_fill_rect(332U, 45U, 130U, 2U, kAccBed);
             mc_icon_bed(330U, 52U, kAccBed, kIconBody);
@@ -789,28 +789,28 @@ void draw_static_step(uint8_t step) {
             mc_gfx_text(444U, 90U, "C", kColorWhite, kCardBg, 2U);
             mc_gfx_fill_rect(330U, 110U, 134U, 6U, kBarTrack);
             break;
-        case 7: // سلول محور X
+        case 7: // and and X
             mc_ui_card(8U, 132U, 110U, 56U, 8U, kCardBg, kCardBorder);
             mc_gfx_text(16U, 138U, "X", kAxisX, kCardBg, 3U);
             break;
-        case 8: // سلول محور Y
+        case 8: // and and Y
             mc_ui_card(126U, 132U, 110U, 56U, 8U, kCardBg, kCardBorder);
             mc_gfx_text(134U, 138U, "Y", kAxisY, kCardBg, 3U);
             break;
-        case 9: // سلول محور Z
+        case 9: // and and Z
             mc_ui_card(244U, 132U, 110U, 56U, 8U, kCardBg, kCardBorder);
             mc_gfx_text(252U, 138U, "Z", kAxisZ, kCardBg, 3U);
             break;
-        case 10: // سلول محور E
+        case 10: // and and E
             mc_ui_card(362U, 132U, 110U, 56U, 8U, kCardBg, kCardBorder);
             mc_gfx_text(static_cast<uint16_t>(362U + kExLetterDx), 138U, "EX", kAxisE, kCardBg, 3U);
             break;
-        case 11: // نوار ادغام‌شده وضعیت دستگاه و منبع ورودی
+        case 11: // and ‌ and machine and source entry
             mc_ui_card(8U, 196U, 464U, 32U, 10U, kCardBg, kCardBorder);
             mc_gfx_text(30U, 204U, "STATUS:", kLabelGray, kCardBg, 2U);
             mc_gfx_text(270U, 204U, "SOURCE:", kLabelGray, kCardBg, 2U);
             break;
-        case 12: { // دکمه START
+        case 12: { // button START
             mc_ui_card(8U, 236U, 110U, 56U, 8U, kCardBg, kCardBorder);
             mc_icon_play(47U, 242U, kColorGreen);
             const uint16_t tw = mc_gfx_text_width("START", 1U);
@@ -818,7 +818,7 @@ void draw_static_step(uint8_t step) {
             mc_gfx_text(tx, 280U, "START", kLabelGray, kCardBg, 1U);
             break;
         }
-        case 13: { // دکمه PAUSE
+        case 13: { // button PAUSE
             mc_ui_card(126U, 236U, 110U, 56U, 8U, kCardBg, kCardBorder);
             mc_icon_pause(165U, 242U, kYellowBusy);
             const uint16_t tw = mc_gfx_text_width("PAUSE", 1U);
@@ -826,7 +826,7 @@ void draw_static_step(uint8_t step) {
             mc_gfx_text(tx, 280U, "PAUSE", kLabelGray, kCardBg, 1U);
             break;
         }
-        case 14: { // دکمه STOP
+        case 14: { // button STOP
             mc_ui_card(244U, 236U, 110U, 56U, 8U, kCardBg, kCardBorder);
             mc_icon_stop(283U, 242U, kColorRed);
             const uint16_t tw = mc_gfx_text_width("STOP", 1U);
@@ -834,7 +834,7 @@ void draw_static_step(uint8_t step) {
             mc_gfx_text(tx, 280U, "STOP", kLabelGray, kCardBg, 1U);
             break;
         }
-        case 15: { // دکمه RESET
+        case 15: { // button RESET
             mc_ui_card(362U, 236U, 110U, 56U, 8U, kCardBg, kCardBorder);
             mc_icon_reset(401U, 242U, kOrangeTgt);
             const uint16_t tw = mc_gfx_text_width("RESET", 1U);
@@ -848,13 +848,13 @@ void draw_static_step(uint8_t step) {
     mc_dbg_295_ui_draw_cnt = mc_dbg_295_ui_draw_cnt + 1U;
 }
 
-// بررسی و نقاشی یک فیلد متغیر در صورت تغییر
+//  and     in and change
 void update_one_field() {
     const uint8_t idx = g_current_field_idx;
     const FieldSpec& spec = kFields[idx];
     FieldCache& cache = g_field_cache[idx];
 
-    if (idx == 0U) { // آیکون SD
+    if (idx == 0U) { // and SD
         const bool fake = (mc_dbg_297_ui_fake_on != 0U);
         const bool sd_on = fake ? ((mc_dbg_303_ui_fake_media & 0x01U) != 0U) : media_sd_present();
         const bool otg_on = fake ? ((mc_dbg_303_ui_fake_media & 0x02U) != 0U) : media_otg_present();
@@ -868,7 +868,7 @@ void update_one_field() {
             cache.dirty = false;
             mc_dbg_295_ui_draw_cnt = mc_dbg_295_ui_draw_cnt + 1U;
         }
-    } else if (idx == 1U) { // آیکون USB
+    } else if (idx == 1U) { // and USB
         const bool fake = (mc_dbg_297_ui_fake_on != 0U);
         const bool sd_on = fake ? ((mc_dbg_303_ui_fake_media & 0x01U) != 0U) : media_sd_present();
         const bool otg_on = fake ? ((mc_dbg_303_ui_fake_media & 0x02U) != 0U) : media_otg_present();
@@ -882,7 +882,7 @@ void update_one_field() {
             cache.dirty = false;
             mc_dbg_295_ui_draw_cnt = mc_dbg_295_ui_draw_cnt + 1U;
         }
-    } else if (idx == 5U) { // نوار پیشرفت اکسترودر
+    } else if (idx == 5U) { // and  andin
         const bool fake = (mc_dbg_297_ui_fake_on != 0U);
         int32_t cur_x10 = 0;
         int32_t tgt_x10 = 0;
@@ -922,7 +922,7 @@ void update_one_field() {
             cache.dirty = false;
             mc_dbg_295_ui_draw_cnt = mc_dbg_295_ui_draw_cnt + 1U;
         }
-    } else if (idx == 8U) { // نوار پیشرفت فن
+    } else if (idx == 8U) { // and  
         const bool fake = (mc_dbg_297_ui_fake_on != 0U);
         uint32_t pct = 0U;
         if (fake) {
@@ -942,7 +942,7 @@ void update_one_field() {
             cache.dirty = false;
             mc_dbg_295_ui_draw_cnt = mc_dbg_295_ui_draw_cnt + 1U;
         }
-    } else if (idx == 12U) { // نوار پیشرفت بستر
+    } else if (idx == 12U) { // and  
         const bool fake = (mc_dbg_297_ui_fake_on != 0U);
         int32_t cur_x10 = 0;
         int32_t tgt_x10 = 0;
@@ -982,7 +982,7 @@ void update_one_field() {
             cache.dirty = false;
             mc_dbg_295_ui_draw_cnt = mc_dbg_295_ui_draw_cnt + 1U;
         }
-    } else if (idx == 23U) { // نوار پیشرفت پایین صفحه اصلی
+    } else if (idx == 23U) { // and   HOME screen
         const bool fake = (mc_dbg_297_ui_fake_on != 0U);
         uint32_t pct = 0U;
         if (fake) {
@@ -993,8 +993,8 @@ void update_one_field() {
 
         const uint16_t fill_px = static_cast<uint16_t>(pct * 4U);
 
-        // ⚠️ نکته مهم: در FieldCache فیلد state from نوع uint8_t است و fill_px to 400 در آن جا نمی‌شود.
-        // برای نوار 23 مقدار state را برابر خود pct (0 to 100) بگذار, نه fill_px.
+        // ⚠️  : in FieldCache  state from and uint8_t  and fill_px to 400 in   ‌and.
+        // for and 23 value state   and pct (0 to 100) , neither fill_px.
         const uint8_t state = static_cast<uint8_t>(pct);
         if (cache.dirty || (cache.state != state)) {
             mc_ui_progress(spec.x, spec.y, 400U, 10U, fill_px, kCyanPrint, kBarTrack);
@@ -1003,7 +1003,7 @@ void update_one_field() {
             cache.dirty = false;
             mc_dbg_295_ui_draw_cnt = mc_dbg_295_ui_draw_cnt + 1U;
         }
-    } else if (idx >= 13U && idx <= 16U) { // سلول محورهای X, Y, Z, E (کارت, برچسب, ON/OFF, فلش جفت‌مثلث)
+    } else if (idx >= 13U && idx <= 16U) { // and and X, Y, Z, E (, label, ON/OFF, USB / arrow ‌triangle)
         const uint8_t axis_idx = idx - 13U;
         const StepAxis axis = static_cast<StepAxis>(axis_idx);
         const bool fake = (mc_dbg_297_ui_fake_on != 0U);
@@ -1012,7 +1012,7 @@ void update_one_field() {
         const bool positive = fake ? ((mc_dbg_307_ui_fake_axis_dir & (1U << axis_idx)) != 0U)
                                    : (mc_stepper_get_dir(axis) == 1);
 
-        // به‌روزرسانی متغیرهای دیباگ 308 و 318
+        // to‌and  with 308 and 318
         if (positive) {
             mc_dbg_308_ui_dir_shown |= (1U << axis_idx);
         } else {
@@ -1033,9 +1033,9 @@ void update_one_field() {
         if (!enabled) {
             mode = 0U;
         } else if (!moving) {
-            mode = 3U; // ایسto: هر دو روشن
+            mode = 3U; // to:  and and
         } else {
-            mode = vis_positive ? 1U : 2U; // حرکت: فقط فلش جهت حرکت
+            mode = vis_positive ? 1U : 2U; // move:  USB / arrow  move
         }
 
         const uint8_t state = (enabled ? 1U : 0U) | (positive ? 2U : 0U) | (moving ? 4U : 0U);
@@ -1055,17 +1055,17 @@ void update_one_field() {
             const uint16_t letter_dx = (axis_idx == 3U) ? kExLetterDx : 8U;
             const uint16_t status_dx = (axis_idx == 3U) ? kExStatusDx : 40U;
 
-            // 1. کشیدن مجدد کارت, Axis letter و وضعیت ON/OFF
+            // 1.   , Axis letter and and ON/OFF
             mc_ui_card(cell_x0, 132U, 110U, 56U, 8U, card_bg, card_brd);
             mc_gfx_text(static_cast<uint16_t>(cell_x0 + letter_dx), 138U, kLetterStr[axis_idx], letter_fg, card_bg, 3U);
             mc_gfx_text(static_cast<uint16_t>(cell_x0 + status_dx), 140U, st_str, st_fg, card_bg, 2U);
 
-            // 2. پاک‌کردن جعبه فلش و کشیدن فلش‌های افقی/عمودی
+            // 2. ‌ to USB / arrow and  USB / arrow‌ horizontal/vertical
             const uint16_t dim_col = enabled ? kDirDimActive : kDirDimInact;
-            if (axis_idx == 0U) { // X: فلش افقی
+            if (axis_idx == 0U) { // X: USB / arrow horizontal
                 mc_gfx_fill_rect(static_cast<uint16_t>(cell_x0 + 80U), 141U, 26U, 18U, card_bg);
                 mc_icon_dir_pair_h(static_cast<uint16_t>(cell_x0 + 82U), 143U, mode, kDirPosActive, kDirNegActive, dim_col);
-            } else { // Y, Z, E: فلش عمودی
+            } else { // Y, Z, E: USB / arrow vertical
                 mc_gfx_fill_rect(static_cast<uint16_t>(cell_x0 + 82U), 137U, 18U, 26U, card_bg);
                 mc_icon_dir_pair_v(static_cast<uint16_t>(cell_x0 + 84U), 139U, mode, kDirPosActive, kDirNegActive, dim_col);
             }
@@ -1074,10 +1074,10 @@ void update_one_field() {
             cache.dirty = false;
             mc_dbg_295_ui_draw_cnt = mc_dbg_295_ui_draw_cnt + 1U;
 
-            // 3. dirty کردن فیلد موقعیت همین محور to با پس‌زمینه جدید کشیده شود
+            // 3. dirty   and  and to with ‌neither new drawn and
             g_field_cache[17U + axis_idx].dirty = true;
         }
-    } else { // سایر فیلدهای متنی
+    } else { //   text
         char new_text[16];
         uint16_t new_fg = kColorWhite;
         format_field(idx, new_text, sizeof(new_text), new_fg);
@@ -1109,7 +1109,7 @@ void update_one_field() {
 
 void mc_ui_init() {
     mc_dbg_293_ui_request = 0U;
-    mc_dbg_294_ui_state = 1U;   // 1 = منتظر نتیجه اسپلش
+    mc_dbg_294_ui_state = 1U;   // 1 =  result splash
     mc_dbg_295_ui_draw_cnt = 0U;
     mc_dbg_296_ui_max_tick_us = 0U;
     mc_dbg_297_ui_fake_on = 0U;
@@ -1189,19 +1189,19 @@ void mc_ui_init() {
 
 void mc_ui_notify_splash(uint32_t result) {
     if ((result == 2U) || (result == 4U)) {
-        mc_dbg_294_ui_state = 5U;   // 5 = غیرفعال (نمایشگر ناموجود/خطا)
+        mc_dbg_294_ui_state = 5U;   // 5 = disabled (display andand/error)
         mc_log(LogLevel::Warn, "ui disabled: display unavailable");
         mc_buzzer_play(Sound::Error);
     } else {
         g_splash_hold_start_ms = mc_millis();
-        mc_dbg_294_ui_state = 2U;   // 2 = مکث بعد from اسپلش
+        mc_dbg_294_ui_state = 2U;   // 2 = dwell  from splash
     }
 }
 
 void mc_ui_poll() {
     const uint32_t start_us = mc_micros();
 
-    // تماس با همه متغیرهای دیباگ جهت جلوگیری from حذف توسط لینکر
+    //  with   with  and from deleted and 
     (void)mc_dbg_297_ui_fake_on;
     (void)mc_dbg_298_ui_fake_noz_x10;
     (void)mc_dbg_299_ui_fake_bed_x10;
@@ -1282,21 +1282,21 @@ void mc_ui_poll() {
     (void)mc_dbg_554_key_stop_lvl;
     (void)mc_dbg_555_ui_jog_block_cnt;
 
-    // step 8.19 و 8.20: خاموشی خودکار نمایشگر (فقط در صفحه اصلی و کار عادی) و خروج خودکار
-    // from منو و صفحه‌های داخلی 1 to 8 و 10 هنگام بیکاری (صفحه TOUCH CAL مستثناست).
+    // step 8.19 and 8.20: and and display ( in HOME screen and  ) and and and
+    // from and and subscreens 1 to 8 and 10 step idle (screen TOUCH CAL ).
     const bool scr_can_sleep = (mc_dbg_294_ui_state == 4U) && (mc_dbg_323_ui_page == 0U);
     const bool scr_can_exit  = (mc_dbg_294_ui_state == 4U) && (mc_dbg_323_ui_page != 0U) &&
                                ((mc_dbg_323_ui_page <= 8U) || (mc_dbg_323_ui_page == 10U));
     if (mc_ui_screen_poll(scr_can_sleep, scr_can_exit)) {
-        // step 8.20: بیکاری طولانی در منو یا صفحه داخلی; برگشت به صفحه اصلی
+        // step 8.20: idle and in and or subscreen; return to HOME screen
         mc_dbg_323_ui_page = 0U;
         (void)mc_encoder_take_clicks();
         (void)mc_encoder_take_press();
         mc_ui_touch_reset();
         if (mc_dbg_294_ui_state != 5U) {
             g_static_frame_step = 0U;
-            mc_dbg_294_ui_state = 3U;     // بfromنقاشی کامل صفحه اصلی
-            mc_dbg_319_ui_sel_shown = 4U; // هایلایت on گزینه منو (اندیس 4)
+            mc_dbg_294_ui_state = 3U;     // from  HOME screen
+            mc_dbg_319_ui_sel_shown = 4U; //  on neither and (index 4)
         }
         const uint32_t elapsed_us = mc_micros() - start_us;
         if (elapsed_us > mc_dbg_296_ui_max_tick_us) {
@@ -1305,12 +1305,12 @@ void mc_ui_poll() {
         return;
     }
 
-    // پایش رد شدن فرمان from کلیدهای فیزیکی جهت نمایش پیام در نوار بالای صفحه اصلی
+    // monitoring   command from    display message in and with HOME screen
     static uint32_t s_last_refuse_seq = 0U;
     const uint32_t cur_refuse_seq = mc_pctl_refuse_seq();
     if (cur_refuse_seq != s_last_refuse_seq) {
         s_last_refuse_seq = cur_refuse_seq;
-        if ((mc_pctl_last_refuse_from() == PctlFrom::Key) && (mc_dbg_323_ui_page == 0U)) { // step 12.10: منشأ خود رد شدن, نه آخرین کار موفق
+        if ((mc_pctl_last_refuse_from() == PctlFrom::Key) && (mc_dbg_323_ui_page == 0U)) { // step 12.10: origin and  , neither   and
             const PctlResult res = mc_pctl_last_refuse();
             const uint32_t reason = pctl_res_to_home_reason(res, 0U);
             if (reason != 0U) {
@@ -1319,7 +1319,7 @@ void mc_ui_poll() {
         }
     }
 
-    // پایش تغییر عنوان نوار بالا (نام فایل / نام دستگاه)
+    // monitoring change and and with ( file /  machine)
     static SdPrintState s_last_title_state = SdPrintState::Idle;
     static char s_last_title_fname[32] = {0};
     const SdPrintState cur_title_state = mc_sdprint_state();
@@ -1349,7 +1349,7 @@ void mc_ui_poll() {
         }
     }
 
-    // بررسی تغییر اجباری وضعیت کالیبراسیون با متغیر دیباگ 362 (step 8.15)
+    //  change with and and with  with 362 (step 8.15)
     if (mc_dbg_362_touch_cal_force != 0U) {
         const uint32_t f_cal = mc_dbg_362_touch_cal_force;
         mc_dbg_362_touch_cal_force = 0U;
@@ -1368,7 +1368,7 @@ void mc_ui_poll() {
         }
     }
 
-    // بارگذاری خودکار کالیبراسیون لمس هنگام بوت بعد from پایان خواندن تنظیمات
+    // load and and  step and  from or and settings
     static bool g_boot_touch_loaded = false;
     static bool g_boot_touch_started = false;
     if ((!g_boot_touch_loaded) && (!mc_cfg_boot_busy()) && (mc_dbg_294_ui_state == 4U)) {
@@ -1379,17 +1379,17 @@ void mc_ui_poll() {
         } else {
             mc_tcal_store_poll();
             const uint8_t st = mc_tcal_store_state();
-            if (st != 1U) {   // کار بارگذاری تمام شد
+            if (st != 1U) {   //  load  
                 g_boot_touch_loaded = true;
                 const uint8_t res = mc_tcal_store_result();
                 if (res == 1U) {
-                    mc_dbg_370_touch_cal_src = 1U;   // from EEPROM بارگذاری شد
+                    mc_dbg_370_touch_cal_src = 1U;   // from EEPROM load 
                     if (g_enc_pressed_at_boot) {
                         mc_dbg_323_ui_page = 9U;
                         mc_ui_tcal_open();
                     }
                 } else {
-                    mc_dbg_370_touch_cal_src = 0U;   // کالیبره نیست
+                    mc_dbg_370_touch_cal_src = 0U;   //  is not
                     mc_dbg_323_ui_page = 9U;
                     mc_ui_tcal_open();
                 }
@@ -1397,7 +1397,7 @@ void mc_ui_poll() {
         }
     }
 
-    // step 8.21: بارگذاری تنظیمات نمایشگر هنگام بوت, بعد from پایان خواندن تنظیمات
+    // step 8.21: load settings display step and,  from or and settings
     static bool g_boot_disp_loaded  = false;
     static bool g_boot_disp_started = false;
     if ((!g_boot_disp_loaded) && (!mc_cfg_boot_busy()) && (mc_dbg_294_ui_state == 4U)) {
@@ -1408,27 +1408,27 @@ void mc_ui_poll() {
         } else {
             mc_dispset_poll();
             const uint8_t st = mc_dispset_state();
-            if (st != 1U) {   // کار بارگذاری تمام شد
+            if (st != 1U) {   //  load  
                 g_boot_disp_loaded = true;
                 const uint8_t res = mc_dispset_result();
                 if (res == 1U) {
-                    mc_dbg_432_disp_boot_src = 1U;   // from EEPROM بارگذاری شد
+                    mc_dbg_432_disp_boot_src = 1U;   // from EEPROM load 
                 } else if (res == 3U) {
-                    mc_dbg_432_disp_boot_src = 0U;   // رکورد معتبر نبود; پیش‌فرض ماند
+                    mc_dbg_432_disp_boot_src = 0U;   // and  and; default 
                 } else {
-                    mc_dbg_432_disp_boot_src = 2U;   // خطای خواندن EEPROM
+                    mc_dbg_432_disp_boot_src = 2U;   // error and EEPROM
                 }
             }
         }
     }
 
-    // step 8.21: toزه‌سfromی متغیرهای نمایشی و انجام ذخیره‌های معلق تنظیمات نمایشگر
+    // step 8.21: to‌from  display and  save‌  settings display
     mc_ui_display_bg_poll();
 
-    // step 9.1: مدیریت صفحه FILAMENT CHANGE (صفحه 11)
+    // step 9.1:  screen FILAMENT CHANGE (screen 11)
     if (mc_filchg_active()) {
         if ((mc_dbg_323_ui_page != 11U) && (mc_dbg_323_ui_page != 9U)) {
-            mc_ui_msg_abort();   // step 10.1: لغو صفحه پیام در صورت فعال شدن تعویض فیلامنت
+            mc_ui_msg_abort();   // step 10.1: and MESSAGE screen in and   and filament
             mc_ui_screen_wake();
             mc_dbg_323_ui_page = 11U;
             mc_ui_filchg_open();
@@ -1438,15 +1438,15 @@ void mc_ui_poll() {
             mc_dbg_323_ui_page = 0U;
             if (mc_dbg_294_ui_state != 5U) {
                 g_static_frame_step = 0U;
-                mc_dbg_294_ui_state = 3U;   // بfromنقاشی کامل صفحه اصلی
+                mc_dbg_294_ui_state = 3U;   // from  HOME screen
             }
         }
     }
 
-    // step 13.4: مدیریت صفحه HEATING ERROR (صفحه 13)
+    // step 13.4:  screen HEATING ERROR (screen 13)
     if (mc_hrec_state() == HrecState::WaitUser) {
         if ((mc_dbg_323_ui_page != 13U) && (mc_dbg_323_ui_page != 9U)) {
-            mc_ui_msg_abort();   // لغو صفحه پیام در صورت فعال شدن خطای گرمایش
+            mc_ui_msg_abort();   // and MESSAGE screen in and   error heating
             mc_ui_screen_wake();
             mc_dbg_323_ui_page = 13U;
             mc_ui_hrec_open();
@@ -1456,12 +1456,12 @@ void mc_ui_poll() {
             mc_dbg_323_ui_page = 0U;
             if (mc_dbg_294_ui_state != 5U) {
                 g_static_frame_step = 0U;
-                mc_dbg_294_ui_state = 3U;   // بfromنقاشی کامل صفحه اصلی
+                mc_dbg_294_ui_state = 3U;   // from  HOME screen
             }
         }
     }
 
-    // step 10.1: مدیریت صفحه MESSAGE (صفحه 12)
+    // step 10.1:  screen MESSAGE (screen 12)
     mc_ui_msg_test_poll();
     if (mc_ui_msg_pending() && (mc_dbg_323_ui_page == 0U) && (mc_dbg_294_ui_state == 4U)) {
         mc_ui_screen_wake();
@@ -1469,18 +1469,18 @@ void mc_ui_poll() {
         mc_ui_msg_open();
     }
 
-    // بررسی درخواست نقاشی مجدد
+    //  inand  
     if (mc_dbg_293_ui_request != 0U) {
         mc_dbg_293_ui_request = 0U;
-        mc_dbg_323_ui_page = 0U;   // بfromگشت به صفحه اصلی
+        mc_dbg_323_ui_page = 0U;   // from to HOME screen
         if (mc_dbg_294_ui_state != 5U) {
             g_static_frame_step = 0U;
-            mc_dbg_294_ui_state = 3U;   // نقاشی مستقیم قاب ثابت
+            mc_dbg_294_ui_state = 3U;   //  directly  
         }
     }
 
 
-    // اگر صفحه فعال منو باشد (1)
+    //  screen  and with (1)
     if (mc_dbg_323_ui_page == 1U) {
         const MenuResult m_res = mc_ui_menu_poll();
         if (m_res == MenuResult::Back) {
@@ -1489,8 +1489,8 @@ void mc_ui_poll() {
             (void)mc_encoder_take_press();
             if (mc_dbg_294_ui_state != 5U) {
                 g_static_frame_step = 0U;
-                mc_dbg_294_ui_state = 3U;     // بfromنقاشی کامل صفحه اصلی
-                mc_dbg_319_ui_sel_shown = 4U; // هایلایت on گزینه منو (اندیس 4)
+                mc_dbg_294_ui_state = 3U;     // from  HOME screen
+                mc_dbg_319_ui_sel_shown = 4U; //  on neither and (index 4)
             }
         } else if (m_res == MenuResult::OpenMove) {
             mc_dbg_323_ui_page = 2U;
@@ -1524,7 +1524,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه حرکت باشد (2)
+    //  screen  MOVE screen with (2)
     if (mc_dbg_323_ui_page == 2U) {
         const MoveResult mv_res = mc_ui_move_poll();
         if (mv_res == MoveResult::Back) {
@@ -1540,7 +1540,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه اکسترودر باشد (3)
+    //  screen  EXTRUDER screen with (3)
     if (mc_dbg_323_ui_page == 3U) {
         const ExtruderResult ex_res = mc_ui_extruder_poll();
         if (ex_res == ExtruderResult::Back) {
@@ -1556,7 +1556,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه داغ باشد (4)
+    //  screen  HOT BED screen with (4)
     if (mc_dbg_323_ui_page == 4U) {
         const BedResult b_res = mc_ui_bed_poll();
         if (b_res == BedResult::Back) {
@@ -1572,7 +1572,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه سنسورها باشد (5)
+    //  screen  SENSORS screen with (5)
     if (mc_dbg_323_ui_page == 5U) {
         const SensorsResult s_res = mc_ui_sensors_poll();
         if (s_res == SensorsResult::Back) {
@@ -1588,7 +1588,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه SD CARD باشد (6)
+    //  screen  screen SD CARD with (6)
     if (mc_dbg_323_ui_page == 6U) {
         const SdResult sd_res = mc_ui_sd_poll();
         if (sd_res == SdResult::Back) {
@@ -1599,7 +1599,7 @@ void mc_ui_poll() {
         } else if (sd_res == SdResult::Picked) {
             mc_dbg_323_ui_page = 0U;
             g_static_frame_step = 0U;
-            mc_dbg_294_ui_state = 3U;   // بfromنقاشی کامل صفحه اصلی
+            mc_dbg_294_ui_state = 3U;   // from  HOME screen
             mc_ui_touch_reset();
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
@@ -1611,7 +1611,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه USB OTG باشد (7)
+    //  screen  screen USB OTG with (7)
     if (mc_dbg_323_ui_page == 7U) {
         const OtgResult otg_res = mc_ui_otg_poll();
         if (otg_res == OtgResult::Back) {
@@ -1622,7 +1622,7 @@ void mc_ui_poll() {
         } else if (otg_res == OtgResult::Picked) {
             mc_dbg_323_ui_page = 0U;
             g_static_frame_step = 0U;
-            mc_dbg_294_ui_state = 3U;   // بfromنقاشی کامل صفحه اصلی
+            mc_dbg_294_ui_state = 3U;   // from  HOME screen
             mc_ui_touch_reset();
             (void)mc_encoder_take_clicks();
             (void)mc_encoder_take_press();
@@ -1634,7 +1634,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه ABOUT باشد (8)
+    //  screen  screen ABOUT with (8)
     if (mc_dbg_323_ui_page == 8U) {
         const AboutResult ab_res = mc_ui_about_poll();
         if (ab_res == AboutResult::Back) {
@@ -1650,7 +1650,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه TOUCH CAL باشد (9) (step 8.15)
+    //  screen  screen TOUCH CAL with (9) (step 8.15)
     if (mc_dbg_323_ui_page == 9U) {
         const TcalResult tc_res = mc_ui_tcal_poll();
         if (tc_res != TcalResult::Stay) {
@@ -1667,7 +1667,7 @@ void mc_ui_poll() {
     }
 
 
-    // اگر صفحه فعال صفحه DISPLAY باشد (10) (step 8.21)
+    //  screen  screen DISPLAY with (10) (step 8.21)
     if (mc_dbg_323_ui_page == 10U) {
         const DisplayResult dp_res = mc_ui_display_poll();
         if (dp_res == DisplayResult::Back) {
@@ -1683,7 +1683,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه FILAMENT CHANGE باشد (11) (step 9.1)
+    //  screen  screen FILAMENT CHANGE with (11) (step 9.1)
     if (mc_dbg_323_ui_page == 11U) {
         const FilChgUiResult fc_res = mc_ui_filchg_poll();
         (void)fc_res;
@@ -1694,7 +1694,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه HEATING ERROR باشد (13) (step 13.4)
+    //  screen  screen HEATING ERROR with (13) (step 13.4)
     if (mc_dbg_323_ui_page == 13U) {
         const HrecUiResult hrec_res = mc_ui_hrec_poll();
         (void)hrec_res;
@@ -1705,14 +1705,14 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال صفحه MESSAGE باشد (12) (step 10.1)
+    //  screen  screen MESSAGE with (12) (step 10.1)
     if (mc_dbg_323_ui_page == 12U) {
         const MsgUiResult msg_res = mc_ui_msg_poll();
         if (msg_res == MsgUiResult::Closed) {
             mc_dbg_323_ui_page = 0U;
             if (mc_dbg_294_ui_state != 5U) {
                 g_static_frame_step = 0U;
-                mc_dbg_294_ui_state = 3U;   // بfromنقاشی کامل صفحه اصلی
+                mc_dbg_294_ui_state = 3U;   // from  HOME screen
             }
             mc_ui_touch_reset();
         }
@@ -1723,7 +1723,7 @@ void mc_ui_poll() {
         return;
     }
 
-    // اگر صفحه فعال 0 or 1 باشد, بررسی mc_dbg_332_move_force جهت ورود مستقیم به صفحه حرکت
+    //  screen  0 or 1 with,  mc_dbg_332_move_force  entry directly to MOVE screen
     if (mc_dbg_332_move_force != 0U) {
         const uint32_t f_move = mc_dbg_332_move_force;
         if ((f_move == 1U) || ((f_move >= 3U) && (f_move <= 15U))) {
@@ -1743,7 +1743,7 @@ void mc_ui_poll() {
         }
     }
 
-    // اگر صفحه فعال 0 or 1 باشد, بررسی mc_dbg_337_ex_force جهت ورود مستقیم به صفحه اکسترودر
+    //  screen  0 or 1 with,  mc_dbg_337_ex_force  entry directly to EXTRUDER screen
     if (mc_dbg_337_ex_force != 0U) {
         const uint32_t f_ex = mc_dbg_337_ex_force;
         if ((f_ex == 1U) || ((f_ex >= 3U) && (f_ex <= 10U))) {
@@ -1763,7 +1763,7 @@ void mc_ui_poll() {
         }
     }
 
-    // اگر صفحه فعال 0 or 1 باشد, بررسی mc_dbg_343_bed_force جهت ورود مستقیم به صفحه داغ
+    //  screen  0 or 1 with,  mc_dbg_343_bed_force  entry directly to HOT BED screen
     if (mc_dbg_343_bed_force != 0U) {
         const uint32_t f_bed = mc_dbg_343_bed_force;
         if ((f_bed == 1U) || ((f_bed >= 3U) && (f_bed <= 6U))) {
@@ -1783,7 +1783,7 @@ void mc_ui_poll() {
         }
     }
 
-    // اگر صفحه فعال 0 or 1 باشد, بررسی mc_dbg_347_sen_force جهت ورود مستقیم به صفحه سنسورها
+    //  screen  0 or 1 with,  mc_dbg_347_sen_force  entry directly to SENSORS screen
     if (mc_dbg_347_sen_force != 0U) {
         const uint32_t f_sen = mc_dbg_347_sen_force;
         if ((f_sen == 1U) || ((f_sen >= 3U) && (f_sen <= 7U))) {
@@ -1803,7 +1803,7 @@ void mc_ui_poll() {
         }
     }
 
-    // اگر صفحه فعال 0 or 1 باشد, بررسی mc_dbg_352_sd_force جهت ورود مستقیم به صفحه SD CARD
+    //  screen  0 or 1 with,  mc_dbg_352_sd_force  entry directly to screen SD CARD
     if (mc_dbg_352_sd_force != 0U) {
         const uint32_t f_sd = mc_dbg_352_sd_force;
         if ((f_sd == 1U) || ((f_sd >= 3U) && (f_sd <= 5U))) {
@@ -1823,7 +1823,7 @@ void mc_ui_poll() {
         }
     }
 
-    // اگر صفحه فعال 0 or 1 باشد, بررسی mc_dbg_357_otg_force جهت ورود مستقیم به صفحه USB OTG
+    //  screen  0 or 1 with,  mc_dbg_357_otg_force  entry directly to screen USB OTG
     if (mc_dbg_357_otg_force != 0U) {
         const uint32_t f_otg = mc_dbg_357_otg_force;
         if ((f_otg == 1U) || ((f_otg >= 3U) && (f_otg <= 5U))) {
@@ -1843,7 +1843,7 @@ void mc_ui_poll() {
         }
     }
 
-    // اگر صفحه فعال 0 or 1 باشد, بررسی mc_dbg_361_about_force جهت ورود مستقیم به صفحه ABOUT
+    //  screen  0 or 1 with,  mc_dbg_361_about_force  entry directly to screen ABOUT
     if (mc_dbg_361_about_force != 0U) {
         const uint32_t f_about = mc_dbg_361_about_force;
         if (f_about == 1U) {
@@ -1861,7 +1861,7 @@ void mc_ui_poll() {
         }
     }
 
-    // اگر صفحه فعال 0 or 1 باشد, بررسی mc_dbg_424_disp_force جهت ورود مستقیم به صفحه DISPLAY
+    //  screen  0 or 1 with,  mc_dbg_424_disp_force  entry directly to screen DISPLAY
     if (mc_dbg_424_disp_force != 0U) {
         const uint32_t f_disp = mc_dbg_424_disp_force;
         if (f_disp == 1U) {
@@ -1879,7 +1879,7 @@ void mc_ui_poll() {
         }
     }
 
-    // اگر صفحه فعال صفحه اصلی باشد (0), بررسی mc_dbg_328_menu_force جهت ورود به منو
+    //  screen  HOME screen with (0),  mc_dbg_328_menu_force  enter menu
     if (mc_dbg_328_menu_force != 0U) {
         const uint32_t f_val = mc_dbg_328_menu_force;
         if ((f_val == 1U) || ((f_val >= 3U) && (f_val <= 11U))) {
@@ -1897,15 +1897,15 @@ void mc_ui_poll() {
     }
 
     switch (mc_dbg_294_ui_state) {
-        case 2: { // مکث بعد from اسپلش
+        case 2: { // dwell  from splash
             if (mc_time_elapsed_ms(g_splash_hold_start_ms, MC_UI_SPLASH_HOLD_MS)) {
                 g_static_frame_step = 0U;
-                mc_dbg_294_ui_state = 3U;   // رفتن به نقاشی قاب ثابت
+                mc_dbg_294_ui_state = 3U;   //  to   
             }
             break;
         }
 
-        case 3: { // نقاشی مرحله به مرحله قاب ثابت
+        case 3: { //   to   
             if (g_static_frame_step < 16U) {
                 draw_static_step(g_static_frame_step);
                 g_static_frame_step++;
@@ -1917,9 +1917,9 @@ void mc_ui_poll() {
                         g_field_cache[i].state = 0xFFU;
                     }
                     g_current_field_idx = 0U;
-                    mc_dbg_294_ui_state = 4U;   // کار عادی
+                    mc_dbg_294_ui_state = 4U;   //  
 
-                    // step 8.2: هنگام ورود به کار عادی/بfromنقاشی کامل, کلیک‌ها و اینترهای قدیمی دور ریخته می‌شوند و هایلایت گزینه فعلی کشیده می‌شود
+                    // step 8.2: step enter  /from , ‌ and   and  ‌and and  neither  drawn ‌and
                     (void)mc_encoder_take_clicks();
                     (void)mc_encoder_take_press();
                     mc_ui_touch_reset();
@@ -1932,8 +1932,8 @@ void mc_ui_poll() {
             break;
         }
 
-        case 4: { // کار عادی (پردfromش انکودر + به‌روزرسانی یک فیلد در هر دور)
-            // 1. بررسی انتخاب اجباری با متغیر دیباگ mc_dbg_322_ui_sel_force (1 to 5)
+        case 4: { //   (filledfrom andin + to‌and   in  and)
+            // 1.  select with with  with mc_dbg_322_ui_sel_force (1 to 5)
             if ((mc_dbg_322_ui_sel_force >= 1U) && (mc_dbg_322_ui_sel_force <= 5U)) {
                 const uint32_t target_idx = mc_dbg_322_ui_sel_force - 1U;
                 mc_dbg_322_ui_sel_force = 0U;
@@ -1945,7 +1945,7 @@ void mc_ui_poll() {
                 }
             }
 
-            // 2. خواندن کلیک‌های چرخش انکودر و تغییر گزینه‌ی هایلایت‌شده
+            // 2. and ‌  andin and change neither‌ highlighted
             const int32_t clicks = mc_encoder_take_clicks();
             if (clicks != 0) {
                 int32_t new_idx = static_cast<int32_t>(mc_dbg_319_ui_sel_shown) + clicks;
@@ -1964,13 +1964,13 @@ void mc_ui_poll() {
                 }
             }
 
-            // 2.5 لمس (step 8.16): ضربه on دکمه‌ها مثل رفتن هایلایت به آن گزینه و فشردن انکودر است
+            // 2.5  (step 8.16): to on buttons    to  neither and  andin 
             bool touch_enter = false;
             {
                 const TouchGesture tg = mc_ui_touch_poll();
                 if (tg.evt == TouchEvt::Tap) {
                     int32_t hit = -1;
-                    // ناحیه دکمه MENU برای لمس بزرگ‌تر from ظاهرش است (گوشه بالا راست)
+                    // area button MENU for  ‌ from   (and with )
                     if (mc_ui_touch_in_rect(tg.x, tg.y, 416U, 0U, 64U, 40U)) {
                         hit = 4;
                     } else {
@@ -1995,12 +1995,12 @@ void mc_ui_poll() {
                 }
             }
 
-            // 3. خواندن فشردن دکمه انکودر (اینتر)
+            // 3. and  button andin ()
             const bool enc_enter = mc_encoder_take_press();
             if (touch_enter || enc_enter) {
                 mc_dbg_320_ui_enter_cnt = mc_dbg_320_ui_enter_cnt + 1U;
                 mc_dbg_321_ui_enter_idx = mc_dbg_319_ui_sel_shown;
-                if (mc_dbg_319_ui_sel_shown == 4U) { // اینتر on گزینه منو
+                if (mc_dbg_319_ui_sel_shown == 4U) { //  on neither and
                     mc_ui_menu_open();
                     mc_dbg_323_ui_page = 1U;
                 } else {
@@ -2011,7 +2011,7 @@ void mc_ui_poll() {
             home_axis_motion_poll();
             home_msg_poll();
 
-            // 4. به‌روزرسانی فیلدهای متغیر
+            // 4. to‌and  
             update_one_field();
             break;
         }

@@ -1,5 +1,5 @@
 ﻿#pragma once
-// صفحه خطای قابل ادامه گرمایش (step 13.4). No ST headers included here.
+// screen error  continue heating (step 13.4). No ST headers included here.
 #include <stdint.h>
 
 namespace mc {

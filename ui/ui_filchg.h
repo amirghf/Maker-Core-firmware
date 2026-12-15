@@ -1,5 +1,5 @@
 ﻿#pragma once
-// صفحه تعویض فیلامنت (step 9.1).
+// screen and filament (step 9.1).
 // No ST headers included here.
 #include <stdint.h>
 

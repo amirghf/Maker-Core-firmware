@@ -1,4 +1,4 @@
-﻿// صفحه خطای قابل ادامه گرمایش (step 13.4). No ST headers included here.
+﻿// screen error  continue heating (step 13.4). No ST headers included here.
 #include "ui_hrec.h"
 #include "ui_home.h"
 #include "ui_colors.h"
@@ -35,9 +35,9 @@ static uint8_t  g_hrec_sel          = 0U; // 0 = CONTINUE, 1 = RESET
 static uint8_t  g_hrec_step         = 0U; // Entry render step (0 to 4, 255 = normal operation)
 
 static uint32_t g_cached_code       = 255U;
-static char     g_shown_ex[20]      = {0};  // متن دمای نfromل که الان on صفحه است
-static char     g_shown_bed[20]     = {0};  // متن دمای بستر که الان on صفحه است
-static uint32_t g_last_temp_ms      = 0U;   // زمان آخرین به‌روزرسانی دما
+static char     g_shown_ex[20]      = {0};  // text  from that now on screen 
+static char     g_shown_bed[20]     = {0};  // text   that now on screen 
+static uint32_t g_last_temp_ms      = 0U;   //   to‌and 
 
 static const char* code_to_text(uint32_t code) {
     const ErrorCode err = static_cast<ErrorCode>(code);
@@ -174,7 +174,7 @@ static void draw_temp_values() {
 }
 
 static void draw_buttons() {
-    // 0: دکمه ادامه
+    // 0: CONTINUE button
     {
         constexpr uint16_t bx = 50U;
         constexpr uint16_t by = 236U;
@@ -199,7 +199,7 @@ static void draw_buttons() {
         mc_gfx_text(tx, ty, "CONTINUE", fg_col, bg_col, 2U);
     }
 
-    // 1: دکمه ریست
+    // 1: RESET button
     {
         constexpr uint16_t bx = 270U;
         constexpr uint16_t by = 236U;
@@ -228,7 +228,7 @@ static void draw_buttons() {
 }  // namespace
 
 void mc_ui_hrec_open() {
-    g_hrec_sel          = 0U; // پیش‌فرض CONTINUE
+    g_hrec_sel          = 0U; // default CONTINUE
     g_hrec_step         = 0U;
 
     g_cached_code       = 255U;
@@ -282,7 +282,7 @@ HrecUiResult mc_ui_hrec_poll() {
         }
     }
 
-    // 1) ورودی لمس
+    // 1) entry 
     bool touch_enter = false;
     {
         const TouchGesture tg = mc_ui_touch_poll();
@@ -299,7 +299,7 @@ HrecUiResult mc_ui_hrec_poll() {
         }
     }
 
-    // 2) ورودی انکودر
+    // 2) entry andin
     const int32_t clicks = mc_encoder_take_clicks();
     if (clicks != 0) {
         g_hrec_sel = (g_hrec_sel == 0U) ? 1U : 0U;
@@ -317,7 +317,7 @@ HrecUiResult mc_ui_hrec_poll() {
         }
     }
 
-    // 3) به‌روزرسانی زنده
+    // 3) to‌and 
     if (mc_dbg_572_hrec_code != g_cached_code) {
         draw_info_card();
     }

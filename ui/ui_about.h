@@ -8,8 +8,8 @@ extern "C" {
 #endif
 
 // ABOUT screen debug variables (step 8.18)
-extern volatile uint32_t mc_dbg_360_about_sel_shown; // خواندنی: اندیس مورد فوکوس‌شده (همیشه 0 = BACK)
-extern volatile uint32_t mc_dbg_361_about_force;     // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه; 2 = برگشت به منو
+extern volatile uint32_t mc_dbg_360_about_sel_shown; // Read-only: Focused item index (always 0 = BACK)
+extern volatile uint32_t mc_dbg_361_about_force;     // Write-only: 0 = no effect; 1 = from  screen; 2 = return to menu
 
 #ifdef __cplusplus
 }
@@ -24,7 +24,7 @@ enum class AboutResult : uint8_t {
 // Start staged entry render and discard old clicks/enters.
 void mc_ui_about_open();
 
-// وظیفه زمان‌بند صفحه ABOUT: Renders a small piece per cycle or reads encoder input.
+// and ‌step screen ABOUT: Renders a small piece per cycle or reads encoder input.
 AboutResult mc_ui_about_poll();
 
 }  // namespace mc

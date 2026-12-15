@@ -1,4 +1,4 @@
-﻿// صفحه اکسترودر رابط کاربری (step 8.9).
+﻿// UI EXTRUDER screen (step 8.9).
 // No ST headers included here. Uses hal, gfx, encoder, thermistor, heater_ex, extruder, and output_pwm only.
 #include "ui_extruder.h"
 #include "ui_home.h"
@@ -26,18 +26,18 @@ extern "C" {
 extern volatile uint32_t mc_dbg_80_mv_arm;
 extern volatile uint32_t mc_dbg_555_ui_jog_block_cnt;
 
-volatile uint32_t mc_dbg_334_ex_sel_shown       = 7;   // خواندنی: اندیس مورد فوکوس‌شده (0 to 7)
-volatile uint32_t mc_dbg_335_ex_enter_cnt       = 0;   // خواندنی: تعداد اینترها on مورد غیر BACK و غیر چیپ‌ها
-volatile uint32_t mc_dbg_336_ex_enter_idx       = 255; // خواندنی: اندیس مورد آخرین اینتر (255 = هنوز نشده)
-volatile uint32_t mc_dbg_337_ex_force           = 0;   // نوشتنی: 0 = بی‌اثر; 1 = بfrom کردن صفحه اکسترودر; 2 = برگشت به منو; 3 to 10 = فوکوس on مورد (مقدار - 3)
-volatile uint32_t mc_dbg_338_ex_feed_shown      = 1;   // خواندنی: اندیس چیپ گام نمایشی (0 to 2)
-volatile uint32_t mc_dbg_339_ex_fake_rule       = 0;   // نوشتنی: 0 = وضعیت واقعی HOT RULE; 1 = نمایش «روشن»; 2 = نمایش «خاموش»
-volatile uint32_t mc_dbg_389_ex_act_cnt         = 0;   // خواندنی: تعداد دفعاتی که دکمه‌ها واقعاً کاری انجام دادند
-volatile uint32_t mc_dbg_390_ex_act_last        = 0;   // خواندنی: کد آخرین دکمه موفق (0 = هنوز نشده, 1 = HEAT, 2 = COOL, 3 = FEED منفی, 4 = FEED مثبت, 5 = HOT RULE, 6 = FAN)
-volatile uint32_t mc_dbg_391_ex_act_refused     = 0;   // خواندنی: تعداد دفعاتی که دکمه به‌خاطر شرط ایمنی رد شد
-volatile uint32_t mc_dbg_392_ex_act_en          = 1;   // نوشتنی: 0 = buttons do nothing (default 1)
-volatile uint32_t mc_dbg_393_ex_refuse_reason   = 0;   // خواندنی: last refuse reason
-volatile int32_t  mc_dbg_394_ex_feed_last_x10  = 0;   // خواندنی: آخرین FEED موفق, علامت‌دار, در دهم میلی‌متر
+volatile uint32_t mc_dbg_334_ex_sel_shown       = 7;   // Read-only: Focused item index (0 to 7)
+volatile uint32_t mc_dbg_335_ex_enter_cnt       = 0;   // Read-only: Count of  on item  BACK and  chips
+volatile uint32_t mc_dbg_336_ex_enter_idx       = 255; // Read-only: Last enter item index (255 = and failed)
+volatile uint32_t mc_dbg_337_ex_force           = 0;   // Write-only: 0 = no effect; 1 = from  EXTRUDER screen; 2 = return to menu; 3 to 10 = andand on item (value - 3)
+volatile uint32_t mc_dbg_338_ex_feed_shown      = 1;   // Read-only: Display step chip index (0 to 2)
+volatile uint32_t mc_dbg_339_ex_fake_rule       = 0;   // Write-only: 0 = and and HOT RULE; 1 = display «and»; 2 = display «and»
+volatile uint32_t mc_dbg_389_ex_act_cnt         = 0;   // Read-only: Count of times buttons executed action
+volatile uint32_t mc_dbg_390_ex_act_last        = 0;   // Read-only:   button and (0 = and failed, 1 = HEAT, 2 = COOL, 3 = FEED negative, 4 = FEED positive, 5 = HOT RULE, 6 = FAN)
+volatile uint32_t mc_dbg_391_ex_act_refused     = 0;   // Read-only: Count of times button refused due to safety condition
+volatile uint32_t mc_dbg_392_ex_act_en          = 1;   // Write-only: 0 = buttons do nothing (default 1)
+volatile uint32_t mc_dbg_393_ex_refuse_reason   = 0;   // Read-only: last refuse reason
+volatile int32_t  mc_dbg_394_ex_feed_last_x10  = 0;   // Read-only:  FEED and, ‌, in  ‌
 }
 
 namespace mc {
@@ -48,8 +48,8 @@ constexpr uint16_t kWarn     = mc_rgb565(255, 170, 0);
 constexpr uint16_t kCoolBlue = mc_rgb565(60, 140, 255);
 
 static uint8_t g_ex_sel        = 7U; // Initial focus on BACK (index 7)
-static uint8_t g_ex_feed_step  = MC_UI_EX_FEED_STEP_DEFAULT_IDX; // چیپ فعال پیش‌فرض
-static uint8_t g_ex_step       = 0U; // گام نقاشی ورود (0 to 6, 255 = کار عادی)
+static uint8_t g_ex_feed_step  = MC_UI_EX_FEED_STEP_DEFAULT_IDX; // chip  default
+static uint8_t g_ex_step       = 0U; // step  entry (0 to 6, 255 =  )
 static uint8_t g_ex_live_cycle = 0U; // Live update cycle for 4 sections in normal mode (0 to 3)
 
 static int32_t g_cached_cur_temp_x10 = -99999;
@@ -62,7 +62,7 @@ static bool    g_cached_rule_on      = false;
 static bool    g_cached_fan_on       = false;
 
 static bool     g_msg_shown    = false;   // Refuse reason message is on screen
-static uint32_t g_msg_start_ms = 0U;      // زمان نمایش پیام
+static uint32_t g_msg_start_ms = 0U;      //  display message
 
 static void draw_dot(uint16_t cx, uint16_t cy, uint16_t color) {
     mc_gfx_fill_rect(static_cast<uint16_t>(cx - 2U), static_cast<uint16_t>(cy - 4U), 5U, 9U, color);
@@ -179,7 +179,7 @@ static void draw_ex_item(uint8_t item_idx) {
     if (item_idx >= 8U) { return; }
     const bool focused = (item_idx == g_ex_sel);
 
-    if (item_idx == 0U) { // دکمه گرمایش
+    if (item_idx == 0U) { // HEAT button
         constexpr uint16_t bx = 190U;
         constexpr uint16_t by = 118U;
         constexpr uint16_t bw = 146U;
@@ -214,7 +214,7 @@ static void draw_ex_item(uint8_t item_idx) {
         mc_gfx_text(tx, ty, text_buf, fg_col, bg_col, 2U);
 
         g_cached_heat_active = is_active;
-    } else if (item_idx == 1U) { // دکمه خنک‌سfromی
+    } else if (item_idx == 1U) { // button ‌from
         constexpr uint16_t bx = 344U;
         constexpr uint16_t by = 118U;
         constexpr uint16_t bw = 120U;
@@ -235,7 +235,7 @@ static void draw_ex_item(uint8_t item_idx) {
         const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
         const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_text(tx, ty, "COOL", fg_col, bg_col, 2U);
-    } else if (item_idx == 2U) { // دکمه منهای تغذیه فیلامنت
+    } else if (item_idx == 2U) { // FEED minus button
         constexpr uint16_t bx = 190U;
         constexpr uint16_t by = 164U;
         constexpr uint16_t bw = 70U;
@@ -255,7 +255,7 @@ static void draw_ex_item(uint8_t item_idx) {
         const uint16_t cx = static_cast<uint16_t>(bx + (bw - 16U) / 2U);
         const uint16_t cy = static_cast<uint16_t>(by + (bh - 3U) / 2U);
         mc_gfx_fill_rect(cx, cy, 16U, 3U, fg_col);
-    } else if (item_idx == 3U) { // دکمه بعلاوه تغذیه فیلامنت
+    } else if (item_idx == 3U) { // FEED plus button
         constexpr uint16_t bx = 268U;
         constexpr uint16_t by = 164U;
         constexpr uint16_t bw = 70U;
@@ -279,7 +279,7 @@ static void draw_ex_item(uint8_t item_idx) {
         const uint16_t cx_v = static_cast<uint16_t>(bx + (bw - 3U) / 2U);
         const uint16_t cy_v = static_cast<uint16_t>(by + (bh - 16U) / 2U);
         mc_gfx_fill_rect(cx_v, cy_v, 3U, 16U, fg_col);
-    } else if (item_idx == 4U) { // چیپ‌های گام تغذیه فیلامنت
+    } else if (item_idx == 4U) { // FEED step chips
         static const uint16_t kChipX[3] = { 346U, 386U, 426U };
         static const uint32_t kChipSteps[3] = {
             MC_UI_EX_FEED_STEP_1_MM,
@@ -317,7 +317,7 @@ static void draw_ex_item(uint8_t item_idx) {
                 mc_gfx_text(tx, ty, chip_str, kLabelGray, kCardBg, 2U);
             }
         }
-    } else if (item_idx == 5U) { // کارت وضعیت اکستروژن داغ
+    } else if (item_idx == 5U) { // HOT RULE status card
         constexpr uint16_t bx = 8U;
         constexpr uint16_t by = 206U;
         constexpr uint16_t bw = 226U;
@@ -355,7 +355,7 @@ static void draw_ex_item(uint8_t item_idx) {
         draw_dot(dot_cx, 226U, st_color);
 
         g_cached_rule_on = rule_on;
-    } else if (item_idx == 6U) { // کارت وضعیت فن
+    } else if (item_idx == 6U) { // FAN status card
         constexpr uint16_t bx = 246U;
         constexpr uint16_t by = 206U;
         constexpr uint16_t bw = 226U;
@@ -391,7 +391,7 @@ static void draw_ex_item(uint8_t item_idx) {
         draw_dot(dot_cx, 226U, st_color);
 
         g_cached_fan_on = fan_on;
-    } else if (item_idx == 7U) { // دکمه بfromگشت
+    } else if (item_idx == 7U) { // button from
         constexpr uint16_t bx = 324U;
         constexpr uint16_t by = 258U;
         constexpr uint16_t bw = 148U;
@@ -436,7 +436,7 @@ static float ex_chip_step_mm(uint8_t chip_idx) {
     return static_cast<float>(MC_UI_EX_FEED_STEP_2_MM);
 }
 
-// step 8.16: پیام علت رد شدن دکمه را on صفحه می‌نویسد و بوق بلند می‌زند
+// step 8.16: message    button  on screen ‌and and loud beep beeps
 static void ex_refuse_feedback(uint32_t reason) {
     const char* txt = "REFUSED";
     switch (reason) {
@@ -469,7 +469,7 @@ static void ex_msg_poll() {
 static void ex_run_action(uint8_t item_idx) {
     if ((item_idx == 4U) || (item_idx >= 7U)) { return; }
 
-    // 1) فقط برای HEAT (0) و COOL (1)
+    // 1)  for HEAT (0) and COOL (1)
     if ((item_idx == 0U) || (item_idx == 1U)) {
         if (mc_heater_ex_test_mode()) {
             mc_dbg_391_ex_act_refused = mc_dbg_391_ex_act_refused + 1U;
@@ -479,7 +479,7 @@ static void ex_run_action(uint8_t item_idx) {
         }
     }
 
-    // 2) سیستم در حالت kill است
+    // 2) system in  kill 
     if (mc_is_killed()) {
         mc_dbg_391_ex_act_refused = mc_dbg_391_ex_act_refused + 1U;
         mc_dbg_393_ex_refuse_reason = 2U;
@@ -487,7 +487,7 @@ static void ex_run_action(uint8_t item_idx) {
         return;
     }
 
-    // 3) حالت fake روشن است
+    // 3)  fake and 
     if (mc_dbg_297_ui_fake_on != 0U) {
         mc_dbg_391_ex_act_refused = mc_dbg_391_ex_act_refused + 1U;
         mc_dbg_393_ex_refuse_reason = 3U;
@@ -495,7 +495,7 @@ static void ex_run_action(uint8_t item_idx) {
         return;
     }
 
-    // 4) کلید ایمنی 392 صفر است
+    // 4)   392  
     if (mc_dbg_392_ex_act_en == 0U) {
         mc_dbg_391_ex_act_refused = mc_dbg_391_ex_act_refused + 1U;
         mc_dbg_393_ex_refuse_reason = 4U;
@@ -503,7 +503,7 @@ static void ex_run_action(uint8_t item_idx) {
         return;
     }
 
-    // 5 to 8) فقط برای FEED (2 و 3)
+    // 5 to 8)  for FEED (2 and 3)
     if ((item_idx == 2U) || (item_idx == 3U)) {
         if ((MC_UI_BLOCK_JOG_WHILE_PRINT != 0) && (mc_sdprint_state() == SdPrintState::Printing)) {
             mc_dbg_555_ui_jog_block_cnt = mc_dbg_555_ui_jog_block_cnt + 1U;
@@ -533,7 +533,7 @@ static void ex_run_action(uint8_t item_idx) {
         }
     }
 
-    // هیچ شرط رد شدنی برقرار نبود, اجرا می‌شود
+    //    refusable  and,  ‌and
     uint32_t btn_code = 0U;
 
     if (item_idx == 0U) { // HEAT
@@ -542,7 +542,7 @@ static void ex_run_action(uint8_t item_idx) {
     } else if (item_idx == 1U) { // COOL
         btn_code = 2U;
         (void)mc_heater_ex_set_target_x10(0);
-    } else if ((item_idx == 2U) || (item_idx == 3U)) { // FEED- (2) یا FEED+ (3)
+    } else if ((item_idx == 2U) || (item_idx == 3U)) { // FEED- (2) or FEED+ (3)
         btn_code = (item_idx == 2U) ? 3U : 4U;
         const float step_mm = ex_chip_step_mm(g_ex_feed_step);
         const float delta   = (item_idx == 2U) ? -step_mm : step_mm;
@@ -713,7 +713,7 @@ ExtruderResult mc_ui_extruder_poll() {
     }
 
     bool touch_enter = false;
-    // لمس (step 8.16): ضربه on دکمه‌های صفحه اکسترودر
+    //  (step 8.16): to on buttons EXTRUDER screen
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if (tg.evt == TouchEvt::Tap) {
@@ -724,15 +724,15 @@ ExtruderResult mc_ui_extruder_poll() {
                 return ExtruderResult::Back;
             }
 
-            int32_t hit = -1;   // اندیس دکمه عملیاتی (0 to 3 یا 5 و 6)
+            int32_t hit = -1;   // Action button index (0 to 3 or 5 and 6)
             if (mc_ui_touch_in_rect(tg.x, tg.y, 190U, 118U, 146U, 32U)) {
                 hit = 0;   // HEAT
             } else if (mc_ui_touch_in_rect(tg.x, tg.y, 344U, 118U, 120U, 32U)) {
                 hit = 1;   // COOL
             } else if (mc_ui_touch_in_rect(tg.x, tg.y, 190U, 164U, 70U, 32U)) {
-                hit = 2;   // FEED منفی
+                hit = 2;   // FEED negative
             } else if (mc_ui_touch_in_rect(tg.x, tg.y, 268U, 164U, 70U, 32U)) {
-                hit = 3;   // FEED مثبت
+                hit = 3;   // FEED positive
             } else if (mc_ui_touch_in_rect(tg.x, tg.y, 8U, 206U, 226U, 40U)) {
                 hit = 5;   // HOT RULE
             } else if (mc_ui_touch_in_rect(tg.x, tg.y, 246U, 206U, 226U, 40U)) {
@@ -752,7 +752,7 @@ ExtruderResult mc_ui_extruder_poll() {
                 }
                 touch_enter = true;
             } else if (mc_ui_touch_in_rect(tg.x, tg.y, 346U, 164U, 116U, 32U)) {
-                // نوار STEP chips: Tap on chip activates it directly without enter
+                // and STEP chips: Tap on chip activates it directly without enter
                 uint8_t chip = 2U;
                 if (tg.x < 386U) {
                     chip = 0U;
