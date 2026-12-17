@@ -564,6 +564,14 @@
 #define MC_SCARA_BASE_Y_MM          -200.0f  // Shoulder joint axis Y in machine coordinates (mm)
 #define MC_SCARA_ELBOW_SIGN         1        // Elbow angle sign: 1 or -1 (choice of elbow configuration)
 
+// ---- Polar kinematics (step 15.6). Used only when the Polar mechanism is selected. ----
+// Motor A = radius r from polar center (mm), Motor B = angle theta (deg), Motor C = Z height (mm).
+// Motor B angle is kept in range [MC_POLAR_ANGLE_CUT_DEG, MC_POLAR_ANGLE_CUT_DEG + 360) deg.
+#define MC_POLAR_CENTER_X_MM        0.0f     // Polar center (rotation axis) X coordinate in machine coordinates (mm)
+#define MC_POLAR_CENTER_Y_MM        -150.0f  // Polar center (rotation axis) Y coordinate in machine coordinates (mm)
+#define MC_POLAR_ANGLE_CUT_DEG      -90.0f   // Motor B angle cut-line in degrees. Range is [cut, cut+360) deg
+#define MC_POLAR_MIN_RADIUS_MM      1.0f     // Minimum allowed radius. Closer than this to center, angle is undefined (mm)
+
 #define MC_KIN_SEG_MM               2.0f     // Max length of one straight segment for non-linear mechanisms (Delta, later SCARA and Polar) (mm)
 #define MC_KIN_MAX_SEGMENTS         1000U    // Max segments of one G0/G1 move. A longer move gets longer segments
 

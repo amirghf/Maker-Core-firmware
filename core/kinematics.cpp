@@ -176,6 +176,42 @@ bool scara_forward(const float motor[3], float cart[3]) {
     return true;
 }
 
+// ---- Polar (step 15.6) ----
+static_assert(MC_POLAR_MIN_RADIUS_MM > 0.0f, "MC_POLAR_MIN_RADIUS_MM must be positive");
+
+// Cartesian (x, y, z) to polar radius r (mm) and angle theta (deg). motor[2] = z.
+// theta is normalized into [MC_POLAR_ANGLE_CUT_DEG, MC_POLAR_ANGLE_CUT_DEG + 360) degrees.
+// Returns false if radius is smaller than MC_POLAR_MIN_RADIUS_MM.
+// Note: When a motion passes through or near the polar cut line or center, motor B angle
+// might jump between segments. Current motion_cmd.cpp will reject moves with too large step jumps
+// with code 7 (move too large). This behavior is acceptable; no extra logic needed.
+bool polar_inverse(const float cart[3], float motor[3]) {
+    const float dx = cart[0] - MC_POLAR_CENTER_X_MM;
+    const float dy = cart[1] - MC_POLAR_CENTER_Y_MM;
+    const float r  = sqrtf((dx * dx) + (dy * dy));
+    if (r < MC_POLAR_MIN_RADIUS_MM) { return false; }
+    constexpr float kRadToDeg = 57.295779513f;
+    float theta = atan2f(dy, dx) * kRadToDeg;
+    const float cut_min = MC_POLAR_ANGLE_CUT_DEG;
+    const float cut_max = cut_min + 360.0f;
+    while (theta < cut_min) { theta += 360.0f; }
+    while (theta >= cut_max) { theta -= 360.0f; }
+    motor[0] = r;
+    motor[1] = theta;
+    motor[2] = cart[2];
+    return true;
+}
+
+// Motor radius r (mm) and angle theta (deg) to Cartesian (x, y, z).
+bool polar_forward(const float motor[3], float cart[3]) {
+    const float r     = motor[0];
+    const float theta = motor[1] * kDegToRad;
+    cart[0] = MC_POLAR_CENTER_X_MM + (r * cosf(theta));
+    cart[1] = MC_POLAR_CENTER_Y_MM + (r * sinf(theta));
+    cart[2] = motor[2];
+    return true;
+}
+
 // Rebuilds Cartesian XYZ from the virtual step counters (debug variables 654 to 656).
 void update_vpos() {
     if (!g_virtual) {
@@ -320,6 +356,7 @@ bool mc_kin_implemented(Mechanism m) {
         case Mechanism::CoreYZInv:
         case Mechanism::Delta:
         case Mechanism::Scara:
+        case Mechanism::Polar:
             return true;
         default:
             return false;
@@ -352,6 +389,7 @@ bool mc_kin_inverse(Mechanism m, const float cart[3], float motor[3]) {
     if (!mc_kin_implemented(m) || !finite3(cart)) { return false; }
     if (m == Mechanism::Delta) { return delta_inverse(cart, motor); }
     if (m == Mechanism::Scara) { return scara_inverse(cart, motor); }
+    if (m == Mechanism::Polar) { return polar_inverse(cart, motor); }
     const float x = cart[0];
     const float y = cart[1];
     const float z = cart[2];
@@ -372,6 +410,7 @@ bool mc_kin_forward(Mechanism m, const float motor[3], float cart[3]) {
     if (!mc_kin_implemented(m) || !finite3(motor)) { return false; }
     if (m == Mechanism::Delta) { return delta_forward(motor, cart); }
     if (m == Mechanism::Scara) { return scara_forward(motor, cart); }
+    if (m == Mechanism::Polar) { return polar_forward(motor, cart); }
     const float a = motor[0];
     const float b = motor[1];
     const float c = motor[2];
