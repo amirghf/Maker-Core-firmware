@@ -140,6 +140,42 @@ bool delta_forward(const float motor[3], float cart[3]) {
     return true;
 }
 
+// ---- SCARA (step 15.5) ----
+static_assert(MC_SCARA_LINK1_MM > 0.0f, "MC_SCARA_LINK1_MM must be positive");
+static_assert(MC_SCARA_LINK2_MM > 0.0f, "MC_SCARA_LINK2_MM must be positive");
+static_assert((MC_SCARA_ELBOW_SIGN == 1) || (MC_SCARA_ELBOW_SIGN == -1), "MC_SCARA_ELBOW_SIGN must be 1 or -1");
+
+// Cartesian (x, y, z) to motor angles A (shoulder, deg) and B (elbow relative to arm 1, deg). motor[2] = z.
+// Returns false if the Cartesian point is out of reach or near singularity.
+bool scara_inverse(const float cart[3], float motor[3]) {
+    const float dx = cart[0] - MC_SCARA_BASE_X_MM;
+    const float dy = cart[1] - MC_SCARA_BASE_Y_MM;
+    const float r2 = (dx * dx) + (dy * dy);
+    const float l1 = MC_SCARA_LINK1_MM;
+    const float l2 = MC_SCARA_LINK2_MM;
+    const float c  = (r2 - (l1 * l1) - (l2 * l2)) / (2.0f * l1 * l2);
+    if ((c > 0.9999f) || (c < -0.9999f)) { return false; }
+    const float theta2 = static_cast<float>(MC_SCARA_ELBOW_SIGN) * acosf(c);
+    const float theta1 = atan2f(dy, dx) - atan2f(l2 * sinf(theta2), l1 + (l2 * cosf(theta2)));
+    constexpr float kRadToDeg = 57.295779513f;
+    motor[0] = theta1 * kRadToDeg;
+    motor[1] = theta2 * kRadToDeg;
+    motor[2] = cart[2];
+    return true;
+}
+
+// Motor angles A (shoulder, deg) and B (elbow, deg) to Cartesian (x, y, z).
+bool scara_forward(const float motor[3], float cart[3]) {
+    const float t1 = motor[0] * kDegToRad;
+    const float t2 = motor[1] * kDegToRad;
+    const float l1 = MC_SCARA_LINK1_MM;
+    const float l2 = MC_SCARA_LINK2_MM;
+    cart[0] = MC_SCARA_BASE_X_MM + (l1 * cosf(t1)) + (l2 * cosf(t1 + t2));
+    cart[1] = MC_SCARA_BASE_Y_MM + (l1 * sinf(t1)) + (l2 * sinf(t1 + t2));
+    cart[2] = motor[2];
+    return true;
+}
+
 // Rebuilds Cartesian XYZ from the virtual step counters (debug variables 654 to 656).
 void update_vpos() {
     if (!g_virtual) {
@@ -283,6 +319,7 @@ bool mc_kin_implemented(Mechanism m) {
         case Mechanism::CoreXZInv:
         case Mechanism::CoreYZInv:
         case Mechanism::Delta:
+        case Mechanism::Scara:
             return true;
         default:
             return false;
@@ -314,6 +351,7 @@ Mechanism mc_kin_active() {
 bool mc_kin_inverse(Mechanism m, const float cart[3], float motor[3]) {
     if (!mc_kin_implemented(m) || !finite3(cart)) { return false; }
     if (m == Mechanism::Delta) { return delta_inverse(cart, motor); }
+    if (m == Mechanism::Scara) { return scara_inverse(cart, motor); }
     const float x = cart[0];
     const float y = cart[1];
     const float z = cart[2];
@@ -333,6 +371,7 @@ bool mc_kin_inverse(Mechanism m, const float cart[3], float motor[3]) {
 bool mc_kin_forward(Mechanism m, const float motor[3], float cart[3]) {
     if (!mc_kin_implemented(m) || !finite3(motor)) { return false; }
     if (m == Mechanism::Delta) { return delta_forward(motor, cart); }
+    if (m == Mechanism::Scara) { return scara_forward(motor, cart); }
     const float a = motor[0];
     const float b = motor[1];
     const float c = motor[2];

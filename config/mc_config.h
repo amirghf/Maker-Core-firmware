@@ -554,6 +554,16 @@
 #define MC_DELTA_RADIUS_TRIM_A      0.0f     // Radius correction of tower A (mm), added to MC_DELTA_RADIUS
 #define MC_DELTA_RADIUS_TRIM_B      0.0f     // Radius correction of tower B (mm), added to MC_DELTA_RADIUS
 #define MC_DELTA_RADIUS_TRIM_C      0.0f     // Radius correction of tower C (mm), added to MC_DELTA_RADIUS
+
+// ---- SCARA kinematics (step 15.5). Used only when the SCARA mechanism is selected. ----
+// Motor A = shoulder angle (deg), Motor B = elbow angle relative to arm 1 (deg), Motor C = Z height (mm).
+// Steps per degree for A and B are stored in steps per mm for X and Y (mc_mode_spmm_get(0) and mc_mode_spmm_get(1)).
+#define MC_SCARA_LINK1_MM           200.0f   // Length of arm 1, shoulder joint axis to elbow joint axis (mm)
+#define MC_SCARA_LINK2_MM           150.0f   // Length of arm 2, elbow joint axis to nozzle tip (mm)
+#define MC_SCARA_BASE_X_MM          0.0f     // Shoulder joint axis X in machine coordinates (mm)
+#define MC_SCARA_BASE_Y_MM          -200.0f  // Shoulder joint axis Y in machine coordinates (mm)
+#define MC_SCARA_ELBOW_SIGN         1        // Elbow angle sign: 1 or -1 (choice of elbow configuration)
+
 #define MC_KIN_SEG_MM               2.0f     // Max length of one straight segment for non-linear mechanisms (Delta, later SCARA and Polar) (mm)
 #define MC_KIN_MAX_SEGMENTS         1000U    // Max segments of one G0/G1 move. A longer move gets longer segments
 
