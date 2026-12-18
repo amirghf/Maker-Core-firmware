@@ -28,6 +28,7 @@ constexpr uint16_t kSelBg = mc_rgb565(24, 38, 64);
 static FsVolume    g_fsel_vol          = FsVolume::Sd;
 static const char* g_fsel_title        = "SD CARD";
 static uint16_t    g_fsel_accent_color = kColorGreen;
+static bool        g_fsel_enc_reverse  = false; // step 15.7
 
 static uint32_t g_fsel_total_files = 0U;
 static uint32_t g_fsel_cursor      = 255U; // 255 = BACK
@@ -470,6 +471,7 @@ void mc_ui_fsel_open(FsVolume v, const char* title, uint16_t accent_color) {
     g_fsel_vol          = v;
     g_fsel_title        = title;
     g_fsel_accent_color = accent_color;
+    g_fsel_enc_reverse  = (v == FsVolume::Usb) ? (MC_UI_OTG_ENC_REVERSE != 0) : (MC_UI_SD_ENC_REVERSE != 0); // step 15.7
 
     g_fsel_total_files  = fsel_scan_and_count();
     g_fsel_status_key   = fsel_status_key();
@@ -578,7 +580,10 @@ FselResult mc_ui_fsel_poll() {
     }
 
     // entry andin
-    const int32_t clicks = mc_encoder_take_clicks();
+    int32_t clicks = mc_encoder_take_clicks(); // step 15.7
+    if (g_fsel_enc_reverse) {
+        clicks = -clicks;
+    }
     if (clicks != 0) {
         if (g_fsel_total_files == 0U) {
             g_fsel_cursor = 255U;

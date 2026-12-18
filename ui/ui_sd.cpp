@@ -313,7 +313,10 @@ SdResult mc_ui_sd_poll() {
         }
     }
 
-    const int32_t clicks = mc_encoder_take_clicks();
+    int32_t clicks = mc_encoder_take_clicks(); // step 15.7
+#if (MC_UI_SD_ENC_REVERSE != 0)
+    clicks = -clicks;
+#endif
     if (clicks != 0) {
         int32_t new_idx = static_cast<int32_t>(g_sd_sel) + clicks;
         while (new_idx < 0) { new_idx += 3; }

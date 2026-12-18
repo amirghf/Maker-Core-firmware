@@ -421,7 +421,7 @@
 #define MC_SDPRINT_M27_MAX_S         60     // Max auto-report interval for M27 (seconds)
 #define MC_SDPRINT_ETA_MIN_PCT       2      // Minimum progress percent before remaining time is estimated (percent)
 
-// ===================== 29. File Selection and Print Control (step 12.8, 12.9, 12.10, 12.12) =====================
+// ===================== 29. File Selection and Print Control (step 12.8, 12.9, 12.10, 12.12, 15.7) =====================
 #define MC_FSEL_EXT_1                "GCO"  // Selectable file extension 1
 #define MC_FSEL_EXT_2                "GCODE"// Selectable file extension 2
 #define MC_FSEL_EXT_3                "G"    // Selectable file extension 3
@@ -433,6 +433,8 @@
 #define MC_KEY_DEBOUNCE_MS           30     // Key level stability duration to accept press (milliseconds)
 #define MC_KEY_BOOT_IGNORE_MS        1000   // Duration after boot where key presses are ignored (milliseconds)
 #define MC_UI_BLOCK_JOG_WHILE_PRINT  1      // 1 = Manual jog buttons in UI are refused while file print is active
+#define MC_UI_SD_ENC_REVERSE         0      // SD file list: 1 = reverse encoder rotation direction on this page (0 = normal) (step 15.7)
+#define MC_UI_OTG_ENC_REVERSE        1      // USB OTG file list: 1 = reverse encoder rotation direction on this page (0 = normal) (step 15.7)
 
 // ===================== 30. Checks and Messages Switches (step 13.2) =====================
 // 1 = Enabled, 0 = Disabled. Min/Max temp and M112 have no switches and are always active.
