@@ -95,6 +95,12 @@ GcodeStatus mc_gcode_m702(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m412(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m999(const GcodeCommand& cmd, bool first_call);
 
+GcodeStatus mc_gcode_g20(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_g21(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_m80(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_m81(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_m200(const GcodeCommand& cmd, bool first_call);
+
 // Advanced features (stage 14)
 GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m900(const GcodeCommand& cmd, bool first_call);
