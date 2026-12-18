@@ -33,9 +33,11 @@ bool parse_number(const char*& p, float& out) {
         const char c = *p;
         if (is_digit(c)) {
             any = true;
-            if (mant <= 99999999U) {
+            if (dot && (frac >= 9U)) {
+                // More than 9 decimal digits: ignore the rest (step 15.7)
+            } else if (mant <= 99999999U) {
                 mant = (mant * 10U) + static_cast<uint32_t>(c - '0');
-                if (dot && (frac < 9U)) { ++frac; }
+                if (dot) { ++frac; }
             } else if (!dot) {
                 return false;   // Integer part more than 9 digits
             }                   // Extra decimal digits are ignored
