@@ -10,6 +10,7 @@
 #include "soft_limits.h"    // step 10.6
 #include "homing.h"         // step 10.6
 #include "host_reply.h"     // step 10.6
+#include "kinematics.h"      // step 15.7 part A
 
 namespace mc {
 
@@ -35,18 +36,33 @@ GcodeStatus mc_gcode_g92(const GcodeCommand& cmd, bool first_call) {
 
     if (mc_mq_busy()) { return GcodeStatus::Busy; }
 
-    // step 10.6: step 10.6: G92 on homed axis: any new value placing position out of bounds is rejected
+    // step 10.6 & 15.7 A: G92 on homed axis / workspace limits
     if (mc_softlimit_enabled_get()) {
-        const uint8_t homed_mask = mc_homing_homed_mask();
-        for (uint8_t i = 0U; i < 3U; ++i) {
-            if (has[i] && ((homed_mask & (1U << i)) != 0U)) {
-                if (!mc_softlimit_allows(i, val[i])) {
-                    mc_softlimit_note_homed_refused(3U);  // 3 = G92
-                    mc_softlimit_note_refused();
-                    mc_mode_note_refused();
-                    mc_reply_error("G92 position out of bounds for homed axis");
-                    return GcodeStatus::DoneReplied;
+        const Mechanism m = mc_kin_active();
+        if (mc_kin_is_linear(m)) {
+            const uint8_t homed_mask = mc_homing_homed_mask();
+            for (uint8_t i = 0U; i < 3U; ++i) {
+                if (has[i] && ((homed_mask & (1U << i)) != 0U)) {
+                    if (!mc_softlimit_allows(i, val[i])) {
+                        mc_softlimit_note_homed_refused(3U);  // 3 = G92
+                        mc_softlimit_note_refused();
+                        mc_mode_note_refused();
+                        mc_reply_error("G92 position out of bounds for homed axis");
+                        return GcodeStatus::DoneReplied;
+                    }
                 }
+            }
+        } else {
+            float target_pos[3];
+            for (uint8_t i = 0U; i < 3U; ++i) {
+                target_pos[i] = has[i] ? val[i] : mc_position_get(i);
+            }
+            if (!mc_softlimit_allows_point(target_pos)) {
+                mc_softlimit_note_homed_refused(3U);  // 3 = G92
+                mc_softlimit_note_refused();
+                mc_mode_note_refused();
+                mc_reply_error("G92 position out of bounds for homed axis");
+                return GcodeStatus::DoneReplied;
             }
         }
     }

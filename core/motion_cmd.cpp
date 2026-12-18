@@ -41,6 +41,7 @@ extern volatile uint32_t mc_dbg_602_ml_seg_cnt;
 volatile int32_t mc_dbg_630_ml_mid_corr_um = 0;  // Read-only: Z compensation at end of middle segment of last split move (micrometers)
 volatile uint32_t mc_dbg_657_kin_last_segs  = 0;  // Read-only: segment count of the last G0/G1 that was split into segments (0 = last move was not split)
 volatile uint32_t mc_dbg_658_kin_last_maxst = 0;  // Read-only: largest step count of one axis in one segment block of that move
+extern volatile uint32_t mc_dbg_662_kin_ws_refused;
 }
 
 namespace mc {
@@ -111,17 +112,20 @@ bool seg_abs_steps(Mechanism kin, const float cart[3], const float spmm[4], int3
     return true;
 }
 
-// Step 15.4: largest step count of one axis in one block when the move is split into n segments.
-// false if some point on the path cannot be reached.
-bool seg_worst_steps(Mechanism kin, const float cs[3], const float ct[3], const float spmm[4],
-                     const int32_t start_abs[3], uint32_t e_total, uint32_t n, uint32_t& worst) {
+// Step 15.4 & 15.7 part A: largest step count of one axis in one block when the move is split into n segments.
+// Returns 0 if success, 9 if some point cannot be reached, 3 if some point is out of XY workspace shape.
+uint8_t seg_worst_steps(Mechanism kin, const float cs[3], const float ct[3], const float spmm[4],
+                        const int32_t start_abs[3], uint32_t e_total, uint32_t n, uint32_t& worst) {
     int32_t prev[3] = { start_abs[0], start_abs[1], start_abs[2] };
     uint32_t w = (e_total + n - 1U) / n;
+    const bool check_xy = (MC_CHECK_SOFT_LIMITS != 0) && mc_softlimit_enabled_get() &&
+                          is_axis_active(0U) && is_axis_active(1U);
     for (uint32_t k = 1U; k <= n; ++k) {
         float p[3];
         int32_t cur[3];
         seg_point(cs, ct, k, n, p);
-        if (!seg_abs_steps(kin, p, spmm, cur)) { return false; }
+        if (!seg_abs_steps(kin, p, spmm, cur)) { return 9U; }
+        if (check_xy && !mc_kin_area_allows_xy(kin, p[0], p[1])) { return 3U; }
         for (uint8_t i = 0U; i < 3U; ++i) {
             const uint32_t d = static_cast<uint32_t>(labs(cur[i] - prev[i]));
             if (d > w) { w = d; }
@@ -129,7 +133,7 @@ bool seg_worst_steps(Mechanism kin, const float cs[3], const float ct[3], const 
         }
     }
     worst = w;
-    return true;
+    return 0U;
 }
 
 // Step 15.4: speed and acceleration of one segment block. Same rules as the whole-move calculation in mc_gmove_run
@@ -336,14 +340,27 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             return GcodeStatus::Error;
         }
 
-        // e) Soft limits check (step 10.6)
-        for (uint8_t i = 0U; i < 3U; ++i) {
-            if (!mc_softlimit_allows(i, target_pos[i])) {
-                mc_softlimit_note_homed_refused(i);
-                mc_softlimit_note_refused();
-                record_refuse(3U);
-                return GcodeStatus::Error;
+        // e) Soft limits check (step 10.6 and step 15.7 part A)
+        if (!mc_softlimit_allows_point(target_pos)) {
+            const Mechanism m = mc_kin_active();
+            if (mc_kin_is_linear(m)) {
+                for (uint8_t i = 0U; i < 3U; ++i) {
+                    if (!mc_softlimit_allows(i, target_pos[i])) {
+                        mc_softlimit_note_homed_refused(i);
+                        break;
+                    }
+                }
+            } else {
+                if (!mc_softlimit_allows(2U, target_pos[2])) {
+                    mc_softlimit_note_homed_refused(2U);
+                } else {
+                    mc_dbg_662_kin_ws_refused += 1U;
+                    mc_softlimit_note_homed_refused(0U);
+                }
             }
+            mc_softlimit_note_refused();
+            record_refuse(3U);
+            return GcodeStatus::Error;
         }
 
         // f) Delta steps and dir mask
@@ -603,8 +620,13 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             const uint32_t e_total = static_cast<uint32_t>(labs(delta[3]));
             bool fits = false;
             for (uint8_t attempt = 0U; attempt < 3U; ++attempt) {
-                if (!seg_worst_steps(kin, cart_start, cart_target, spmm, start_abs, e_total, n_seg, kin_worst)) {
-                    record_refuse(9U);   // Some point on the path cannot be reached
+                const uint8_t seg_res = seg_worst_steps(kin, cart_start, cart_target, spmm, start_abs, e_total, n_seg, kin_worst);
+                if (seg_res != 0U) {
+                    if (seg_res == 3U) {
+                        mc_dbg_662_kin_ws_refused += 1U;
+                        mc_softlimit_note_refused();
+                    }
+                    record_refuse(seg_res);
                     return GcodeStatus::Error;
                 }
                 if (kin_worst <= kAxisMoveMaxSteps) { fits = true; break; }
@@ -737,6 +759,15 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
                 restore_partial_position();
                 record_refuse(9U);
                 return GcodeStatus::Error;
+            }
+            if ((MC_CHECK_SOFT_LIMITS != 0) && mc_softlimit_enabled_get() && is_axis_active(0U) && is_axis_active(1U)) {
+                if (!mc_kin_area_allows_xy(g_move.kin, seg_cart[0], seg_cart[1])) {
+                    restore_partial_position();
+                    mc_dbg_662_kin_ws_refused += 1U;
+                    mc_softlimit_note_refused();
+                    record_refuse(3U);
+                    return GcodeStatus::Error;
+                }
             }
             const float sdx = seg_cart[0] - g_move.cart_prev[0];
             const float sdy = seg_cart[1] - g_move.cart_prev[1];

@@ -1,8 +1,8 @@
-// Soft limits (step 5.10). Holds state and numerical values only, does not touch hardware.
 #include "soft_limits.h"
 #include "machine_state.h"
 #include "motion_modes.h"
 #include "homing.h"
+#include "kinematics.h"
 
 // Debug variables; viewed with Live Expressions in CubeIDE. Fixed index numbers.
 // Unit for mm10 values: tenths of a millimeter (240 mm = 2400).
@@ -22,6 +22,7 @@ volatile uint32_t mc_dbg_163_sl_refused      = 0;  // Read-only: Total refusals 
 volatile uint32_t mc_dbg_473_hsl_refused_cnt = 0;  // Read-only: Number of moves rejected due to out-of-bounds after homing (step 10.6)
 volatile uint32_t mc_dbg_474_hsl_last_axis    = 0;  // Read-only: Axis of last rejection: 0=X, 1=Y, 2=Z, 3=G92 (step 10.6)
 volatile uint32_t mc_dbg_563_cfg_soft_max_y_um = 0U; // Read-only: Upper limit of Y in micrometers
+extern volatile uint32_t mc_dbg_661_kin_ws_force;
 }
 
 namespace mc {
@@ -158,12 +159,21 @@ bool mc_softlimit_set(uint8_t axis, float min_mm, float max_mm) {
     return true;
 }
 
+bool is_axis_active(uint8_t axis) {
+    if (axis >= kLimitedAxes) { return false; }
+    if ((mc_homing_homed_mask() & (1U << axis)) != 0U) {
+        return true;
+    }
+    if (mc_kin_virtual_get() && (mc_dbg_661_kin_ws_force == 1U)) {
+        return true;
+    }
+    return false;
+}
+
 bool mc_softlimit_allows(uint8_t axis, float target_mm) {
     if ((MC_CHECK_SOFT_LIMITS == 0) || !g_enabled) { return true; }
     if (axis >= kLimitedAxes) { return true; }   // E (and any other index) has no limits
-    // step 10.6: Soft limits are applied only to homed axes
-    const bool is_homed = (mc_homing_homed_mask() & (1U << axis)) != 0U;
-    if (!is_homed) { return true; }
+    if (!is_axis_active(axis)) { return true; }
     // NaN evaluates to false in this condition and is rejected
     return (target_mm >= g_min[axis]) && (target_mm <= g_max[axis]);
 }
@@ -171,6 +181,25 @@ bool mc_softlimit_allows(uint8_t axis, float target_mm) {
 bool mc_softlimit_allows_all(const float target_mm[4]) {
     for (uint8_t i = 0U; i < kLimitedAxes; ++i) {
         if (!mc_softlimit_allows(i, target_mm[i])) { return false; }
+    }
+    return true;
+}
+
+bool mc_softlimit_allows_point(const float cart[3]) {
+    if ((MC_CHECK_SOFT_LIMITS == 0) || !g_enabled) { return true; }
+    const Mechanism m = mc_kin_active();
+    if (mc_kin_is_linear(m)) {
+        return mc_softlimit_allows(0U, cart[0]) &&
+               mc_softlimit_allows(1U, cart[1]) &&
+               mc_softlimit_allows(2U, cart[2]);
+    }
+    if (!mc_softlimit_allows(2U, cart[2])) {
+        return false;
+    }
+    if (is_axis_active(0U) && is_axis_active(1U)) {
+        if (!mc_kin_area_allows_xy(m, cart[0], cart[1])) {
+            return false;
+        }
     }
     return true;
 }

@@ -34,6 +34,8 @@ Mechanism mc_kin_active();
 bool mc_kin_inverse(Mechanism m, const float cart[3], float motor[3]);
 // Motor (A, B, C mm-equivalent) to Cartesian (X, Y, Z mm). Same refusal rules.
 bool mc_kin_forward(Mechanism m, const float motor[3], float cart[3]);
+// Is the Cartesian (X, Y) position within the printable/usable workspace of mechanism m? (step 15.7 part A)
+bool mc_kin_area_allows_xy(Mechanism m, float x, float y);
 // Is virtual mode on? (no real motion, drivers forced off)
 bool mc_kin_virtual_get();
 // Virtual mode accounting: called by G0/G1 instead of pushing a block to the motion queue.

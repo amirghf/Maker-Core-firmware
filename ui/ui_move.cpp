@@ -374,11 +374,20 @@ static void move_run_action(uint8_t item_idx) {
     const float   delta  = (plus ? 1.0f : -1.0f) * (static_cast<float>(step_x10) / 10.0f);
     const float   target = mc_position_get(axis) + delta;
 
-    // ‌ limit software to error here and on screen seen and
-    if (!mc_softlimit_allows(axis, target)) {
-        mc_softlimit_note_refused();
-        move_note_refuse(9U);
-        return;
+    if ((axis == 0U) || (axis == 1U)) {
+        float full_target[3] = { mc_position_get(0U), mc_position_get(1U), mc_position_get(2U) };
+        full_target[axis] = target;
+        if (!mc_softlimit_allows_point(full_target)) {
+            mc_softlimit_note_refused();
+            move_note_refuse(9U);
+            return;
+        }
+    } else {
+        if (!mc_softlimit_allows(2U, target)) {
+            mc_softlimit_note_refused();
+            move_note_refuse(9U);
+            return;
+        }
     }
 
     const float value = mc_mode_relative_get() ? delta : target;

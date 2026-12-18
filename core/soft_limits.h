@@ -42,12 +42,17 @@ float mc_softlimit_max_get(uint8_t axis);
 // or min is greater than or equal to max; nothing is changed in that case.
 bool mc_softlimit_set(uint8_t axis, float min_mm, float max_mm);
 
+// Helper: is axis active (homed, or virtual mode with force flag)? (step 15.7 part A)
+bool is_axis_active(uint8_t axis);
+
 // Is this target allowed for this axis?
 // true if limits disabled, or axis E (or non 0..2 index), or min <= target <= max.
 // false if limits enabled and target is out of bounds or NaN.
 bool mc_softlimit_allows(uint8_t axis, float target_mm);
 // Takes target for all four axes (X, Y, Z, E). true only if X, Y, and Z are all allowed.
 bool mc_softlimit_allows_all(const float target_mm[4]);
+// Check Cartesian point (X, Y, Z mm) against active mechanism limits/shape (step 15.7 part A)
+bool mc_softlimit_allows_point(const float cart[3]);
 
 // Debug counter: Count every refusal (both invalid write and disallowed target).
 void mc_softlimit_note_refused();

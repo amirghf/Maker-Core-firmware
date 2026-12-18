@@ -572,6 +572,12 @@
 #define MC_POLAR_ANGLE_CUT_DEG      -90.0f   // Motor B angle cut-line in degrees. Range is [cut, cut+360) deg
 #define MC_POLAR_MIN_RADIUS_MM      1.0f     // Minimum allowed radius. Closer than this to center, angle is undefined (mm)
 
+// ---- Workspace limits for SCARA and Polar (step 15.7 part A) ----
+#define MC_SCARA_WORK_MIN_RADIUS_MM 60.0f    // Minimum allowed distance of the nozzle from the SCARA shoulder axis (mm)
+#define MC_SCARA_WORK_MAX_RADIUS_MM 340.0f   // Maximum allowed distance of the nozzle from the SCARA shoulder axis (mm)
+#define MC_POLAR_WORK_MIN_RADIUS_MM 10.0f    // Minimum allowed radius from the polar center (mm)
+#define MC_POLAR_WORK_MAX_RADIUS_MM 300.0f   // Maximum allowed radius from the polar center (mm)
+
 #define MC_KIN_SEG_MM               2.0f     // Max length of one straight segment for non-linear mechanisms (Delta, later SCARA and Polar) (mm)
 #define MC_KIN_MAX_SEGMENTS         1000U    // Max segments of one G0/G1 move. A longer move gets longer segments
 

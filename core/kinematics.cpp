@@ -9,6 +9,7 @@
 #include "bed_mesh.h"
 #include "zcomp.h"
 #include "motion_modes.h"
+#include "soft_limits.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -39,6 +40,10 @@ volatile uint32_t mc_dbg_653_kin_vblocks     = 0;   // Read-only: virtual motion
 volatile int32_t  mc_dbg_654_kin_vpos_x_um = 0;   // Read-only: Cartesian X in um rebuilt from the virtual step counters (forward kinematics of the active mechanism). 0 when virtual mode is off
 volatile int32_t  mc_dbg_655_kin_vpos_y_um = 0;   // Read-only: Cartesian Y in um, same rule
 volatile int32_t  mc_dbg_656_kin_vpos_z_um = 0;   // Read-only: Cartesian Z in um, same rule
+volatile uint32_t mc_dbg_659_kin_ws_req     = 0;   // Write-only: 1 = perform workspace shape check
+volatile uint32_t mc_dbg_660_kin_ws_result  = 0;   // Read-only: last check result: 0 none, 1 allowed, 2 XY shape refused, 3 Z refused, 4 invalid mechanism or request
+volatile uint32_t mc_dbg_661_kin_ws_force   = 0;   // Write-only: 1 = consider all axes active in virtual mode without homing
+volatile uint32_t mc_dbg_662_kin_ws_refused = 0;   // Read-only: count of moves or segments refused due to XY workspace shape (refuse code 3)
 }
 
 namespace mc {
@@ -292,6 +297,7 @@ void leave() {
         mc_position_set(i, g_saved_pos[i]);
     }
     g_virtual = false;
+    mc_dbg_661_kin_ws_force = 0U;
     mc_dbg_648_kin_result = 1U;   // Success
 }
 
@@ -341,6 +347,54 @@ void do_calc() {
 
     mc_dbg_645_kin_rt_err_um = static_cast<uint32_t>(max_err);
     mc_dbg_648_kin_result = 1U;
+}
+
+// Workspace limits validation static assertions (step 15.7 part A)
+constexpr float kScaraLinkDiff = (MC_SCARA_LINK1_MM > MC_SCARA_LINK2_MM) ?
+    (MC_SCARA_LINK1_MM - MC_SCARA_LINK2_MM) : (MC_SCARA_LINK2_MM - MC_SCARA_LINK1_MM);
+static_assert((MC_SCARA_WORK_MIN_RADIUS_MM > kScaraLinkDiff) &&
+              (MC_SCARA_WORK_MIN_RADIUS_MM < MC_SCARA_WORK_MAX_RADIUS_MM),
+              "MC_SCARA_WORK_MIN_RADIUS_MM must be > |link1 - link2| and < MC_SCARA_WORK_MAX_RADIUS_MM");
+static_assert(MC_SCARA_WORK_MAX_RADIUS_MM < (MC_SCARA_LINK1_MM + MC_SCARA_LINK2_MM),
+              "MC_SCARA_WORK_MAX_RADIUS_MM must be < link1 + link2");
+static_assert((MC_POLAR_WORK_MIN_RADIUS_MM >= MC_POLAR_MIN_RADIUS_MM) &&
+              (MC_POLAR_WORK_MIN_RADIUS_MM < MC_POLAR_WORK_MAX_RADIUS_MM),
+              "MC_POLAR_WORK_MIN_RADIUS_MM must be >= MC_POLAR_MIN_RADIUS_MM and < MC_POLAR_WORK_MAX_RADIUS_MM");
+
+void do_ws_calc() {
+    mc_dbg_659_kin_ws_req = 0U;
+    Mechanism m;
+    if (mc_dbg_633_kin_test_sel < kMechCount) {
+        m = static_cast<Mechanism>(mc_dbg_633_kin_test_sel);
+    } else if (mc_dbg_633_kin_test_sel == kTestSelNone) {
+        m = static_cast<Mechanism>(MC_KINEMATICS);
+    } else {
+        mc_dbg_660_kin_ws_result = 4U;
+        return;
+    }
+
+    if (!mc_kin_implemented(m)) {
+        mc_dbg_660_kin_ws_result = 4U;
+        return;
+    }
+
+    const float in_x = static_cast<float>(mc_dbg_636_kin_in_x_um) / 1000.0f;
+    const float in_y = static_cast<float>(mc_dbg_637_kin_in_y_um) / 1000.0f;
+    const float in_z = static_cast<float>(mc_dbg_638_kin_in_z_um) / 1000.0f;
+
+    if (!mc_kin_area_allows_xy(m, in_x, in_y)) {
+        mc_dbg_660_kin_ws_result = 2U;   // XY shape refused
+        return;
+    }
+
+    const float z_min = mc_softlimit_min_get(2U);
+    const float z_max = mc_softlimit_max_get(2U);
+    if (!isfinite(in_z) || (in_z < z_min) || (in_z > z_max)) {
+        mc_dbg_660_kin_ws_result = 3U;   // Z refused
+        return;
+    }
+
+    mc_dbg_660_kin_ws_result = 1U;       // Allowed
 }
 
 }  // namespace
@@ -465,6 +519,10 @@ void mc_kin_init() {
     mc_dbg_654_kin_vpos_x_um   = 0;
     mc_dbg_655_kin_vpos_y_um   = 0;
     mc_dbg_656_kin_vpos_z_um   = 0;
+    mc_dbg_659_kin_ws_req     = 0U;
+    mc_dbg_660_kin_ws_result  = 0U;
+    mc_dbg_661_kin_ws_force   = 0U;
+    mc_dbg_662_kin_ws_refused = 0U;
 
     g_virtual     = false;
     g_sel_applied = kTestSelNone;
@@ -477,6 +535,41 @@ void mc_kin_init() {
         g_saved_pos[i] = 0.0f;
     }
     publish();
+}
+
+bool mc_kin_area_allows_xy(Mechanism m, float x, float y) {
+    if (!isfinite(x) || !isfinite(y) || !mc_kin_implemented(m)) {
+        return false;
+    }
+    switch (m) {
+        case Mechanism::Cartesian:
+        case Mechanism::CoreXY:
+        case Mechanism::CoreXZ:
+        case Mechanism::CoreYZ:
+        case Mechanism::CoreXYInv:
+        case Mechanism::CoreXZInv:
+        case Mechanism::CoreYZInv:
+            return true;
+        case Mechanism::Delta: {
+            const float r2 = (x * x) + (y * y);
+            constexpr float rmax = MC_DELTA_PRINTABLE_RADIUS;
+            return r2 <= (rmax * rmax);
+        }
+        case Mechanism::Scara: {
+            const float dx = x - MC_SCARA_BASE_X_MM;
+            const float dy = y - MC_SCARA_BASE_Y_MM;
+            const float r  = sqrtf((dx * dx) + (dy * dy));
+            return (r >= MC_SCARA_WORK_MIN_RADIUS_MM) && (r <= MC_SCARA_WORK_MAX_RADIUS_MM);
+        }
+        case Mechanism::Polar: {
+            const float dx = x - MC_POLAR_CENTER_X_MM;
+            const float dy = y - MC_POLAR_CENTER_Y_MM;
+            const float r  = sqrtf((dx * dx) + (dy * dy));
+            return (r >= MC_POLAR_WORK_MIN_RADIUS_MM) && (r <= MC_POLAR_WORK_MAX_RADIUS_MM);
+        }
+        default:
+            return false;
+    }
 }
 
 void mc_kin_poll() {
@@ -535,7 +628,19 @@ void mc_kin_poll() {
         mc_dbg_648_kin_result = 6U;
     }
 
-    // 5) publish
+    // 5) mc_dbg_659_kin_ws_req
+    if (mc_dbg_659_kin_ws_req == 1U) {
+        do_ws_calc();
+    } else if (mc_dbg_659_kin_ws_req > 1U) {
+        mc_dbg_659_kin_ws_req = 0U;
+        mc_dbg_660_kin_ws_result = 4U;
+    }
+
+    if (!g_virtual) {
+        mc_dbg_661_kin_ws_force = 0U;
+    }
+
+    // 6) publish
     update_vpos();
     publish();
 }
