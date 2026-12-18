@@ -434,7 +434,8 @@
 #define MC_KEY_BOOT_IGNORE_MS        1000   // Duration after boot where key presses are ignored (milliseconds)
 #define MC_UI_BLOCK_JOG_WHILE_PRINT  1      // 1 = Manual jog buttons in UI are refused while file print is active
 #define MC_UI_SD_ENC_REVERSE         0      // SD file list: 1 = reverse encoder rotation direction on this page (0 = normal) (step 15.7)
-#define MC_UI_OTG_ENC_REVERSE        1      // USB OTG file list: 1 = reverse encoder rotation direction on this page (0 = normal) (step 15.7)
+#define MC_UI_OTG_ENC_REVERSE        0      // USB OTG file list: 1 = reverse encoder rotation direction on this page (0 = normal) (step 15.7)
+#define MC_FSEL_RESCAN_MS            500    // File selection screen periodic folder rescan interval (milliseconds) (step 15.7)
 
 // ===================== 30. Checks and Messages Switches (step 13.2) =====================
 // 1 = Enabled, 0 = Disabled. Min/Max temp and M112 have no switches and are always active.

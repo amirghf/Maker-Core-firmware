@@ -1,4 +1,4 @@
-﻿// andand  select file (step 12.8).
+﻿// UI file selection screen (step 12.8 & 15.7).
 // No ST headers included here.
 #include "ui_fsel.h"
 #include "ui_colors.h"
@@ -16,14 +16,16 @@ extern "C" {
 volatile uint32_t mc_dbg_539_fsel_total    = 0U; // Read-only: Count of G-code files
 volatile uint32_t mc_dbg_540_fsel_cursor   = 255U; // Read-only: index file highlighted; 255 = BACK
 volatile uint32_t mc_dbg_541_fsel_pick_cnt = 0U; // Read-only: Count of successful selections
-volatile uint32_t mc_dbg_542_fsel_pick_res = 0U; // Read-only: result  select
-volatile uint32_t mc_dbg_543_fsel_vol      = 0U; // Read-only: inand screen from
+volatile uint32_t mc_dbg_542_fsel_pick_res = 0U; // Read-only: result select
+volatile uint32_t mc_dbg_543_fsel_vol      = 0U; // Read-only: volume: 0 none, 1 SD, 2 USB
+volatile uint32_t mc_dbg_663_fsel_enc_rev  = 0U; // Read-only: 1 = encoder click direction is inverted on file list page, 0 = normal (step 15.7)
 }
 
 namespace mc {
 namespace {
 
 constexpr uint16_t kSelBg = mc_rgb565(24, 38, 64);
+static const uint16_t kRowY[4] = { 112U, 146U, 180U, 214U };
 
 static FsVolume    g_fsel_vol          = FsVolume::Sd;
 static const char* g_fsel_title        = "SD CARD";
@@ -34,8 +36,18 @@ static uint32_t g_fsel_total_files = 0U;
 static uint32_t g_fsel_cursor      = 255U; // 255 = BACK
 static uint32_t g_fsel_win_start   = 0U;
 static uint8_t  g_fsel_step        = 0U;
-static uint8_t  g_fsel_live_cycle   = 0U;
 static uint8_t  g_fsel_status_key  = 0xFF; // step 12.8
+
+// Static cache for 4 visible rows (step 15.7-الف-۱-ب)
+struct FselRowCache {
+    char     name[MC_FSEL_NAME_MAX];
+    bool     valid;
+};
+
+static FselRowCache g_fsel_row_cache[4];
+static uint32_t     g_fsel_cache_win_start = 0xFFFFFFFFU;
+static uint32_t     g_fsel_last_enc_ms     = 0U;
+static uint32_t     g_fsel_last_rescan_ms  = 0U;
 
 static bool     g_msg_shown        = false;
 static char     g_msg_text[24]     = {0};
@@ -109,7 +121,6 @@ static uint32_t fsel_scan_and_count() {
     return count;
 }
 
-//  and inand for  change and /USB / arrow (step 12.8)
 static uint8_t fsel_status_key() {
     uint8_t key = 0U;
     if (mc_fs_is_mounted(g_fsel_vol))    { key |= 1U; }
@@ -119,11 +130,72 @@ static uint8_t fsel_status_key() {
     return key;
 }
 
-static bool fsel_read_name_at(uint32_t target_idx, char* out_name, uint16_t cap) {
-    if ((out_name == nullptr) || (cap == 0U) || !mc_fs_is_mounted(g_fsel_vol)) {
-        return false;
+// Fills the 4-row static cache for the current g_fsel_win_start (step 15.7-الف-۱-ب)
+static void fsel_load_window_cache() {
+    for (uint8_t r = 0U; r < 4U; ++r) {
+        g_fsel_row_cache[r].name[0] = '\0';
+        g_fsel_row_cache[r].valid   = false;
+    }
+    g_fsel_cache_win_start = g_fsel_win_start;
+
+    if ((g_fsel_total_files == 0U) || !mc_fs_is_mounted(g_fsel_vol)) {
+        return;
     }
     if (!mc_fs_dir_open(g_fsel_vol)) {
+        return;
+    }
+
+    char name[MC_FSEL_NAME_MAX + 16U];
+    uint32_t size = 0U;
+    bool is_dir = false;
+    uint32_t matching_idx = 0U;
+    uint8_t rows_cached = 0U;
+    uint32_t scanned = 0U;
+
+    while (mc_fs_dir_next(name, sizeof(name), &size, &is_dir) && (scanned < MC_FSEL_MAX_SCAN)) {
+        scanned++;
+        if (is_dir) { continue; }
+        uint16_t nlen = 0U;
+        while (name[nlen] != '\0') { nlen++; }
+        if (nlen >= MC_FSEL_NAME_MAX) { continue; }
+
+        if (is_valid_gcode_ext(name)) {
+            if (matching_idx >= g_fsel_win_start && (rows_cached < 4U)) {
+                uint16_t i = 0U;
+                while ((name[i] != '\0') && (i < (MC_FSEL_NAME_MAX - 1U))) {
+                    g_fsel_row_cache[rows_cached].name[i] = name[i];
+                    i++;
+                }
+                g_fsel_row_cache[rows_cached].name[i] = '\0';
+                g_fsel_row_cache[rows_cached].valid = true;
+                rows_cached++;
+            }
+            matching_idx++;
+        }
+    }
+    mc_fs_dir_close();
+}
+
+static bool fsel_read_name_at(uint32_t target_idx, char* out_name, uint16_t cap) {
+    if ((out_name == nullptr) || (cap == 0U)) {
+        return false;
+    }
+    // Check if target_idx is inside current cached window
+    if (g_fsel_cache_win_start == g_fsel_win_start && target_idx >= g_fsel_win_start) {
+        const uint32_t offset = target_idx - g_fsel_win_start;
+        if (offset < 4U && g_fsel_row_cache[offset].valid) {
+            uint16_t i = 0U;
+            const char* fname = g_fsel_row_cache[offset].name;
+            while ((fname[i] != '\0') && (i < (cap - 1U))) {
+                out_name[i] = fname[i];
+                i++;
+            }
+            out_name[i] = '\0';
+            return true;
+        }
+    }
+
+    if (!mc_fs_is_mounted(g_fsel_vol) || !mc_fs_dir_open(g_fsel_vol)) {
         return false;
     }
 
@@ -252,85 +324,64 @@ static void draw_status_card() {
     mc_gfx_text(tx, 66U, badge_text, badge_fg, badge_bg, 2U);
 }
 
-static void draw_file_list_area() {
-    static const uint16_t kRowY[4] = { 112U, 146U, 180U, 214U };
+// Redraws a single row from static cache (step 15.7-الف-۱-ب)
+static void draw_file_row(uint8_t row_idx) {
+    if (row_idx >= 4U) { return; }
+    const uint16_t ry = kRowY[row_idx];
     const bool media_ok = mc_fs_media_present(g_fsel_vol);
     const bool mount_err = mc_fs_mount_failed(g_fsel_vol);
 
     if (g_fsel_total_files == 0U) {
-        for (uint8_t r = 0U; r < 4U; ++r) {
-            const uint16_t ry = kRowY[r];
-            mc_gfx_fill_rect(8U, ry, 380U, 32U, kCardBg);
-            mc_gfx_rect(8U, ry, 380U, 32U, kCardBorder);
-
-            if (r == 0U) {
-                if (!media_ok) {
-                    const char* msg = (g_fsel_vol == FsVolume::Sd) ? "INSERT SD CARD" : "INSERT USB DRIVE";
-                    mc_gfx_text(22U, static_cast<uint16_t>(ry + 8U), msg, kLabelGray, kCardBg, 2U);
-                } else if (mount_err) {
-                    mc_gfx_text(22U, static_cast<uint16_t>(ry + 8U), "READ ERROR", kColorRed, kCardBg, 2U);
-                } else {
-                    mc_gfx_text(22U, static_cast<uint16_t>(ry + 8U), "NO FILES", kLabelGray, kCardBg, 2U);
-                }
+        mc_gfx_fill_rect(8U, ry, 380U, 32U, kCardBg);
+        mc_gfx_rect(8U, ry, 380U, 32U, kCardBorder);
+        if (row_idx == 0U) {
+            if (!media_ok) {
+                const char* msg = (g_fsel_vol == FsVolume::Sd) ? "INSERT SD CARD" : "INSERT USB DRIVE";
+                mc_gfx_text(22U, static_cast<uint16_t>(ry + 8U), msg, kLabelGray, kCardBg, 2U);
+            } else if (mount_err) {
+                mc_gfx_text(22U, static_cast<uint16_t>(ry + 8U), "READ ERROR", kColorRed, kCardBg, 2U);
+            } else {
+                mc_gfx_text(22U, static_cast<uint16_t>(ry + 8U), "NO FILES", kLabelGray, kCardBg, 2U);
             }
         }
     } else {
-        if (!mc_fs_dir_open(g_fsel_vol)) {
-            for (uint8_t r = 0U; r < 4U; ++r) {
-                const uint16_t ry = kRowY[r];
-                mc_gfx_fill_rect(8U, ry, 380U, 32U, kCardBg);
-                mc_gfx_rect(8U, ry, 380U, 32U, kCardBorder);
-            }
+        const uint32_t file_idx = g_fsel_win_start + row_idx;
+        const bool valid_file = (file_idx < g_fsel_total_files) && g_fsel_row_cache[row_idx].valid;
+
+        if (!valid_file) {
+            mc_gfx_fill_rect(8U, ry, 380U, 32U, kCardBg);
+            mc_gfx_rect(8U, ry, 380U, 32U, kCardBorder);
         } else {
-            char name[MC_FSEL_NAME_MAX + 16U];
-            uint32_t size = 0U;
-            bool is_dir = false;
-            uint32_t matching_idx = 0U;
-            uint8_t rows_drawn = 0U;
-            uint32_t scanned = 0U;
+            const bool focused = (g_fsel_cursor == file_idx);
+            const uint16_t bg_col = focused ? kSelBg : kCardBg;
+            const uint16_t border_col = focused ? kAccentLine : kCardBorder;
 
-            while (mc_fs_dir_next(name, sizeof(name), &size, &is_dir) && (scanned < MC_FSEL_MAX_SCAN)) {
-                scanned++;
-                if (is_dir) { continue; }
-                uint16_t nlen = 0U;
-                while (name[nlen] != '\0') { nlen++; }
-                if (nlen >= MC_FSEL_NAME_MAX) { continue; }
-
-                if (is_valid_gcode_ext(name)) {
-                    if (matching_idx >= g_fsel_win_start && (rows_drawn < 4U)) {
-                        const uint16_t ry = kRowY[rows_drawn];
-                        const bool focused = (g_fsel_cursor == matching_idx);
-                        const uint16_t bg_col = focused ? kSelBg : kCardBg;
-                        const uint16_t border_col = focused ? kAccentLine : kCardBorder;
-
-                        mc_gfx_fill_rect(8U, ry, 380U, 32U, bg_col);
-                        mc_gfx_rect(8U, ry, 380U, 32U, border_col);
-                        if (focused) {
-                            mc_gfx_rect(9U, static_cast<uint16_t>(ry + 1U), 378U, 30U, border_col);
-                        }
-
-                        char disp_name[32];
-                        uint16_t i = 0U;
-                        while ((name[i] != '\0') && (i < 31U)) {
-                            disp_name[i] = name[i];
-                            i++;
-                        }
-                        disp_name[i] = '\0';
-                        mc_gfx_text(22U, static_cast<uint16_t>(ry + 8U), disp_name, kColorWhite, bg_col, 2U);
-                        rows_drawn++;
-                    }
-                    matching_idx++;
-                }
+            mc_gfx_fill_rect(8U, ry, 380U, 32U, bg_col);
+            mc_gfx_rect(8U, ry, 380U, 32U, kCardBorder);
+            if (focused) {
+                mc_gfx_rect(8U, ry, 380U, 32U, border_col);
+                mc_gfx_rect(9U, static_cast<uint16_t>(ry + 1U), 378U, 30U, border_col);
             }
-            mc_fs_dir_close();
 
-            while (rows_drawn < 4U) {
-                const uint16_t ry = kRowY[rows_drawn];
-                mc_gfx_fill_rect(8U, ry, 380U, 32U, kCardBg);
-                mc_gfx_rect(8U, ry, 380U, 32U, kCardBorder);
-                rows_drawn++;
+            char disp_name[32];
+            uint16_t i = 0U;
+            const char* fname = g_fsel_row_cache[row_idx].name;
+            while ((fname[i] != '\0') && (i < 31U)) {
+                disp_name[i] = fname[i];
+                i++;
             }
+            disp_name[i] = '\0';
+            mc_gfx_text(22U, static_cast<uint16_t>(ry + 8U), disp_name, kColorWhite, bg_col, 2U);
         }
+    }
+}
+
+static void draw_file_list_area() {
+    if (g_fsel_cache_win_start != g_fsel_win_start) {
+        fsel_load_window_cache();
+    }
+    for (uint8_t r = 0U; r < 4U; ++r) {
+        draw_file_row(r);
     }
 
     mc_gfx_fill_rect(20U, 270U, 200U, 16U, kScreenBg);
@@ -343,6 +394,29 @@ static void draw_file_list_area() {
     } else {
         mc_gfx_text(92U, 270U, "---", kLabelGray, kScreenBg, 2U);
     }
+}
+
+static void draw_back_button(bool focused) {
+    constexpr uint16_t bx = 324U;
+    constexpr uint16_t by = 258U;
+    constexpr uint16_t bw = 148U;
+    constexpr uint16_t bh = 44U;
+
+    const uint16_t bg_col     = focused ? kSelBg : kCardBg;
+    const uint16_t fg_col     = focused ? kColorWhite : kLabelGray;
+    const uint16_t border_col = focused ? kAccentLine : kCardBorder;
+
+    mc_gfx_fill_rect(bx, by, bw, bh, bg_col);
+    mc_gfx_rect(bx, by, bw, bh, border_col);
+    if (focused) {
+        mc_gfx_rect(static_cast<uint16_t>(bx + 1U), static_cast<uint16_t>(by + 1U),
+                    static_cast<uint16_t>(bw - 2U), static_cast<uint16_t>(bh - 2U), border_col);
+    }
+
+    const uint16_t tw = mc_gfx_text_width("BACK", 2U);
+    const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
+    const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
+    mc_gfx_text(tx, ty, "BACK", fg_col, bg_col, 2U);
 }
 
 static void draw_fsel_buttons() {
@@ -387,30 +461,8 @@ static void draw_fsel_buttons() {
         }
     }
 
-    // button from (2)
-    {
-        constexpr uint16_t bx = 324U;
-        constexpr uint16_t by = 258U;
-        constexpr uint16_t bw = 148U;
-        constexpr uint16_t bh = 44U;
-        const bool focused = (g_fsel_cursor == 255U);
-
-        const uint16_t bg_col     = focused ? kSelBg : kCardBg;
-        const uint16_t fg_col     = focused ? kColorWhite : kLabelGray;
-        const uint16_t border_col = focused ? kAccentLine : kCardBorder;
-
-        mc_gfx_fill_rect(bx, by, bw, bh, bg_col);
-        mc_gfx_rect(bx, by, bw, bh, border_col);
-        if (focused) {
-            mc_gfx_rect(static_cast<uint16_t>(bx + 1U), static_cast<uint16_t>(by + 1U),
-                        static_cast<uint16_t>(bw - 2U), static_cast<uint16_t>(bh - 2U), border_col);
-        }
-
-        const uint16_t tw = mc_gfx_text_width("BACK", 2U);
-        const uint16_t tx = static_cast<uint16_t>(bx + (bw - tw) / 2U);
-        const uint16_t ty = static_cast<uint16_t>(by + (bh - 16U) / 2U);
-        mc_gfx_text(tx, ty, "BACK", fg_col, bg_col, 2U);
-    }
+    // BACK button (2)
+    draw_back_button(g_fsel_cursor == 255U);
 }
 
 static void update_cursor_window() {
@@ -472,14 +524,18 @@ void mc_ui_fsel_open(FsVolume v, const char* title, uint16_t accent_color) {
     g_fsel_title        = title;
     g_fsel_accent_color = accent_color;
     g_fsel_enc_reverse  = (v == FsVolume::Usb) ? (MC_UI_OTG_ENC_REVERSE != 0) : (MC_UI_SD_ENC_REVERSE != 0); // step 15.7
+    mc_dbg_663_fsel_enc_rev = g_fsel_enc_reverse ? 1U : 0U; // step 15.7
 
     g_fsel_total_files  = fsel_scan_and_count();
     g_fsel_status_key   = fsel_status_key();
     g_fsel_cursor       = 255U; // BACK
     g_fsel_win_start    = 0U;
     g_fsel_step         = 0U;
-    g_fsel_live_cycle   = 0U;
     g_msg_shown         = false;
+    g_fsel_last_enc_ms  = mc_millis();
+    g_fsel_last_rescan_ms = mc_millis();
+
+    fsel_load_window_cache(); // Initial cache load
 
     mc_dbg_539_fsel_total    = g_fsel_total_files;
     mc_dbg_540_fsel_cursor   = 255U;
@@ -493,6 +549,7 @@ void mc_ui_fsel_open(FsVolume v, const char* title, uint16_t accent_color) {
 
 FselResult mc_ui_fsel_poll() {
     fsel_poll_msg();
+    mc_dbg_663_fsel_enc_rev = g_fsel_enc_reverse ? 1U : 0U; // step 15.7
 
     if (g_fsel_step < 255U) {
         switch (g_fsel_step) {
@@ -532,7 +589,7 @@ FselResult mc_ui_fsel_poll() {
         }
     }
 
-    // entry 
+    // Touch input processing
     {
         const TouchGesture tg = mc_ui_touch_poll();
         if (tg.evt == TouchEvt::Tap) {
@@ -551,6 +608,7 @@ FselResult mc_ui_fsel_poll() {
                 } else {
                     g_fsel_win_start = 0U;
                 }
+                fsel_load_window_cache();
                 draw_file_list_area();
             }
             // DOWN Button
@@ -559,19 +617,25 @@ FselResult mc_ui_fsel_poll() {
                 if ((g_fsel_win_start + 4U) < g_fsel_total_files) {
                     g_fsel_win_start += 4U;
                 }
+                fsel_load_window_cache();
                 draw_file_list_area();
             }
             // File rows (0 to 3)
-            static const uint16_t kRowY[4] = { 112U, 146U, 180U, 214U };
             for (uint8_t r = 0U; r < 4U; ++r) {
                 if (mc_ui_touch_in_rect(tg.x, tg.y, 8U, kRowY[r], 380U, 32U)) {
                     mc_ui_touch_accept(20U);
                     const uint32_t picked_idx = g_fsel_win_start + r;
                     if (picked_idx < g_fsel_total_files) {
+                        const uint32_t old_cursor = g_fsel_cursor;
                         g_fsel_cursor = picked_idx;
                         update_cursor_window();
-                        draw_file_list_area();
-                        draw_fsel_buttons();
+                        if (old_cursor < g_fsel_total_files && old_cursor >= g_fsel_win_start && old_cursor < (g_fsel_win_start + 4U)) {
+                            draw_file_row(static_cast<uint8_t>(old_cursor - g_fsel_win_start));
+                        }
+                        draw_file_row(r);
+                        if (old_cursor == 255U) {
+                            draw_back_button(false);
+                        }
                         return trigger_file_pick(picked_idx);
                     }
                 }
@@ -579,18 +643,22 @@ FselResult mc_ui_fsel_poll() {
         }
     }
 
-    // entry andin
-    int32_t clicks = mc_encoder_take_clicks(); // step 15.7
+    // Encoder navigation processing (step 15.7-الف-۱-ب)
+    int32_t clicks = mc_encoder_take_clicks();
     if (g_fsel_enc_reverse) {
         clicks = -clicks;
     }
     if (clicks != 0) {
+        const uint32_t now_ms = mc_millis();
+        g_fsel_last_enc_ms = now_ms;
+
+        const uint32_t old_cursor    = g_fsel_cursor;
+        const uint32_t old_win_start = g_fsel_win_start;
+
         if (g_fsel_total_files == 0U) {
             g_fsel_cursor = 255U;
         } else {
-            // neither‌: 0 to (total_files - 1) for file‌, and 255 for BACK
-            // order loop: 0 -> 1 -> ... -> (total_files - 1) -> 255 -> 0
-            const uint32_t max_pos = g_fsel_total_files; // 255 to and and max_pos mapped ‌and
+            const uint32_t max_pos = g_fsel_total_files; // 255 mapped to max_pos
             uint32_t cur_pos = (g_fsel_cursor == 255U) ? max_pos : g_fsel_cursor;
 
             if (clicks > 0) {
@@ -605,8 +673,25 @@ FselResult mc_ui_fsel_poll() {
 
             g_fsel_cursor = (cur_pos == max_pos) ? 255U : cur_pos;
             update_cursor_window();
+        }
+
+        // Fast redraw logic
+        if (g_fsel_win_start != old_win_start) {
+            fsel_load_window_cache();
             draw_file_list_area();
-            draw_fsel_buttons();
+            if ((old_cursor == 255U) || (g_fsel_cursor == 255U)) {
+                draw_back_button(g_fsel_cursor == 255U);
+            }
+        } else if (g_fsel_cursor != old_cursor) {
+            if (old_cursor < g_fsel_total_files && old_cursor >= g_fsel_win_start && old_cursor < (g_fsel_win_start + 4U)) {
+                draw_file_row(static_cast<uint8_t>(old_cursor - g_fsel_win_start));
+            }
+            if (g_fsel_cursor < g_fsel_total_files && g_fsel_cursor >= g_fsel_win_start && g_fsel_cursor < (g_fsel_win_start + 4U)) {
+                draw_file_row(static_cast<uint8_t>(g_fsel_cursor - g_fsel_win_start));
+            }
+            if ((old_cursor == 255U) || (g_fsel_cursor == 255U)) {
+                draw_back_button(g_fsel_cursor == 255U);
+            }
         }
     }
 
@@ -620,18 +705,23 @@ FselResult mc_ui_fsel_poll() {
         }
     }
 
-    // to‌and  and  (step 12.8)
-    g_fsel_live_cycle = static_cast<uint8_t>((g_fsel_live_cycle + 1U) % 2U);
-    if (g_fsel_live_cycle == 0U) {
-        const uint32_t new_total = fsel_scan_and_count();
-        const uint8_t  new_key   = fsel_status_key();
-        if ((new_total != g_fsel_total_files) || (new_key != g_fsel_status_key)) {
-            g_fsel_total_files    = new_total;
-            mc_dbg_539_fsel_total = new_total;
-            g_fsel_status_key     = new_key;
-            update_cursor_window();
-            draw_status_card();
-            draw_file_list_area();
+    // Periodic status and directory rescan (step 15.7-الف-۱-ب)
+    const uint32_t now_ms = mc_millis();
+    if (mc_time_elapsed_ms(g_fsel_last_rescan_ms, MC_FSEL_RESCAN_MS)) {
+        // Postpone rescan if encoder active in last 300 ms
+        if ((now_ms - g_fsel_last_enc_ms) >= 300U) {
+            g_fsel_last_rescan_ms = now_ms;
+            const uint32_t new_total = fsel_scan_and_count();
+            const uint8_t  new_key   = fsel_status_key();
+            if ((new_total != g_fsel_total_files) || (new_key != g_fsel_status_key)) {
+                g_fsel_total_files    = new_total;
+                mc_dbg_539_fsel_total = new_total;
+                g_fsel_status_key     = new_key;
+                update_cursor_window();
+                fsel_load_window_cache();
+                draw_status_card();
+                draw_file_list_area();
+            }
         }
     }
 
