@@ -60,7 +60,7 @@ void mc_quick_stop() {
     mc_fload_abort();
     mc_filrun_abort();
     mc_sdprint_abort();
-    mc_fw_retract_init();
+    mc_fw_retract_abort();
     mc_arc_abort();
 
     // 5) Turn off heaters and fan, and disable motors

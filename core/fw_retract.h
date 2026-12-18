@@ -9,8 +9,11 @@
 
 namespace mc {
 
-// Resets retract state and parameters to defaults. Call on boot and quick_stop.
+// Resets retract state and parameters to defaults. Call on boot.
 void mc_fw_retract_init();
+
+// Aborts active firmware retract operation without resetting M207/M208 parameters (step 15.7).
+void mc_fw_retract_abort();
 
 // M207: Set/get retract length (mm) and feedrate (mm/min).
 float mc_fw_retract_length_get();

@@ -43,6 +43,12 @@ void mc_fw_retract_init() {
     update_debug();
 }
 
+void mc_fw_retract_abort() {
+    g_retracted           = false;
+    g_fwr_ctx.in_progress = false;
+    update_debug();
+}
+
 float mc_fw_retract_length_get() { return g_retract_length; }
 
 bool mc_fw_retract_length_set(float mm) {
