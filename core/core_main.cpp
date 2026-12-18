@@ -55,6 +55,7 @@
 #include "hal_fs.h"
 #include "alert.h"
 #include "quick_stop.h"
+#include "fw_retract.h"
 #include "eeprom_at24.h"
 #include "settings_store.h"
 #include "settings_boot.h"
@@ -488,6 +489,7 @@ extern "C" void mc_core_init_c(void) {
     mc::mc_filament_init();  // Step 8.16.4: Filament sensor
     mc::mc_filchg_init();    // Step 9.1: Filament change
     mc::mc_fload_init();     // Step 9.2: Filament load and unload
+    mc::mc_fw_retract_init(); // Step 15.7: Firmware retract
     mc::mc_hrec_init();      // Step 13.4: Heating error recovery
     mc::mc_filrun_init();    // Step 9.4: Filament runout response
     mc::mc_print_init();     // Step 9.4: Print state

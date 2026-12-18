@@ -21,6 +21,7 @@
 #include "output_pwm.h"
 #include "stepper_out.h"
 #include "endstop_guard.h"  // step 10.14
+#include "fw_retract.h"
 #include "../gcode/gcode_dispatch.h"
 
 extern "C" {
@@ -58,6 +59,7 @@ void mc_quick_stop() {
     mc_fload_abort();
     mc_filrun_abort();
     mc_sdprint_abort();
+    mc_fw_retract_init();
 
     // 5) Turn off heaters and fan, and disable motors
     (void)mc_heater_ex_set_target_x10(0);

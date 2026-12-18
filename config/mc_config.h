@@ -588,3 +588,10 @@
 // Serial log default level after boot: 0 Error only, 1 up to Warn, 2 up to Info, 3 up to Debug.
 // Can be changed temporarily by writing a different number to mc_dbg_log_level in debugger.
 #define MC_LOG_LEVEL_DEFAULT            1
+
+// ===================== Firmware retract (G10/G11/M207/M208) =====================
+#define MC_RETRACT_LENGTH_MM           3.0f    // Default retract length (mm)
+#define MC_RETRACT_FEED_MM_MIN         2400.0f // Default retract feedrate (mm/min)
+#define MC_RETRACT_RECOVER_EXTRA_MM    0.0f    // Extra length added when recovering (mm)
+#define MC_RETRACT_RECOVER_FEED_MM_MIN 2400.0f // Default recover feedrate (mm/min)
+#define MC_RETRACT_MAX_MM              20.0f   // Largest accepted retract or recover length (mm)
