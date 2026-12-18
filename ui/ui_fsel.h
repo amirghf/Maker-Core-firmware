@@ -14,6 +14,7 @@ extern volatile uint32_t mc_dbg_540_fsel_cursor;    // Read-only: index file hig
 extern volatile uint32_t mc_dbg_541_fsel_pick_cnt;  // Read-only: Count of successful selections file
 extern volatile uint32_t mc_dbg_542_fsel_pick_res;  // Read-only: result  select: 0 and failed, 1 and, 2 from failed, 3 inand  is not, 4 print  
 extern volatile uint32_t mc_dbg_543_fsel_vol;       // Read-only: inand screen from: 0 , 1 SD, 2 USB
+extern volatile uint32_t mc_dbg_663_fsel_enc_rev;   // Read-only: 1 = encoder click direction is inverted on file list page, 0 = normal (step 15.7)
 
 #ifdef __cplusplus
 }
