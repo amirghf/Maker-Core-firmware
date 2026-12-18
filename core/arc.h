@@ -3,6 +3,7 @@
 // Generates linear segments passed to mc_gmove_run.
 // No ST headers included here.
 #include <stdint.h>
+#include "gcode_handlers.h"
 #include "gcode_parser.h"
 #include "../config/mc_config.h"
 

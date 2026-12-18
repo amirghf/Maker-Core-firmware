@@ -1,13 +1,17 @@
 // Arc moves G2 (clockwise) and G3 (counter-clockwise) in XY plane.
 #include "arc.h"
-#include "motion_cmd.h"
+#include "error.h"
+#include "machine_state.h"
 #include "motion_modes.h"
+#include "motion_cmd.h"
+#include "planner.h"
 #include "host_reply.h"
 #include <math.h>
 
 extern "C" {
 volatile uint32_t mc_dbg_665_arc_seg_total = 0; // Read-only: total segments of last arc move
 volatile uint32_t mc_dbg_666_arc_status    = 0; // Read-only: 0 = idle, 1 = running, 2 = completed, 3 = refused (param), 4 = refused (motion/softlimit)
+extern volatile uint32_t mc_dbg_80_mv_arm;
 }
 
 namespace mc {
