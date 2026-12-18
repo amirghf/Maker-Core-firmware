@@ -58,6 +58,7 @@ GcodeStatus mc_gcode_g1(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m17(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m18(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m84(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_m201(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m203(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m204(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m205(const GcodeCommand& cmd, bool first_call);

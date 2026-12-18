@@ -23,6 +23,7 @@ const GcodeEntry kTable[] = {
     { 'M', 83U,  -1, mc_gcode_m83 },
     { 'M', 84U,  -1, mc_gcode_m84 },
     { 'M', 92U,  -1, mc_gcode_m92 },
+    { 'M', 201U, -1, mc_gcode_m201 },
     { 'M', 203U, -1, mc_gcode_m203 },
     { 'M', 204U, -1, mc_gcode_m204 },
     { 'M', 205U, -1, mc_gcode_m205 },
