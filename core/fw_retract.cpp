@@ -1,5 +1,6 @@
 // Firmware Retract and Recover (G10, G11, M207, M208).
 #include "fw_retract.h"
+#include "machine_state.h"
 #include "motion_cmd.h"
 #include "motion_modes.h"
 #include "log.h"

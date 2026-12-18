@@ -3,6 +3,7 @@
 // Maintains state only, executes E motion via mc_gmove_run.
 // No ST headers included here.
 #include <stdint.h>
+#include "gcode_handlers.h"
 #include "gcode_parser.h"
 #include "../config/mc_config.h"
 
