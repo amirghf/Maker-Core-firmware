@@ -595,3 +595,10 @@
 #define MC_RETRACT_RECOVER_EXTRA_MM    0.0f    // Extra length added when recovering (mm)
 #define MC_RETRACT_RECOVER_FEED_MM_MIN 2400.0f // Default recover feedrate (mm/min)
 #define MC_RETRACT_MAX_MM              20.0f   // Largest accepted retract or recover length (mm)
+
+// ===================== Arc moves (G2/G3) =====================
+#define MC_ARC_SEGMENT_MM       1.0f   // Target length of one arc segment (mm)
+#define MC_ARC_MIN_SEGMENTS     4      // Smallest number of segments per arc
+#define MC_ARC_MAX_SEGMENTS     2000   // Upper limit of segments per arc
+#define MC_ARC_CORRECTION_N     25     // Recompute exact sin and cos every N segments
+#define MC_ARC_MIN_RADIUS_MM    0.01f  // Smaller radius is refused (mm)

@@ -8,7 +8,10 @@ const GcodeEntry kTable[] = {
     // Letter, number, subcode (-1 = no subcode), handler function
     { 'G', 0U,   -1, mc_gcode_g0 },
     { 'G', 1U,   -1, mc_gcode_g1 },
+    { 'G', 2U,   -1, mc_gcode_g2 },
+    { 'G', 3U,   -1, mc_gcode_g3 },
     { 'G', 4U,   -1, mc_gcode_g4 },
+    { 'G', 17U,  -1, mc_gcode_g17 },
     { 'G', 28U,  -1, mc_gcode_g28 },
     { 'G', 30U,  -1, mc_gcode_g30 },
     { 'G', 90U,  -1, mc_gcode_g90 },
