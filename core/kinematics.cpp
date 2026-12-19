@@ -10,6 +10,7 @@
 #include "zcomp.h"
 #include "motion_modes.h"
 #include "soft_limits.h"
+#include "home_virtual.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -486,7 +487,10 @@ bool mc_kin_virtual_get() {
 }
 
 void mc_kin_virtual_account(const uint32_t steps[4], uint8_t dir_mask) {
+    // step 15.7-B-3 fix: update virtual step counters and limit switch model
     if (!g_virtual) { return; }
+    float dmotor[3] = { 0.0f, 0.0f, 0.0f };
+    bool any_motor = false;
     for (uint8_t i = 0U; i < 4U; ++i) {
         if (steps[i] != 0U) {
             const bool pos = ((dir_mask & (1U << i)) != 0U);
@@ -495,7 +499,17 @@ void mc_kin_virtual_account(const uint32_t steps[4], uint8_t dir_mask) {
             } else {
                 g_vsteps[i] -= static_cast<int32_t>(steps[i]);
             }
+            if (i < 3U) {
+                const float spmm = mc_mode_spmm_get(i);
+                if (spmm > 0.0f) {
+                    dmotor[i] = (pos ? static_cast<float>(steps[i]) : -static_cast<float>(steps[i])) / spmm;
+                    any_motor = true;
+                }
+            }
         }
+    }
+    if (any_motor) {
+        mc_hv_apply_motor_delta(dmotor);
     }
     g_vblocks += 1U;
 }
