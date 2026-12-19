@@ -4,6 +4,7 @@
 #include "../config/mc_config.h"
 #include "hal_time.h"
 #include "homing.h"
+#include "bltouch.h"
 #include <math.h>
 
 extern "C" {
@@ -81,6 +82,10 @@ bool mc_hv_endstop(uint8_t pin) {
     }
     if ((dead & (1U << pin)) != 0U) {
         return false;
+    }
+    if (pin == 2U) {
+        // step 15.7-B-3 fix 2: virtual Z probe signal is active only when BLTouch pin is Deployed
+        return (mc_bltouch_pin_state() == BltouchPin::Deployed) && (g_dist_um[2] <= 0);
     }
     return (g_dist_um[pin] <= 0);
 }
