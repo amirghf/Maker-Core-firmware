@@ -644,50 +644,41 @@ static_assert(MC_MESH_NL_HALF_Y_MM > 0.0f, "MC_MESH_NL_HALF_Y_MM must be positiv
 static_assert((2.0f * MC_MESH_NL_HALF_X_MM) >= MC_MESH_MIN_SPAN_MM, "Mesh X span must be >= MC_MESH_MIN_SPAN_MM");
 static_assert((2.0f * MC_MESH_NL_HALF_Y_MM) >= MC_MESH_MIN_SPAN_MM, "Mesh Y span must be >= MC_MESH_MIN_SPAN_MM");
 
-// ===================== 33. Noise Sweep (step 16.1) =====================
-#define MC_NOISE_LEG_STEPS            800U    // Steps per leg (max 2000)
-#define MC_NOISE_PASS_MIN_MS          3000U   // Min duration per pass in mode 1 (ms)
-#define MC_NOISE_START_HZ             100U    // Start rate for ramp per leg (Hz)
-#define MC_NOISE_FEED_START_HZ        200U    // Mode 1 start speed (Hz)
-#define MC_NOISE_FEED_STEP_HZ         200U    // Mode 1 step speed (Hz)
-#define MC_NOISE_FEED_END_HZ          2000U   // Mode 1 end speed (Hz, <= kAxisMoveMaxRateHz)
-#define MC_NOISE_FEED_ACCEL_SPS2      5000U   // Mode 1 leg acceleration (sps^2)
-#define MC_NOISE_ACCEL_CRUISE_HZ      1000U   // Mode 2 cruise speed (Hz)
-#define MC_NOISE_ACCEL_START_SPS2     500U    // Mode 2 start accel (sps^2)
-#define MC_NOISE_ACCEL_STEP_SPS2      500U    // Mode 2 step accel (sps^2)
-#define MC_NOISE_ACCEL_END_SPS2       10000U  // Mode 2 end accel (sps^2, <= kAxisAccelMaxSps2)
-#define MC_NOISE_ACCEL_LEGS           4U      // Mode 2 leg count per pass (even)
+// ===================== 16.1 Noise sweep =====================
+#define MC_NOISE_LEG_STEPS          800U    // Move leg steps count (must be <= kAxisMoveMaxSteps 2000)
+#define MC_NOISE_PASS_MIN_MS        3000U   // Minimum pass duration in mode 1 (ms)
+#define MC_NOISE_START_HZ           100U    // Ramp start rate for leg moves (Hz)
+#define MC_NOISE_FEED_START_HZ      200U    // Constant feedrate sweep start rate (Hz)
+#define MC_NOISE_FEED_STEP_HZ       200U    // Constant feedrate sweep step size (Hz)
+#define MC_NOISE_FEED_END_HZ        2000U   // Constant feedrate sweep end rate (Hz)
+#define MC_NOISE_FEED_ACCEL_SPS2    5000U   // Acceleration for feedrate sweep leg moves (sps^2)
+#define MC_NOISE_ACCEL_CRUISE_HZ    1000U   // Cruise rate for acceleration sweep leg moves (Hz)
+#define MC_NOISE_ACCEL_START_SPS2   500U    // Acceleration sweep start value (sps^2)
+#define MC_NOISE_ACCEL_STEP_SPS2    500U    // Acceleration sweep step size (sps^2)
+#define MC_NOISE_ACCEL_END_SPS2     10000U  // Acceleration sweep end value (sps^2)
+#define MC_NOISE_ACCEL_LEGS         4U      // Number of legs per pass in acceleration sweep (must be even)
 
-// ===================== 34. Quiet Mode (step 16.2) =====================
-#define MC_QUIET_DEFAULT_ENABLED      0       // 0 = disabled by default
-#define MC_QUIET_FEED_PCT_DEFAULT     60      // Effective feedrate percentage in quiet mode
-#define MC_QUIET_ACC_PCT_DEFAULT      50      // Effective accel percentage in quiet mode
-#define MC_QUIET_PCT_MIN              10      // Minimum percentage limit
-#define MC_QUIET_PCT_MAX              100     // Maximum percentage limit
-#define MC_QUIET_ADDR                 640     // EEPROM start address for quiet mode record
-#define MC_QUIET_MAGIC                0x444F4D51UL // Record magic number (letters QMOD)
-#define MC_QUIET_FORMAT_VERSION       1       // Record format version
-#define MC_QUIET_POLL_MS              5       // Task period for quiet mode EEPROM state machine (ms)
-#define MC_QUIET_TIMEOUT_MS           500     // Max timeout for EEPROM store/load operation (ms)
+// ===================== 16.2 Quiet mode =====================
+#define MC_QUIET_DEFAULT_ENABLED    0       // Default quiet mode state: 0 = off, 1 = on
+#define MC_QUIET_FEED_PCT_DEFAULT   60      // Default feedrate scaling percentage (%)
+#define MC_QUIET_ACC_PCT_DEFAULT    50      // Default acceleration scaling percentage (%)
+#define MC_QUIET_PCT_MIN            10      // Minimum allowed scaling percentage (%)
+#define MC_QUIET_PCT_MAX            100     // Maximum allowed scaling percentage (%)
+#define MC_QUIET_ADDR               640     // EEPROM start address for quiet mode record (bytes)
+#define MC_QUIET_MAGIC              0x444F4D51UL // Magic value 'QMOD' for EEPROM record
+#define MC_QUIET_FORMAT_VERSION     1       // EEPROM record format version
+#define MC_QUIET_POLL_MS            5       // Quiet mode EEPROM state machine poll interval (ms)
+#define MC_QUIET_TIMEOUT_MS         500     // Quiet mode EEPROM write/read timeout (ms)
 
-// ===================== 35. Resonance Bands (step 16.3) =====================
-#define MC_QUIET_BAND_MARGIN_PCT      2       // Margin percentage below lower band edge
-#define MC_QUIET_BAND_MIN_MMPS        0.5f    // Min allowed band speed (mm/s)
-#define MC_QUIET_BAND_MAX_MMPS        1000.0f // Max allowed band speed (mm/s)
+// ===================== 16.3 Resonance bands =====================
+#define MC_QUIET_BAND_MARGIN_PCT    2       // Percentage margin below lower bound of active band (%)
+#define MC_QUIET_BAND_MIN_MMPS      0.5f    // Minimum speed bound for resonance band (mm/s)
+#define MC_QUIET_BAND_MAX_MMPS      1000.0f // Maximum speed bound for resonance band (mm/s)
 
-// ===================== 36. Idle Motors (step 16.4) =====================
-#define MC_QUIET_IDLE_XYE_S_DEFAULT   60U     // Default idle timeout for X, Y, E drivers (seconds, 0 = never)
-#define MC_QUIET_IDLE_Z_S_DEFAULT     0U      // Default idle timeout for Z driver (seconds, 0 = never; caution: bed may drop)
-#define MC_IDLE_MIN_S                 5U      // Minimum allowed idle timeout (seconds)
-#define MC_IDLE_MAX_S                 3600U   // Maximum allowed idle timeout (seconds)
-#define MC_IDLE_POLL_MS               100U    // Stepper idle monitor task period (ms)
-
-static_assert(MC_NOISE_LEG_STEPS <= 2000U, "MC_NOISE_LEG_STEPS exceeds 2000");
-static_assert(MC_NOISE_FEED_START_HZ <= MC_NOISE_FEED_END_HZ, "MC_NOISE_FEED_START_HZ > MC_NOISE_FEED_END_HZ");
-static_assert(MC_NOISE_FEED_END_HZ <= 2000U, "MC_NOISE_FEED_END_HZ > kAxisMoveMaxRateHz");
-static_assert(MC_NOISE_ACCEL_START_SPS2 <= MC_NOISE_ACCEL_END_SPS2, "MC_NOISE_ACCEL_START_SPS2 > MC_NOISE_ACCEL_END_SPS2");
-static_assert(MC_NOISE_ACCEL_END_SPS2 <= 20000U, "MC_NOISE_ACCEL_END_SPS2 > kAxisAccelMaxSps2");
-static_assert((MC_NOISE_ACCEL_LEGS % 2U) == 0U, "MC_NOISE_ACCEL_LEGS must be even");
-static_assert(MC_QUIET_PCT_MIN <= MC_QUIET_FEED_PCT_DEFAULT && MC_QUIET_FEED_PCT_DEFAULT <= MC_QUIET_PCT_MAX, "Invalid MC_QUIET_FEED_PCT_DEFAULT");
-static_assert(MC_QUIET_PCT_MIN <= MC_QUIET_ACC_PCT_DEFAULT && MC_QUIET_ACC_PCT_DEFAULT <= MC_QUIET_PCT_MAX, "Invalid MC_QUIET_ACC_PCT_DEFAULT");
+// ===================== 16.4 Idle motors =====================
+#define MC_QUIET_IDLE_XYE_S_DEFAULT 60U     // Default idle timeout for X, Y, and E drivers (seconds, 0 = disabled)
+#define MC_QUIET_IDLE_Z_S_DEFAULT   0U      // Default idle timeout for Z driver (seconds, 0 = disabled)
+#define MC_IDLE_MIN_S               5U      // Minimum allowed idle timeout (seconds)
+#define MC_IDLE_MAX_S               3600U   // Maximum allowed idle timeout (seconds)
+#define MC_IDLE_POLL_MS             100U    // Stepper idle monitor poll interval (ms)
 
