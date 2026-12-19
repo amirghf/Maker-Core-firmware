@@ -359,6 +359,10 @@ GcodeStatus fail(uint32_t code, const char* text) {
     if (g.axis < 3U) {
         g_homed = static_cast<uint8_t>(g_homed & ~(1U << g.axis));
     }
+    if (g.mode == HomeMode::Towers) {
+        // step 15.7-B-4: Delta moves all three towers together, so after a failed run no tower position is known
+        g_homed = 0U;
+    }
     g.stage = Stage::Idle;
     mc_dbg_208_hm_stage  = 0U;
     mc_dbg_206_hm_state  = kStateError;

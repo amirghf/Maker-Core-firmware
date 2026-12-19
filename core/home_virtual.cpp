@@ -83,8 +83,9 @@ bool mc_hv_endstop(uint8_t pin) {
     if ((dead & (1U << pin)) != 0U) {
         return false;
     }
-    if (pin == 2U) {
-        // step 15.7-B-3 fix 2: virtual Z probe signal is active only when BLTouch pin is Deployed
+    if ((pin == 2U) && (mc_hk_mode(mc_kin_active()) != HomeMode::Towers)) {
+        // step 15.7-B-4: virtual Z probe signal is active only when BLTouch pin is Deployed.
+        // In Delta (Towers mode) pin 2 is the tower C switch, not a probe, so it uses the plain distance below.
         return (mc_bltouch_pin_state() == BltouchPin::Deployed) && (g_dist_um[2] <= 0);
     }
     return (g_dist_um[pin] <= 0);
