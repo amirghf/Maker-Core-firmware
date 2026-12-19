@@ -20,6 +20,7 @@
 #include "alert.h"
 #include "text_format.h"
 #include "zcomp.h"
+#include "kinematics.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -519,6 +520,10 @@ void mc_probe_note_refused() {
 }
 
 bool mc_probe_point_ok(float x_nozzle, float y_nozzle) {
+    const Mechanism m = mc_kin_active();
+    if (!mc_kin_is_linear(m)) {
+        return mc_kin_area_allows_xy(m, x_nozzle, y_nozzle);
+    }
     const float x_probe = x_nozzle + g_offset[0];
     const float y_probe = y_nozzle + g_offset[1];
 

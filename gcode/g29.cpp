@@ -11,6 +11,7 @@
 #include "host_reply.h"
 #include "text_format.h"
 #include "soft_limits.h"
+#include "alert.h"
 #include "error.h"
 #include <cmath>
 #include <algorithm>
@@ -127,6 +128,13 @@ GcodeStatus fail_g29_point(uint32_t res_code, const char* prefix, uint8_t pt_1ba
 
 GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call) {
     if (first_call) {
+        uint8_t bad_idx = 255U;
+        float bad_x = 0.0f, bad_y = 0.0f;
+        if (!mc_mesh_grid_fits_area(&bad_idx, &bad_x, &bad_y)) {
+            mc_alert_raise(AlertLevel::Warning, "PROBE POINT OUTSIDE SAFE AREA", "CHECK MESH GRID POSITION");
+            return fail_g29(10U, "G29: Mesh point outside workspace");
+        }
+
         // 1. Check parameter D (dry run mode)
         if (mc_gcode_has(cmd, 'D')) {
             bool d_valid = false;

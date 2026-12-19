@@ -1,6 +1,7 @@
 #include "bed_mesh.h"
 #include "probe.h"
 #include "soft_limits.h"
+#include "kinematics.h"
 #include <cmath>
 #include <algorithm>
 #include <cstring>
@@ -19,6 +20,12 @@ volatile int32_t  mc_dbg_619_ml_sx_min_um = 0;  // px_min in micrometers
 volatile int32_t  mc_dbg_620_ml_sx_max_um = 0;  // px_max in micrometers
 volatile int32_t  mc_dbg_621_ml_sy_min_um = 0;  // py_min in micrometers
 volatile int32_t  mc_dbg_622_ml_sy_max_um = 0;  // py_max in micrometers
+
+volatile uint32_t mc_dbg_695_ml_chk_req     = 0U;  // Write-only: 1 = validate mesh grid for test mechanism; auto-clears
+volatile uint32_t mc_dbg_696_ml_chk_result  = 0U;  // Read-only: 0 none, 1 valid, 2 invalid area, 3 point outside workspace, 4 invalid mechanism
+volatile uint32_t mc_dbg_697_ml_chk_bad_idx = 0U;  // Read-only: 0-based index of first invalid point (255 = none)
+volatile int32_t  mc_dbg_698_ml_chk_bad_x_um = 0;   // Read-only: nozzle X of that point (micrometers)
+volatile int32_t  mc_dbg_699_ml_chk_bad_y_um = 0;   // Read-only: nozzle Y of that point (micrometers)
 }
 
 namespace mc {
@@ -74,11 +81,32 @@ void mc_mesh_init() {
     mc_dbg_620_ml_sx_max_um = 0;
     mc_dbg_621_ml_sy_min_um = 0;
     mc_dbg_622_ml_sy_max_um = 0;
+
+    mc_dbg_695_ml_chk_req     = 0U;
+    mc_dbg_696_ml_chk_result  = 0U;
+    mc_dbg_697_ml_chk_bad_idx = 255U;
+    mc_dbg_698_ml_chk_bad_x_um = 0;
+    mc_dbg_699_ml_chk_bad_y_um = 0;
 }
 
 bool mc_mesh_area_get(float& px_min, float& px_max, float& py_min, float& py_max) {
     const float off_x = mc_probe_offset_get(0U);
     const float off_y = mc_probe_offset_get(1U);
+
+    const Mechanism m = mc_kin_active();
+    if (!mc_kin_is_linear(m)) {
+        px_min = MC_MESH_NL_CENTER_X_MM - MC_MESH_NL_HALF_X_MM + off_x;
+        px_max = MC_MESH_NL_CENTER_X_MM + MC_MESH_NL_HALF_X_MM + off_x;
+        py_min = MC_MESH_NL_CENTER_Y_MM - MC_MESH_NL_HALF_Y_MM + off_y;
+        py_max = MC_MESH_NL_CENTER_Y_MM + MC_MESH_NL_HALF_Y_MM + off_y;
+
+        mc_dbg_619_ml_sx_min_um = static_cast<int32_t>(lroundf(px_min * 1000.0f));
+        mc_dbg_620_ml_sx_max_um = static_cast<int32_t>(lroundf(px_max * 1000.0f));
+        mc_dbg_621_ml_sy_min_um = static_cast<int32_t>(lroundf(py_min * 1000.0f));
+        mc_dbg_622_ml_sy_max_um = static_cast<int32_t>(lroundf(py_max * 1000.0f));
+
+        return ((px_max - px_min) >= MC_MESH_MIN_SPAN_MM) && ((py_max - py_min) >= MC_MESH_MIN_SPAN_MM);
+    }
 
     const float gx_min = MC_MESH_BED_X_MIN_MM + MC_MESH_MARGIN_MM;
     const float gx_max = MC_MESH_BED_X_MAX_MM - MC_MESH_MARGIN_MM;
@@ -109,6 +137,51 @@ bool mc_mesh_area_get(float& px_min, float& px_max, float& py_min, float& py_max
     mc_dbg_621_ml_sy_min_um = static_cast<int32_t>(lroundf(py_min * 1000.0f));
     mc_dbg_622_ml_sy_max_um = static_cast<int32_t>(lroundf(py_max * 1000.0f));
 
+    return true;
+}
+
+bool mc_mesh_grid_fits_area(uint8_t* bad_index, float* bad_x_nozzle, float* bad_y_nozzle) {
+    const Mechanism m = mc_kin_active();
+    if (mc_kin_is_linear(m)) {
+        if (bad_index) { *bad_index = 255U; }
+        return true;
+    }
+
+    float px_min = 0.0f, px_max = 0.0f, py_min = 0.0f, py_max = 0.0f;
+    if (!mc_mesh_area_get(px_min, px_max, py_min, py_max)) {
+        if (bad_index) { *bad_index = 0U; }
+        return false;
+    }
+
+    const uint8_t nx = mc_mesh_nx_get();
+    const uint8_t ny = mc_mesh_ny_get();
+    const float off_x = mc_probe_offset_get(0U);
+    const float off_y = mc_probe_offset_get(1U);
+
+    const float dx = (nx > 1U) ? ((px_max - px_min) / static_cast<float>(nx - 1U)) : 0.0f;
+    const float dy = (ny > 1U) ? ((py_max - py_min) / static_cast<float>(ny - 1U)) : 0.0f;
+
+    uint8_t count = 0U;
+    for (uint8_t iy = 0U; iy < ny; iy++) {
+        const bool reverse_row = ((iy % 2U) != 0U);
+        for (uint8_t col = 0U; col < nx; col++) {
+            const uint8_t ix = reverse_row ? ((nx - 1U) - col) : col;
+            const float px = px_min + (static_cast<float>(ix) * dx);
+            const float py = py_min + (static_cast<float>(iy) * dy);
+            const float nx_pos = px - off_x;
+            const float ny_pos = py - off_y;
+
+            if (!mc_kin_area_allows_xy(m, nx_pos, ny_pos)) {
+                if (bad_index) { *bad_index = count; }
+                if (bad_x_nozzle) { *bad_x_nozzle = nx_pos; }
+                if (bad_y_nozzle) { *bad_y_nozzle = ny_pos; }
+                return false;
+            }
+            count++;
+        }
+    }
+
+    if (bad_index) { *bad_index = 255U; }
     return true;
 }
 
@@ -231,6 +304,39 @@ void mc_mesh_poll() {
     mc_dbg_596_ml_enabled = (g_mesh_enabled && g_mesh_valid) ? 1U : 0U;
     mc_dbg_601_ml_fade_um = static_cast<uint32_t>(lroundf(g_mesh_fade_mm * 1000.0f));
     update_min_max_debug();
+
+    if (mc_dbg_695_ml_chk_req == 1U) {
+        mc_dbg_695_ml_chk_req = 0U;
+        const Mechanism m = mc_kin_active();
+        if (!mc_kin_implemented(m)) {
+            mc_dbg_696_ml_chk_result  = 4U;
+            mc_dbg_697_ml_chk_bad_idx = 255U;
+            mc_dbg_698_ml_chk_bad_x_um = 0;
+            mc_dbg_699_ml_chk_bad_y_um = 0;
+        } else {
+            float px_min = 0.0f, px_max = 0.0f, py_min = 0.0f, py_max = 0.0f;
+            if (!mc_mesh_area_get(px_min, px_max, py_min, py_max)) {
+                mc_dbg_696_ml_chk_result  = 2U;
+                mc_dbg_697_ml_chk_bad_idx = 0U;
+                mc_dbg_698_ml_chk_bad_x_um = 0;
+                mc_dbg_699_ml_chk_bad_y_um = 0;
+            } else {
+                uint8_t bad_idx = 255U;
+                float bad_x = 0.0f, bad_y = 0.0f;
+                if (!mc_mesh_grid_fits_area(&bad_idx, &bad_x, &bad_y)) {
+                    mc_dbg_696_ml_chk_result  = 3U;
+                    mc_dbg_697_ml_chk_bad_idx = bad_idx;
+                    mc_dbg_698_ml_chk_bad_x_um = static_cast<int32_t>(lroundf(bad_x * 1000.0f));
+                    mc_dbg_699_ml_chk_bad_y_um = static_cast<int32_t>(lroundf(bad_y * 1000.0f));
+                } else {
+                    mc_dbg_696_ml_chk_result  = 1U;
+                    mc_dbg_697_ml_chk_bad_idx = 255U;
+                    mc_dbg_698_ml_chk_bad_x_um = 0;
+                    mc_dbg_699_ml_chk_bad_y_um = 0;
+                }
+            }
+        }
+    }
 }
 
 }  // namespace mc
