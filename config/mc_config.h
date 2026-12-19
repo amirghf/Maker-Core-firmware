@@ -541,9 +541,34 @@
 #define MC_KIN_COREXY_INV  7   // Mechanism id: CoreXY inverted (roles of motor A and B swapped)
 #define MC_KIN_COREXZ_INV  8   // Mechanism id: CoreXZ inverted (roles of motor A and C swapped)
 #define MC_KIN_COREYZ_INV  9   // Mechanism id: CoreYZ inverted (roles of motor B and C swapped)
-#define MC_KINEMATICS      MC_KIN_CARTESIAN   // Real mechanism of this machine. Only MC_KIN_CARTESIAN can be selected for the real machine for now (other mechanisms are enabled in step 15.7).
-#if (MC_KINEMATICS != MC_KIN_CARTESIAN)
-#error "MC_KINEMATICS: only MC_KIN_CARTESIAN can be selected for the real machine for now (other mechanisms are enabled in step 15.7)."
+// ===================== 15.7-B Homing of non-Cartesian mechanisms =====================
+#define MC_ENABLE_REAL_NONCARTESIAN 0      // 0 = real machine must be Cartesian (safe default). 1 = allow MC_KINEMATICS other than Cartesian on the real machine.
+#define MC_DELTA_HOME_DIR           1      // Delta: direction a carriage moves toward its top switch in motor space (1 = up/positive, -1 = negative)
+#define MC_DELTA_HOME_MAX_MM        350.0f // Delta: max carriage travel searched for a switch before "endstop not found" (mm)
+#define MC_DELTA_HOME_BACKOFF_MM    5.0f   // Delta: back-off distance after the fast hit (mm)
+#define MC_SCARA_HOME_A_DEG         45.9f  // SCARA: shoulder angle when its switch is pressed (deg). PLACEHOLDER: set from the real machine
+#define MC_SCARA_HOME_B_DEG         112.0f // SCARA: elbow angle (relative to arm 1) when its switch is pressed (deg). PLACEHOLDER
+#define MC_SCARA_HOME_DIR_A         -1     // SCARA: direction the shoulder moves toward its switch (1 or -1)
+#define MC_SCARA_HOME_DIR_B         -1     // SCARA: direction the elbow moves toward its switch (1 or -1)
+#define MC_SCARA_HOME_MAX_DEG       200.0f // SCARA: max joint travel searched before "endstop not found" (deg)
+#define MC_POLAR_HOME_R_MM          150.0f // Polar: radius when the radial switch is pressed (mm). PLACEHOLDER
+#define MC_POLAR_HOME_ANGLE_DEG     90.0f  // Polar: angle when the angular switch is pressed (deg). PLACEHOLDER (must be inside the cut range)
+#define MC_POLAR_HOME_DIR_R         -1     // Polar: direction the radial axis moves toward its switch (1 or -1)
+#define MC_POLAR_HOME_DIR_ANGLE     -1     // Polar: direction the angular axis moves toward its switch (1 or -1)
+#define MC_POLAR_HOME_MAX_R_MM      400.0f // Polar: max radial travel searched (mm)
+#define MC_POLAR_HOME_MAX_ANGLE_DEG 400.0f // Polar: max angular travel searched (deg)
+
+#define MC_HV_DEFAULT_DIST_MM       30.0f  // Virtual mode: default distance of every carriage from its switch when virtual mode starts or is reset (mm)
+
+// ===================== 15.7-C Bed Leveling of non-Cartesian mechanisms =====================
+#define MC_MESH_NL_CENTER_X_MM      0.0f   // Non-linear mechanisms (Delta, SCARA, Polar): X center of the mesh grid in NOZZLE coordinates (mm)
+#define MC_MESH_NL_CENTER_Y_MM      0.0f   // Non-linear mechanisms: Y center of the mesh grid in NOZZLE coordinates (mm)
+#define MC_MESH_NL_HALF_X_MM        50.0f  // Non-linear mechanisms: half width of the mesh grid along X (mm)
+#define MC_MESH_NL_HALF_Y_MM        50.0f  // Non-linear mechanisms: half width of the mesh grid along Y (mm)
+
+#define MC_KINEMATICS      MC_KIN_CARTESIAN   // Real mechanism of this machine.
+#if (MC_KINEMATICS != MC_KIN_CARTESIAN) && (MC_ENABLE_REAL_NONCARTESIAN == 0)
+#error "MC_KINEMATICS: non-Cartesian mechanisms on real machine require MC_ENABLE_REAL_NONCARTESIAN 1."
 #endif
 
 // ---- Delta kinematics (step 15.4). Used only when the Delta mechanism is selected. ----
@@ -602,3 +627,19 @@
 #define MC_ARC_MAX_SEGMENTS     2000   // Upper limit of segments per arc
 #define MC_ARC_CORRECTION_N     25     // Recompute exact sin and cos every N segments
 #define MC_ARC_MIN_RADIUS_MM    0.01f  // Smaller radius is refused (mm)
+
+static_assert((MC_DELTA_HOME_DIR == 1) || (MC_DELTA_HOME_DIR == -1), "MC_DELTA_HOME_DIR must be 1 or -1");
+static_assert(MC_DELTA_HOME_MAX_MM > 0.0f, "MC_DELTA_HOME_MAX_MM must be positive");
+static_assert(MC_DELTA_HOME_BACKOFF_MM > 0.0f, "MC_DELTA_HOME_BACKOFF_MM must be positive");
+static_assert((MC_SCARA_HOME_DIR_A == 1) || (MC_SCARA_HOME_DIR_A == -1), "MC_SCARA_HOME_DIR_A must be 1 or -1");
+static_assert((MC_SCARA_HOME_DIR_B == 1) || (MC_SCARA_HOME_DIR_B == -1), "MC_SCARA_HOME_DIR_B must be 1 or -1");
+static_assert(MC_SCARA_HOME_MAX_DEG > 0.0f, "MC_SCARA_HOME_MAX_DEG must be positive");
+static_assert((MC_POLAR_HOME_DIR_R == 1) || (MC_POLAR_HOME_DIR_R == -1), "MC_POLAR_HOME_DIR_R must be 1 or -1");
+static_assert((MC_POLAR_HOME_DIR_ANGLE == 1) || (MC_POLAR_HOME_DIR_ANGLE == -1), "MC_POLAR_HOME_DIR_ANGLE must be 1 or -1");
+static_assert(MC_POLAR_HOME_MAX_R_MM > 0.0f, "MC_POLAR_HOME_MAX_R_MM must be positive");
+static_assert(MC_POLAR_HOME_MAX_ANGLE_DEG > 0.0f, "MC_POLAR_HOME_MAX_ANGLE_DEG must be positive");
+static_assert((MC_POLAR_HOME_ANGLE_DEG >= MC_POLAR_ANGLE_CUT_DEG) && (MC_POLAR_HOME_ANGLE_DEG < (MC_POLAR_ANGLE_CUT_DEG + 360.0f)), "MC_POLAR_HOME_ANGLE_DEG must be within angle cut range");
+static_assert(MC_MESH_NL_HALF_X_MM > 0.0f, "MC_MESH_NL_HALF_X_MM must be positive");
+static_assert(MC_MESH_NL_HALF_Y_MM > 0.0f, "MC_MESH_NL_HALF_Y_MM must be positive");
+static_assert((2.0f * MC_MESH_NL_HALF_X_MM) >= MC_MESH_MIN_SPAN_MM, "Mesh X span must be >= MC_MESH_MIN_SPAN_MM");
+static_assert((2.0f * MC_MESH_NL_HALF_Y_MM) >= MC_MESH_MIN_SPAN_MM, "Mesh Y span must be >= MC_MESH_MIN_SPAN_MM");
