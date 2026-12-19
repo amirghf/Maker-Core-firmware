@@ -114,6 +114,7 @@ GcodeStatus mc_gcode_g29(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m900(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m420(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m593(const GcodeCommand& cmd, bool first_call);
+GcodeStatus mc_gcode_m595(const GcodeCommand& cmd, bool first_call);
 GcodeStatus mc_gcode_m290(const GcodeCommand& cmd, bool first_call);
 
 // Test command for this step: M9999 (file m9999.cpp)

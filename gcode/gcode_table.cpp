@@ -88,6 +88,7 @@ const GcodeEntry kTable[] = {
     { 'M', 900U, -1, mc_gcode_m900 },
     { 'M', 420U, -1, mc_gcode_m420 },
     { 'M', 593U, -1, mc_gcode_m593 },
+    { 'M', 595U, -1, mc_gcode_m595 },
     { 'M', 290U, -1, mc_gcode_m290 },
     { 'M', 9999U, -1, mc_gcode_m9999 }   // Test command for step 3.5 (temporary)
 };

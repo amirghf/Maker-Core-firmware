@@ -66,6 +66,7 @@
 #include "touch_cal_store.h"
 #include "disp_settings.h"
 #include "noise_sweep.h"
+#include "quiet_mode.h"
 #include "host_stop.h"
 #include "linear_advance.h"
 #include "scurve.h"
@@ -512,6 +513,7 @@ extern "C" void mc_core_init_c(void) {
     mc::mc_tcal_store_init();   // Step 8.15: Touch calibration storage
     mc::mc_dispset_init();   // Step 8.21: Display settings
     mc::mc_noise_init();     // Step 16.1: Noise sweep tool
+    mc::mc_quiet_init();     // Step 16.2: Quiet mode
     mc::mc_sd_hw_init();     // Step 12.1: SD card initialization
     mc::mc_la_init();        // Step 14.1
     mc::mc_scurve_init();    // Step 14.2
@@ -532,6 +534,7 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::mc_tcal_store_poll, MC_TOUCH_CAL_STORE_POLL_MS);   // Step 8.15: Touch calibration save
     mc::g_main.add(mc::mc_dispset_poll, MC_DISPSET_POLL_MS);   // Step 8.21: Save display settings
     mc::g_main.add(mc::mc_noise_poll, 10U);                    // Step 16.1: Noise sweep tool
+    mc::g_main.add(mc::mc_quiet_poll, MC_QUIET_POLL_MS);        // Step 16.2: Quiet mode
     mc::g_main.add(mc::task_flash_test, 100U);
     mc::g_main.add(mc::task_splash, 100U);
 

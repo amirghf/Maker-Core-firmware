@@ -16,6 +16,7 @@
 #include "zcomp.h"           // Step 14
 #include "bed_mesh.h"        // Step 14
 #include "kinematics.h"      // Step 15.1
+#include "quiet_mode.h"      // Step 16.2
 #include <math.h>
 #include <stdlib.h>
 
@@ -160,12 +161,19 @@ bool seg_rates(const uint32_t steps[4], const float spmm[4], float cart_len_mm, 
         for (uint8_t i = 0U; i < 4U; ++i) {
             if (steps[i] != 0U) {
                 const float axis_mm = static_cast<float>(steps[i]) / spmm[i];
-                const float max_v   = mc_mlim_feed_get(i) * (len_mm / axis_mm);
+                const float max_v   = mc_quiet_feed_eff(i) * (len_mm / axis_mm); // Step 16.2
                 if (v_mms > max_v) { v_mms = max_v; }
             }
         }
+        // Step 16.3: Resonance speed limit band check
+        const float seg_axis_mm[3] = {
+            static_cast<float>(steps[0]) / spmm[0],
+            static_cast<float>(steps[1]) / spmm[1],
+            static_cast<float>(steps[2]) / spmm[2]
+        };
+        v_mms = mc_quiet_band_limit(v_mms, seg_axis_mm, len_mm);
     } else {
-        const float max_e_v = mc_mlim_feed_get(3U);
+        const float max_e_v = mc_quiet_feed_eff(3U); // Step 16.2
         if (v_mms > max_e_v) { v_mms = max_e_v; }
     }
 
@@ -177,7 +185,7 @@ bool seg_rates(const uint32_t steps[4], const float spmm[4], float cart_len_mm, 
     if (s < kStepTimerMinHz) { s = kStepTimerMinHz; }
     if (s > c) { s = c; }
 
-    uint32_t a = static_cast<uint32_t>(lroundf(mc_mlim_acc_get(kind) * hz_per_mms));
+    uint32_t a = static_cast<uint32_t>(lroundf(mc_quiet_acc_eff(kind) * hz_per_mms)); // Step 16.2
     if (a < kAxisAccelMinSps2) { a = kAxisAccelMinSps2; }
     if (a > kAxisAccelMaxSps2) { a = kAxisAccelMaxSps2; }
 
@@ -531,7 +539,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             for (uint8_t i = 0U; i < 4U; ++i) {
                 if (delta[i] != 0) {
                     const float axis_mm = static_cast<float>(labs(delta[i])) / spmm[i];
-                    const float max_axis_v = mc_mlim_feed_get(i);
+                    const float max_axis_v = mc_quiet_feed_eff(i); // Step 16.2
                     const float max_v = max_axis_v * (len_mm / axis_mm);
                     if (v_mms > max_v) {
                         v_mms = max_v;
@@ -539,8 +547,15 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
                     }
                 }
             }
+            // Step 16.3: Resonance speed limit band check
+            const float main_axis_mm[3] = {
+                static_cast<float>(labs(delta[0])) / spmm[0],
+                static_cast<float>(labs(delta[1])) / spmm[1],
+                static_cast<float>(labs(delta[2])) / spmm[2]
+            };
+            v_mms = mc_quiet_band_limit(v_mms, main_axis_mm, len_mm);
         } else {
-            const float max_e_v = mc_mlim_feed_get(3U);
+            const float max_e_v = mc_quiet_feed_eff(3U); // Step 16.2
             if (v_mms > max_e_v) {
                 v_mms = max_e_v;
                 clamped = true;
@@ -572,7 +587,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             kind = 0U;
         }
 
-        const float acc_mms2 = mc_mlim_acc_get(kind);
+        const float acc_mms2 = mc_quiet_acc_eff(kind); // Step 16.2
         uint32_t accel_sps2 = static_cast<uint32_t>(lroundf(acc_mms2 * hz_per_mms));
         if (accel_sps2 < kAxisAccelMinSps2) {
             accel_sps2 = kAxisAccelMinSps2;
