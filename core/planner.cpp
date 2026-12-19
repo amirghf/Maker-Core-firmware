@@ -98,6 +98,7 @@ void build_block(const MotionBlock& mb, PlanBlock& nb) {
     e.total      = mb.steps[master];
     e.nominal_hz = mb.cruise_hz;
     e.flags      = mb.flags;
+    e.watch_mask = mb.watch_mask;
 
     e.accel = mb.accel_sps2;
     if (mc_scurve_enabled_get() && ((mb.flags & 0x02U) != 0U)) {

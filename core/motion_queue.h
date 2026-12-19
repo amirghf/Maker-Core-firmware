@@ -5,6 +5,12 @@
 
 namespace mc {
 
+// Motion block flag bit fields
+constexpr uint8_t kMotionBlockFlagLA            = 0x01U;   // Bit 0: Linear Advance
+constexpr uint8_t kMotionBlockFlagSCurve        = 0x02U;   // Bit 1: S-curve acceleration
+constexpr uint8_t kMotionBlockFlagShaper        = 0x04U;   // Bit 2: Input shaping
+constexpr uint8_t kMotionBlockFlagWatchOverride = 0x08U;   // Bit 3: Explicit watch_mask overrides make_neg_mask
+
 // Motion block: multi-axis trapezoidal move (same inputs as mc_axis_move_start_multi)
 struct MotionBlock {
     uint32_t steps[4];     // Steps for each axis: X, Y, Z, E
@@ -12,7 +18,8 @@ struct MotionBlock {
     uint32_t cruise_hz;    // Cruise rate (steps/s)
     uint32_t accel_sps2;   // Acceleration (steps/s²)
     uint8_t  dir_mask;     // bit 0 = X ... bit 3 = E; 1 = positive
-    uint8_t  flags;        // bit 0 = LA, bit 1 = S-curve, bit 2 = Shaper (default 0)
+    uint8_t  flags;        // bit 0 = LA, bit 1 = S-curve, bit 2 = Shaper, bit 3 = WATCH_OVERRIDE (default 0)
+    uint8_t  watch_mask;   // Explicit endstop watch mask when WATCH_OVERRIDE is set (bit 0=X, 1=Y, 2=Z)
 };
 
 // Reason for last input block refusal

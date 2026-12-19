@@ -26,7 +26,8 @@ struct PlanExec {
     uint32_t accel;        // Acceleration (steps/s²)
     uint32_t n_acc;        // Acceleration phase step count
     uint32_t n_dec;        // Deceleration phase step count
-    uint8_t  flags;        // Flags: bit 0 = LA, bit 1 = S-curve, bit 2 = Shaper
+    uint8_t  flags;        // Flags: bit 0 = LA, bit 1 = S-curve, bit 2 = Shaper, bit 3 = WATCH_OVERRIDE
+    uint8_t  watch_mask;   // Explicit endstop watch mask when WATCH_OVERRIDE is set (bit 0=X, 1=Y, 2=Z)
 };
 
 // Clears everything to zero. Call once at startup.

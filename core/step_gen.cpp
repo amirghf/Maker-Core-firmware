@@ -65,6 +65,9 @@ extern volatile uint32_t mc_dbg_604_is_state;
 extern volatile uint32_t mc_dbg_608_is_queue_max;
 extern volatile uint32_t mc_dbg_609_is_tail_cnt;
 extern volatile uint32_t mc_dbg_610_is_overflow;
+
+volatile uint32_t mc_dbg_675_es_watch_last  = 0;
+volatile uint32_t mc_dbg_676_es_watch_stops = 0;
 }
 
 extern "C" {
@@ -109,9 +112,11 @@ uint32_t volatile g_cur_dirs     = 0U;
 uint32_t volatile g_hand_hz[8]   = {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U};
 uint32_t volatile g_plan_start_ms = 0U;
 
-uint8_t  volatile g_neg_mask = 0U;
-uint32_t volatile g_eg_hits  = 0U;
-uint8_t  volatile g_eg_last  = 0U;
+// Endstop pins watched by the running block (negative-moving axes by default, or the explicit watch mask of a WATCH_OVERRIDE block)
+uint8_t  volatile g_neg_mask  = 0U;
+uint8_t  volatile g_cur_flags = 0U;
+uint32_t volatile g_eg_hits   = 0U;
+uint8_t  volatile g_eg_last   = 0U;
 
 // ----------------- Linear Advance state variables (step 14.1) -----------------
 bool     volatile g_la_eligible      = false;
@@ -407,7 +412,13 @@ void plan_apply(const PlanExec& p) {
         }
     }
     g_cur_dirs    = p.dir_mask;
-    g_neg_mask    = make_neg_mask(p.steps[0], p.steps[1], p.steps[2], p.dir_mask);
+    g_cur_flags   = p.flags;
+    if ((p.flags & kMotionBlockFlagWatchOverride) != 0U) {
+        g_neg_mask = p.watch_mask & 0x07U;
+        mc_dbg_675_es_watch_last = p.watch_mask & 0x07U;
+    } else {
+        g_neg_mask = make_neg_mask(p.steps[0], p.steps[1], p.steps[2], p.dir_mask);
+    }
     g_cur_open    = true;
     g_mx_master   = p.master;
     g_mx_total    = p.total;
@@ -600,6 +611,9 @@ void stepgen_isr_callback() {
 
     const uint8_t es_hit = endstop_hit_now();
     if (es_hit != 0U) {
+        if ((g_cur_flags & kMotionBlockFlagWatchOverride) != 0U) {
+            mc_dbg_676_es_watch_stops = mc_dbg_676_es_watch_stops + 1U;
+        }
         mc_steptimer_stop();
         g_running = false;
         g_ramp = false;
