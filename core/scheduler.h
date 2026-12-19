@@ -7,7 +7,7 @@ namespace mc {
 
 class Scheduler {
 public:
-    static constexpr uint8_t kMaxTasks = 64;   // step 9.2: Capacity increased from 48 to 64 because task count exceeded 48 with steps 9.2 to 9.4 (50 tasks registered)
+    static constexpr uint8_t kMaxTasks = 96;   // step 16: Capacity increased from 64 to 96 because 68 tasks are registered in mc_core_init_c and the last four (mc_line_poll, task_cmd_intake, mc_dispatch_poll, mc_host_stop_poll) were silently dropped.
     using TaskFn = void (*)();
 
     // Registers a new task. period_ms = 0 means execute every loop iteration.
