@@ -588,14 +588,6 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
             accel_sps2 = kAxisAccelMaxSps2;
             clamped = true;
         }
-        uint32_t accel_sps2 = static_cast<uint32_t>(lroundf(acc_mms2 * hz_per_mms));
-        if (accel_sps2 < kAxisAccelMinSps2) {
-            accel_sps2 = kAxisAccelMinSps2;
-            clamped = true;
-        } else if (accel_sps2 > kAxisAccelMaxSps2) {
-            accel_sps2 = kAxisAccelMaxSps2;
-            clamped = true;
-        }
 
         if (clamped) {
             mc_dbg_168_gm_clamped += 1U;
