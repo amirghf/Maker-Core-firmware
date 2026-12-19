@@ -652,7 +652,8 @@ GcodeStatus begin_next_axis() {
 }
 
 GcodeStatus step_move() {
-    const uint8_t a = g.mv_axis;
+    // step 15.7-B-4: The homing axis (0=X, 1=Y, 2=Z). g.mv_axis is the master MOTOR index and must not be used here.
+    const uint8_t a = (g.axis < 3U) ? g.axis : g.mv_axis;
 
     if (mc_is_killed() || (!mc_hv_active() && (mc_dbg_80_mv_arm != 1U))) {
         return fail(kResNotArmed, "homing: kill or arm off");
@@ -759,6 +760,15 @@ GcodeStatus step_move() {
     // All travel completed without hitting endstop
     if (approach) {
         return fail(kResNotFound, "homing: endstop not found");
+    }
+
+    if (g.mode == HomeMode::Towers) {
+        // step 15.7-B-4: Delta: Release and BackOff finish without a hit. begin_next_axis() starts the next delta stage
+        // (Release -> Fast, BackOff -> Slow) with all required towers watched.
+        if ((g.stage == Stage::Release) || (g.stage == Stage::BackOff)) {
+            return begin_next_axis();
+        }
+        return fail(kResUnexpected, "homing: unexpected delta stage end");
     }
 
     if (g.stage == Stage::SafeX) {
