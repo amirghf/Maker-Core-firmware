@@ -563,7 +563,7 @@
 // ===================== 15.7-C Bed Leveling of non-Cartesian mechanisms =====================
 #define MC_MESH_NL_CENTER_X_MM      0.0f   // Non-linear mechanisms (Delta, SCARA, Polar): X center of the mesh grid in NOZZLE coordinates (mm)
 #define MC_MESH_NL_CENTER_Y_MM      0.0f   // Non-linear mechanisms: Y center of the mesh grid in NOZZLE coordinates (mm)
-#define MC_MESH_NL_HALF_X_MM        90.0f  // Non-linear mechanisms: half width of the mesh grid along X (mm). TEMPORARY test value 90.0f for step 15.7-C-1 test 6 (must be reverted to 50.0f)
+#define MC_MESH_NL_HALF_X_MM        50.0f  // Non-linear mechanisms: half width of the mesh grid along X (mm)
 #define MC_MESH_NL_HALF_Y_MM        50.0f  // Non-linear mechanisms: half width of the mesh grid along Y (mm)
 
 #define MC_KINEMATICS      MC_KIN_CARTESIAN   // Real mechanism of this machine.
