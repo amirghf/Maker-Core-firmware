@@ -77,6 +77,7 @@
 #include "heat_recover.h"
 #include "print_prep.h"
 #include "noise_sweep.h"
+#include "quiet_mode.h"
 #include "../ui/ui_home.h"
 
 
@@ -511,6 +512,7 @@ extern "C" void mc_core_init_c(void) {
     mc::mc_touchin_init();   // Step 8.15: Touch input service
     mc::mc_tcal_store_init();   // Step 8.15: Touch calibration storage
     mc::mc_dispset_init();   // Step 8.21: Display settings
+    mc::mc_quiet_init();     // Step 16.2: Quiet mode
     mc::mc_noise_init();     // Step 16.1: Noise sweep tool
     mc::mc_sd_hw_init();     // Step 12.1: SD card initialization
     mc::mc_la_init();        // Step 14.1
@@ -531,6 +533,7 @@ extern "C" void mc_core_init_c(void) {
     mc::g_main.add(mc::mc_touchin_poll, MC_TOUCH_POLL_MS);   // Step 8.15: Touch input
     mc::g_main.add(mc::mc_tcal_store_poll, MC_TOUCH_CAL_STORE_POLL_MS);   // Step 8.15: Touch calibration save
     mc::g_main.add(mc::mc_dispset_poll, MC_DISPSET_POLL_MS);   // Step 8.21: Save display settings
+    mc::g_main.add(mc::mc_quiet_poll, MC_QUIET_POLL_MS);       // Step 16.2: Quiet mode EEPROM poll
     mc::g_main.add(mc::task_flash_test, 100U);
     mc::g_main.add(mc::task_splash, 100U);
 

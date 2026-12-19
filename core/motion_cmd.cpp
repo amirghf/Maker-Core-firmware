@@ -158,20 +158,16 @@ bool seg_rates(const uint32_t steps[4], const float spmm[4], float cart_len_mm, 
 
     float v_mms = v_req_mms;
     if (has_xyz) {
+        float axis_mm_arr[3] = {0.0f, 0.0f, 0.0f};
         for (uint8_t i = 0U; i < 4U; ++i) {
             if (steps[i] != 0U) {
                 const float axis_mm = static_cast<float>(steps[i]) / spmm[i];
+                if (i < 3U) { axis_mm_arr[i] = axis_mm; }
                 const float max_v   = mc_quiet_feed_eff(i) * (len_mm / axis_mm); // Step 16.2
                 if (v_mms > max_v) { v_mms = max_v; }
             }
         }
-        // Step 16.3: Resonance speed limit band check
-        const float seg_axis_mm[3] = {
-            static_cast<float>(steps[0]) / spmm[0],
-            static_cast<float>(steps[1]) / spmm[1],
-            static_cast<float>(steps[2]) / spmm[2]
-        };
-        v_mms = mc_quiet_band_limit(v_mms, seg_axis_mm, len_mm);
+        v_mms = mc_quiet_band_limit(v_mms, axis_mm_arr, len_mm); // Step 16.3
     } else {
         const float max_e_v = mc_quiet_feed_eff(3U); // Step 16.2
         if (v_mms > max_e_v) { v_mms = max_e_v; }
@@ -536,9 +532,11 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         bool clamped = false;
 
         if (has_xyz) {
+            float axis_mm_arr[3] = {0.0f, 0.0f, 0.0f};
             for (uint8_t i = 0U; i < 4U; ++i) {
                 if (delta[i] != 0) {
                     const float axis_mm = static_cast<float>(labs(delta[i])) / spmm[i];
+                    if (i < 3U) { axis_mm_arr[i] = axis_mm; }
                     const float max_axis_v = mc_quiet_feed_eff(i); // Step 16.2
                     const float max_v = max_axis_v * (len_mm / axis_mm);
                     if (v_mms > max_v) {
@@ -547,13 +545,7 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
                     }
                 }
             }
-            // Step 16.3: Resonance speed limit band check
-            const float main_axis_mm[3] = {
-                static_cast<float>(labs(delta[0])) / spmm[0],
-                static_cast<float>(labs(delta[1])) / spmm[1],
-                static_cast<float>(labs(delta[2])) / spmm[2]
-            };
-            v_mms = mc_quiet_band_limit(v_mms, main_axis_mm, len_mm);
+            v_mms = mc_quiet_band_limit(v_mms, axis_mm_arr, len_mm); // Step 16.3
         } else {
             const float max_e_v = mc_quiet_feed_eff(3U); // Step 16.2
             if (v_mms > max_e_v) {
@@ -588,6 +580,14 @@ GcodeStatus mc_gmove_run(const GcodeCommand& cmd, bool first_call) {
         }
 
         const float acc_mms2 = mc_quiet_acc_eff(kind); // Step 16.2
+        uint32_t accel_sps2 = static_cast<uint32_t>(lroundf(acc_mms2 * hz_per_mms));
+        if (accel_sps2 < kAxisAccelMinSps2) {
+            accel_sps2 = kAxisAccelMinSps2;
+            clamped = true;
+        } else if (accel_sps2 > kAxisAccelMaxSps2) {
+            accel_sps2 = kAxisAccelMaxSps2;
+            clamped = true;
+        }
         uint32_t accel_sps2 = static_cast<uint32_t>(lroundf(acc_mms2 * hz_per_mms));
         if (accel_sps2 < kAxisAccelMinSps2) {
             accel_sps2 = kAxisAccelMinSps2;
